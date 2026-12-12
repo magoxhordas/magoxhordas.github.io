@@ -109,7 +109,7 @@
    }
    const age=q.age||0,walk=q.state==='walk',dash=q.state==='dash',hurt=q.state==='hurt';
    const f=ms*.003+(p.idx||0)*1.78,d=dir==='side',power=p.isCasting?sin(PI*progress):0;
-   const rush=dash?sin(PI*sat(age/.14)):0,hit=hurt?sin(PI*sat(age/.16)):0;
+   const hit=hurt?sin(PI*sat(age/.16)):0;
    const settle=q.land>0?sin(PI*q.land/.18):0;
    const recoil=p.isCasting?sin(progress*2*PI)*power:0;
    const aim=p.lastAngle??(d?PI:dir==='up'?-PI/2:PI/2);
@@ -129,21 +129,24 @@
      }
      c.globalAlpha=1;
    }
-   // Legs stay on the ground while shoulders breathe. During dash and impact
-   // the torso leads the feet, then settles as the knees bend.
+   if(g.MXPoses.draw(c,p,q,dir,sheet,spec)){
+     if(q.state!=='fall'&&id!=='warrior'&&id!=='viking')accessory(c,id,f,d,dash?1:power,walk,col);
+     if(hit>.15)for(const s of [-1,1])glint(c,s*(12+hit*5),-20-12*hit,2,ivory);
+     return;
+   }
+   // Idle and walking keep foot contact while the shoulders breathe.
    c.save();
-   c.translate(R(face*recoil*2*cos(aim)),-R(3*rush));
-   c.rotate(.29*rush*n/len+.13*hit+(d?-.10*power:0));
-   const drop=R(3*settle+3*hit+2*rush+(walk?0:sin(f)*.88));
-   if(!p.isCasting&&!dash){
+   c.translate(R(face*recoil*2*cos(aim)),0);
+   c.rotate(d?-.10*power:0);
+   const drop=R(walk?0:sin(f)*.88);
+   if(!p.isCasting){
      const joint=feet-11;
      c.drawImage(sheet,sx,sy+joint,size,size-joint,dx,-11,size,size-joint);
      c.drawImage(sheet,sx,sy,size,joint+1,dx,-feet+drop,size,joint+1+max(0,-drop));
    }else c.drawImage(sheet,sx,sy,size,size,dx,-feet,size,size);
    c.translate(0,drop);
-   if(!dash)accessory(c,id,f,d,power,walk,col);
-   if(p.isCasting&&!dash)action(c,id,progress,flip?PI-aim:aim,col);
-   if(hit>.15)for(const s of [-1,1])glint(c,s*(12+hit*5),-20-12*hit,2,ivory);
+   accessory(c,id,f,d,power,walk,col);
+   if(p.isCasting)action(c,id,progress,flip?PI-aim:aim,col);
    c.restore();
  }
  function fallen(c,p,q){
@@ -151,8 +154,7 @@
    const k=sat(q.age/.56),id=p.classId;
    c.save();c.globalAlpha=1-k*k;c.translate(R(p.x),R(p.y+13));
    for(let i=0;i<9;i++)box(c,sin(i*5)*k*21,-k*(21+i*5),2,3,g.MXAnimation.colors[id]);
-   c.rotate(1.42*k*k);c.translate(0,-k*6);
-   g.MXAnimation.draw(c,{classId:id,x:0,frozen:true},0,{state:'idle',frame:0},0,false,'down',0);
+   g.MXAnimation.draw(c,{classId:id,x:0},0,{state:'fall',frame:0,age:q.age},0,false,'down',0);
    c.restore();
  }
  // Normal creatures. The feet are the origin for the silhouettes. Keep
@@ -221,6 +223,7 @@
      c.save();c.scale(fl?-1:1,1);plume(c,2,-r*1.5,f*3,1,id==='skeleton'?'#3f4574':'#9f3732',ivory);c.restore();
    }
    c.save();c.translate(-R(e.x),-R(foot));draw();c.restore();
+   if(sting>0)grasp(c,id,touch.a,r,sting);
    if(e.hasShield||id==='orc'){
      if(sin(f)>.84||impact>0)glint(c,(fl?-1:1)*r*.75,-r+sin(f*2)*5,3,'#d6f6ff');
    }else if(id==='archer_skeleton'||id==='cultist'){
@@ -260,11 +263,161 @@
      box(c,e.x+cos(a)*u*24,e.y+y+sin(a)*7,1+R(2*k),1+R(k*3),col);
    }
  }
+ // A crown, skull, articulated arms and loose ribs rebuild the king from
+ // the feet up. Nothing in this choreography changes his invulnerability.
+ function rise(c,b){
+   const im=g.SkelKingSprites?.quadro('idle','down',0);
+   if(!im)return false;
+   const u=sat(1-b.resurrectAnim/1200);
+   if(u>.91)return false;
+   const lift=sat((u-.19)/.56),ease=lift*lift*(3-2*lift),a=R(18*ease);
+   const y=R(-3-a-2*sin(lift*PI)),x=R(4*(1-ease));
+   c.save();c.imageSmoothingEnabled=false;
+   c.translate(R(b.x),R(b.y+b.radius*.82+3));c.scale(b.skingEscala,b.skingEscala);
+   for(const s of [-1,1]){
+     for(let j=0;j<13;j++){
+       const xx=s*(j+2),h=max(1,R((a+3)*(1-j*.039)));
+       box(c,xx,-h,2,h,ink);box(c,xx,-h+1,1,h-1,j%4?'#7d1124':'#be2932');
+     }
+     const foot=s*(10-4*ease);
+     line(c,0,-a*.48,foot,-3,4,ink);line(c,0,-a*.48,foot,-3,2,'#564351');
+     box(c,foot-2,-2,6,3,ink);box(c,foot-1,-2,3,1,'#c6c3ad');
+     const elbow=s*(15-4*ease),wrist=s*(19-3*ease),v=R(-2-23*ease*ease);
+     for(const [width,col] of [[4,ink],[2,'#a9917a'],[1,ivory]]){
+       line(c,s*7,y+3,elbow,y+6,width,col);line(c,elbow,y+6,wrist,v,width,col);
+     }
+     for(let j=-1;j<2;j++)line(c,wrist+j,v,wrist+j*2,v-3,1,ivory);
+     if(ease>.4)for(let j=0;j<3;j++)jewel(c,wrist+j*2-2,v-4+sin(u*24+j)*2,2,'#66ec9a');
+   }
+   box(c,-2,y,5,-y,'#352534');
+   for(let j=0;j<4;j++){
+     const k=sat((u-.08*j)/.35),w=7-j;
+     box(c,-w,y+3+R(k*j*3),w*2,2,ink);box(c,-w+1,y+3+R(k*j*3),w*2-2,1,ivory);
+   }
+   box(c,x-8,y-12,16,5,ink);box(c,x-7,y-11,14,3,'#dfceae');
+   box(c,x-5,y-12,9,1,ivory);c.drawImage(im,24,25,20,10,x-10,y-8,20,10);
+   const crown=R(9*sin(PI*sat(u/.78)));
+   c.drawImage(im,22,11,24,13,x-12,y-22-crown,24,13);
+   c.restore();return true;
+ }
+ function arm(c,s,x,y,u,v,w,h,base,edge){
+   for(const [size,col] of [[w+3,ink],[w,base],[2,edge]]){
+     const d=size/2,edgeOffset=size===2&&w>4?R(w*.29):0;
+     line(c,s*x-d,y-d-edgeOffset,u-d,v-d-edgeOffset,size,col);
+     line(c,u-d,v-d-edgeOffset,h.x-d,h.y-d-edgeOffset,size,col);
+   }
+ }
+ // Use the head, chest and boots only while a gesture replaces the arms.
+ // The shoulder masks are in source pixels of the three 64px sheets.
+ function core(c,b){
+   let sheet,scale,feet,bands;
+   if(b.type==='boss_frost'&&b.eruptionAnim>0&&!(b.shieldAnim>0)){
+     sheet=g.IceGolemSprites;scale=b.golemEscala;feet=42;
+     bands=[[8,28,19],[28,37,10],[37,46,8],[46,54,13]];
+   }else if(b.type==='boss_balrog'&&(b.lavaAnim>0||b.roarTimer>0)){
+     sheet=g.BalrogSprites;scale=b.balrogEscala;feet=29;
+     bands=[[5,33,22],[33,39,11],[39,46,9],[46,55,14]];
+   }else if(b.type==='boss_brute'&&b.rockWind>0){
+     sheet=g.OrcSprites;scale=b.bruteEscala;feet=23;
+     bands=[[8,35,22],[35,45,9],[45,55,14]];
+   }else return false;
+   const im=sheet?.quadro('idle','down',0);
+   if(!im)return false;
+   c.save();c.imageSmoothingEnabled=false;c.translate(R(b.x),R(b.y+feet));c.scale(scale,scale);
+   for(const [top,end,w] of bands)c.drawImage(im,32-w,top,w*2,end-top,-w,top-53,w*2,end-top);
+   c.restore();return true;
+ }
+ function special(c,b,t){
+   const id=b.type,f=t*.006;
+   if(id==='boss_aracne'&&(b.isConing||b.jumpState==='jumpWind'||b.jumpState==='landing')){
+     const spit=b.isConing,k=spit?sin(PI*sat(b.coneDur/700)):b.jumpState==='landing'?-sat(b.jumpLandTimer/400):1-sat(b.jumpWindTimer/300);
+     c.save();
+     if(spit)c.rotate(b.coneAngle-PI/2);
+     c.translate(0,-6);
+     for(const s of [-1,1]){
+       const tip={x:s*(21-13*k),y:23+16*k};
+       arm(c,s,13,-7,s*(36+6*k),6-k*8,6,tip,'#642c71','#c47ad6');
+       line(c,tip.x-2,tip.y,tip.x-s*5,tip.y+8,4,ink);
+       line(c,tip.x-1,tip.y,tip.x-s*5,tip.y+7,2,ivory);
+     }
+     c.restore();
+   }else if(id==='boss_frost'&&b.eruptionAnim>0&&!(b.shieldAnim>0)){
+     const u=1-sat(b.eruptionAnim/2200),raise=sat(u*2.4)-sat((u-.55)*7)+sat((u-.84)*6)*.4;
+     for(const s of [-1,1]){
+       const p={x:s*R(48+raise*10),y:R(12-raise*81)};
+       arm(c,s,26,-27,s*45,-12-raise*18,18,p,'#385696','#68bde5');
+       jewel(c,s*45,-12-raise*18,11,'#63c4ee');
+       jewel(c,s*30,-22,13,'#60b3ec');
+       jewel(c,p.x,p.y,21,'#27568a');jewel(c,p.x,p.y,17,'#5ac9f5');
+       for(let j=-1;j<=1;j++){
+         jewel(c,p.x+8*j,p.y-3,7,'#b2f8fe');
+         line(c,p.x+8*j,p.y+6,p.x+7*j,p.y+11,3,'#377ec7');
+       }
+     }
+   }else if(id==='boss_sandworm'&&b.acidAnim>0){
+     const prev=b.bodySegments[1],dx=prev?b.x-prev.x:1,dy=prev?b.y-prev.y:0;
+     const vert=A(dy)>A(dx)*1.15,k=sin(PI*sat(1-b.acidAnim/620));
+     c.save();c.translate(vert?0:dx>0?40:-40,vert?dy>0?14:-8:4);
+     c.rotate(vert?(dy>0?PI/2:-PI/2):dx>0?0:PI);
+     for(const s of [-1,1]){
+       const y=s*(9+16*k);
+       arm(c,1,-9,s*8,7,y,6,{x:21,y:y*.64},'#a0542a','#ffd380');
+       line(c,20,y*.64,25,y*.25,3,ivory);
+     }
+     jewel(c,9,0,4+R(k*7),'#a0ea47');c.restore();
+   }else if(id==='boss_balrog'&&(b.lavaAnim>0||b.roarTimer>0)){
+     const k=sin(PI*sat(b.lavaAnim>0?b.lavaAnim/900:b.roarTimer/800));
+     for(const s of [-1,1]){
+       const p={x:s*(42+k*22),y:-11-54*k};
+       arm(c,s,24,-39,s*(43+k*9),-22,16,p,'#542334','#ff6822');
+       jewel(c,s*(43+k*9),-22,12,'#843331');
+       jewel(c,s*(43+k*9),-22,7,'#ff782b');
+       jewel(c,s*29,-33,12,'#692438');
+       jewel(c,p.x,p.y,15,'#8c3020');jewel(c,p.x,p.y,10,'#fc7b18');
+       for(let j=-1;j<=1;j++)line(c,p.x+j*5,p.y-3,p.x+j*9,p.y-11-5*k,3,ivory);
+     }
+   }else if(id==='boss_brute'&&b.rockWind>0){
+     const k=1-sat(b.rockWind/650),y=R(5-103*k),x=R(sin(f)*4);
+     for(const s of [-1,1]){
+       const p={x:x+s*20,y:y+8};
+       arm(c,s,16,-20,s*36,-2-55*k,11,p,'#58612c','#a19e4a');
+       jewel(c,s*36,-2-55*k,9,'#8c8d8b');
+       jewel(c,s*19,-14,10,'#6d6677');
+       jewel(c,p.x,p.y,9,'#96a04c');
+     }
+     const rock=g.OrcSprites.pedra();
+     if(rock){c.drawImage(rock,0,0,24,24,x-24,y-24,48,48);return}
+     for(let j=-18;j<=18;j+=2){
+       const w=R(23-A(j)*.6);
+       box(c,x-w,y+j,w*2,3,ink);box(c,x-w+3,y+j,w*2-6,2,j<-12?'#c49068':j<2?'#815949':'#4f3540');
+     }
+     line(c,x-11,y-12,x+1,y,3,'#392739');line(c,x+1,y,x-3,y+9,3,'#392739');
+   }
+ }
+ // The four contact-only species have no attack strip. Extend paired
+ // pincers, forelegs or hands along the actual contact direction.
+ function grasp(c,id,angle,r,amount){
+   const k=sin(PI*(1-amount)**.67),ghost=id==='wind_specter',bone=id==='skeleton',claw=id==='obsidian_scorpion';
+   const base=ghost?'#689fd1':bone?'#b19682':claw?'#6a4167':'#773f6f';
+   const tip=ghost?'#b6faff':bone?ivory:claw?'#fc952e':'#cb77ce';
+   c.save();c.translate(0,-r);c.rotate(angle);c.globalAlpha=min(1,k*3);
+   for(const s of [-1,1]){
+     const x=R(r*(.52+1.13*k)),y=s*R(r*(1.22-.76*k));
+     const elbowX=bone?r*.32:claw?r*.87:r*.6,elbowY=s*(r+(ghost?-1:2));
+     arm(c,1,0,s*r*.61,elbowX,elbowY,2,{x,y},base,tip);
+     jewel(c,elbowX,elbowY,2,base);
+     if(claw||id==='spider'){
+       for(const j of [-1,1])line(c,x,y+j*2,x+5,y+j*(4-3*k),2,tip);
+     }else for(let j=-1;j<=1;j++)line(c,x,y+j*2,x+5-A(j)*2,y+j*3-s*2,1,tip);
+   }
+   c.restore();
+ }
  // Offset only the body during stance changes. Projectiles and attack markers
  // are drawn in world coordinates, outside the pose.
  function body(c,b,t,paint){
    const w=g.MXWorld;
    if(w.cfg.motion||b.frozen||b.jumpState==='jumping')return paint();
+   if(b.type==='boss_skel_king'&&b.resurrectAnim>0&&rise(c,b))return true;
    const f=t*.004+(b.phase||0);
    const hit=sat((b.atkAnim||b.hitAnim||0)/540),stagger=b._rvBroken>w.elapsed;
    const wind=b.jumpState==='jumpWind'||b.leapState==='wind'||b.spinWarning||b.rockWind>0;
@@ -276,7 +429,12 @@
    try{
      c.translate(b.x,b.y+b.radius);c.rotate((b.dir==='right'?1:-1)*tilt);
      c.scale(1,1-drop/(b.radius*2.5));c.translate(-b.x,-b.y-b.radius);
-     return paint();
+     const rendered=core(c,b)||paint();
+     if(rendered){
+       c.translate(b.x,b.y);
+       special(c,b,t);
+     }
+     return rendered;
    }finally{c.restore()}
  }
  function boss(c,b,t){

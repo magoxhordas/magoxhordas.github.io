@@ -9,6 +9,11 @@
      ({mage:'cast',necromancer:'summon'}[p.classId]||'attack'):p.isMoving&&d>.01?'walk':'idle';
    const change=next!==q.state;
    q.land=change&&q.state==='dash' ? .18 : Math.max(0,(q.land||0)-dt);
+   if(next==='dash')q.dashAngle=Math.atan2(p._dashVy||0,p._dashVx||0);
+   const free=next==='idle'||next==='walk';
+   q.recover=free?(q.casting ? .115:Math.max(0,(q.recover||0)-dt)):0;
+   q.prepare=free&&Number.isFinite(p._rvReady)&&!q.recover ? .135-p.atkTimer/1000 : 0;
+   q.casting=p.isCasting;
    q.age=change?0:q.age+dt;q.state=next;
    if(next==='walk'){
      const previous=q.frame;

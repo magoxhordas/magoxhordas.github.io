@@ -3,7 +3,7 @@
   const logo=$('.mp-logo'),brand=document.createElement('div');
   brand.className='rv-brand';logo.before(brand);brand.append(logo);
   brand.insertAdjacentHTML('beforeend','<div class="rv-subtitle">REFORGED</div>');
-  $('.mp-versao').textContent='REFORGED   /   0.1.2   ·     EDIÇÃO LOCAL';
+  $('.mp-versao').textContent='REFORGED   /   0.1.3   ·     EDIÇÃO LOCAL';
   $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   // The ribbon and its inlaid stones follow the five waves of a biome.

@@ -58,7 +58,13 @@
    btn('hit','Aplicar',()=>{const e=enemies?.find(m=>!m.dead);if(state==='playing'&&e)for(const el of value('reaction').split('+'))fx.mark(player,e,el,20)});
    btn('reset','Zerar DPS',()=>{damageStart=fx.summary.damage;clock=MXRun.time});
    group('Animação');list('dir','Entidade',Object.keys(MXClips));list('clip','Ação e direção',[]);
-   function clips(){populate('clip',Object.keys(MXClips[value('dir')]));frame=0}
+   function clips(){
+     const key=value('dir'),names=Object.keys(MXClips[key]);
+     if(MXAtlas[key.split('/').pop()])for(const action of Object.keys(MXPoses.durations)){
+       for(const dir of ['side','north','south'])names.push(action+'_'+dir);
+     }
+     populate('clip',names);frame=0;
+   }
    ui('dir').onchange=clips;ui('dir').value='assets/heroes/mage';clips();ui('clip').onchange=()=>frame=0;
    list('speed','Velocidade',[.25,.5,1,2,4]);ui('speed').value=1;
    line('<canvas id="lab-preview" width="232" height="160"></canvas><small id="lab-caption"></small>');
@@ -81,7 +87,15 @@
    const delta=t-last;last=t;if(!lab.open)return;
    elapsed+=delta*Number(value('speed'));
    if(!paused&&elapsed>120){frame++;elapsed=0}
-   const dir=value('dir'),clip=value('clip'),arr=MXClips[dir][clip];
+   const dir=value('dir'),clip=value('clip'),poseKey=clip.split('_')[0],duration=MXPoses.durations[poseKey];
+   if(duration&&MXAtlas[dir.split('/').pop()]){
+     frame=(frame+12)%12;
+     const c=ui('preview').getContext('2d'),dirKey=clip.endsWith('side')?'side':clip.endsWith('north')?'up':'down';
+     c.clearRect(0,0,232,160);c.save();c.translate(116,136);c.scale(2.7,2.7);
+     MXAnimation.draw(c,{classId:dir.split('/').pop(),x:0,_dashVx:-1},0,{state:poseKey,age:duration*frame/12},frame*33,false,dirKey,0);
+     c.restore();ui('caption').textContent=clip+' · '+(frame+1)+'/12';return;
+   }
+   const arr=MXClips[dir][clip];
    frame=(frame+arr.length)%arr.length;const src=dir+'/'+arr[frame];
    if(!cache.has(src)){const im=new Image();im.src=src;cache.set(src,im)}
    const im=cache.get(src),c=ui('preview').getContext('2d');c.clearRect(0,0,232,160);c.imageSmoothingEnabled=false;

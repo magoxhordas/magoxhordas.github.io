@@ -1,0 +1,242 @@
+// The panels read the same stores as farming, fishing, cooking and combat.
+// Only the selected entry, filter and keyboard focus belong to the UI.
+(function(g){
+ 'use strict';
+ const P=CampProgressionSystem, $=id=>document.getElementById(id);
+ const sections={
+   bag:{root:'inventory-panel',grid:'inv-grid',icon:'chest',title:'Mochila',tag:'Inventário',tabs:{
+     all:'Tudo',raw:'Materiais',seed:'Sementes',crop:'Colheitas',fish:'Peixes',artifact:'Artefatos'}},
+   forge:{root:'workshop-panel',grid:'ws-grid',icon:'hammer',title:'Oficina',tag:'Forja permanente',tabs:{
+     tools:'Ferramentas',enchants:'Talismãs'}},
+   merlin:{root:'meta-shop',grid:'meta-grid',icon:'wizard',title:'Merlin',tag:'Progressão permanente',tabs:{
+     alma:'Alma',fazenda:'Fazenda',expedicao:'Expedição',destino:'Destino',gastronomia:'Gastronomia',ecos:'Ecos'}}
+ };
+ let mode,tab,root,selected,query='',owned=false,previous,paused=false;
+ const icon=(name,size=32)=>gamePixelIconHtml(name,size);
+ const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const find=sel=>root.querySelector(sel);
+ const stock=()=>[...Object.keys(LOOT_DEFS),...Object.keys(PET_MATERIALS),...LOOT_SEED_TYPES,...LOOT_SEED_RARE,...FISH_DEFS.map(v=>v.id),...Object.keys(P.ARTIFACT_DEFS)];
+ const label=id=>id.startsWith('semente_')?'Semente de '+LOOT_DEFS[id.slice(8)].name:P.ingredientName(id);
+ const category=id=>id.startsWith('semente_')?'seed':P.ingredientSource(id)!=='global'?P.ingredientSource(id):LOOT_DEFS[id]?.growTime?'crop':'raw';
+ const items=()=>stock().map(id=>({id,name:label(id),kind:P.ingredientPixelKind(id),qty:P.quantity(id),group:category(id)}))
+   .sort((a,b)=>Number(b.qty>0)-Number(a.qty>0));
+ function upgrade(def,forge){
+   const id=def.id,level=Number((forge?workshopUpgrades:metaUpgrades)[id])||0;
+   const max=level>=def.maxLevel,cost=max?{}:def.cost(level);
+   return {...def,level,max,cost,ready:!max&&P.canAfford(cost),kind:forge?def.pixelIcon:metaUpgradePixelKind(id)};
+ }
+ function echoes(){
+   const data=P.exportState();
+   return P.ECHO_DEFS.map(d=>({...d,echo:true,kind:P.ARTIFACT_DEFS[d.artifact].pixelKind,
+     unlocked:!!data.echoesUnlocked[d.id],equipped:data.equippedEchoes.includes(d.id),
+     full:data.equippedEchoes.length>=3,ready:P.canAfford(d.cost)}));
+ }
+ function entries(){
+   if(mode==='bag')return items().filter(d=>(tab==='all'||d.group===tab)&&(!owned||d.qty)&&fold(d.name).includes(fold(query)));
+   if(tab==='ecos')return echoes();
+   const forge=mode==='forge';
+   return (forge?WORKSHOP_DEFS[tab]:META_UPGRADE_DEFS.filter(d=>d.tree===tab)).map(d=>upgrade(d,forge));
+ }
+ function origin(id){
+   const kind=category(id);
+   if(kind==='artifact'){
+     const d=P.ARTIFACT_DEFS[id];return d.origin+' · onda '+d.wave;
+   }
+   if(PET_MATERIALS[id])return 'Missão no santuário · '+Object.keys(EXPEDITION_REWARDS).filter(key=>EXPEDITION_REWARDS[key].items.some(([k])=>id===k)).map(k=>PET_DEFS[k].name).join(' ou ');
+   if(kind==='fish')return 'Pesca no lago · '+FISH_DEFS.find(v=>v.id===id).rarity;
+   if(kind==='crop')return 'Colha na horta após regar e sobreviver às ondas.';
+   if(kind==='seed'){
+     const crop=LOOT_DEFS[id.slice(8)],n=Math.max(1,crop.growTime-metaUpgrades.farm_velocidade);
+     return 'Encontre nas expedições. Plante e regue para colher '+crop.yield+' em '+n+(n===1?' onda.':' ondas.');
+   }
+   return 'Recolha nas expedições ou como recompensa de contratos.';
+ }
+ function uses(id){
+   const rows=[];
+   function add(area,d,cost){
+     if(cost?.[id])rows.push('<li><span>'+d.name+'</span><small>'+area+' · ×'+cost[id]+'</small></li>');
+   }
+   if(id==='trigo')rows.push('<li><span>Treinamento de pets</span><small>Santuário</small></li>');
+   for(const d of Object.values(WORKSHOP_DEFS).flat())add('Oficina',d,upgrade(d,true).cost);
+   for(const d of META_UPGRADE_DEFS)add('Merlin',d,upgrade(d,false).cost);
+   for(const d of echoes())if(!d.unlocked)add('Eco',d,d.cost);
+   for(const d of COOKING_RECIPES)add(P.recipeUnlocked(d)?'Cozinha':'Bloqueada',d,P.recipeCost(d));
+   return rows.length?'<h4>Usado em</h4><ul>'+rows.join('')+'</ul>':'';
+ }
+ function ingredients(d){
+   if(d.max||d.unlocked)return '';
+   return '<h4>Materiais <small>Estoque / custo</small></h4><ul>'+Object.entries(d.cost).map(([id,need])=>{
+     const have=P.quantity(id),missing=need-have;
+     return '<li title="'+origin(id)+'">'+icon(P.ingredientPixelKind(id),22)+'<span>'+label(id)+'</span><small class="'+(missing>0?'low':'good')+'">'+
+       (missing>0?(missing===1?'Falta ':'Faltam ')+missing:'✓')+'</small><b>'+have+' / '+need+'</b></li>';
+   }).join('')+'</ul>';
+ }
+ function points(d){
+   return Array.from({length:d.maxLevel},(_,i)=>'<i class="'+(i<d.level?'lit':'')+'"></i>').join('');
+ }
+ function summary(d){
+   if(mode==='bag')return sections.bag.tabs[d.group];
+   if(d.echo)return d.equipped?'Equipado':d.unlocked?'Desperto':d.origin;
+   return (d.max?'Máximo':'Nível '+d.level+' / '+d.maxLevel)+' <span class="rv-points">'+points(d)+'</span>';
+ }
+ function tile(d){
+   const status=mode==='bag'?'×'+d.qty:d.equipped?'Ativo':d.max||d.unlocked?'✓':d.ready?'Pronto':'';
+   return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+icon(d.kind,36)+
+     '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':'')+'">'+status+'</b></button>';
+ }
+ function details(d){
+   const bag=mode==='bag',forge=mode==='forge',seed=d?.group==='seed';
+   const detail=find('article');
+   if(!d){detail.innerHTML='<p>Nenhum item encontrado. Altere a busca ou os filtros.</p>';return;}
+   const atCamp=state==='hub'&&g.CampV2;
+   const title=bag?'Em estoque · '+d.qty:d.echo?d.origin:(d.max?'Nível máximo':'Nível '+d.level+' → '+(d.level+1));
+   let description=bag?origin(d.id):forge?d.desc(Math.min(d.level,d.maxLevel-1)):d.desc;
+   if(forge&&d.level&&!d.max)description='<small>Atual</small>'+d.desc(d.level-1)+'<small>Próximo nível</small>'+description;
+   if(mode==='merlin'&&!d.echo){
+     const value={
+       vida_base:n=>'+'+20*n+' de vida',dano_base:n=>'+'+10*n+'% de dano',velocidade:n=>'+'+5*n+'% de velocidade',
+       sorte_loot:n=>12+15*n+'% de chance base',exp_recuperacao:n=>8*n+'% de vida por onda',
+       farm_raridade:n=>'+'+20*n+'% de chance relativa',exp_resistencia:n=>10*n+'% de redução',
+       farm_velocidade:n=>n+(n===1?' onda a menos':' ondas a menos'),destino_reviver:n=>n+(n===1?' retorno':' retornos')
+     }[d.id];
+     if(value)description+='<small>'+value(d.level)+(d.max?'':' → '+value(d.level+1))+'</small>';
+   }
+   const full=d.echo&&d.unlocked&&!d.equipped&&d.full;
+   const action=bag?(atCamp&&seed&&d.qty?'Selecionar semente':''):d.echo&&d.unlocked?(d.equipped?'Desequipar':full?'Desequipe um Eco primeiro':'Equipar'):
+     d.max?'Nível máximo':!d.ready?'Faltam materiais':d.echo?'Despertar Eco':forge?'Forjar nível '+(d.level+1):'Adquirir nível '+(d.level+1);
+   detail.innerHTML='<div class="rv-detail"><div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,64)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
+     '<p>'+description+'</p>'+(bag?uses(d.id):ingredients(d))+'</div>'+
+     (action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'');
+   const button=detail.querySelector('button');
+   if(button)button.onclick=e=>{
+     if(e.detail>1||d.id!==selected)return;
+     if(bag){CampV2.S.semente=d.id;selectedSeed=d.id;toggleInventory();return;}
+     let ok,verb;
+     if(d.echo){
+       ok=d.unlocked?P.toggleEcho(d.id).ok:P.unlockEcho(d.id);
+       verb=d.equipped?'Desequipado':d.unlocked?'Equipado':'Desperto';
+       refresh();
+     }else{
+       ok=forge?buyWorkshop(d.id,tab):buyMetaUpgrade(d.id);
+       verb='Nível '+(d.level+1);
+       if(!ok)refresh();
+     }
+     notice(ok?d.name+' · '+verb:'Confira o estoque e os espaços de Eco.');
+     find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
+   };
+ }
+ function notice(msg){find('[role=status]').textContent=msg;}
+ function refresh(reset=false){
+   const list=find('.rv-list'),old=reset?0:list.scrollTop,rows=entries();
+   const d=rows.find(v=>v.id===selected)||rows[0];selected=d?.id;
+   const count=mode==='bag'?items().filter(v=>v.qty).length+' / '+stock().length+' tipos':
+     tab==='ecos'?P.exportState().equippedEchoes.length+' / 3 ativos':
+     rows.reduce((n,v)=>n+v.level,0)+' / '+rows.reduce((n,v)=>n+v.maxLevel,0)+' níveis';
+   find('.rv-count').textContent=count;
+   list.innerHTML=rows.map(tile).join('')||'<p>Lista vazia</p>';
+   list.scrollTop=old;details(d);
+   find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
+   if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / 3');
+   else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
+   else {const n=rows.filter(v=>v.ready).length;notice(n===1?'Uma melhoria disponível nesta aba':n+' melhorias disponíveis nesta aba');}
+ }
+ function show(key,group='all'){
+   const s=sections[key];
+   if(mode===key){
+     const changed=tab!==group;
+     if(changed)selected=null;
+     tab=group;refresh(changed);return;
+   }
+   if(mode)return;
+   previous=document.activeElement;
+   if(state==='hub')CampV2.pausar();
+   if(state==='playing'){
+     paused=pauseGame();$('pause-menu').style.display='none';
+     g.releaseMobileControls?.();
+   }
+   mode=key;tab=group;root=$(s.root);query='';owned=false;selected=null;
+   root.innerHTML='<div class="rv-book"><header>'+icon(s.icon,46)+'<div><small>'+s.tag+'</small><h2>'+s.title+'</h2></div>'+
+     '<strong class="rv-count"></strong><button class="rv-exit" aria-label="Fechar">×</button></header>'+
+     '<nav aria-label="Categorias">'+Object.entries(s.tabs).map(([k,v])=>'<button data-group="'+k+'" id="'+(mode==='forge'?'ws-tab-':mode==='merlin'?'meta-tab-':'bag-tab-')+k+'">'+v+'</button>').join('')+'</nav>'+
+     '<div class="rv-pages"><div class="rv-entries">'+(mode==='bag'?'<div class="rv-filter"><input type="search" placeholder="Buscar item" aria-label="Buscar item"><label><input type="checkbox"> Em estoque</label></div>':'')+
+     '<div class="rv-list" id="'+s.grid+'"></div></div><article></article></div>'+
+     '<footer><span role="status" aria-live="polite"></span><button class="rv-back">Voltar <kbd>Esc</kbd></button></footer></div>';
+   const dismiss=()=>({bag:toggleInventory,forge:closeWorkshopPanel,merlin:closeMetaShop})[key]();
+   find('.rv-exit').onclick=find('.rv-back').onclick=dismiss;
+   find('nav').onclick=e=>{
+     const k=e.target.dataset.group;if(!k)return;
+     if(mode==='bag')show('bag',k);
+     else if(mode==='forge')wsSetTab(k);
+     else metaSetTree(k);
+   };
+   find('.rv-list').onclick=e=>{
+     const el=e.target.closest('[data-entry]');if(!el)return;
+     selected=el.dataset.entry;
+     find('.rv-list [aria-pressed=true]')?.setAttribute('aria-pressed',false);
+     el.setAttribute('aria-pressed',true);details(entries().find(d=>d.id===selected));
+   };
+   if(key==='bag'){
+     find('[type=search]').oninput=e=>{query=e.target.value;refresh(true)};
+     find('[type=checkbox]').onchange=e=>{owned=e.target.checked;refresh(true)};
+   }
+   refresh(true);root.classList.add('open');
+   find('[data-entry]')?.focus({preventScroll:true});
+ }
+ function close(key){
+   if(mode!==key)return;
+   root.classList.remove('open');root.replaceChildren();mode=null;
+   if(paused){paused=false;resumeGame();}
+   else if(state==='hub'&&!CampV2.S.voltarAoFechar)CampV2.retomar();
+   if(previous?.isConnected)previous.focus({preventScroll:true});
+ }
+ window.addEventListener('keydown',e=>{
+   if(!mode){
+     if(e.key==='Escape'&&state==='hub'&&!document.querySelector('#cookmini.open,#meal-replace-overlay')){
+       const panel=document.querySelector('#farm-panel.open,#pet-sanctuary.open,#cooking-panel.open,#fishing-overlay.open');
+       if(panel){
+         e.preventDefault();e.stopPropagation();
+         ({'farm-panel':closeFarm,'pet-sanctuary':closePetSanctuary,'cooking-panel':closeCookingPanel,'fishing-overlay':closeFishing})[panel.id]();
+       }
+     }
+     return;
+   }
+   e.stopPropagation();
+   const typing=e.target.type==='search';
+   if(e.key==='Escape'||(mode==='bag'&&!typing&&(e.key.toLowerCase()==='i'||g.GameSettings?.matchesAction('inventory',e)))){
+     e.preventDefault();if(!e.repeat)find('.rv-exit').click();return;
+   }
+   if(e.key==='Tab'){
+     const links=[...root.querySelectorAll('button:enabled,input')],i=links.indexOf(document.activeElement);
+     if(e.shiftKey?i<=0:i===links.length-1){e.preventDefault();links[e.shiftKey?links.length-1:0].focus()}
+   }
+   if(e.target.dataset.entry&&['ArrowUp','ArrowDown'].includes(e.key)){
+     e.preventDefault();const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;
+     if(next){next.focus();next.click();}
+   }
+ },true);
+ for(const btn of document.querySelectorAll('#camp-shortcuts button'))btn.insertAdjacentHTML('afterbegin',icon(btn.dataset.glyph,24));
+
+ // Each investment lights a stone on the corresponding pavilion.
+ function insignia(c,cx,cy,ms){
+   const t=g.MXWorld.cfg.motion?0:ms*.004;
+   function banner(x,y,levels,max,color){
+     x=Math.round(x-cx);y=Math.round(y-cy);
+     if(!levels||x< -28||x>c.canvas.width+28||y< -82||y>c.canvas.height)return;
+     const box=(u,v,w,h,col)=>{c.fillStyle=col;c.fillRect(u,v,w,h)};
+     box(x-3,y,6,74,'#231921');box(x-1,y,2,74,'#ba7750');
+     box(x-19,y+5,38,5,'#381d29');box(x-18,y+6,36,2,'#f5c169');
+     for(let i=0;i<24;i++){
+       const w=i<17?12:12-(i-17)*2,dx=Math.round(Math.sin(t-i*.23)*i*.16);
+       box(x+dx-w-1,y+9+i*2,w*2+2,2,'#e3ad5f');box(x+dx-w,y+9+i*2,w*2,2,'#391d37');
+     }
+     for(let j=0;j<5;j++){
+       const lit=j<Math.ceil(levels*5/max),a=y+15+j*7,u=x+Math.round(Math.sin(t-j*.8)*2);
+       box(u-2,a-2,4,5,lit?color:'#75434a');box(u-4,a,8,2,lit?color:'#75434a');
+       if(lit)box(u-1,a-1,2,2,'#ffefd1');
+     }
+   }
+   banner(396,854,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),17,'#ff7631');
+   banner(1110,511,META_UPGRADE_DEFS.reduce((n,d)=>n+Number(metaUpgrades[d.id]||0),0),META_UPGRADE_DEFS.reduce((n,d)=>n+d.maxLevel,0),'#b993ff');
+ }
+ g.MXCampUI={show,close,notice,insignia};
+})(globalThis);

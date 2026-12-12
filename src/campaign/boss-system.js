@@ -1288,6 +1288,9 @@ function drawAracneAncestralBoss(b,t){
       const ca=b.coneAngle;
       dirArte=Math.abs(Math.cos(ca))>0.45?'left':(Math.sin(ca)<0?'up':'down');
       flipArte=(dirArte==='left')&&Math.cos(ca)>0;
+      // The original web clip has no front view. Use the frontal body,
+      // and let the articulated forelegs follow the actual web angle.
+      if(dirArte==='down'){estado='idle';q=0;}
     }else if(b.eggAnim>0){
       estado='egg'; q=Math.min(S.N_EGG-1,Math.floor((1-b.eggAnim/700)*S.N_EGG));
     }else if(b.hitAnim>0){

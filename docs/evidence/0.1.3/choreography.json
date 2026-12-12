@@ -1,0 +1,14 @@
+{
+  "states": [
+    "idle",
+    "recovery",
+    "anticipation",
+    "attack",
+    "resurrection",
+    "dash",
+    "landing"
+  ],
+  "combatFrames": 69,
+  "bossFrames": 54,
+  "errors": []
+}

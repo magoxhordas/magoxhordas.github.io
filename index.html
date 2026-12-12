@@ -6098,6 +6098,11 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   <div id="camp2-palco">
     <canvas id="camp2-canvas" width="672" height="432"></canvas>
     <canvas id="camp2-hud"></canvas>
+    <nav id="camp-shortcuts" aria-label="Acampamento">
+      <button onclick="toggleInventory()" data-glyph="chest">Mochila</button>
+      <button onclick="openWorkshopPanel()" data-glyph="hammer">Oficina</button>
+      <button onclick="openMetaShop()" data-glyph="wizard">Merlin</button>
+    </nav>
   </div>
   <div id="camp2-hint">WASD · ANDAR &nbsp;|&nbsp; SHIFT · CORRER &nbsp;|&nbsp; E · INTERAGIR &nbsp;|&nbsp; Q · SEMENTE &nbsp;|&nbsp; I · MOCHILA &nbsp;|&nbsp; ESC · MENU</div>
 </div>
@@ -6148,20 +6153,13 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   <div class="cook-title"><span class="pixel-icon-slot" data-pixel-icon="bowl" data-pixel-size="34"></span> COZINHA DO ACAMPAMENTO</div>
   <div class="cook-sub">— Prepare pratos para fortalecer a expedição —</div>
   <div class="active-buffs-row" id="active-buffs-row"></div>
+  <label class="rv-recipes"><input type="checkbox" id="cook-ready" onchange="renderCookingPanel()"> Só receitas disponíveis</label>
   <div class="cook-grid" id="cook-grid"></div>
   <div class="cook-close-btn" onclick="closeCookingPanel()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="18"></span> Fechar Cozinha</span></div>
 </div>
 
 <!-- ══ OFICINA ══ -->
-<div id="workshop-panel">
-  <div class="ws-title"><span class="pixel-icon-slot" data-pixel-icon="hammer" data-pixel-size="34"></span> OFICINA DE CRIAÇÃO</div>
-  <div class="ws-sub">— Forje ferramentas e encantamentos —</div>
-  <div class="ws-tabs">
-    <div class="ws-tab active" id="ws-tab-tools" onclick="wsSetTab('tools')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="pickaxe" data-pixel-size="20"></span> Ferramentas</span></div>
-    <div class="ws-tab" id="ws-tab-enchants" onclick="wsSetTab('enchants')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="spark" data-pixel-size="20"></span> Encantamentos</span></div>
-  </div>
-  <div class="ws-grid" id="ws-grid"></div>
-  <div class="ws-close-btn" onclick="closeWorkshopPanel()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="18"></span> Fechar Oficina</span></div>
+<div id="workshop-panel" class="rv-ledger" role="dialog" aria-modal="true" aria-label="Oficina">
 </div>
 
 <!-- ══ MAPA DE EXPEDIÇÃO ══ -->
@@ -6174,12 +6172,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 </div>
 
 <!-- ══ PAINEL DE INVENTÁRIO ══ -->
-<div id="inventory-panel">
-  <div class="inv-title"><span class="pixel-icon-slot" data-pixel-icon="chest" data-pixel-size="32"></span> INVENTÁRIO</div>
-  <div class="inv-sub">— Itens Persistentes —</div>
-  <div class="inv-grid" id="inv-grid"></div>
-  <div style="font-size:11.5px;color:#4f8a5e;letter-spacing:1px;margin-bottom:10px;">[I] para fechar</div>
-  <div class="inv-close" onclick="toggleInventory()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="18"></span> Fechar</span></div>
+<div id="inventory-panel" class="rv-ledger" role="dialog" aria-modal="true" aria-label="Mochila">
 </div>
 
 <!-- ══ FAZENDINHA ══ -->
@@ -6197,25 +6190,13 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   </div>
   <div class="farm-seeds-row" id="seed-select-row"></div>
   <div class="farm-grid" id="farm-grid"></div>
+  <button id="farm-expand" onclick="expandFarm()"></button>
   <div style="font-size:11px;color:#2a4a10;letter-spacing:1px;margin-bottom:10px;text-align:center;">As plantas crescem com ondas sobrevividas na arena</div>
   <div class="farm-close" onclick="closeFarm()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="18"></span> Fechar Fazenda</span></div>
 </div>
 
 <!-- ══ LOJA DO MAGO MERLIN (Meta-progressão) ══ -->
-<div id="meta-shop">
-  <div class="meta-title"><span class="pixel-icon-slot" data-pixel-icon="wizard" data-pixel-size="34"></span> MAGO MERLIN</div>
-  <div class="meta-sub">— Melhorias Permanentes —</div>
-  <div id="meta-new-discovery" class="meta-new-discovery" style="display:none"></div>
-  <div class="meta-tabs-row">
-    <div class="ws-tab active" id="meta-tab-alma"     onclick="metaSetTree('alma')"    ><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="heart" data-pixel-size="20"></span> Alma</span></div>
-    <div class="ws-tab"       id="meta-tab-fazenda"   onclick="metaSetTree('fazenda')" ><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="sprout" data-pixel-size="20"></span> Fazenda</span></div>
-    <div class="ws-tab"       id="meta-tab-expedicao" onclick="metaSetTree('expedicao')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="sword" data-pixel-size="20"></span> Expedição</span></div>
-    <div class="ws-tab"       id="meta-tab-destino"   onclick="metaSetTree('destino')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="heart" data-pixel-size="20"></span> Destino</span></div>
-    <div class="ws-tab"       id="meta-tab-gastronomia" onclick="metaSetTree('gastronomia')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="bowl" data-pixel-size="20"></span> Gastronomia</span></div>
-    <div class="ws-tab"       id="meta-tab-ecos" onclick="metaSetTree('ecos')"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="orb" data-pixel-size="20"></span> Ecos</span></div>
-  </div>
-  <div class="meta-grid" id="meta-grid"></div>
-  <div class="meta-close" onclick="closeMetaShop()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="18"></span> Fechar</span></div>
+<div id="meta-shop" class="rv-ledger" role="dialog" aria-modal="true" aria-label="Merlin">
 </div>
 
 <!-- ══ SANTUÁRIO DOS PETS ══ -->
@@ -6708,6 +6689,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/camera/controller.js"></script>
 <script src="src/ai/director.js"></script>
 <script src="assets/atlases/heroes.js"></script>
+<script src="src/animation/poses.js"></script>
 <script src="src/animation/actors.js"></script>
 <script src="src/animation/controller.js"></script>
 <script src="src/combat/resonance.js"></script>
@@ -6724,6 +6706,8 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/rendering/scene.js"></script>
 <script src="src/ui/reforged.js" defer></script>
 <link rel="stylesheet" href="src/ui/reforged.css">
+<link rel="stylesheet" href="src/ui/camp.css">
+<script src="src/ui/camp.js" defer></script>
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
 <script src="src/progression/achievement-data.js?v=20260905-dungeon-off"></script>
 <script src="src/progression/achievement-system.js?v=20260906-settings1"></script>
@@ -6838,6 +6822,7 @@ let kills, wave, waveTimer, spawnTimer, spawnInt, lastTs;
 let bgCanvas=null;
 let bossSpawnedThisWave=false;
 let totalCoins=0;
+let campCoins=0; // saldo da pesca e dos contratos, separado do ouro da expedição
 let gameMode=1;
 let difficulty='medium';
 const campaignClock=new FrameClock(50);
@@ -6891,7 +6876,7 @@ const META_UPGRADE_DEFS = [
   { id:'vida_base',    tree:'alma', icon:'❤️', name:'+20 Vida Base',       desc:'Aumenta a vida base do herói permanentemente.',   maxLevel:5, cost:(lv)=>({tomate:4+lv*3, madeira:3+lv*2, pedra:2+lv}) },
   { id:'dano_base',    tree:'alma', icon:'⚔️', name:'+10% Dano Base',      desc:'Aumenta o dano base de todos os personagens.',    maxLevel:5, cost:(lv)=>({erva:3+lv*2, pedra:5+lv*2, madeira:2+lv}) },
   { id:'velocidade',   tree:'alma', icon:'💨', name:'+5% Velocidade',      desc:'Melhora a velocidade de movimento permanentemente.', maxLevel:4, cost:(lv)=>({trigo:6+lv*3, madeira:3+lv*2, pedra:2+lv}) },
-  { id:'sorte_loot',   tree:'alma', icon:'🍀', name:'+15% Loot',           desc:'Inimigos droparão itens com mais frequência.',    maxLevel:3, cost:(lv)=>({erva:5+lv*2, tomate:3+lv*2, cogumelo_lua:1+lv}) },
+  { id:'sorte_loot',   tree:'alma', icon:'🍀', name:'Sorte na coleta',           desc:'Mais 15 pontos percentuais por nível na chance de obter recursos. Limite de 60%.',    maxLevel:3, cost:(lv)=>({erva:5+lv*2, tomate:3+lv*2, cogumelo_lua:1+lv}) },
   { id:'arma_sword',   tree:'alma', icon:'⚔️', name:'Desbloquear Espada',  desc:'A Espada aparecerá na loja durante as runs.',     maxLevel:1, cost:()=>({madeira:10, pedra:7}) },
   { id:'arma_bow',     tree:'alma', icon:'🏹', name:'Desbloquear Arco',    desc:'O Arco aparecerá na loja durante as runs.',       maxLevel:1, cost:()=>({madeira:8, erva:5, pedra:4}) },
   { id:'arma_axe',     tree:'alma', icon:'🪓', name:'Desbloquear Machado', desc:'O Machado aparecerá na loja durante as runs.',    maxLevel:1, cost:()=>({madeira:9, pedra:9}) },
@@ -6900,8 +6885,8 @@ const META_UPGRADE_DEFS = [
   { id:'farm_raridade',   tree:'fazenda', icon:'🌺', name:'Terra Fértil',       desc:'+20% chance de sementes raras caírem de inimigos.', maxLevel:3, cost:(lv)=>({erva:5+lv*3, pedra:4+lv*2, raiz_sangue:1+lv}) },
   { id:'farm_parcelas',   tree:'fazenda', icon:'🪴', name:'Nova Parcela',       desc:'Desbloqueia 5 parcelas extras na fazenda.', maxLevel:2, cost:(lv)=>({madeira:12+lv*6, pedra:8+lv*4}) },
   // Árvore de Expedição
-  { id:'exp_resistencia', tree:'expedicao', icon:'🛡', name:'Pele Grossa',      desc:'+10% resistência a todos os danos elementais.', maxLevel:4, cost:(lv)=>({pedra:7+lv*4, erva:4+lv*2, madeira:3+lv}) },
-  { id:'exp_eventos',     tree:'expedicao', icon:'🎲', name:'Instinto Selvagem', desc:'+25% chance de eventos positivos em expedição.', maxLevel:3, cost:(lv)=>({erva:7+lv*3, tomate:5+lv*2, cogumelo_lua:1+lv}) },
+  { id:'exp_resistencia', tree:'expedicao', icon:'🛡', name:'Pele Grossa',      desc:'Reduz o dano recebido em 10% por nível.', maxLevel:4, cost:(lv)=>({pedra:7+lv*4, erva:4+lv*2, madeira:3+lv}) },
+  { id:'exp_eventos',     tree:'expedicao', icon:'🎲', name:'Instinto Selvagem', desc:'Aumenta a chance de eventos positivos em 5 pontos percentuais por nível.', maxLevel:3, cost:(lv)=>({erva:7+lv*3, tomate:5+lv*2, cogumelo_lua:1+lv}) },
   { id:'exp_recuperacao', tree:'expedicao', icon:'💚', name:'Toque Vital',       desc:'Ao entrar em nova onda, regenera 8% da vida máxima.', maxLevel:3, cost:(lv)=>({tomate:8+lv*4, erva:5+lv*3, raiz_sangue:1+lv}) },
   // Árvore do Destino — recursos raros, poucas cargas por partida.
   { id:'destino_reviver', tree:'destino', icon:'🧵', name:'Fio do Destino',
@@ -6915,6 +6900,7 @@ function loadPersistentData(){
       validate:value=>!!value&&typeof value==='object'&&!Array.isArray(value)
     });
     if(d){
+      if(Number.isSafeInteger(d.campCoins))campCoins=Math.max(0,d.campCoins);
       if(d.inventory) globalInventory = {...globalInventory, ...d.inventory};
       if(d.totalWaves) totalWavesSurvived = d.totalWaves;
       if(d.metaUpgrades) metaUpgrades = {...metaUpgrades, ...d.metaUpgrades};
@@ -6935,7 +6921,7 @@ function savePersistentData(immediate=false){
   const doSave=()=>{
     try {
       const payload={
-        inventory: globalInventory, totalWaves: totalWavesSurvived,
+        inventory: globalInventory, campCoins, totalWaves: totalWavesSurvived,
         metaUpgrades, farmCells: farmCells.map(c=>({...c})), workshopUpgrades,
       };
       SaveSystem.writeJSON('mago_hordas_v4',payload);
@@ -6971,7 +6957,12 @@ function rollLootDrop(x, y){
   showInvNotif(`+1 ${LOOT_ITEM_NAME(item)}`);
 }
 
+const PET_MATERIALS={
+  amora:['Amora','root'],melancia:['Melancia','leaf'],fruta_estelar:['Fruta Estelar','spark'],
+  cogumelo:['Cogumelo Místico','mushroom'],maca_fogo:['Maçã do Fogo','fire'],mineral_sombra:['Mineral Sombrio','shadow']
+};
 function LOOT_ITEM_NAME(key){
+  if(Object.hasOwn(PET_MATERIALS,key))return PET_MATERIALS[key][0];
   return { semente_trigo:'Semente Trigo', semente_tomate:'Semente Tomate', semente_erva:'Semente Erva',
     semente_cogumelo_lua:'Semente Cogumelo', semente_raiz_sangue:'Semente Raiz Sangue',
     madeira:'Madeira', pedra:'Pedra', trigo:'Trigo', tomate:'Tomate', erva:'Erva Mágica',
@@ -7022,38 +7013,11 @@ function showInvNotif(msg){
 // ══ INVENTÁRIO UI ══
 let inventoryOpen = false;
 function toggleInventory(){
-  inventoryOpen = !inventoryOpen;
-  const panel = document.getElementById('inventory-panel');
-  if(inventoryOpen){
-    panel.classList.add('open');
-    renderInventory();
-  } else {
-    panel.classList.remove('open');
-  }
+  inventoryOpen=!inventoryOpen;
+  if(inventoryOpen) renderInventory();
+  else MXCampUI.close('bag');
 }
-
-function renderInventory(){
-  const grid = document.getElementById('inv-grid');
-  if(!grid) return;
-  grid.innerHTML = '';
-  const items = [
-    {key:'semente_trigo',name:'Sem. Trigo'},
-    {key:'semente_tomate',name:'Sem. Tomate'},
-    {key:'semente_erva',name:'Sem. Erva'},
-    {key:'madeira',name:'Madeira'},
-    {key:'pedra',name:'Pedra'},
-    {key:'trigo',name:'Trigo'},
-    {key:'tomate',name:'Tomate'},
-    {key:'erva',name:'Erva Mágica'},
-  ];
-  for(const it of items){
-    const qty = globalInventory[it.key]||0;
-    const div = document.createElement('div');
-    div.className = 'inv-slot'+(qty>0?' has-item':'');
-    div.innerHTML = `<div class="inv-icon">${gamePixelIconHtml(gameItemPixelKind(it.key),30)}</div><div class="inv-name">${it.name}</div><div class="inv-qty">${qty>0?'×'+qty:'—'}</div>`;
-    grid.appendChild(div);
-  }
-}
+function renderInventory(){ MXCampUI.show('bag'); }
 
 // ══════════════════════════════════════════════════════════
 
@@ -7199,6 +7163,7 @@ function openPetSanctuary(){
   petSancTab('roster');
 }
 function closePetSanctuary(){
+  clearTimeout(_missionRefreshTimer);
   document.getElementById('pet-sanctuary').classList.remove('open');
 }
 
@@ -7244,6 +7209,7 @@ function _renderRosterTab(cont){
 }
 
 function _selectPet(id){
+  if(!capturedPets[id]||petMissions[id])return;
   activePetId = (activePetId===id) ? null : id;
   savePetData(); _renderRosterTab(document.getElementById('pet-sanc-tab-content'));
   if(activePetId) _updateRosterInfo(activePetId);
@@ -7328,6 +7294,7 @@ function _renderMissionTab(cont){
 let _missionRefreshTimer=null;
 
 function petMissionAction(id){
+  if(!capturedPets[id]||!PET_DEFS[id])return;
   const mission=petMissions[id];
   const now=Date.now();
   if(!mission){
@@ -7344,7 +7311,6 @@ function petMissionAction(id){
     const rewards=EXPEDITION_REWARDS[id];
     if(rewards){
       for(const [item,qty] of rewards.items){
-        craftingInv[item]=(craftingInv[item]||0)+qty;
         globalInventory[item]=(globalInventory[item]||0)+qty;
       }
     }
@@ -7363,7 +7329,7 @@ function _renderTrainTab(cont){
     cont.innerHTML=`<div style="text-align:center;padding:24px;color:#5a2a7a;font-size:14px;letter-spacing:2px;line-height:2;">Capture pets primeiro para treiná-los!</div>`;
     return;
   }
-  const trigoCurrent=globalInventory['semente_trigo']||0;
+  const trigoCurrent=globalInventory.trigo||0;
   let html=`<div style="font-size:14px;color:#a8d4b4;text-align:center;margin-bottom:12px;letter-spacing:1px;">
     Gaste trigo para treinar seus pets e aumentar o dano da habilidade especial.<br>
     <span class="pixel-inline" style="color:#c8a84b;">Trigo disponível: ${gamePixelIconHtml('wheat',17)} ${trigoCurrent}</span>
@@ -7374,7 +7340,7 @@ function _renderTrainTab(cont){
     const lv=petLevels[id]||0;
     const maxed=lv>=PET_TRAIN_MAX_LEVEL;
     const cost=PET_TRAIN_COSTS[lv]||null;
-    const canAfford=cost&&(globalInventory['semente_trigo']||0)>=cost.trigo;
+    const canAfford=cost&&(globalInventory.trigo||0)>=cost.trigo;
     const dmgBonus=lv*15;
     const nextBonus=(lv+1)*15;
     const progressPct=(lv/PET_TRAIN_MAX_LEVEL)*100;
@@ -7396,7 +7362,7 @@ function _renderTrainTab(cont){
       </div>
       ${!maxed&&cost?`<div class="pet-train-cost pixel-inline">Custo: ${gamePixelIconHtml('wheat',16)} ${cost.trigo} Trigo</div>`:''}
       <button class="pet-train-btn" ${maxed||!canAfford?'disabled':''} onclick="trainPet('${id}')">
-        <span class="pixel-btn-content">${gamePixelIconHtml('training',17)} ${maxed?'Máximo':canAfford?`Treinar (${cost?.trigo} trigo)`:`Treinar (faltam ${(cost?.trigo||0)-(globalInventory['semente_trigo']||0)})`}</span>
+        <span class="pixel-btn-content">${gamePixelIconHtml('training',17)} ${maxed?'Máximo':canAfford?`Treinar (${cost?.trigo} trigo)`:`Treinar (faltam ${(cost?.trigo||0)-(globalInventory.trigo||0)})`}</span>
       </button>
     </div>`;
   }
@@ -7405,15 +7371,16 @@ function _renderTrainTab(cont){
 }
 
 function trainPet(id){
+  if(!capturedPets[id]||!PET_DEFS[id])return;
   const lv=petLevels[id]||0;
   if(lv>=PET_TRAIN_MAX_LEVEL){ showInvNotif('⭐ Nível máximo!'); return; }
   const cost=PET_TRAIN_COSTS[lv];
   if(!cost) return;
-  if((globalInventory['semente_trigo']||0)<cost.trigo){ showInvNotif('🌾 Trigo insuficiente!'); return; }
-  globalInventory['semente_trigo']-=cost.trigo;
+  if((globalInventory.trigo||0)<cost.trigo){ showInvNotif('🌾 Trigo insuficiente!'); return; }
+  globalInventory.trigo-=cost.trigo;
   petLevels[id]=(lv+1);
   petTrainProg[id]=0;
-  savePetLevels(); savePersistentData();
+  savePetLevels(); savePersistentData(true);
   showInvNotif(`⚗ ${PET_DEFS[id].name} — Nível ${petLevels[id]}! +${petLevels[id]*15}% dano`);
   _renderTrainTab(document.getElementById('pet-sanc-tab-content'));
 }
@@ -8273,6 +8240,7 @@ function renderCookingPanel(){
     const canAfford = progression?progression.canAfford(cost):Object.entries(cost).every(([k,v])=>(globalInventory[k]||0)>=v);
     const unlocked = !progression||progression.recipeUnlocked(r);
     const already = activeCookingBuffs.some(b=>b.id===r.id);
+    if(document.getElementById('cook-ready').checked&&(!canAfford||!unlocked||already))continue;
     const card = document.createElement('div');
     card.className = `cook-card rarity-${r.rarity}` + ((!canAfford||already||!unlocked)?' cant-afford':'');
     const costStr = Object.entries(cost).map(([k,v])=>{
@@ -8288,9 +8256,14 @@ function renderCookingPanel(){
       <div class="cook-effect">${r.desc}</div>
       <div class="cook-cost">${!unlocked?'<span class="recipe-locked">Requer: Receitas das Profundezas — Merlin</span>':already?`<span class="pixel-inline">${gamePixelIconHtml('spark',15)} Preparada</span>`:costStr}</div>
       <div class="cook-duration pixel-inline">${gamePixelIconHtml('clock',15)} ${r.duration}</div>`;
-    if(canAfford && !already && unlocked) card.onclick = ()=>cookRecipe(r.id);
+    if(canAfford && !already && unlocked){
+      card.onclick=()=>cookRecipe(r.id);
+      card.tabIndex=0;card.setAttribute('role','button');
+      card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}};
+    }
     grid.appendChild(card);
   }
+  if(!grid.childElementCount)grid.innerHTML='<p>Nenhum prato disponível. Desmarque o filtro para consultar os ingredientes.</p>';
 }
 function cookRecipe(id){
   const r = COOKING_RECIPES.find(r=>r.id===id);
@@ -8325,7 +8298,7 @@ const CampProgressionSystem=CampProgressionCore.create({
   saveGlobal:immediate=>savePersistentData(Boolean(immediate)),
   saveFish:()=>saveFishInventory(),
   itemName:id=>LOOT_ITEM_NAME(id),
-  itemPixelKind:id=>gameItemPixelKind(id),
+  itemPixelKind:id=>PET_MATERIALS[id]?.[1]||gameItemPixelKind(id),
   notify:message=>showInvNotif(message),
   announce:(x,y,message)=>spawnLevelUpNotice(x,y,message,0),
   getIsBossRush:()=>Boolean(bossRushMode),
@@ -8336,6 +8309,15 @@ for(const def of CampProgressionSystem.GASTRONOMY_UPGRADES){
   if(!META_UPGRADE_DEFS.some(item=>item.id===def.id))META_UPGRADE_DEFS.push(def);
   if(typeof metaUpgrades[def.id]==='undefined')metaUpgrades[def.id]=def.maxLevel===1?false:0;
 }
+const PET_RECIPES = [
+  {id:'refresco_bosque',name:'Refresco do Bosque',pixelIcon:'bowl',rarity:'comum',duration:'1 expedição',
+   desc:'Recupera 4% da vida máxima por onda.',cost:{amora:1,melancia:1},effect:{regen_per_wave:.04}},
+  {id:'geleia_solar',name:'Geleia Solar',pixelIcon:'fire',rarity:'rara',duration:'1 expedição',
+   desc:'Aumenta o dano em 12%.',cost:{fruta_estelar:1,maca_fogo:1},effect:{dmg_mult:1.12}},
+  {id:'infusao_umbral',name:'Infusão Umbral',pixelIcon:'shadow',rarity:'rara',duration:'1 expedição',
+   desc:'Reduz o dano recebido em 6%.',cost:{mineral_sombra:2,cogumelo:2},effect:{damage_reduction:.06}}
+];
+COOKING_RECIPES.push(...PET_RECIPES);
 for(const recipe of CampProgressionSystem.FISH_RECIPES){
   if(!COOKING_RECIPES.some(item=>item.id===recipe.id))COOKING_RECIPES.push(recipe);
 }
@@ -8345,72 +8327,39 @@ for(const recipe of CampProgressionSystem.FISH_RECIPES){
 const WORKSHOP_DEFS = {
   tools:[
     { id:'enxada_metal',  pixelIcon:'pickaxe', name:'Enxada de Metal',
-      desc:(lv)=>['Ara 2 parcelas por clique.','Ara 4 parcelas por clique. Pode arar terra já arada para resetar.','Ara todas as parcelas vazias de uma só vez!'][lv]||'—',
+      desc:(lv)=>['Ara até duas parcelas vizinhas.','Ara a parcela escolhida e até quatro vizinhas livres.','Ara todas as parcelas vazias de uma só vez!'][lv]||'—',
       maxLevel:3, cost:(lv)=>({madeira:8+lv*5, pedra:6+lv*4, ...(lv>0?{raiz_sangue:lv}: {})}) },
     { id:'regador_ferro', pixelIcon:'water', name:'Regador de Ferro',
-      desc:(lv)=>['Rega todas as parcelas plantadas de uma vez.','Rega E aduba: plantas crescem 1 onda mais rápido nesta sessão.'][lv]||'—',
+      desc:(lv)=>['Rega todas as plantas. Colheita dupla em 15% das vezes.','Rega tudo e adianta uma onda de crescimento. Colheita dupla em 20% das vezes.'][lv]||'—',
       maxLevel:2, cost:(lv)=>({madeira:7+lv*5, pedra:8+lv*4, ...(lv>0?{cogumelo_lua:1}: {})}) },
     { id:'vara_pesca',    pixelIcon:'fishing', name:'Vara de Pesca',
-      desc:(lv)=>['Zona de captura 22% maior. Peixe fica 8% mais lento.','Zona 44% maior. Peixe 16% mais lento. Espera -30%.','Zona 66% maior. Peixe 24% mais lento. Chance de captura dupla!'][lv]||'—',
+      desc:(lv)=>['Zona de captura 22% maior. Peixe fica 8% mais lento.','Zona 44% maior. Peixe 16% mais lento.','Zona 66% maior. Peixe 24% mais lento. Espera 30% menor e 25% de chance de captura dupla.'][lv]||'—',
       maxLevel:3, cost:(lv)=>({madeira:9+lv*6, pedra:6+lv*4, ...(lv>0?{cogumelo_lua:lv}: {})}) },
   ],
   enchants:[
-    { id:'talismã_fogo',   pixelIcon:'fire', name:'Talismã de Fogo',   desc:()=>'+15% de dano de fogo em todas as armas desta run.',
+    { id:'talismã_fogo',   pixelIcon:'fire', name:'Talismã de Fogo',   desc:lv=>'Dano base do herói aumenta '+((lv+1)*15)+'% nas expedições.',
       maxLevel:3, cost:(lv)=>({pedra:6+lv*4, erva:4+lv*3, ...(lv>0?{raiz_sangue:lv}: {})}) },
-    { id:'talismã_gelo',   pixelIcon:'ice', name:'Talismã de Gelo',   desc:()=>'Ataques têm 20% de chance de congelar inimigos.',
+    { id:'talismã_gelo',   pixelIcon:'ice', name:'Talismã de Gelo',   desc:lv=>'Cada acerto tem 20% de chance de congelar inimigos comuns por '+((lv+2)*0.25).toLocaleString('pt-BR')+' s. Respeita imunidades.',
       maxLevel:3, cost:(lv)=>({pedra:6+lv*4, trigo:6+lv*3, ...(lv>0?{cogumelo_lua:lv}: {})}) },
-    { id:'talismã_sombra', pixelIcon:'shadow', name:'Talismã das Sombras',desc:()=>'+10% de esquiva e +5% de dano crítico.',
+    { id:'talismã_sombra', pixelIcon:'shadow', name:'Talismã das Sombras',desc:lv=>'Reduz o dano recebido em '+((lv+1)*10)+'%. O limite combinado com Pele Grossa é 55%.',
       maxLevel:3, cost:(lv)=>({erva:6+lv*4, madeira:6+lv*3, ...(lv>0?{raiz_sangue:lv}: {})}) },
   ],
 };
 
 let wsCurrentTab = 'tools';
-function openWorkshopPanel(){
-  wsCurrentTab='tools'; renderWorkshopPanel();
-  document.getElementById('workshop-panel').classList.add('open');
-}
-function closeWorkshopPanel(){
-  document.getElementById('workshop-panel').classList.remove('open');
-}
-function wsSetTab(tab){
-  wsCurrentTab=tab;
-  document.querySelectorAll('.ws-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('ws-tab-'+tab).classList.add('active');
-  renderWorkshopPanel();
-}
-function renderWorkshopPanel(){
-  const grid = document.getElementById('ws-grid');
-  grid.innerHTML='';
-  const defs = WORKSHOP_DEFS[wsCurrentTab]||[];
-  for(const d of defs){
-    const curLv = workshopUpgrades[d.id]||0;
-    const maxed = curLv>=d.maxLevel;
-    const cost = d.cost(curLv);
-    const canAfford = !maxed && Object.entries(cost).every(([k,v])=>(globalInventory[k]||0)>=v);
-    const card = document.createElement('div');
-    card.className='ws-card'+(maxed?' maxed':(!canAfford?' cant-afford':''));
-    const costStr=Object.entries(cost).map(([k,v])=>`<span class="pixel-inline">${gamePixelIconHtml(gameItemPixelKind(k),16)}×${v}</span>`).join(' ');
-    // desc pode ser string ou função (que recebe o nível atual)
-    const descText = typeof d.desc === 'function' ? d.desc(curLv) : d.desc;
-    // Próxima desc (para preview do que vem)
-    const nextDesc = !maxed && typeof d.desc === 'function' ? d.desc(curLv+1) : null;
-    card.innerHTML=`<div class="ws-card-icon">${gamePixelIconHtml(d.pixelIcon,30)}</div>
-      <div class="ws-card-name">${d.name}<span class="ws-card-level">${maxed?'MAX':curLv+'/'+d.maxLevel}</span></div>
-      <div class="ws-card-desc">${descText}</div>
-      ${nextDesc && !maxed ? `<div style="font-size:11px;color:#4a3a6a;margin-top:3px;font-style:italic;">Próx: ${nextDesc}</div>` : ''}
-      <div class="ws-card-cost">${maxed?'✓ Adquirido':costStr}</div>`;
-    if(canAfford) card.onclick=()=>buyWorkshop(d.id, wsCurrentTab);
-    grid.appendChild(card);
-  }
-}
+function openWorkshopPanel(){ wsSetTab('tools'); }
+function closeWorkshopPanel(){ MXCampUI.close('forge'); }
+function wsSetTab(tab){ wsCurrentTab=tab; renderWorkshopPanel(); }
+function renderWorkshopPanel(){ MXCampUI.show('forge',wsCurrentTab); }
 function buyWorkshop(id, tab){
   const def=(WORKSHOP_DEFS[tab]||[]).find(d=>d.id===id); if(!def) return;
   const curLv=workshopUpgrades[id]||0; if(curLv>=def.maxLevel) return;
   const cost=def.cost(curLv);
-  if(!Object.entries(cost).every(([k,v])=>(globalInventory[k]||0)>=v)) return;
-  for(const [k,v] of Object.entries(cost)) globalInventory[k]-=v;
-  workshopUpgrades[id]=(workshopUpgrades[id]||0)+1;
-  savePersistentData(); showInvNotif(`${def.name} forjado!`); renderWorkshopPanel();
+  if(!CampProgressionSystem.consume(cost)) return;
+  workshopUpgrades[id]=curLv+1;
+  savePersistentData(true);
+  renderWorkshopPanel();
+  return true;
 }
 
 // ══════════════════════════════════════════════════════════
@@ -8509,14 +8458,19 @@ function selectTool(tool){
 function openFarm(){
   const panel = document.getElementById('farm-panel');
   panel.classList.add('open');
+  selectTool('plow');
   renderFarm();
 }
 
 function closeFarm(){
   document.getElementById('farm-panel').classList.remove('open');
+  savePersistentData(true);
 }
 
 function renderFarm(){
+  const expand=document.getElementById('farm-expand');
+  expand.disabled=farmCells.length>=25||campCoins<150;
+  expand.textContent=farmCells.length>=25?'25 parcelas · máximo atingido':'+5 parcelas no painel · 150 moedas · saldo '+campCoins;
   // Seed selector
   const seedRow = document.getElementById('seed-select-row');
   seedRow.innerHTML = '<span style="font-size:11px;color:#4a6a20;letter-spacing:1px;">SEMENTES:</span>';
@@ -8531,8 +8485,9 @@ function renderFarm(){
     const qty = globalInventory[s.key]||0;
     const btn = document.createElement('button');
     btn.className = 'seed-btn'+(selectedSeed===s.key?' selected':'')+(qty===0?' no-seeds':'');
-    btn.innerHTML = `<span class="pixel-btn-content">${gamePixelIconHtml(s.pixelIcon,18)} ${s.name} ×${qty} <span class="pixel-inline" style="font-size:9px;color:#3a5a18;">(${s.waves}${gamePixelIconHtml('wave',12)})</span></span>`;
-    if(qty>0) btn.onclick = ()=>{ selectedSeed=s.key; renderFarm(); };
+    btn.innerHTML = `<span class="pixel-btn-content">${gamePixelIconHtml(s.pixelIcon,18)} ${s.name} ×${qty} <span class="pixel-inline" style="font-size:9px;color:#3a5a18;">(${Math.max(1,s.waves-metaUpgrades.farm_velocidade)}${gamePixelIconHtml('wave',12)})</span></span>`;
+    btn.disabled=!qty;
+    if(qty>0) btn.onclick = ()=>{ selectedSeed=s.key;CampV2.S.semente=s.key;selectTool('plant');renderFarm(); };
     seedRow.appendChild(btn);
   }
 
@@ -8606,6 +8561,7 @@ function farmAction(idx){
         cell.state='plowed'; cell.tilled=true;
         showInvNotif('Terra arada!');
       }
+      savePersistentData();
     }
   } else if(activeTool==='plant'){
     if(cell.state==='plowed' && selectedSeed && (globalInventory[selectedSeed]||0)>0){
@@ -8649,6 +8605,7 @@ function farmAction(idx){
         cell.state = 'watered';
         showInvNotif('Regado! Aguarde as ondas.');
       }
+      savePersistentData();
     }
   } else if(activeTool==='harvest'){
     if(cell.state==='ready'){
@@ -8673,30 +8630,22 @@ function farmAction(idx){
 // META-SHOP (Mago Merlin)
 // ══════════════════════════════════════════════
 function openMetaShop(){
-  document.getElementById('meta-shop').classList.add('open');
-  const novelty=CampProgressionSystem?.hasNewDiscoveries();
-  const noveltyEl=document.getElementById('meta-new-discovery');
-  if(noveltyEl){noveltyEl.style.display=novelty?'block':'none';noveltyEl.textContent=novelty?'NOVO ECO DESCOBERTO · Consulte a seção Ecos':'';}
+  const discovery=CampProgressionSystem.hasNewDiscoveries();
+  if(discovery) metaCurrentTree='ecos';
   renderMetaShop();
-  if(novelty)CampProgressionSystem.markDiscoveriesSeen();
+  if(discovery){
+    MXCampUI.notice('Novo artefato encontrado. Veja os Ecos disponíveis.');
+    CampProgressionSystem.markDiscoveriesSeen();
+  }
 }
-
-function closeMetaShop(){
-  document.getElementById('meta-shop').classList.remove('open');
-}
+function closeMetaShop(){ MXCampUI.close('merlin'); }
 
 function canAffordMeta(costObj){
   return CampProgressionSystem?CampProgressionSystem.canAfford(costObj):Object.entries(costObj).every(([key,val])=>(globalInventory[key]||0)>=val);
 }
 
 let metaCurrentTree = 'alma';
-function metaSetTree(tree){
-  metaCurrentTree=tree;
-  ['alma','fazenda','expedicao','destino','gastronomia','ecos'].forEach(t=>{
-    document.getElementById('meta-tab-'+t)?.classList[t===tree?'add':'remove']('active');
-  });
-  renderMetaShop();
-}
+function metaSetTree(tree){ metaCurrentTree=tree; renderMetaShop(); }
 
 function metaUpgradePixelKind(id){
   return ({
@@ -8723,79 +8672,7 @@ function metaUpgradePixelKind(id){
   })[id]||'spark';
 }
 
-function metaIngredientHtml(cost){
-  return Object.entries(cost).map(([k,v])=>{
-    const have=CampProgressionSystem.quantity(k),kind=CampProgressionSystem.ingredientPixelKind(k),name=CampProgressionSystem.ingredientName(k);
-    return `<span class="pixel-inline meta-owned ${have>=v?'enough':'missing'}" title="${name}">${gamePixelIconHtml(kind,16)}${have}/${v} ${name}</span>`;
-  }).join(' · ');
-}
-
-function renderEchoShop(grid){
-  const data=CampProgressionSystem.exportState();
-  const equipped=new Set(data.equippedEchoes);
-  const artifacts=Object.values(CampProgressionSystem.ARTIFACT_DEFS)
-    .map(def=>`<span class="pixel-inline artifact-count">${gamePixelIconHtml(def.pixelKind,18)}${CampProgressionSystem.quantity(def.id)} ${def.name}</span>`).join(' ');
-  const summary=document.createElement('div');summary.className='echo-summary';
-  summary.innerHTML=`<strong>ECOS ATIVOS ${equipped.size}/3</strong><div class="echo-artifacts">${artifacts}</div>`;
-  grid.appendChild(summary);
-  for(const def of CampProgressionSystem.ECHO_DEFS){
-    const unlocked=Boolean(data.echoesUnlocked[def.id]),isEquipped=equipped.has(def.id),affordable=CampProgressionSystem.canAfford(def.cost);
-    const card=document.createElement('div');
-    card.className=`meta-card echo-card ${unlocked?'bought':'locked'} ${isEquipped?'equipped':''} ${!unlocked&&!affordable?'cant-afford':''}`;
-    card.innerHTML=`<div class="meta-card-icon">${gamePixelIconHtml(CampProgressionSystem.ARTIFACT_DEFS[def.artifact].pixelKind,32)}</div>
-      <div class="meta-card-name">${def.name}</div><div class="echo-origin">${def.origin}</div>
-      <div class="meta-card-desc">${def.desc}</div>
-      ${unlocked?`<div class="echo-state">${isEquipped?'EQUIPADO':'DESBLOQUEADO · clique para equipar'}</div>`:`<div class="meta-card-cost">${metaIngredientHtml(def.cost)}</div>`}`;
-    card.onclick=()=>{
-      if(!unlocked){if(CampProgressionSystem.unlockEcho(def.id)){renderMetaShop();}return;}
-      const result=CampProgressionSystem.toggleEcho(def.id);
-      if(!result.ok&&result.reason==='limit')showInvNotif('ECOS ATIVOS 3/3 · desequipe um Eco primeiro.');
-      renderMetaShop();
-    };
-    grid.appendChild(card);
-  }
-}
-
-function renderMetaShop(){
-  const grid = document.getElementById('meta-grid');
-  grid.innerHTML = '';
-  const oldHeader=grid.previousElementSibling;
-  if(oldHeader?.classList.contains('meta-inv-line'))oldHeader.remove();
-  if(metaCurrentTree==='ecos'){renderEchoShop(grid);return;}
-  const defs = META_UPGRADE_DEFS.filter(d=>d.tree===metaCurrentTree);
-  for(const def of defs){
-    const currentLevel = (typeof metaUpgrades[def.id]==='boolean')?(metaUpgrades[def.id]?1:0):(metaUpgrades[def.id]||0);
-    const maxed = currentLevel >= def.maxLevel;
-    const cost = maxed ? {} : def.cost(currentLevel);
-    const affordable = !maxed && canAffordMeta(cost);
-    const card = document.createElement('div');
-    card.className = 'meta-card'+(maxed?' bought':(!affordable?' cant-afford':''));
-    let costHtml = '';
-    if(!maxed) costHtml = metaIngredientHtml(cost);
-    const levelStr = def.maxLevel===1 ? (maxed?'✓ COMPRADO':'Único') : `Nível ${currentLevel}/${def.maxLevel}`;
-    card.innerHTML = `
-      <div class="meta-card-icon">${gamePixelIconHtml(metaUpgradePixelKind(def.id),32)}</div>
-      <div class="meta-card-name">${def.name}</div>
-      <div class="meta-card-desc">${def.desc}</div>
-      <div style="font-size:11.5px;color:#7fae8c;margin-bottom:4px;letter-spacing:0.5px;">${levelStr}</div>
-      ${!maxed?`<div class="meta-card-cost">${costHtml}</div>`:'<div style="font-size:11px;color:#5a8a30;">✓ MÁXIMO ATINGIDO</div>'}`;
-    if(!maxed && affordable) card.onclick = ()=>buyMetaUpgrade(def.id);
-    grid.appendChild(card);
-  }
-  // Inventory header
-  const resourceIds=[...Object.keys(globalInventory),...(typeof FISH_DEFS!=='undefined'?FISH_DEFS.map(f=>f.id):Object.keys(fishInventory||{}))];
-  const invStr=Array.from(new Set(resourceIds)).filter(k=>CampProgressionSystem.quantity(k)>0)
-    .map(k=>`<span class="pixel-inline" title="${CampProgressionSystem.ingredientName(k)}">${gamePixelIconHtml(CampProgressionSystem.ingredientPixelKind(k),18)}${CampProgressionSystem.quantity(k)}</span>`).join(' ');
-  let header = grid.previousElementSibling;
-  if(!header || !header.classList.contains('meta-inv-line')){
-    const line = document.createElement('div');
-    line.className='meta-inv-line';
-    line.style.cssText='font-size:14px;color:#9fc8a8;margin-bottom:10px;text-align:center;letter-spacing:1px;';
-    grid.parentNode.insertBefore(line, grid);
-    header=line;
-  }
-  header.innerHTML = invStr||'Inventário vazio — colete recursos na arena!';
-}
+function renderMetaShop(){ MXCampUI.show('merlin',metaCurrentTree); }
 
 function buyMetaUpgrade(id){
   const def = META_UPGRADE_DEFS.find(d=>d.id===id);
@@ -8809,8 +8686,8 @@ function buyMetaUpgrade(id){
   if(def.maxLevel===1) metaUpgrades[id]=true;
   else metaUpgrades[id]=(currentLevel+1);
   savePersistentData(true);
-  showInvNotif(`${def.name} desbloqueado!`);
   renderMetaShop();
+  return true;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -8818,7 +8695,8 @@ function buyMetaUpgrade(id){
 // ── Ações em massa da fazenda ──
 function waterAllFarm(){
   const prev=activeTool; activeTool='water';
-  let n=0; farmCells.forEach((c,i)=>{ if(c.state==='planted'){ farmAction(i); n++; } });
+  const n=farmCells.filter(c=>c.state==='planted').length;
+  farmCells.forEach((c,i)=>{if(c.state==='planted')farmAction(i)});
   activeTool=prev; if(typeof selectTool==='function') selectTool(prev);
   showInvNotif(n>0?`💧 ${n} parcelas regadas!`:'Nada para regar.');
   renderFarm();
@@ -8835,11 +8713,11 @@ function harvestAllFarm(){
 function expandFarm(){
   if(farmCells.length >= 25){ showInvNotif('🌾 Fazenda no tamanho máximo!'); return; }
   const custo = 150;
-  if(totalCoins < custo){ showInvNotif(`🪙 Precisa de ${custo} moedas para expandir!`); return; }
-  totalCoins -= custo;
+  if(campCoins < custo){ showInvNotif(`🪙 Precisa de ${custo} moedas para expandir!`); return; }
+  campCoins-=custo;totalCoins=campCoins;
   for(let i=0;i<5;i++) farmCells.push({tilled:false, state:'empty', seed:null, wavesWatered:0, wavesToGrow:0});
   SaveSystem.writeText('mvh_farm_plots',String(farmCells.length));
-  savePersistentData();
+  savePersistentData(true);
   showInvNotif(`🌾 Fazenda expandida! ${farmCells.length} parcelas (−${custo}🪙)`);
   renderFarm();
 }
@@ -9545,6 +9423,7 @@ function applyMetaUpgrades(pl){
   // Workshop enchants
   if(workshopUpgrades.talismã_fogo)   pl.dmg *= (1 + (workshopUpgrades.talismã_fogo||0)*0.15);
   if(workshopUpgrades.talismã_sombra) { pl.dmgReduce = Math.min(0.55,(pl.dmgReduce||0)+(workshopUpgrades.talismã_sombra||0)*0.10); }
+  pl.frostCharmLevel=Math.min(3,Number(workshopUpgrades.talismã_gelo)||0);
   // Biome modifiers
   if(window._biomeModDmg) pl.dmg *= window._biomeModDmg;
   // Cooking buffs
@@ -16999,6 +16878,13 @@ class Player {
       }
     }
     const attackAllowed=this.idx!==0||typeof GameSettings==='undefined'||GameSettings.autoAttack||manualAttack;
+    // One visual target lookup per wind-up. The hit still chooses its own
+    // target on the original simulation tick.
+    if(this.atkTimer>135||!attackAllowed||this.atkTimer<=0)this._rvReady=null;
+    else if(!this.isCasting&&this._rvReady==null){
+      const aim=this.findNearest(el);
+      this._rvReady=aim?Math.atan2(aim.y-this.y,aim.x-this.x):false;
+    }
     if(this.atkTimer<=0&&attackAllowed){
       const tgt=manualTarget||this.findNearest(el);
       if(tgt){
@@ -17216,8 +17102,8 @@ class Player {
     } else if(this.isMoving) heroState='walk';
     const pose=MXAnimation.pose(this);
     // Aim the artwork at the same target as the cast, without steering movement.
-    if(pose.state==='dash'||(this.isCasting&&Number.isFinite(this.lastAngle))){
-      const angle=pose.state==='dash'?Math.atan2(this._dashVy,this._dashVx):this.lastAngle;
+    if(pose.state==='dash'||pose.land>0||pose.prepare>0||((this.isCasting||pose.recover>0)&&Number.isFinite(this.lastAngle))){
+      const angle=pose.state==='dash'||pose.land>0?pose.dashAngle:pose.prepare>0?this._rvReady:this.lastAngle;
       const side=Math.abs(Math.cos(angle))>.7071;
       direction=side?'side':Math.sin(angle)<0?'up':'down';
       flipX=side&&Math.cos(angle)>0;
@@ -18431,7 +18317,14 @@ function applyBlessingKnockback(owner,enemy){
 window.applyBlessingKnockback=applyBlessingKnockback;
 
 function applyClassHitEffect(proj, enemy){
-  return campaignCombatSystem.applyClassHitEffect(proj,enemy);
+  const result=campaignCombatSystem.applyClassHitEffect(proj,enemy);
+  const frost=proj.owner?.frostCharmLevel;
+  if(frost>0 && enemy instanceof Enemy && !enemy.isBoss && !enemy.dead && !enemy.freezeImmune &&
+     !enemy.frozen && Math.random()<.2){
+    enemy.frozen=true;enemy.slowed=false;enemy.frozenTimer=250*(1+frost);
+    markEnemyWeaponStatus(enemy,'ice',enemy.frozenTimer);
+  }
+  return result;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -20878,7 +20771,7 @@ function campaignKeyDown(e){
     if(state==='playing'){ pauseGame(); }
     else if(state==='paused'){ resumeGame(); }
   }
-  if(actionPressed('inventory',e.key==='i'||e.key==='I')) toggleInventory();
+  if(state==='playing'&&!e.repeat&&actionPressed('inventory',e.key==='i'||e.key==='I')) toggleInventory();
   // Dash — Shift
   if(actionPressed('dash',e.key==='Shift')&&state==='playing'){
     e.preventDefault();
@@ -21050,16 +20943,16 @@ GameRuntime.onSuspend(()=>{
 // SISTEMA DE PESCA — Estilo Stardew Valley
 // ═══════════════════════════════════════════════════════
 const FISH_DEFS = [
-  {id:'truta',      name:'Truta Arco-Íris', pixelIcon:'fish', rarity:'comum',    spd:1.1, sz:0.38, loc:'rio',      desc:'Peixe de rio comum usado na cozinha do acampamento.',      value:6,   use:'Truta Grelhada'},
-  {id:'carpa',      name:'Carpa Dourada',   pixelIcon:'fish', rarity:'comum',    spd:0.8, sz:0.42, loc:'lago',     desc:'Peixe de lago de carne firme e dourada.',                  value:6,   use:'Carpa na Brasa'},
-  {id:'perca',      name:'Perca Listrada',  pixelIcon:'fish', rarity:'comum',    spd:1.0, sz:0.40, loc:'qualquer', desc:'Ingrediente versátil encontrado em qualquer lago.',        value:5,   use:'Caldo de Perca'},
-  {id:'enguia',     name:'Enguia Elétrica', pixelIcon:'fish', rarity:'incomum',  spd:1.9, sz:0.28, loc:'abismo',   desc:'Ainda estala depois de pescada. Ingrediente energizante.', value:14,  use:'Enguia Faiscante'},
-  {id:'bagre',      name:'Bagre-Sombra',    pixelIcon:'fish', rarity:'incomum',  spd:1.6, sz:0.33, loc:'noite',    desc:'Carne escura que absorve temperos e magia.',               value:16,  use:'Ensopado Sombrio'},
-  {id:'lampreia',   name:'Lampreia Antiga', pixelIcon:'fish', rarity:'incomum',  spd:2.0, sz:0.26, loc:'rio',      desc:'Ingrediente ancestral, rico e restaurador.',               value:20,  use:'Sopa Ancestral'},
-  {id:'lanterna',   name:'Peixe-Lanterna',  pixelIcon:'fish', rarity:'raro',     spd:2.3, sz:0.30, loc:'abismo',   desc:'Seu brilho permanece depois do preparo.',                  value:40,  use:'Lanterna ao Molho Lunar'},
-  {id:'fantasma',   name:'Peixe-Fantasma',  pixelIcon:'fish', rarity:'raro',     spd:2.6, sz:0.22, loc:'noite',    desc:'Ingrediente etéreo para receitas de grande mobilidade.',   value:45,  use:'Sashimi Espectral'},
-  {id:'dragao',     name:'Peixe-Dragão',    pixelIcon:'fish', rarity:'épico',    spd:2.9, sz:0.20, loc:'abismo',   desc:'Carne incandescente reservada a cozinheiros experientes.', value:90,  use:'Banquete do Dragão'},
-  {id:'celestial',  name:'Peixe Celestial', pixelIcon:'fish', rarity:'lendário', spd:3.0, sz:0.18, loc:'qualquer', desc:'Ingrediente lendário que concentra o poder das estrelas.', value:250, use:'Ceia Celestial'},
+  {id:'truta',      name:'Truta Arco-Íris', pixelIcon:'fish', rarity:'comum',    spd:1.1, sz:0.38, loc:'rio',      desc:'Peixe de rio comum usado na cozinha do acampamento.',      value:6,   use:'Truta com Ervas'},
+  {id:'carpa',      name:'Carpa Dourada',   pixelIcon:'fish', rarity:'comum',    spd:0.8, sz:0.42, loc:'lago',     desc:'Peixe de lago de carne firme e dourada.',                  value:6,   use:'Carpa Dourada Assada'},
+  {id:'perca',      name:'Perca Listrada',  pixelIcon:'fish', rarity:'comum',    spd:1.0, sz:0.40, loc:'qualquer', desc:'Ingrediente versátil encontrado em qualquer lago.',        value:5,   use:'Caldeirada de Perca'},
+  {id:'enguia',     name:'Enguia Elétrica', pixelIcon:'fish', rarity:'incomum',  spd:1.9, sz:0.28, loc:'abismo',   desc:'Ainda estala depois de pescada. Ingrediente energizante.', value:14,  use:'Enguia Eletrificada'},
+  {id:'bagre',      name:'Bagre-Sombra',    pixelIcon:'fish', rarity:'incomum',  spd:1.6, sz:0.33, loc:'noite',    desc:'Carne escura que absorve temperos e magia.',               value:16,  use:'Ensopado de Bagre-Sombra'},
+  {id:'lampreia',   name:'Lampreia Antiga', pixelIcon:'fish', rarity:'incomum',  spd:2.0, sz:0.26, loc:'rio',      desc:'Ingrediente ancestral, rico e restaurador.',               value:20,  use:'Caldo de Lampreia Antiga'},
+  {id:'lanterna',   name:'Peixe-Lanterna',  pixelIcon:'fish', rarity:'raro',     spd:2.3, sz:0.30, loc:'abismo',   desc:'Seu brilho permanece depois do preparo.',                  value:40,  use:'Peixe-Lanterna ao Molho Lunar'},
+  {id:'fantasma',   name:'Peixe-Fantasma',  pixelIcon:'fish', rarity:'raro',     spd:2.6, sz:0.22, loc:'noite',    desc:'Ingrediente etéreo para receitas de grande mobilidade.',   value:45,  use:'Peixe-Fantasma Defumado'},
+  {id:'dragao',     name:'Peixe-Dragão',    pixelIcon:'fish', rarity:'épico',    spd:2.9, sz:0.20, loc:'abismo',   desc:'Carne incandescente reservada a cozinheiros experientes.', value:90,  use:'Banquete do Peixe-Dragão'},
+  {id:'celestial',  name:'Peixe Celestial', pixelIcon:'fish', rarity:'lendário', spd:3.0, sz:0.18, loc:'qualquer', desc:'Ingrediente lendário que concentra o poder das estrelas.', value:250, use:'Banquete Celestial'},
 ];
 
 const FISH_RARITY_COL = {
@@ -21555,7 +21448,7 @@ function openFishing(){
 
   const ov = document.getElementById('fishing-overlay');
   ov.style.display='flex';
-  requestAnimationFrame(()=>{ ov.classList.add('open'); });
+  requestAnimationFrame(()=>{ if(fishingState&&ov.isConnected)ov.classList.add('open'); });
 
   _renderFishLocGrid();
   _renderFishInventory();
@@ -21571,7 +21464,7 @@ function _renderFishLocGrid(){
     btn.className='fish-loc-btn';
     btn.style.cssText=`color:${info.col};`;
     btn.innerHTML=`<span class="flb-icon">${gamePixelIconHtml(info.pixelIcon,38,{B:info.col,P:info.col})}</span><span class="flb-label" style="color:${info.col}">${info.label}</span><span class="flb-fish" style="color:#a8ccec">${info.fish}</span>`;
-    btn.onclick=()=>{ document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); _startFishCast(loc); };
+    btn.onclick=()=>{ if(fishingState?.phase!=='idle')return;document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); _startFishCast(loc); };
     grid.appendChild(btn);
   });
 }
@@ -21599,7 +21492,8 @@ function _renderFishInventory(){
 function _setFishStatus(html){ const el=document.getElementById('fish-status'); if(el) el.innerHTML=html; }
 
 function _startFishCast(location){
-  if(!fishingState||fishingState.phase==='minigame') return;
+  if(fishingState?.phase!=='idle')return;
+  const trip=fishingState;trip.phase='walking';
   _setFishStatus(`<span class="pixel-inline" style="color:#88ccff;letter-spacing:2px;">${gamePixelIconHtml('boots',20,{B:'#88ccff'})} Indo até a beira d'água...</span>`);
   document.getElementById('fish-mg-wrap').style.display='none';
 
@@ -21613,6 +21507,7 @@ function _startFishCast(location){
   const walkDur=800;
 
   function walkStep(){
+    if(trip!==fishingState)return;
     const t=Math.min(1,(Date.now()-walkStart)/walkDur);
     const ease=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
     _fishSceneState.playerX=startX+ease*(targetX-startX);
@@ -21636,7 +21531,9 @@ function _doCast(location, info){
 
   const castStart=Date.now();
   const castDur=700;
+  const trip=fishingState;trip.phase='casting';
   function castAnim(){
+    if(trip!==fishingState)return;
     const t=Math.min(1,(Date.now()-castStart)/castDur);
     _fishSceneState.rodAngle = -1.0 + t*0.9;  // swing forward
     if(t<1){ requestAnimationFrame(castAnim); }
@@ -21677,6 +21574,7 @@ function _triggerBite(location){
 
   const spaceH=e=>{ if(e.code==='Space'){e.preventDefault();document.removeEventListener('keydown',spaceH);clearTimeout(missTimeout);_startMinigame(location);} };
   document.addEventListener('keydown',spaceH);
+  fishingState.off=()=>document.removeEventListener('keydown',spaceH);
 
   // Touch button
   const tb=document.getElementById('fish-touch-btn');
@@ -21689,7 +21587,7 @@ function _triggerBite(location){
     fishingState={phase:'idle'};
     _fishSceneState.phase='idle'; _fishSceneState.bobberActive=false;
     _setFishStatus('<span style="color:#884422;">⚡ Rápido demais! O peixe escapou...</span>');
-    setTimeout(()=>{ if(fishingState) _setFishStatus('Escolha um local para pescar'); document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); }, 2000);
+    const trip=fishingState;setTimeout(()=>{ if(fishingState!==trip||trip.phase!=='idle')return; _setFishStatus('Escolha um local para pescar'); document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); }, 2000);
   }, 6500); // Janela de 6,5 segundos para fisgar no teclado e no toque.
   fishingState.missTimeout=missTimeout;
 }
@@ -21767,11 +21665,16 @@ function _startMinigame(location){
 
   const tb2=document.getElementById('fish-touch-btn');
   if(tb2){ tb2.innerHTML=`<span class="pixel-btn-content">${gamePixelIconHtml('target',20,{B:'#88ddff'})} SEGURE para capturar</span>`; tb2.style.display='block'; tb2.style.background='rgba(20,70,150,0.9)';
-    tb2.addEventListener('pointerdown',()=>mg.pressing=true);
-    tb2.addEventListener('pointerup',()=>mg.pressing=false);
+    tb2.onpointerdown=e=>{tb2.setPointerCapture(e.pointerId);mg.pressing=true};
+    tb2.onpointerup=tb2.onpointercancel=()=>mg.pressing=false;
     tb2.onclick=null;
   }
 
+  fishingState.off=()=>{
+    mg.active=false;cancelAnimationFrame(mg.raf);
+    document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);
+    if(tb2)tb2.onpointerdown=tb2.onpointerup=tb2.onpointercancel=null;
+  };
   let last2=performance.now();
   function tick(now2){
     if(!mg.active) return;
@@ -21853,8 +21756,7 @@ function _startMinigame(location){
     }
 
     if(mg.progress>=1){
-      mg.active=false; cancelAnimationFrame(mg.raf);
-      document.removeEventListener('keydown',kd); document.removeEventListener('keyup',ku);
+      fishingState.off();
       if(tb2) tb2.style.display='none';
       _onFishCaught(fish);
     }
@@ -21874,7 +21776,8 @@ function _onFishCaught(fish){
 
   // Animate catchAnim counter
   const start=Date.now();
-  function animCatch(){ _fishSceneState.catchAnim=Date.now()-start; if(_fishSceneState.catchAnim<1200) requestAnimationFrame(animCatch); }
+  const trip=fishingState;
+  function animCatch(){if(trip!==fishingState)return; _fishSceneState.catchAnim=Date.now()-start; if(_fishSceneState.catchAnim<1200) requestAnimationFrame(animCatch); }
   requestAnimationFrame(animCatch);
 
   // Captura dupla (vara nível 3)
@@ -21884,7 +21787,7 @@ function _onFishCaught(fish){
   CampProgressionSystem.recordFishCatch(fish.id,qty);
   if(typeof AchievementSystem!=='undefined')AchievementSystem.notify('fishCaught',{quantity:qty,fishId:fish.id});
   const earned = fish.value * qty;
-  if(typeof totalCoins!=='undefined') totalCoins+=earned;
+  campCoins+=earned;totalCoins=campCoins;savePersistentData(true);
   const cd=document.getElementById('coin-display'); if(cd) cd.innerHTML=`<span class="pixel-inline">${gamePixelIconHtml('coin',18)} ${totalCoins}</span>`;
 
   const fishCol=FISH_RARITY_COL[fish.rarity];
@@ -21898,13 +21801,15 @@ function _onFishCaught(fish){
     </div>`);
   _renderFishInventory();
   setTimeout(()=>{
-    if(fishingState) _setFishStatus('Escolha um local para pescar');
+    if(fishingState!==trip)return;
+    _setFishStatus('Escolha um local para pescar');
     _fishSceneState.phase='idle'; fishingState={phase:'idle'};
     document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active'));
   }, 2800);
 }
 
 function closeFishing(){
+  fishingState?.off?.();
   if(_fishSceneRaf){ cancelAnimationFrame(_fishSceneRaf); _fishSceneRaf=null; }
   if(fishingState&&fishingState.biteTimeout) clearTimeout(fishingState.biteTimeout);
   if(fishingState&&fishingState.missTimeout) clearTimeout(fishingState.missTimeout);
@@ -21914,6 +21819,7 @@ function closeFishing(){
   if(ov){
     ov.classList.remove('open');
     setTimeout(()=>{
+      if(fishingState)return;
       ov.style.display='none';
       // Remove so _buildFishOverlay can recreate it fresh next time
       ov.remove();
@@ -21940,7 +21846,9 @@ function closeFishing(){
      funções explícitas para creditar e salvar as recompensas. */
   ContractsSystem.configurar({
     adicionarMoedas:(v)=>{
-      totalCoins+=Math.max(0,Number(v)||0);
+      const earned=Math.max(0,Math.floor(Number(v)||0));
+      campCoins+=earned;
+      if(state==='hub')totalCoins+=earned;
       const cd=document.getElementById('coin-display');
       if(cd) cd.innerHTML=`<span class="pixel-inline">${gamePixelIconHtml('coin',18)} ${totalCoins}</span>`;
     },
@@ -22928,6 +22836,7 @@ window.CampV2 = (function(){
     else if(BG.complete && BG.naturalWidth)
       c.drawImage(BG, S.camX, S.camY, W, H, 0, 0, W, H);   // recorte do cenario
 
+    if(!MXWorld.cfg.classicCamp)window.MXCampUI?.insignia(c,S.camX,S.camY,t);
     desenharAmbiente(c,t);
     desenharHorta(c,t);
     desenharPlantas(c,t);
@@ -23009,7 +22918,7 @@ window.CampV2 = (function(){
     if(k==='e'&&S.alvo){ e.preventDefault(); interagirComAlvo(); }
     else if(k==='q'){ e.preventDefault(); trocarSemente(); }
     else if(k==='f2'){ e.preventDefault(); S.depurar=!S.depurar; }
-    else if(k==='i'){ e.preventDefault(); if(typeof toggleInventory==='function') toggleInventory(); }
+    else if(k==='i'&&!e.repeat){ e.preventDefault(); if(typeof toggleInventory==='function') toggleInventory(); }
     else if(k==='escape'){ e.preventDefault(); sair(); }
   }
   function aoSoltar(e){ S.teclas[e.key.toLowerCase()]=false; }
@@ -23019,6 +22928,7 @@ window.CampV2 = (function(){
   function abrir(novaVisita=true){
     if(typeof hideAllScreens==='function') hideAllScreens();
     if(typeof state!=='undefined') state='hub';
+    totalCoins=campCoins;
     const el=document.getElementById('camp2-screen'); if(el) el.style.display='flex';
     if(novaVisita && typeof ContractsSystem!=='undefined') ContractsSystem.aoEntrarNoAcampamento();
     dimensionar();
@@ -23038,18 +22948,18 @@ window.CampV2 = (function(){
       if(o.id==='camp2-screen') continue;
       if(getComputedStyle(o).display!=='none') return false;
     }
-    for(const sel of ['#crafting-panel','#collection-screen','#pet-sanctuary',
+    for(const sel of ['#inventory-panel','#crafting-panel','#collection-screen','#pet-sanctuary',
                       '#farm-panel','#cooking-panel','#workshop-panel','#meta-shop',
-                      '#expmap-screen','#fishing-screen','#cookmini','#camp-arq-overlay']){
+                      '#expmap-screen','#fishing-overlay','#fishing-screen','#cookmini','#camp-arq-overlay']){
       const o=document.querySelector(sel);
       if(o && getComputedStyle(o).display!=='none' && o.offsetHeight>0) return false;
     }
     return true;
   }
   function painelAberto(){
-    for(const sel of ['#crafting-panel','#collection-screen','#pet-sanctuary',
+    for(const sel of ['#inventory-panel','#crafting-panel','#collection-screen','#pet-sanctuary',
                       '#farm-panel','#cooking-panel','#workshop-panel','#meta-shop',
-                      '#expmap-screen','#fishing-screen','#char-select','#play-menu','#cookmini','#camp-arq-overlay',
+                      '#expmap-screen','#fishing-overlay','#fishing-screen','#char-select','#play-menu','#cookmini','#camp-arq-overlay',
                       '#contracts-overlay','#warrior-talk']){
       const o=document.querySelector(sel);
       if(o && getComputedStyle(o).display!=='none' && o.offsetHeight>0) return true;

@@ -1,5 +1,15 @@
 # Mago X Hordas — Reforged
 
+## 0.1.3 · Gestos de combate e acampamento · 12 de dezembro de 2026
+
+[Cinco classes](docs/evidence/0.1.3/classes.gif) · [Seis chefes](docs/evidence/0.1.3/chefes.gif) · [Combate na Cripta](docs/evidence/0.1.3/combate.gif) · [Mochila](docs/evidence/0.1.3/mochila.jpg) · [Oficina](docs/evidence/0.1.3/oficina.jpg) · [Merlin](docs/evidence/0.1.3/merlin.jpg)
+
+Entre no **Acampamento** pelo menu. Os atalhos no canto inferior direito abrem a mochila, a oficina e Merlin. Também é possível andar até a construção e usar **E**. A tecla **I** abre a mochila e pausa uma expedição em andamento. Use **Esc** para voltar.
+
+A mochila mostra 33 tipos de recursos e permite buscar por nome, filtrar o estoque e escolher uma semente. A oficina e Merlin mostram os materiais disponíveis, os custos e os efeitos de cada nível. Os estandartes das duas tendas se iluminam conforme as compras.
+
+Para jogar offline, extraia o ZIP inteiro e abra `Jogar-Reforged.cmd` ou `index.html`. [Ver alterações, testes e limites](docs/PROJECT_STATUS.md).
+
 ## 0.1.2 · Animação e HUD de combate · 12 de dezembro de 2026
 
 [Ver as cinco classes em movimento](docs/evidence/0.1.2/classes.gif) · [Duelo no vulcão](docs/evidence/0.1.2/duelo.jpg) · [Galeria animada](http://127.0.0.1:8753/?mapas=1) · [Controle por toque](docs/evidence/0.1.2/horizontal.jpg)

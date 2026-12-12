@@ -38,6 +38,8 @@
      oval(c,x+3,y+4,23,7,'#07061568');oval(c,x,y+3,15,4,'#0d071788');
    }
    if(campaignSharedPlayers().some(p=>p.y<y&&w.dist(p,o)<46))c.globalAlpha=.44;
+   const boss=bossMajor||petBoss||bossOrc||bossSkel||bossSpider;
+   if(boss&&!boss.dead&&y>=boss.y&&y-boss.y<boss.radius+50&&Math.abs(boss.x-x)<boss.radius+22)c.globalAlpha=.22;
    if(im?.naturalWidth){
      const h=type==='shrine'?55:36,sw=h*im.naturalWidth/im.naturalHeight;
      c.drawImage(im,x-sw/2,y-h+8,sw,h);

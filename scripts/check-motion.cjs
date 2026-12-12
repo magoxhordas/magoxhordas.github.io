@@ -19,7 +19,7 @@ const fs=require('node:fs'),{once}=require('node:events');
        return h>>>0;
      }
      const frames=[0,165,360,590,920,1260,1540,1800];
-     const phases=['idle','walk','attack','hurt','dash'];
+     const phases=['idle','walk','attack',...Object.keys(MXPoses.durations)];
      function sample(render){
        const digests=new Set();
        for(const [i,t] of frames.entries()){
@@ -34,7 +34,7 @@ const fs=require('node:fs'),{once}=require('node:events');
        for(const state of phases){
          p.isCasting=state==='attack';
          track[state]=sample((t,i)=>{
-           const q={state,frame:i%6,age:i*.019};
+           const q={state,frame:i%6,age:i*(MXPoses.durations[state]||.15)/8};
            if(!MXAnimation.draw(ctx,p,170,q,t,false,'side',i/8))throw Error('Atlas '+classId);
          });
        }
@@ -48,6 +48,16 @@ const fs=require('node:fs'),{once}=require('node:events');
          MXWorld.elapsed=i*.055;MXActors.monster(ctx,e,t,0,false,e.scale);
        });
        if(e.x!==160||e.y!==150||e.hp!==e.maxHp)throw Error('Simulation changed '+id);
+     }
+     // Test all directions in foot space without altering navigation or stats.
+     report.poses=0;
+     for(const classId of Object.keys(MXAtlas))for(const [state,duration] of Object.entries(MXPoses.durations)){
+       for(const [dir,flip] of [['down',false],['up',false],['side',false],['side',true]]){
+         const actor={x:160,classId,_dashVx:flip?1:-1},snap=JSON.stringify(actor);
+         const count=sample((t,i)=>MXAnimation.draw(ctx,actor,170,{state,frame:0,age:i*duration/8},0,flip,dir,0));
+         if(count<3||snap!==JSON.stringify(actor))throw Error([classId,dir,state,count]);
+         report.poses++;
+       }
      }
      MXWorld.elapsed=3;
      for(const T of [BossSkeletonKing,BossFrostBehemoth,BossAracne,BossBrute,BossSandworm,BossBalrog,BossSpider,BossOrc,BossSkeleton]){

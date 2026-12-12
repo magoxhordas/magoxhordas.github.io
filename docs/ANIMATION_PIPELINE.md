@@ -1,5 +1,26 @@
 # Pipeline de animação
 
+## Ações e transições da 0.1.3
+
+O arquivo `src/animation/poses.js` define seis sequências em coordenadas dos pés. Elas controlam o movimento do tronco, a flexão dos joelhos, a elevação do calcanhar, o alcance do braço, a capa e a cabeça. O jogo combina essas partes com recortes dos atlas da classe. Cada quadro é desenhado em uma superfície de 96 × 80 na primeira utilização e fica em cache. A lateral direita espelha a esquerda.
+
+| Ação | Duração | Condição |
+| --- | --- | --- |
+| Preparação | Até 135 ms | Alvo próximo no fim da recarga automática |
+| Recuperação | 115 ms | Após o ataque, se o próximo gesto não começou |
+| Esquiva | 140 ms | Direção do deslocamento |
+| Aterrissagem | 180 ms | Mantém a orientação da esquiva |
+| Impacto | 160 ms | Dano efetivo |
+| Queda | 380 ms | Cooperativo, seguida pelo fim da dissipação em 560 ms |
+
+A aquisição do alvo de preparação é visual. A simulação mantém a seleção do alvo e a emissão do ataque no instante original. O controlador conserva a direção de uma esquiva até o fim da aterrissagem. O laboratório oferece as seis sequências em três vistas e avanço manual por amostra.
+
+O esqueleto, a aranha, o espectro e o escorpião estendem as mãos, as patas ou as pinças na direção do contato. O Rei Cadáver recompõe o corpo e recupera a coroa. A Aracne orienta as patas pela teia, o gigante ergue os punhos, o verme abre as mandíbulas antes do ácido, o Balrog chama lava e o Brutamontes ergue a pedra. Quando um gesto usa braços articulados, o desenho do tronco é recortado para não duplicar os membros. As indicações de área ficam nas coordenadas do mundo.
+
+[Classes em câmera lenta](evidence/0.1.3/classes.gif) · [Gestos dos chefes em ciclos de comparação](evidence/0.1.3/chefes.gif) · [Trecho do combate na onda 5](evidence/0.1.3/combate.gif)
+
+O script `scripts/check-motion.cjs` compara quadros das 120 combinações de classe, direção e ação, além dos mapas, inimigos, chefes e criaturas selvagens. `scripts/check-choreography.cjs` força a segunda fase do Rei Cadáver e uma esquiva durante uma luta no Chrome. O GIF de combate registra o canvas da partida. A prévia dos chefes percorre os relógios dos ataques com a duração normalizada. `scripts/motion-reel.cjs` monta o comparativo das classes. Os testes usam Playwright e as gravações usam Sharp. Para manter as evidências nessa pasta, use `MXH_EVIDENCE=0.1.3`.
+
 ## Animação em tempo real na 0.1.2
 
 [Prévia das classes](evidence/0.1.2/classes.gif) · [Amostras de movimento](evidence/0.1.2/motion.json) · [Combate](evidence/0.1.2/duelo.jpg)

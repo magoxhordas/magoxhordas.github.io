@@ -1,10 +1,11 @@
 // Export a short comparison reel from live game renderers (Chrome, Playwright, Sharp).
+process.env.MXH_EVIDENCE ||= '0.1.3';
 const {open,out}=require('./browser.cjs'),{once}=require('node:events');
 const sharp=require('sharp'),fs=require('node:fs');
 (async()=>{
  const server=require('./serve.cjs')(0);await once(server,'listening');
  const {browser,ev,page,errors}=await open();
- const width=880,height=256,count=78,delay=70;
+ const width=880,height=256,count=100,delay=60;
  try{
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
    await page.evaluate(([width,height])=>{
@@ -29,15 +30,16 @@ const sharp=require('sharp'),fs=require('node:fs');
          MXLandscape.weather(c,t,true);
          c.restore();
          c.fillStyle='#130d2470';c.fillRect(x-86,2,172,218);
-         const n=t/70,walk=n>=14&&n<26||n>=55&&n<67,dash=n>=47&&n<50;
-         const atk=n>=29&&n<=39,hurt=n>=42&&n<46;
-         const pos=n<14?0:n<26?-(n-14):n<47?-12:n<50?-12+(n-47)*12:n<55?24:Math.max(0,24-(n-55)*2);
-         const p={classId:id,x:0,y:-14,_dashVx:800,_dashVy:0,isCasting:atk,lastAngle:0};
-         const q={state:dash?'dash':walk?'walk':hurt?'hurt':atk?'attack':'idle',frame:Math.floor(n*.5)%6,
-           age:dash?(n-47)*.046:hurt?(n-42)*.04:t*.001,land:n>=50&&n<54 ? .18-(n-50)*.045 : 0};
+         const n=t/60,walk=n<14||n>=77&&n<92,dash=n>=54&&n<61;
+         const prep=n>=14&&n<20,atk=n>=20&&n<31,hurt=n>=40&&n<47;
+         const recover=n>=31&&n<37,land=n>=61&&n<67;
+         const pos=n<14?14-n:n<54?0:n<61?-(n-54)*3:n<77?-21:Math.min(14,-21+(n-77)*2.4);
+         const p={classId:id,x:0,y:-14,_dashVx:-800,_dashVy:0,isCasting:atk,lastAngle:Math.PI};
+         const q={state:dash?'dash':walk?'walk':hurt?'hurt':atk?'attack':prep?'prepare':recover?'recover':land?'land':'idle',frame:Math.floor(n*.5)%6,
+           age:dash?(n-54)*.02:hurt?(n-40)*.023:prep?(n-14)*.023:recover?(n-31)*.0195:land?(n-61)*.03:t*.001};
          c.translate(x+pos,195);c.scale(2.12,2.12);
          c.fillStyle='#0a0915b0';c.beginPath();c.ellipse(0,0,16,4,0,0,6.29);c.fill();
-         if(!MXAnimation.draw(c,p,0,q,t,dash||atk,walk||dash||atk?'side':'down',atk?(n-29)/11:0))throw Error('Atlas '+id);
+         if(!MXAnimation.draw(c,p,0,q,t,n>=77&&walk,n<37||n>=50&&n<92?'side':'down',atk?(n-20)/11:0))throw Error('Atlas '+id);
          c.restore();
          c.fillStyle=MXAnimation.colors[id];c.fillRect(x-86,219,172,2);
          c.fillStyle='#f4d496';c.font='bold 15px Georgia';c.textAlign='center';c.fillText(CLASS_DEFS[id].name.toUpperCase(),x,243);
@@ -49,7 +51,7 @@ const sharp=require('sharp'),fs=require('node:fs');
    const frames=[];
    for(let i=0;i<count;i++){
      const png=Buffer.from(await ev('reel('+i*delay+')'),'base64');
-     if([0,20,35,48].includes(i))fs.writeFileSync(out+'/pose-'+i+'.png',png);
+     if([18,26,43,57,62].includes(i))fs.writeFileSync(out+'/pose-'+i+'.png',png);
      frames.push(await sharp(png).ensureAlpha().raw().toBuffer());
    }
    if(errors.length)throw Error(errors[0]);

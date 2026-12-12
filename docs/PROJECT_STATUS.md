@@ -1,4 +1,28 @@
-# Mago X Hordas — Reforged · 0.1.2
+# Mago X Hordas — Reforged · 0.1.3
+
+## 0.1.3 · Gestos de combate e acampamento · 12 de dezembro de 2026
+
+[Cinco classes](evidence/0.1.3/classes.gif) · [Seis chefes](evidence/0.1.3/chefes.gif) · [Combate na Cripta](evidence/0.1.3/combate.gif) · [Mochila](evidence/0.1.3/mochila.jpg) · [Oficina](evidence/0.1.3/oficina.jpg) · [Merlin](evidence/0.1.3/merlin.jpg)
+
+Entre no **Acampamento** pelo menu. Os atalhos no canto inferior direito abrem a mochila, a oficina e Merlin. Também é possível andar até a construção e usar **E**. A tecla **I** abre a mochila e pausa uma expedição em andamento. Use **Esc** para voltar.
+
+A mochila mostra 33 tipos de recursos e permite buscar por nome, filtrar o estoque e escolher uma semente. A oficina e Merlin mostram os materiais disponíveis, os custos e os efeitos de cada nível. Os estandartes das duas tendas se iluminam conforme as compras.
+
+### O que mudou no acampamento
+
+- A mochila reúne cinco colheitas, cinco sementes, madeira, pedra, seis materiais de missões, dez peixes e cinco artefatos. A lista de usos considera o estoque compartilhado, a próxima melhoria e os descontos da cozinha.
+- A oficina salva imediatamente. A reabertura volta a Ferramentas. O Talismã de Gelo agora tem 20% de chance nos acertos que aplicam o efeito de classe a inimigos comuns. Os três níveis congelam por 0,50 s, 0,75 s e 1 s, preservando imunidades. Os outros talismãs descrevem o dano e a redução já aplicados na expedição.
+- Merlin mostra o avanço da árvore e o limite de três Ecos ativos. Ao encontrar um artefato novo, a próxima conversa abre a aba Ecos. A seleção e o desbloqueio usam os registros existentes.
+- A pesca e os contratos alimentam um saldo persistente no acampamento, separado do ouro de cada partida. O painel da fazenda permite comprar até duas expansões de cinco parcelas por 150 moedas cada. A horta no mapa mantém os 13 canteiros alcançáveis. O painel permite administrar todas as parcelas, inclusive as adicionais.
+- O treino cobra o trigo colhido indicado no santuário. Os pets em missão não podem ser equipados e a coleta de recompensa não duplica mais os itens no inventário de criação. Refresco do Bosque, Geleia Solar e Infusão Umbral aproveitam os seis materiais de missão. Há 19 receitas com bônus de qualidade no total.
+- Fechar a pescaria interrompe o lançamento, a fisgada e os controles do minijogo. As mensagens de captura indicam receitas existentes. A cozinha permite filtrar o que já é possível preparar.
+- A revisão de animação combina desenhos em pixel art com os rostos e partes da armadura dos sprites atuais. Quatro inimigos de contato e seis chefes ganharam gestos específicos. O modo de movimento reduzido mantém a animação básica. [Detalhes](ANIMATION_PIPELINE.md).
+
+### Validação local
+
+Os testes no Chrome usam perfis próprios. As capturas do acampamento com recursos e compras mostram estoques de teste. Os painéis centrais foram avaliados em 390 × 844, 844 × 390 e 1280 × 720. A simulação por toque não substitui uma partida em telefone físico. As ondas e a vitória foram testadas em condições controladas. O equilíbrio da economia em campanhas completas ainda requer avaliação prolongada.
+
+[47 verificadores](evidence/0.1.3/verification.txt) · [41 verificações do acampamento](evidence/0.1.3/camp.json) · [60 verificações gerais](evidence/0.1.3/playtestchrome.json) · [18 verificações de encontros](evidence/0.1.3/encounters.json) · [Movimento](evidence/0.1.3/motion.json) · [Captura em combate](evidence/0.1.3/choreography.json)
 
 ## 0.1.2 · Animação e HUD de combate · 12 de dezembro de 2026
 
