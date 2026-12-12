@@ -1253,7 +1253,25 @@ const Audio = (function(){
   function setAttackEnabled(v){ attackEnabled=!!v; if(attackGain) attackGain.gain.value=attackEnabled?attackVol:0; }
   function toggle(){ enabled=!enabled; if(!enabled) stopMusic(0.2); return enabled; }
 
+  const voices=new Map();
+  function reforged(kind,arena){
+    if(!enabled||!ctx||!sfxGain||ctx.state!=='running')return;
+    const t=ctx.currentTime;
+    if((voices.get(kind)||0)>t)return;
+    voices.set(kind,t+(kind==='step'?.16:.115));
+    const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235}[arena]||525)*(1+Math.sin(t*13)*.055);
+    if(kind==='ambient'){noise(.026,musicGain,t,.92,pitch*.55,1.5);noise(.012,musicGain,t+.4,.82,pitch*1.4,1.8);return;}
+    if(kind==='step'){noise(.06,sfxGain,t,.063,pitch,1.1);return}
+    const attack=kind==='cast',freq=attack?405:kind==='reaction'?226:513;
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type=attack?'sine':'triangle';osc.frequency.setValueAtTime(freq+pitch*.035,t);
+    osc.frequency.exponentialRampToValueAtTime(freq*(attack?1.7:.45),t+.19);
+    gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(attack?.035:.085,t+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.24);osc.connect(gain);gain.connect(sfxGain);
+    osc.start(t);osc.stop(t+.25);
+  }
   return {
+    reforged,
     init, stopMusic,
     playMenuMusic, playCryptMusic, playHauntedForestMusic, playFrozenMusic, playFossilDesertMusic, playAncientVolcanoMusic, playCombatMusic, playBossMusic, playCampMusic,
     playDeathStinger, playBossDefeat, playBossSpawn, playDeityArrival, playChapterIntro,

@@ -2,6 +2,7 @@
 const campaignObjectiveUI=CampaignObjectiveUI.create({document});
 
 function campaignSpawnEnemy(type,x,y,source='campaign'){
+  if(globalThis.MXDirector)({x,y}=MXDirector.position(campaignSharedPlayers(),corposDeCenario(),enemies,{x,y},112));
   const enemy=new Enemy(x,y,wave,type);
   enemy.campaignSpawnSource=source;
   enemies.push(enemy);
@@ -83,6 +84,7 @@ const campaignObjectives=CampaignObjectives.create({
   spawnMiniboss:(vida,dano)=>{
     if(typeof BossBrute!=='function')return null;
     bossMajor=new BossBrute(wave);
+    globalThis.MXRun?.boss(bossMajor);
     bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
     bossMajor.damage=dano;
     bossWarning=1800;

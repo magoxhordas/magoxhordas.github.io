@@ -87,7 +87,7 @@ for(const arena of ['crypt','forest','snow','desert','volcano']){
   assert(new RegExp(`\\b${arena}:\\s*\\{`).test(arenaBounds),`arena da campanha ausente: ${arena}`);
 }
 assert(/crypt:\s*\{[^}]*top:240/.test(arenaBounds),'limite do castelo permite inimigos sobre a muralha/portao');
-assert(html.includes('const yMin=arenaBounds.top+8;'),'spawn de inimigo nao respeita o limite visual da arena');
+assert(html.includes('MXDirector.position(group,corposDeCenario(),enemies)')&&read('src/ai/director.js').includes('w.confine('),'spawn de inimigo nao respeita o limite visual da arena');
 const chapters=between(campaignSource,'const CAMPAIGN_CHAPTERS={','};','capitulos da campanha');
 for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano']]){
   assert(new RegExp(`${wave}:\\s*\\{[^}]*arena:['"]${arena}['"]`).test(chapters),`capitulo da onda ${wave} nao aponta para ${arena}`);
@@ -199,14 +199,16 @@ includesAll(Object.keys(saveSandbox.SaveSystem).join(','),[
   'readText','writeText','readJSON','writeJSON','readNumber','remove','getManifest'
 ],'API do SaveSystem');
 const legacyPayload={inventory:{trigo:4},totalWaves:9,metaUpgrades:{vida:2},farmCells:[{state:'watered'}],workshopUpgrades:{forja:1}};
-storage.set('mago_hordas_v4',JSON.stringify(legacyPayload));
+storage.set('mago_hordas_v4','classic');
+assert(saveSandbox.SaveSystem.readJSON('mago_hordas_v4',null)===null,'leu save classico');
+storage.set('mxh_reforged_v1_mago_hordas_v4',JSON.stringify(legacyPayload));
 assert(JSON.stringify(saveSandbox.SaveSystem.readJSON('mago_hordas_v4',null))===JSON.stringify(legacyPayload),'save antigo nao e aceito sem alteracao');
 assert(saveSandbox.SaveSystem.readJSON('chave_ausente',{fallback:true}).fallback===true,'fallback de chave ausente foi alterado');
 assert(saveSandbox.SaveSystem.writeJSON('smoke_roundtrip',legacyPayload),'save de round-trip falhou');
 assert(JSON.stringify(saveSandbox.SaveSystem.readJSON('smoke_roundtrip',null))===JSON.stringify(legacyPayload),'save -> load nao preserva dados');
-storage.set('smoke_corrompido','{json-invalido');
+storage.set('mxh_reforged_v1_smoke_corrompido','{json-invalido');
 assert(saveSandbox.SaveSystem.readJSON('smoke_corrompido','fallback')==='fallback','JSON invalido nao usa fallback');
-assert(storage.has('mago_x_hordas_corrupt_backup'),'JSON invalido nao cria o backup de seguranca atual');
+assert(storage.has('mxh_reforged_v1_mago_x_hordas_corrupt_backup')&&storage.get('mago_hordas_v4')==='classic','JSON invalido nao cria o backup de seguranca atual');
 includesAll(html,[
   "SaveSystem.readJSON('mago_hordas_v4'",
   "SaveSystem.writeJSON('mago_hordas_v4',payload)",

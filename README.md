@@ -1,44 +1,51 @@
-# Mago x Hordas Codex Oficial
+# Mago X Hordas — Reforged
 
-Versão consolidada do jogo de ação em HTML, CSS e JavaScript.
+**0.1 · Alfa local jogável · 11 de dezembro de 2026**
 
-## Conteúdo
+A Cripta apresenta a primeira revisão integrada de mapas, exploração, direção das hordas, arte e combate. O jogo mantém os cinco capítulos e as cinco classes. O projeto fica separado do snapshot, sem destino de publicação configurado.
 
-- campanha completa e cinco capítulos;
-- Códex de classes, armas, bênçãos, relíquias, pets e masmorras;
-- sprites animados das quatro classes;
-- cinco pets com animações e sistemas próprios;
-- acampamento, fazenda, pesca, crafting e lojas;
-- testes de integridade em `scripts/`.
+## Jogar
 
-## Bênçãos e Ascensões
+- **Diretamente no Windows** — extraia a pasta inteira e abra [Jogar-Reforged.cmd](Jogar-Reforged.cmd) ou [index.html](index.html). Mantenha src e assets ao lado do HTML.
+- **Pelo servidor local** — abra o PowerShell na raiz desta cópia, execute `node scripts/serve.cjs 8753` e acesse [a edição local](http://127.0.0.1:8753/). Se a prévia já estiver ativa, basta abrir o link. Ctrl+C encerra o servidor iniciado no terminal.
 
-O sistema possui 15 divindades, 75 bênçãos normais e 30 Ascensões. Ao reunir três bênçãos da mesma divindade, o jogador escolhe imediatamente uma de duas Ascensões definitivas; o deus então sai das ofertas normais. Afinidade moderada ajuda a perseguir uma build e uma proteção contra azar prioriza uma afinidade 2/3 depois de oito escolhas sem Ascensão.
+Escolha uma dessas formas e mantenha o mesmo navegador e endereço para encontrar seu progresso. O navegador pode separar dados de arquivo, servidor, portas e perfis. Os saves começam por `mxh_reforged_v1_`. Nenhum progresso do clássico é importado. O jogo local não requer npm, login ou PixiJS.
 
-Cada Ascensão possui um efeito-base funcional e sinergias com as bênçãos do deus. Os gatilhos compartilham os contratos reais de ataque, acerto, crítico, eliminação, dano, dash e onda, inclusive em chefes, co-op e invocações do Necromante.
+## Primeiro percurso
 
-O catálogo fica em `src/blessings/blessing-data.js`, o motor canônico em `src/blessings/blessing-system.js` e o verificador dedicado em `scripts/verify-deity-blessings.mjs`.
+Abra **Jogar**, escolha um jogador, dificuldade média e Mago. Mova-se com **WASD**, use **Shift** para esquivar e **Esc** para pausar. O ataque básico é automático. Na Cripta vá para o centro inferior do minimapa. A runa permite mudar o efeito da esquiva ou escolher um caminho do Cajado de Fogo se houver espaço. A sudoeste fica o baú e a sudeste fica a cura. Na onda 2, destrua os três altares.
 
-## Estrutura do codigo
+Em **Configurações → Vídeo**, escolha qualidade, zoom, limite de quadros e efeitos. O Códex tem uma aba de reações elementais. Em dupla a câmera afasta-se para manter os dois personagens visíveis. Celulares devem ser usados na horizontal.
 
-O jogo foi modularizado de forma incremental, preservando o `index.html` como entrada oficial. Os limites dos sistemas extraídos estão documentados em [`src/README.md`](src/README.md). O [relatório final](docs/refactor-final-report.md) registra a arquitetura, compatibilidade, dívida técnica e riscos conhecidos.
+## Laboratório e relatórios
 
-## Verificação completa
+O [laboratório](http://127.0.0.1:8753/?lab=1) cria um espaço de salvamento privado. Escolha classe, onda, área e semente. Clique em **Iniciar** ou **Chefe**. É possível exibir colisões, inserir entidades, equipar armas, aplicar bênçãos, simular reações e inspecionar animações. Abra sem a opção `?lab=1` para voltar ao jogo normal.
 
-Execute todos os verificadores locais com:
+- [Estado, limitações e evidências](docs/PROJECT_STATUS.md)
+- [Comparação visual interativa](docs/comparativo.html)
+- [Testes executados](docs/TEST_REPORT.md) e [desempenho](docs/PERFORMANCE.md)
+- [Arquitetura](docs/ARCHITECTURE.md) e [pipeline de animações](docs/ANIMATION_PIPELINE.md)
+- [Histórico das mudanças](docs/CHANGELOG.md) e [próximas etapas](docs/DEVELOPMENT_ROADMAP.md)
+
+## Desenvolvimento
+
+Para testes, esta edição foi executada com Node.js 24.16.0, Playwright 1.62.1 e navegadores Chrome e Edge instalados. O conjunto de verificadores em Node não exige navegador. Os testes de comparação esperam um snapshot irmão chamado mago-x-hordas-original. A pasta do snapshot serve apenas como referência de leitura.
 
 ```powershell
 node scripts/verify-all.mjs
+npm install --no-save --package-lock=false playwright@1.62.1
+node scripts/playtest.cjs
+node scripts/encounters.cjs
+node scripts/first-wave.cjs
+node scripts/endurance.cjs 125
+node scripts/balance.cjs
+node scripts/class-trials.cjs
+node scripts/review.cjs
+node scripts/compare.cjs --original
+node scripts/compare.cjs
+node scripts/frame-cost.cjs
+npm ci --prefix .bench
+node scripts/pixi-bench.cjs
 ```
 
-## Executar localmente
-
-Abra `index.html` diretamente ou inicie um servidor HTTP nesta pasta:
-
-```powershell
-python -m http.server 8765
-```
-
-Depois acesse `http://127.0.0.1:8765/`.
-
-Site oficial: https://magoxhordas.github.io/
+As duas instalações acima são opcionais e destinam-se somente ao desenvolvimento. Para testar no Edge, defina `$env:MXH_BROWSER='msedge'` antes de executar playtest.cjs e remova a variável ao terminar. Os testes de navegador atualizam seus próprios relatórios em docs/evidence. O histórico de instruções da base foi preservado em [README_ORIGINAL.md](docs/README_ORIGINAL.md).

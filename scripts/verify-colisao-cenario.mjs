@@ -134,7 +134,7 @@ exigir(/function separarInimigosDoCenario\(\)\{[\s\S]*?corposDeCenario\(\)/.test
   'os inimigos nao usam corposDeCenario — as duas listas divergiram');
 exigir(/empurrarParaForaDe\(pl,corpo\)/.test(html)&&/empurrarParaForaDe\(e,corpo\)/.test(html),
   'heroi e inimigo deixaram de usar o mesmo empurrao');
-exigir(/e\.update\(dt,aggro\.x,aggro\.y\); clampCampaignEntity\(e\);\n\s*\}\n[\s\S]{0,240}?separarInimigosDoCenario\(\);/.test(html),
+exigir(/e\.update\(dt,goal\.x,goal\.y\); clampCampaignEntity\(e\);\n\s*\}\n[\s\S]{0,240}?separarInimigosDoCenario\(\);/.test(html),
   'separarInimigosDoCenario saiu de depois do laco de movimento dos inimigos');
 
 /* ── 3. O que e' solido, e o que NAO e' ── */

@@ -141,8 +141,8 @@
     const temMarco = f.marcos.length > 0;
     const alt = 22 + (temEscudo ? 7 : 0) + (temMarco ? 9 : 0);
     // presa a tela: um chefe encostado na borda nao empurra o painel para fora
-    const px = Math.round(Math.max(4, Math.min(640 - CX.w - 4, ancX - CX.w / 2)));
-    const py = Math.round(Math.max(64, ancY - alt - 4));
+    const px = globalThis.MXCamera ? Math.round(320-CX.w/2) : Math.round(Math.max(4, Math.min(640 - CX.w - 4, ancX - CX.w / 2)));
+    const py = globalThis.MXCamera ? 43 : Math.round(Math.max(64, ancY - alt - 4));
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;

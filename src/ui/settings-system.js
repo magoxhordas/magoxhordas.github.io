@@ -439,7 +439,8 @@ const GameSettings = (function(){
     if(e.button!==0||data.autoAttack) return;
     const mode=currentPointerMode(e);
     if(!mode) return;
-    const directionalSignal={x:0,y:0};
+    const directionalSignal=mode==='campaign'&&globalThis.MXCamera
+      ?MXCamera.fromClient(e,e.target.getBoundingClientRect()):{x:0,y:0};
     manualAim[mode]=directionalSignal;
     queueManualAttack(mode,directionalSignal);
     e.preventDefault();

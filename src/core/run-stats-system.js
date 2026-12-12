@@ -190,6 +190,7 @@
     const activeBossName=run._boss?.name||null;if(normalized==='defeat'&&run._boss)recordBossEnd({id:run._boss.id,name:run._boss.name,victory:false,playerIndex:meta.playerIndex});
     run.result=normalized;run.finishedAt=new Date().toISOString();
     run.maxWave=Math.max(run.maxWave,Math.floor(num(meta.wave)||run.wave));run.wave=run.maxWave;run.chapter=Math.max(run.chapter,Math.floor(num(meta.chapter)||run.chapter));run.level=Math.max(run.level,Math.floor(num(meta.level)||run.level));run.defeatedBy=activeBossName||meta.defeatedBy||null;
+    if(global.MXCombat?.summary)run.reforged=clone(global.MXCombat.summary);
     let snapshot=publicSnapshot();snapshot.records=recordsFor(snapshot);
     const system=save();const loadedHistory=system?.readJSON?.(HISTORY_KEY,[])||[];const history=Array.isArray(loadedHistory)?loadedHistory:[];history.unshift({id:snapshot.id,date:snapshot.finishedAt,result:snapshot.result,mode:snapshot.mode,difficulty:snapshot.difficulty,classIds:snapshot.players.map(item=>item.classId),durationMs:snapshot.elapsedMs,wave:snapshot.maxWave,kills:snapshot.team.kills,damage:Math.round(snapshot.team.damageDealt),maxCombo:snapshot.team.maxCombo});system?.writeJSON?.(HISTORY_KEY,history.slice(0,HISTORY_LIMIT));
     run.records=snapshot.records;finishedSnapshot=publicSnapshot(run);emit('runFinished',{result:run.result,snapshot:clone(finishedSnapshot)});return clone(finishedSnapshot);

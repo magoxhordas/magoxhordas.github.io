@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antes e depois · Mago X Hordas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8efd9;background:radial-gradient(ellipse at 15% 0,#2b2136,transparent 50%),#0b0911;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1190px;width:92%;margin:0 auto;padding:42px 0 56px}h1,h2{font:normal clamp(28px,4vw,54px)/1.16 Georgia;margin:10px 0 15px}h2{font-size:28px;margin-top:40px}.eyebrow{letter-spacing:.32em;color:#eac788;font-size:12px;font-weight:700}p{color:#c7becb;max-width:72ch}button,a{color:#ecc888}button{cursor:pointer;background:#191521;border:1px solid #6f5960;padding:11px 20px;font:600 15px "Segoe UI";border-radius:4px}button[aria-pressed=true]{background:#e4c382;color:#251c1a;border-color:#eed498}button:hover{filter:brightness(1.13)}
+nav,header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{margin-bottom:20px}nav div{display:flex;gap:6px}
+figure{margin:16px 0 0;position:relative;isolation:isolate;--split:42%;background:#100f1d;border:1px solid #826447;overflow:hidden}
+figure img{width:100%;display:block;aspect-ratio:1.6}#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}figure:after{content:"";position:absolute;left:var(--split);top:0;bottom:0;border-left:2px solid #ffd999;pointer-events:none;box-shadow:0 0 9px #100b12}
+figure input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}figure:focus-within{outline:3px solid #e9bf81;outline-offset:4px}
+figure b{position:absolute;left:var(--split);top:50%;transform:translate(-50%,-50%);z-index:2;border-radius:50%;background:#211828;color:#f6d198;font-size:23px;width:44px;height:44px;border:1px solid #e3b871;display:grid;place-items:center;pointer-events:none}.labels{display:flex;justify-content:space-between;margin:11px 0;color:#e7cc99;text-transform:uppercase;font-size:12px;letter-spacing:.18em}
+section{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}section img{width:100%;aspect-ratio:1.6;object-fit:contain;background:#0d0a13;border:1px solid #41364a;display:block;margin-bottom:8px}section a{text-decoration:none}section a:hover img{border-color:#d3a577}small{color:#b6aabd}footer{margin-top:40px;border-top:1px solid #3c3145;padding-top:18px}a:focus-visible,button:focus-visible{outline:3px solid #a1d9f5;outline-offset:2px}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">MAGO X HORDAS &nbsp; / &nbsp; 0.1</div><h1>Clássico e Reforged</h1></div><a href="../index.html">Jogar pelo arquivo local ↗</a></header>
+<nav><div><button data-view="crypt" aria-pressed="true">Cripta</button><button data-view="menu" aria-pressed="false">Menu</button></div><div><button data-pos="100">Só original</button><button data-pos="50">Dividir</button><button data-pos="0">Só Reforged</button></div></nav>
+<figure><img id="new" src="evidence/reforged-crypt.jpg" alt="Cripta em Reforged"><img id="old" src="evidence/original-crypt.jpg" alt="Cripta original"><b aria-hidden="true">↔</b><input type="range" min="0" max="100" value="42" aria-label="Porcentagem da imagem original"></figure>
+<div class="labels"><span>Original</span><span>Reforged</span></div>
+<p id="note"></p>
+<small>Arraste a divisória ou use as setas do teclado. Capturas do Chrome em 1.280 × 800. As duas partidas foram executadas separadamente, com variações de instante e movimento.</small>
+<h2>Da seleção ao fim da expedição</h2>
+<p>Abra uma captura para ver os detalhes. A galeria reúne a partida por teclado e encontros iniciados diretamente pelos testes.</p>
+<section></section>
+<footer><a href="PROJECT_STATUS.md">Estado do projeto</a>　 <a href="PERFORMANCE.md">Desempenho</a>　 <a href="TEST_REPORT.md">Testes</a></footer>
+</main>
+<script>
+const $=q=>document.querySelector(q),range=$('input');
+function move(v){range.value=v;$('figure').style.setProperty('--split',v+'%');$('figure b').style.visibility=v>1&&v<99?'visible':'hidden'}
+range.oninput=()=>move(range.value);
+for(const btn of document.querySelectorAll('[data-pos]'))btn.onclick=()=>move(btn.dataset.pos);
+function show(scene){
+ for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',btn.dataset.view===scene);
+ for(const [id,edition] of [['old','original'],['new','reforged']]){
+  const im=$('#'+id);im.src='evidence/'+edition+'-'+scene+'.jpg';im.alt=(scene==='crypt'?'Cripta':'Menu')+' · '+edition;
+ }
+ $('#note').textContent=scene==='crypt'?'A mesma classe enfrenta três espécies na Cripta. Observe a posição do herói, os obstáculos, a luz dos braseiros, o minimapa e a leitura das barras.':'O menu conserva a ilustração de abertura. A edição local muda o subtítulo, o contraste, os tipos e o tratamento da navegação.';
+}
+for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>show(btn.dataset.view);
+show('crypt');
+for(const [file,label] of Object.entries({char:'Seleção de classe','first-wave':'Onda 1 por teclado',shop:'Arsenal',king:'Rei Cadáver em combate','wave-7':'Floresta Assombrada','wave-13':'Castelo Congelado','wave-17':'Deserto Fóssil','wave-22':'Abismo Vulcânico',rush:'Modo Chefão',coop:'Câmera para dois jogadores',touch:'Tela móvel emulada',camp:'Acampamento',post:'Resumo da expedição',victory:'Vitória controlada',lab:'Laboratório local'})){
+ const a=document.createElement('a'),im=new Image();a.href=im.src='evidence/'+file+'.jpg';im.loading='lazy';im.alt=label;a.append(im,label);$('section').append(a);
+}
+</script></body></html>

@@ -1,0 +1,67 @@
+// Immutable reference bounds are margins around the walkable rectangle.
+// The camera sees a 640 × 480 logical viewport at zoom 1.
+(function(g){
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function random(seed){let n=seed>>>0;return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
+  const names={crypt:'Cripta',forest:'Floresta Assombrada',snow:'Castelo Congelado',desert:'Deserto Fóssil',volcano:'Abismo Vulcânico'};
+  const profiles={
+    Baixo:[0,0,.25,0,1],Médio:[6,1,.55,0,1],Alto:[14,2,.8,1,1.5],Ultra:[26,2,1,1,2]
+  };
+  const defaults={profile:'Alto',lights:true,shadows:true,bloom:true,particles:true,flash:true,shake:true,motion:false,pixel:true,fps:0,zoom:1,area:4,seed:761};
+  const cfg={...defaults,...g.SaveSystem?.readJSON('video',{}, {validate:x=>!!profiles[x?.profile]})};
+  if(![2,4,6,9].includes(cfg.area))cfg.area=4;
+  const world={w:640,h:480,cfg,profiles,names,random,dist,clamp,props:[],zones:[],generation:0,arena:null,
+    get quality(){return profiles[cfg.profile]},
+    configure(arena,b,area=cfg.area,seed=cfg.seed){
+      const scale=Math.sqrt(area), width=Math.round((640-b.left-b.right)*scale),height=Math.round((480-b.top-b.bottom)*scale);
+      this.arena=arena;this.area=area;this.generation++;this.seed=seed;
+      this.w=width+b.left+b.right;this.h=height+b.top+b.bottom;
+      this.bounds={l:b.left,t:b.top,r:b.left+width,b:b.top+height};
+      this.rng=random(seed+Object.keys(names).indexOf(arena)*711);
+      this.origin={x:this.w/2,y:b.top+Math.min(116,height*.36)};
+      this.props=[];this.zones=[];this.elapsed=0;
+      this.generate();
+    },
+    project(x,y){
+      const {l,r,t,b}=this.bounds;
+      return {x:l+(r-l)*clamp((x-38)/564,.09,.91),y:t+(b-t)*clamp((y-205)/251,.1,.9)};
+    },
+    confine(p,m=0){
+      const {l,r,t,b}=this.bounds;
+      return {x:clamp(p.x,l+m,r-m),y:clamp(p.y,t+m,b-m)};
+    },
+    free(p,bodies=[],m=36){
+      for(let i=0;i<96;i++){
+        const angle=i*2.399963,range=15*Math.sqrt(i);
+        const q=this.confine({x:p.x+Math.sin(angle)*range,y:p.y+Math.cos(angle)*range},Math.max(16,m*.55));
+        if(!bodies.some(o=>!o.dead&&dist(o,q)<(o.radius||16)+m))return q;
+      }
+      return this.confine(p,m);
+    },
+    generate(){
+      const {l,r,t,b}=this.bounds, rand=this.rng;
+      const reserve=[[132,274],[320,226],[508,274],[116,270],[242,388],[398,388],[524,270],[145,286],[320,390],[495,286],[320,270],[320,330],[320,238],[138,300],[502,300]].map(a=>this.project(...a));
+      const scatter=(u,v)=>({x:Math.round(l+(r-l)*u),y:Math.round(t+(b-t)*v)});
+      const add=(type,p,radius)=>this.props.push({...p,type,radius,phase:rand()*6.28,hp:2});
+      add('vault',scatter(.12,.76),17);add('shrine',scatter(.88,.76),18);
+      add('rune',this.confine(scatter(.5,.89),48),16);
+      const ok=(p,sep)=>Math.min(p.x-l,r-p.x,p.y-t,b-p.y)>=48&&dist(p,this.origin)>134&&this.props.every(o=>dist(o,p)>sep)&&reserve.every(o=>dist(o,p)>62);
+      const columns=Math.ceil((r-l)/198),rows=Math.ceil((b-t)/174);
+      for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+        for(let n=0;n<18;n++){
+          let p=scatter((i+.21+rand()*.58)/columns,(j+.22+rand()*.56)/rows);
+          if(ok(p,106)){add((i+j)%3?'ruin':'torch',p,15);break}
+        }
+      }
+      for(let i=0;i<Math.ceil(this.area*1.45);i++){
+        for(let k=0;k<65;k++){
+          const p=scatter(.08+rand()*.84,.17+rand()*.72);
+          if(ok(p,69)&&this.zones.every(o=>dist(o,p)>138)){
+            this.zones.push({...p,radius:39,phase:rand()*5,hot:false});break;
+          }
+        }
+      }
+    }
+  };
+  g.MXWorld=world;
+})(globalThis);

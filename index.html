@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Mago X Hordas</title>
+<title>Mago X Hordas — Reforged</title>
 <script>
 /* ══════════════════════════════════════════════════════
    RECURSOS LIGADOS E DESLIGADOS
@@ -6704,6 +6704,16 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 
 </script>
 <script src="src/core/save-system.js"></script>
+<script src="src/world/atlas.js"></script>
+<script src="src/camera/controller.js"></script>
+<script src="src/ai/director.js"></script>
+<script src="assets/atlases/heroes.js"></script>
+<script src="src/animation/controller.js"></script>
+<script src="src/combat/resonance.js"></script>
+<script src="src/world/expedition.js"></script>
+<script src="assets/source/props.js"></script><script src="src/rendering/scene.js"></script>
+<script src="src/ui/reforged.js" defer></script>
+<link rel="stylesheet" href="src/ui/reforged.css">
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
 <script src="src/progression/achievement-data.js?v=20260905-dungeon-off"></script>
 <script src="src/progression/achievement-system.js?v=20260906-settings1"></script>
@@ -6970,8 +6980,8 @@ function spawnLootFlyAnim(fromX, fromY, item){
   if(!canvasEl) return;
   const rect = canvasEl.getBoundingClientRect();
   const scaleX = rect.width/640, scaleY = rect.height/480;
-  const sx = rect.left + fromX*scaleX;
-  const sy = rect.top + fromY*scaleY;
+  const pt=MXCamera.screen({x:fromX,y:fromY});
+  const sx=rect.left+pt.x*scaleX, sy=rect.top+pt.y*scaleY;
 
   const fly = document.createElement('div');
   fly.className = 'loot-fly';
@@ -7475,7 +7485,7 @@ class PetWildBoss {
   constructor(petId, wave){
     this.petId = petId;
     this.def = PET_DEFS[petId];
-    this.x = W/2; this.y = H/2-30;
+    this.x = MXWorld.w/2; this.y = MXWorld.h/2-30;
     const campaignBossScale=(typeof bossRushMode!=='undefined'&&bossRushMode)?1:(DIFF[difficulty]?.bossHp||1);
     this.hp = Math.round((this.def.bossHp + wave*50)*campaignBossScale);
     this.maxHp = this.hp;
@@ -7502,7 +7512,7 @@ class PetWildBoss {
     this.motionAmount = 0;
     this.chargeTimer = 0;
     this.isCharging = false;
-    this.chargeTarget = {x:W/2,y:H/2};
+    this.chargeTarget = {x:MXWorld.w/2,y:MXWorld.h/2};
     this.trailParticles = [];
   }
   update(dt, px, py){
@@ -7526,8 +7536,8 @@ class PetWildBoss {
         // Hide HP bar
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         showInvNotif(`🐾 ${this.def.name} capturado!`);
-        spawnLevelUpNotice(W/2,H/2-40,`🐾 ${this.def.name} CAPTURADO!`,0);
-        spawnParts(W/2,H/2,this.def.color,25,90);
+        spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`🐾 ${this.def.name} CAPTURADO!`,0);
+        spawnParts(MXWorld.w/2,MXWorld.h/2,this.def.color,25,90);
         setTimeout(()=>{ openShop(); },1200);
       }
       return;
@@ -7540,7 +7550,7 @@ class PetWildBoss {
         this.dead=true;
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         spawnParts(this.x,this.y,this.def.color,25,90);
-        spawnLevelUpNotice(W/2,H/2-40,`⚔ ${this.def.name} DERROTADO!`,0);
+        spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`⚔ ${this.def.name} DERROTADO!`,0);
         setTimeout(()=>{ state='playing'; enemies=[]; spawnNextBossRush(); },1200);
         return;
       }
@@ -7588,8 +7598,8 @@ class PetWildBoss {
         this.x+=dx/d*this.speed*4*dt; this.y+=dy/d*this.speed*4*dt;
       } else { this.isCharging=false; }
     }
-    this.x=Math.max(40,Math.min(W-40,this.x));
-    this.y=Math.max(210,Math.min(H-40,this.y));
+    this.x=Math.max(40,Math.min(MXWorld.w-40,this.x));
+    this.y=Math.max(210,Math.min(MXWorld.h-40,this.y));
     const moved=Math.hypot(this.x-prevX,this.y-prevY);
     this.motionAmount+=(Math.min(1,moved/Math.max(1,this.speed*dt)) - this.motionAmount)*Math.min(1,dt*10);
     if(Math.abs(this.x-prevX)>.08) this.facingLeft=this.x<prevX;
@@ -7907,8 +7917,8 @@ class PetCompanion {
       }
     }
 
-    this.x=Math.max(38,Math.min(W-38,this.x));
-    this.y=Math.max(210,Math.min(H-24,this.y));
+    this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
+    this.y=Math.max(210,Math.min(MXWorld.h-24,this.y));
 
     // Ability tick
     if(this.def.tick){
@@ -10968,7 +10978,7 @@ const CLASS_DEFS = {
   mage: {
     id:'mage', name:'Mago', weapon:'Cajado', color:'#9933cc',
     badge:'ARCANO',
-    desc:'Magia de área e controle.',
+    desc:'A quinta conjuração libera Sobrecarga em área.',
     stats:{ vida:40, dano:90, veloc:55, crit:50 },
     ability:'Prisão de Geada',
     abilityDesc:'Lentidão; 2º acerto congela por 2s.',
@@ -13256,12 +13266,12 @@ function updateUI(){
     healthFill.style.width=healthPct+'%';
     healthFill.classList.toggle('danger',healthPct<=25);
   }
-  txtSeMudou(document.getElementById('wav'),wave);
+  txtSeMudou(document.getElementById('wav'),bossRushMode?bossRushCurrent+'/'+bossRushQueue.length:wave);
   txtSeMudou(document.getElementById('kiv'),kills);
   txtSeMudou(document.getElementById('lev'),player.level);
   const campaignBossWave=!bossRushMode&&wave>=5&&wave%5===0;
   const s=Math.max(0,Math.ceil(waveTimer/1000));
-  txtSeMudou(document.getElementById('tiv'),campaignBossWave?'BOSS':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);
+  txtSeMudou(document.getElementById('tiv'),bossRushMode||campaignBossWave?'CHEFE':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);
   document.getElementById('xp-bar').style.width=(player.xp/player.xpToNext*100)+'%';
   txtSeMudou(document.getElementById('coin-display'),totalCoins);
   if(gameMode===2&&player2){
@@ -13324,6 +13334,7 @@ function applyLevelUpBuff(pl){
 // Floating level-up text on canvas
 let levelNotices = [];
 function spawnLevelUpNotice(x, y, level, pidx){
+  if((x===W/2&&y<=H/2+5)||(x===MXWorld.w/2&&y<=MXWorld.h/2)){const p=MXCamera.point(320,184);x=p.x;y=p.y;}
   levelNotices.push({ x, y, level, pidx, life:1.0, vy:-1.2 });
 }
 function drawLevelNotices(){
@@ -13513,6 +13524,7 @@ function nearestWeaponTargets(player,enemies,range,limit=1,exclude=[]){
 }
 function emitCampaignCombatImpact(owner,target,weapon,effective,attackEventId,angle){
   if(typeof CombatJuiceSystem==='undefined'||!target)return false;
+  globalThis.MXCombat?.impact(owner,target,weapon,effective,attackEventId);
   const def=weapon?WEAPON_DEFS[weapon.type]:null;
   const bossTarget=!!(target.isBoss||target.type?.startsWith?.('boss')||
     target===bossOrc||target===bossSkel||target===bossSpider||target===bossMajor||target===petBoss);
@@ -13835,7 +13847,7 @@ function axeAttack(player, enemies, rarity, manualTarget=null){
 // WEAPON PROJECTILE (arrow)
 // ═══════════════════════════════════════════════════════
 const campaignProjectileSystem=CampaignProjectileSystem.create({
-  getBounds:()=>({W,H}),
+  getBounds:()=>({W:MXWorld.w,H:MXWorld.h}),
   getShopEffect:getCampaignShopEffect,
   isPlaying:()=>state==='playing',
   createCampaignProjectile:(...args)=>new CampaignWeaponProj(...args),
@@ -13996,7 +14008,7 @@ class ArrowProj {
 const ORC_HIT_MS=520;   // 9 quadros do soco
 class BossOrc {
   constructor(wave){
-    this.x=W/2; this.y=220;
+    this.x=MXWorld.w/2; this.y=220;
     this.hp=400+wave*80; this.maxHp=this.hp;
     this.speed=22+wave*1.5; this.damage=30+wave*3;
     this.radius=34; this.xpVal=60+wave*10;
@@ -14065,8 +14077,8 @@ class BossOrc {
       if(podeGolpear){ this.hitAnim=ORC_HIT_MS; this.hitAcertou=false; this.hitTimer=this.hitCd; }
       else this.hitTimer=260;            // tenta de novo assim que ele virar
     }
-    this.x=Math.max(30,Math.min(W-30,this.x));
-    this.y=Math.max(205,Math.min(H-30,this.y));
+    this.x=Math.max(30,Math.min(MXWorld.w-30,this.x));
+    this.y=Math.max(205,Math.min(MXWorld.h-30,this.y));
     // Direcao pelo movimento REAL, nas 4 direcoes. Antes so' havia
     // left/right e apenas durante a investida, entao os quadros de
     // frente e de costas do sprite nunca eram usados.
@@ -14166,7 +14178,7 @@ let bossWarning=0;
 // ═══════════════════════════════════════════════════════
 class BossSkeleton {
   constructor(wave){
-    this.x=W/2; this.y=220;
+    this.x=MXWorld.w/2; this.y=220;
     this.hp=350+wave*70; this.maxHp=this.hp;
     this.speed=24+wave*1.2; this.damage=28+wave*2.5;
     this.radius=32; this.xpVal=55+wave*9;
@@ -14184,8 +14196,8 @@ class BossSkeleton {
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
     const spd=this.isSpinning?this.speed*0.3:this.speed;
     if(d>1){this.x+=(dx/d)*spd*dt; this.y+=(dy/d)*spd*dt;}
-    this.x=Math.max(32,Math.min(W-32,this.x));
-    this.y=Math.max(205,Math.min(H-30,this.y));
+    this.x=Math.max(32,Math.min(MXWorld.w-32,this.x));
+    this.y=Math.max(205,Math.min(MXWorld.h-30,this.y));
     if(Math.abs(dx)>Math.abs(dy)) this.dir=dx>0?'right':'left';
     // Spin timer
     this.spinTimer-=dt*1000;
@@ -15784,6 +15796,7 @@ campaignVolcanicAbyssImage.addEventListener('load',()=>{
 
 function buildBG(arenaType) {
   currentArena = arenaType || 'castle';
+  if(currentArena!=='castle'&&player)MXRun.enter(currentArena);
   bgCanvas = document.createElement('canvas');
   bgCanvas.width=W; bgCanvas.height=H;
   const bc = bgCanvas.getContext('2d');
@@ -16794,7 +16807,7 @@ function triggerDash(pl){
   }
   ({dx,dy}=normalizeDashDirection(dx,dy));
   const DASH_SPD=14; const DASH_DUR=140;
-  pl._dashActive=true; pl._dashTimer=DASH_DUR;
+  pl._dashActive=true; pl._dashTimer=DASH_DUR; pl._rvDash=(pl._rvDash||0)+1;
   pl._dashVx=dx*DASH_SPD*(1000/16.67); pl._dashVy=dy*DASH_SPD*(1000/16.67);
   pl._dashCd=pl._dashMaxCd; pl._dashAfterImages=[];
   if(typeof RunStats!=='undefined')RunStats.recordDash({playerIndex:pl.idx||0});
@@ -17007,8 +17020,8 @@ class Player {
     if(this._dashActive){
       this._dashTimer-=dt*1000;
       this.x+=this._dashVx*dt; this.y+=this._dashVy*dt;
-      this.x=Math.max(38,Math.min(W-38,this.x));
-      this.y=Math.max(205,Math.min(H-24,this.y));
+      this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
+      this.y=Math.max(205,Math.min(MXWorld.h-24,this.y));
       // After-image trail
       if(Math.random()<0.7) this._dashAfterImages.push({x:this.x,y:this.y,dir:this.dir,frameIdx:this.frameIdx,alpha:0.55,life:200});
       // Invincible during dash
@@ -17040,10 +17053,10 @@ class Player {
     const objectiveMove=typeof campaignObjectives!=='undefined'?campaignObjectives.movementMultiplier(this):1;
     const threatSlow=1-consumirLentidaoDeAmeaca(this);
     const comboMove=typeof ComboSystem!=='undefined'?ComboSystem.bonusMovimento(this):0;
-    const moveMult=(this.webbed?0.32:(this.slowed?0.55:1))*CampProgressionSystem.movementMultiplier(this)*objectiveMove*threatSlow*(1+comboMove);
+    const moveMult=(this._rvSnare>MXWorld.elapsed ? .62 : 1)*(this.webbed?0.32:(this.slowed?0.55:1))*CampProgressionSystem.movementMultiplier(this)*objectiveMove*threatSlow*(1+comboMove);
     this.x+=dx*this.speed*moveMult*dt; this.y+=dy*this.speed*moveMult*dt;
-    this.x=Math.max(38,Math.min(W-38,this.x));
-    this.y=Math.max(205,Math.min(H-24,this.y));
+    this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
+    this.y=Math.max(205,Math.min(MXWorld.h-24,this.y));
     this.isMoving=(Math.abs(dx)>1e-4||Math.abs(dy)>1e-4);
     // Fisica em 360 graus, sprite em 4: escolhe pelo eixo dominante.
     if(typeof InputManager!=='undefined'&&InputManager.direcaoVisual)
@@ -17085,7 +17098,7 @@ class Player {
         const comboSpeed=typeof ComboSystem!=='undefined'?ComboSystem.bonusVelocidadeAtaque(this):0;
         const cdBasico=Math.max(120,this.atkCd/((1+getCampaignShopAttackSpeedBonus(this))*(1+comboSpeed))*proc*objectiveCd);
         if(typeof ComboSystem!=='undefined')ComboSystem.abrirEvento(this,null,cdBasico,'player_weapon');
-        this.fireAt(tgt);this.atkTimer=cdBasico;
+        this.fireAt(tgt);MXCombat.cast(this,tgt);this.atkTimer=cdBasico;
       }
     }
     this.updateArrowQueue(dt);
@@ -17223,6 +17236,7 @@ class Player {
     const antes=this.hp;
     const result=campaignDamageSystem.damagePlayer(this,a,continuous);
     const sofrido=Math.max(0,antes-this.hp);
+    if(sofrido>0)this._rvHurt=.16;
     if(typeof ComboSystem!=='undefined'){
       if(sofrido>0)ComboSystem.notificarDanoRecebido(this,sofrido,this.maxHp);
       if(this.dead)ComboSystem.notificarMorte(this);
@@ -17266,7 +17280,10 @@ class Player {
 
   draw(t){
     if(this.dead) return;
-    if(this.inv&&!this.frozen&&Math.floor(Date.now()/80)%2===0) return;
+    if(this.inv&&!this.frozen&&MXWorld.cfg.flash){
+      ctx.save();ctx.strokeStyle='#ebf4ffa0';ctx.lineWidth=1.2;ctx.beginPath();
+      ctx.ellipse(this.x,this.y-6,21,26,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
     // Shadow
     ctx.fillStyle='rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(this.x,this.y+14,16,5,0,0,Math.PI*2); ctx.fill();
@@ -17288,6 +17305,8 @@ class Player {
       heroState='atk';
       heroArg=1-Math.max(0,Math.min(1,this.castTimer/(this.castMaxTimer||1)));
     } else if(this.isMoving) heroState='walk';
+    const pose=MXAnimation.pose(this);
+    if(heroState==='walk'){heroState='walkFrame';heroArg=pose.frame;}
     const heroVisual=getHeroVisual(this.classId,direction,this.frameIdx,null,null,heroState,heroArg);
     const sprites=heroVisual.frames;
     const fi=Math.min(this.frameIdx, sprites.length-1);
@@ -17295,14 +17314,16 @@ class Player {
     // O supersampling 2x permite meio-pixel: o movimento fica fluido.
     const feetY=this.y+14;
     let bobY=0, sclX=1, sclY=1;
+    MXAnimation.aura(ctx,this,t,pose);
     if(this.isCasting){ sclX=1.06; sclY=0.95; }
     else if(this.isMoving){
       const ph=((this._walkStep||0)+Math.min(1,this.frameTick/110))*Math.PI/2;
       bobY=-Math.abs(Math.sin(ph))*1.6;
     } else { sclY=1+0.018*Math.sin(t*0.004+(this.idx||0)*2); }
     ctx.save();
-    ctx.translate(this.x, feetY); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
-    const heroRendered=drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX);
+    ctx.translate(this.x, feetY); if(pose.state==="hurt")ctx.rotate(-.095); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
+    const heroRendered=MXAnimation.draw(ctx,this,feetY+bobY,pose,t,flipX,direction,heroArg)
+      ||drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX);
     if(!heroRendered){
       this._ultimoQuadroHeroi=null;
       drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY+bobY,flipX,1);
@@ -17336,8 +17357,8 @@ class Player {
       ctx.fillText('P2',this.x,this.y-40); ctx.textAlign='left';
     }
     const dashPct=this._dashCd<=0?1:Math.max(0,1-this._dashCd/this._dashMaxCd);
-    drawDashCooldownBar(this.x,this.y-43,dashPct,44);
-    drawHPBar(this.x,this.y-36,this.hp/this.maxHp,44);
+    if(gameMode===2&&dashPct<1)drawDashCooldownBar(this.x,this.y-43,dashPct,44);
+    if(gameMode===2)drawHPBar(this.x,this.y-36,this.hp/this.maxHp,44);
   }
 
   _getPal(){
@@ -17391,7 +17412,8 @@ function corposDeCenario(){
     ?campaignObjectives.getSolidTargets():[];
   const doEvento=(typeof campaignEvents!=='undefined'&&campaignEvents.getSolidBodies)
     ?campaignEvents.getSolidBodies():[];
-  return doEvento.length?doObjetivo.concat(doEvento):doObjetivo;
+  const extra=globalThis.MXWorld?.props.filter(p=>!p.dead)||[];
+  return doObjetivo.concat(doEvento,extra);
 }
 
 /* Empurra UMA entidade para fora de UM corpo. Mesma busca em arco do heroi:
@@ -17452,10 +17474,10 @@ function clampCampaignEntity(entity,padding=0){
   // recebem margem adicional para que o corpo inteiro permaneça na arena.
   const effectiveRadius=Math.max(radius,Number(padding)||0);
   const margin=Math.max(0,effectiveRadius-16);
-  const left=bounds.left+margin, right=W-bounds.right-margin;
-  const top=bounds.top+margin, bottom=H-bounds.bottom-margin;
-  entity.x=Math.max(left,Math.min(right,Number.isFinite(entity.x)?entity.x:W/2));
-  entity.y=Math.max(top,Math.min(bottom,Number.isFinite(entity.y)?entity.y:H/2));
+  const left=bounds.left+margin, right=MXWorld.w-bounds.right-margin;
+  const top=bounds.top+margin, bottom=MXWorld.h-bounds.bottom-margin;
+  entity.x=Math.max(left,Math.min(right,Number.isFinite(entity.x)?entity.x:MXWorld.w/2));
+  entity.y=Math.max(top,Math.min(bottom,Number.isFinite(entity.y)?entity.y:MXWorld.h/2));
   return entity;
 }
 
@@ -17590,7 +17612,7 @@ class Enemy {
         if(this.burrowTimer<=0){
           // teleport under player
           const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-          if(allPl.length){ const tpl=allPl[Math.floor(Math.random()*allPl.length)]; this.targetPx=tpl.x; this.targetPy=Math.max(210,Math.min(H-20,tpl.y)); }
+          if(allPl.length){ const tpl=allPl[Math.floor(Math.random()*allPl.length)]; this.targetPx=tpl.x; this.targetPy=Math.max(210,Math.min(MXWorld.h-20,tpl.y)); }
           this.x=this.targetPx; this.y=this.targetPy;
           this.burrowState='emerging'; this.burrowTimer=600;
           this.emergindo=true;
@@ -17623,11 +17645,11 @@ class Enemy {
       } else if(this.wolfState==='dashing'){
         this.wolfDashTimer-=dt*1000;
         this.x+=this.wolfDashVx*dt; this.y+=this.wolfDashVy*dt;
-        this.x=Math.max(14,Math.min(W-14,this.x)); this.y=Math.max(205,Math.min(H-16,this.y));
+        this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
         if(this.wolfDashTimer<=0){ this.wolfState='idle'; this.wolfAimTimer=0; }
       }
       this.frameTick+=dt*1000; if(this.frameTick>180){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
-      this.x=Math.max(14,Math.min(W-14,this.x)); this.y=Math.max(205,Math.min(H-16,this.y));
+      this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
       return;
     }
     // Archer skeleton — stands still and shoots
@@ -17648,8 +17670,9 @@ class Enemy {
       }
       // Slowly drift away from player
       const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
+      if(d>305){this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;}
       if(d<180 && d>1){ this.x-=(dx/d)*28*dt; this.y-=(dy/d)*28*dt; }
-      this.x=Math.max(14,Math.min(W-14,this.x)); this.y=Math.max(205,Math.min(H-16,this.y));
+      this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
       this.frameTick+=dt*1000; if(this.frameTick>250){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
       return;
     }
@@ -17680,7 +17703,7 @@ class Enemy {
         this.x+=(sdx/sd)*this.speed*dir*dt;
         this.y+=(sdy/sd)*this.speed*dir*dt;
       }
-      this.x=Math.max(14,Math.min(W-14,this.x)); this.y=Math.max(205,Math.min(H-16,this.y));
+      this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
       this.frameTick+=dt*1000; if(this.frameTick>220){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
       return;
     }
@@ -17762,8 +17785,8 @@ class Enemy {
     this.frameTick+=dt*1000;
     if(this.frameTick>200){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
     // Hard arena boundary — ALL enemies must stay inside playable area
-    this.x=Math.max(14,Math.min(W-14,this.x));
-    this.y=Math.max(205,Math.min(H-16,this.y));
+    this.x=Math.max(14,Math.min(MXWorld.w-14,this.x));
+    this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
   }
 
   takeDmg(a){
@@ -17875,7 +17898,7 @@ class Enemy {
     // Specter transparency
     if(this.isSpecter && this.phased){ ctx.save(); ctx.globalAlpha=0.28; }
     // Shadow
-    ctx.fillStyle='rgba(0,0,0,0.22)';
+    ctx.fillStyle=MXWorld.cfg.shadows?'rgba(0,0,0,0.22)':'transparent';
     ctx.beginPath(); ctx.ellipse(this.x,this.y+this.radius*0.8,this.radius,this.radius*0.35,0,0,Math.PI*2); ctx.fill();
 
     // Draw by type
@@ -17883,16 +17906,7 @@ class Enemy {
 
     if(this.isSpecter && this.phased) ctx.restore();
     // HP bar
-    drawHPBar(this.x,this.y-this.radius-14,this.hp/this.maxHp,Math.round(30*sc));
-    // Type indicator dot
-    const dotCol={
-      runner_goblin:'#22aa22', shield_orc:'#4466aa', archer_skeleton:'#e8e0a0',
-      spitting_spider:'#888858', corrupt_ent:'#3a7a10', hungry_wolf:'#aa6622', shroom:'#cc2a24',
-      ice_zombie:'#88ccee', crystal_golem:'#88bbff', wind_specter:'#ccddff',
-      sand_worm_small:'#c8a850', cultist:'#cc4422', obsidian_scorpion:'#442244',
-      fire_imp:'#ff4400', demon_knight:'#880022', lava_bat:'#ff6600',
-    }[this.type]||'#fff';
-    ctx.fillStyle=dotCol; ctx.fillRect(this.x-2,this.y-this.radius-20,4,4);
+    if(this.hp<this.maxHp||this.isElite)drawHPBar(this.x,this.y-this.radius-20,this.hp/this.maxHp,Math.round(27*sc));
     // Indicador de escudo: um arco fixo do lado esquerdo. Ele existia para o
     // sprite antigo, desenhado a mao. A arte real do orc ja' traz o escudo
     // pintado — e do outro lado —, entao o arco virava um SEGUNDO escudo,
@@ -18153,7 +18167,7 @@ class Proj {
     this.trailHead=(this.trailHead+1)%this.trailX.length;
     this.trailCount=Math.min(this.trailCount+1,this.trailX.length);
     this.x+=this.vx*dt;this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     ctx.save();
@@ -18170,15 +18184,17 @@ class Proj {
     const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,18);
     g.addColorStop(0,this.color+'dd');g.addColorStop(0.4,this.color+'66');g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g;ctx.fillRect(this.x-18,this.y-18,36,36);
-    const ps=PX;
-    const outer=this.secondaryColor||'#7711bb';
-    const middle=this.secondaryColor||'#9922ee';
-    [[0,outer,3,3],[0,middle,2,2],[0,this.color,1,2],[0,'#ffffff',0,1]].forEach(([,c,s,cs])=>{
-      ctx.fillStyle=c;
-      for(let dr=-s;dr<=s;dr++) for(let dc=-s;dc<=s;dc++){
-        if(Math.abs(dr)+Math.abs(dc)<=s+cs) ctx.fillRect(this.x+(dc-0.5)*ps,this.y+(dr-0.5)*ps,ps,ps);
-      }
-    });
+    ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.angle);
+    const pulse=Math.sin(MXWorld.elapsed*23);
+    for(const sign of [-1,1]){
+      ctx.fillStyle=this.secondaryColor||'#7622c6';ctx.fillRect(-10,sign*3-1,11,2);
+      ctx.fillStyle='#d594ff';ctx.fillRect(-6,sign*4-1,8,2);ctx.fillRect(-2,sign*5,4,1);
+      ctx.fillStyle='#f4d6ff';ctx.fillRect(-7-pulse*3,sign*7,3,1);
+    }
+    ctx.fillStyle='#eb9eff';ctx.fillRect(-4,-4,8,8);
+    ctx.fillStyle='#fff7ec';ctx.fillRect(-4,-1,12,2);ctx.fillRect(-1,-5,3,10);
+    ctx.fillRect(-3,-3,6,6);ctx.fillStyle='#f8c0ff';ctx.fillRect(-14,-.5,8,1);
+    ctx.restore();
   }
 }
 
@@ -18249,8 +18265,8 @@ class Coin {
     const rect=canvasEl.getBoundingClientRect();
     const scaleX=rect.width/640;
     const scaleY=rect.height/480;
-    const screenX=rect.left + this.x*scaleX;
-    const screenY=rect.top  + this.y*scaleY;
+    const pt=MXCamera.screen(this);
+    const screenX=rect.left+pt.x*scaleX,screenY=rect.top+pt.y*scaleY;
     spawnCoinFlyAnim(screenX, screenY);
     spawnParts(this.x,this.y,'#ffdd00',3,22);
   }
@@ -18349,6 +18365,7 @@ class Part {
   }
 }
 function spawnParts(x,y,c,n,spd){
+  if(x===W/2&&y===H/2&&globalThis.MXCamera&&MXWorld.arena){const p=MXCamera.point(320,240);x=p.x;y=p.y;}
   const MAX_PARTS=600;
   while(parts.length+n>MAX_PARTS&&parts.length) PART_POOL.release(parts.shift());
   for(let i=0;i<n;i++) parts.push(PART_POOL.acquire(x,y,c,spd));
@@ -18388,7 +18405,7 @@ function drawHPBar(x,y,pct,w){
   if(bossHudCobrindo) return;
   ctx.fillStyle='#0a0a0a';ctx.fillRect(x-w/2-1,y-1,w+2,7);
   ctx.fillStyle='#550000';ctx.fillRect(x-w/2,y,w,5);
-  ctx.fillStyle=pct>0.5?'#22dd44':pct>0.25?'#ddcc00':'#ff3333';
+  ctx.fillStyle=pct>0.5?'#e4935a':pct>0.25?'#e3724f':'#ff433b';
   ctx.fillRect(x-w/2,y,Math.floor(w*pct),5);
   ctx.fillStyle='rgba(255,255,255,0.14)';ctx.fillRect(x-w/2,y,Math.floor(w*pct),2);
 }
@@ -18441,16 +18458,13 @@ function pickType(wave){
 }
 
 function spawnEnemy(){
-  const m=48;
-  const arenaBounds=CAMPAIGN_ARENA_BOUNDS[currentArena]||CAMPAIGN_ARENA_BOUNDS.castle;
-  const yMin=arenaBounds.top+8; // sempre no piso, nunca sobre muralha/portao
-  const side=Math.floor(Math.random()*4);
-  let x,y;
-  if(side===0){x=m+Math.random()*(W-m*2); y=yMin;}           // top edge
-  else if(side===1){x=W-m; y=yMin+Math.random()*(H-yMin-m);} // right edge
-  else if(side===2){x=m+Math.random()*(W-m*2); y=H-m;}        // bottom edge
-  else{x=m; y=yMin+Math.random()*(H-yMin-m);}                 // left edge
-  const enemy=new Enemy(x,y,wave,pickType(wave));
+  const group=campaignSharedPlayers(), hero=group[0]||player;
+  const type=MXDirector.type(pickType(wave),wave,hero,enemies);
+  const {x,y}=MXDirector.position(group,corposDeCenario(),enemies);
+  const enemy=new Enemy(x,y,wave,type);
+  if(MXCamera.visible(enemy,0))enemy._emergeUntil=MXWorld.elapsed+.43;
+  if(enemy.isArcher||enemy.isCultist||enemy.isSpitter||MXCamera.visible(enemy,0))
+    MXDirector.signals.push({x,y,life:.85});
   enemies.push(enemy);
   if(typeof campaignObjectives!=='undefined')campaignObjectives.onEnemySpawn(enemy);
   return enemy;
@@ -18508,7 +18522,7 @@ function applyClassHitEffect(proj, enemy){
 // ═══════════════════════════════════════════════════════
 class EnemyProj {
   constructor(x,y,angle,dmg,color,tipo){ this.x=x; this.y=y; this.dmg=dmg; this.color=color||'#ff8800'; this.tipo=tipo||'bola'; this.dead=false; this.born=Date.now(); this.life=1800; this.radius=6; const spd=this.tipo==='flecha'?420:280; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[]; }
-  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>8) this.trail.shift(); this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true; }
+  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>8) this.trail.shift(); this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true; }
   draw(){
     if(this.tipo==='flecha'){ this._desenharFlecha(); return; }
     if(this.tipo==='lava'){ this._desenharLava(); return; }
@@ -18592,7 +18606,7 @@ class WebShotProj {
     this.trail.push({x:this.x,y:this.y}); if(this.trail.length>10) this.trail.shift();
     this.giro+=this.giroVel*dt;
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     const n=this.raios.length, R=this.radius;
@@ -18653,7 +18667,7 @@ class AcidShotProj {
     for(const g of this.pingos){ g.t-=dt*1000; g.x+=g.vx*dt; g.y+=g.vy*dt; g.vy+=110*dt; }
     if(this.pingos.length) this.pingos=this.pingos.filter(g=>g.t>0);
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     ctx.save();
@@ -18715,7 +18729,7 @@ class AcidShotProj {
 
 class HomingFireball {
   constructor(x,y,target,dmg){ this.x=x; this.y=y; this.target=target; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.life=3000; this.radius=8; this.speed=190; const ang=Math.atan2(target.y-y,target.x-x); this.vx=Math.cos(ang)*this.speed; this.vy=Math.sin(ang)*this.speed; this.angle=ang; this.trail=[]; }
-  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); if(this.target&&!this.target.dead){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*0.08; this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<-20||this.x>W+20||this.y<-20||this.y>H+20) this.dead=true; }
+  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); if(this.target&&!this.target.dead){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*0.08; this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<-20||this.x>MXWorld.w+20||this.y<-20||this.y>MXWorld.h+20) this.dead=true; }
   // A bola do Cultista era um borrao radial laranja com um rastro de
   // quadradinhos — o mesmo desenho de qualquer outro projetil do jogo.
   // Agora tem fumaca soprando para tras, brasas no rastro, linguas de fogo
@@ -18817,6 +18831,9 @@ function collide(){
   for(const p of projs){
     if(p.dead) continue;
     if(!p.isFriendly && (p instanceof EnemyProj||p instanceof HomingFireball||p instanceof WebShotProj||p instanceof AcidShotProj)){
+      if(MXWorld.props.some(o=>!o.dead&&o.type==='ruin'&&Math.abs(o.x-p.x)<o.radius&&MXWorld.dist(o,p)<o.radius)){
+        p.dead=true;spawnParts(p.x,p.y,'#efc597',3,23);continue;
+      }
       if(campaignObjectives.hitSurvivorWithProjectile(p))continue;
       const allPl=[player,...(gameMode===2&&player2?[player2]:[])].filter(pl=>!pl.dead);
       for(const pl of allPl) if(p.hitPlayer(pl)) break;
@@ -18928,9 +18945,10 @@ function collide(){
     // intangivel. Mas o contato continuava machucando: por 1 segundo a cada
     // 3 ele batia sem poder ser revidado. As duas metades da mecanica
     // discordavam; atravessar agora vale para os dois lados.
-    if(e.isSpecter&&e.phased) continue;
+    if((e.isSpecter&&e.phased)||e._emergeUntil>MXWorld.elapsed) continue;
     for(const pl of allPlayers){
       if(Math.hypot(pl.x-e.x,pl.y-e.y)<pl.radius+e.radius){
+        if(pl._dashActive&&e.damage>0){pl.takeDmg(e.damage);continue;}
         pl.takeDmg(e.damage);
         // Veneno do Escorpiao Obsidiana. A bandeira poison/isScorpion existia
         // na configuracao dele e nao era lida em lugar nenhum: ele picava como
@@ -19154,7 +19172,7 @@ class BeaconArrow {
     this.trail.push({x:this.x,y:this.y});
     if(this.trail.length>6) this.trail.shift();
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     for(let i=0;i<this.trail.length;i++){
@@ -19499,7 +19517,7 @@ class BallistaBolt {
     this.trail.push({x:this.x,y:this.y});
     if(this.trail.length>8) this.trail.shift();
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     for(let i=0;i<this.trail.length;i++){
@@ -19563,8 +19581,8 @@ function placeStructure(StructClass){
   // Offset slightly so it doesn't overlap player
   const angle=Math.random()*Math.PI*2;
   const dist=55+Math.random()*35;
-  const x=Math.max(40,Math.min(W-40,px+Math.cos(angle)*dist));
-  const y=Math.max(220,Math.min(H-30,py+Math.sin(angle)*dist));
+  const x=Math.max(40,Math.min(MXWorld.w-40,px+Math.cos(angle)*dist));
+  const y=Math.max(220,Math.min(MXWorld.h-30,py+Math.sin(angle)*dist));
   structures.push(new StructClass(x,y));
   spawnLevelUpNotice(x,y-20,'⚙ ESTRUTURA COLOCADA!',0);
 }
@@ -19583,7 +19601,7 @@ class WebBlob {
   }
   update(dt){
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>W||this.y<0||this.y>H) this.dead=true;
+    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     // Sticky web blob — grey-green gooey circle with threads
@@ -19694,7 +19712,7 @@ let webPuddles=[];
 
 class BossSpider {
   constructor(wave){
-    this.x=W/2; this.y=230;
+    this.x=MXWorld.w/2; this.y=230;
     this.hp=450+wave*75; this.maxHp=this.hp;
     this.speed=30+wave*1.5; this.damage=20+wave*2;
     this.radius=30; this.xpVal=70+wave*10;
@@ -19727,8 +19745,8 @@ class BossSpider {
       const dx=px-this.x,dy=py-this.y,d=Math.hypot(dx,dy);
       if(d>1){this.x+=(dx/d)*this.speed*0.6*dt;this.y+=(dy/d)*this.speed*0.6*dt;}
     }
-    this.x=Math.max(32,Math.min(W-32,this.x));
-    this.y=Math.max(205,Math.min(H-30,this.y));
+    this.x=Math.max(32,Math.min(MXWorld.w-32,this.x));
+    this.y=Math.max(205,Math.min(MXWorld.h-30,this.y));
     // Web shot
     this.webTimer-=dt*1000;
     if(this.webTimer<=0){
@@ -20007,7 +20025,7 @@ if(typeof BossModifierSystem!=='undefined'){
   BossModifierSystem.configurar({
     getPlayers:()=>[player,player2].filter(Boolean),
     getEnemies:()=>enemies,
-    getW:()=>W,getH:()=>H,
+    getW:()=>MXWorld.w,getH:()=>MXWorld.h,
     getArenaBounds:()=>CAMPAIGN_ARENA_BOUNDS[currentArena]||CAMPAIGN_ARENA_BOUNDS.castle,
     clampEntity:(entity,padding)=>clampCampaignEntity(entity,padding),
     spawnParts:(...args)=>spawnParts(...args),
@@ -20302,7 +20320,7 @@ if(typeof CombatJuiceSystem!=='undefined'){
     aplicarShake:(forca,dur)=>triggerScreenShake(forca,dur),
     getW:()=>W,
     getH:()=>H,
-    visivel:(x,y)=>x>=-40&&x<=W+40&&y>=-40&&y<=H+40,
+    visivel:(x,y)=>MXCamera.visible({x,y}),
     ehChefe:alvo=>Boolean(alvo)&&Boolean(alvo.isBoss||alvo.type?.startsWith?.('boss')||
       alvo===bossOrc||alvo===bossSkel||alvo===bossSpider||alvo===bossMajor||alvo===petBoss),
     tingirAlvo:(ctx2,alvo,cor,forca)=>{
@@ -20425,7 +20443,7 @@ function drawAbilityHUD(t){
   if(!cid) return;
   const def=CLASS_DEFS[cid];
   const color=def.color||'#f0d080';
-  const x=10, y=H-12;
+  const x=188, y=H-54;
   ctx.font='bold 9px Courier New'; ctx.textAlign='left';
   // class badge
   ctx.fillStyle=color; ctx.globalAlpha=0.8;
@@ -20473,18 +20491,24 @@ function loop(ts){
     campaignEvents.update(dt);
     if(typeof ComboSystem!=='undefined')ComboSystem.atualizar(dt);
     if(state!=='playing'){campaignClock.reset(ts);return;}
+    MXRun.tick(dt);
+    if(state!=='playing')return;
     player.update(dt,enemies);
     clampCampaignEntity(player);
     player.updateAbility(dt);
     if(gameMode===2&&player2&&!player2.dead){ player2.update(dt,enemies); clampCampaignEntity(player2); player2.updateAbility(dt); }
     NecromancerSystem.update(dt);
+    const scenery=corposDeCenario();
     for(const e of enemies){
+      if(e._emergeUntil>MXWorld.elapsed)continue;
       campaignObjectives.applyEnemySpeed(e);
-      const aggro=campaignObjectives.enemyAggroTarget(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||player;
-      e.update(dt,aggro.x,aggro.y); clampCampaignEntity(e);
+      const aggro=campaignObjectives.enemyAggroTarget(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||(player.dead&&player2&&!player2.dead?player2:player);
+      const goal=MXDirector.steer(e,aggro,scenery);
+      e.update(dt,goal.x,goal.y); clampCampaignEntity(e);
     }
     // Depois de TODOS andarem, pelo mesmo motivo do heroi: separar durante o
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
+    MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
@@ -20505,6 +20529,7 @@ function loop(ts){
     clampCampaignEntity(player);
     if(gameMode===2&&player2&&!player2.dead) clampCampaignEntity(player2);
     for(const e of enemies) clampCampaignEntity(e);
+    for(const e of enemies)if(e.dead&&MXRun.deaths.length<22&&MXCamera.visible(e))MXRun.deaths.push({e,ttl:.34});
     enemies=enemies.filter(e=>!e.dead);
     projs=projs.filter(p=>!p.dead);
     coins=coins.filter(c=>!c.dead);
@@ -20542,19 +20567,25 @@ function loop(ts){
         const d=DIFF[difficulty]||DIFF.medium;
         const campaignSpawnCap=campaignObjectives.normalSpawnCap(d.spawnMax);
         if(enemies.filter(e=>!e.dead).length < campaignSpawnCap){
-          const maxBatch=Math.min(d.spawnBatchMax,1+Math.floor(Math.max(0,wave-1)/d.spawnBatchEvery));
-          for(let i=0;i<maxBatch;i++) spawnEnemy();
+          const baseBatch=1+Math.floor(Math.max(0,wave-1)/d.spawnBatchEvery);
+          const maxBatch=MXDirector.batch(baseBatch,d.spawnBatchMax,enemies.length,difficulty);
+          for(let i=0;i<maxBatch&&enemies.length<campaignSpawnCap;i++) spawnEnemy();
         }
       }
-      spawnTimer=spawnInt*campaignObjectives.spawnIntervalMultiplier();
+      spawnTimer=spawnInt*campaignObjectives.spawnIntervalMultiplier()*MXDirector.cadence();
     }
     if(!campaignEventActive)updateCampaignBiomeAndBoss(wildPetFight);
     // Update bossMajor
     const bossThreatHidden=bossMajor&&typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor);
-    if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){bossMajor.update(dt,player.x,player.y);clampCampaignEntity(bossMajor,bossMajor.radius||40);}
+    if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){
+      const focus=player.dead&&player2&&!player2.dead?player2:player;
+      bossMajor.update(dt,focus.x,focus.y);
+      if(bossMajor.diveState!=='diving')clampCampaignEntity(bossMajor,bossMajor.radius||40);
+    }
     if(typeof BossModifierSystem!=='undefined')BossModifierSystem.update(dt);
     // Depois de TODOS os chefes se moverem. Colocado antes, nao adiantava:
     // eles perseguem o jogador e voltavam a pisar em cima no mesmo quadro.
+    MXCamera.tether(player,player2);
     separarDosCorpos();
     if(bossMajor&&bossMajor.dead){
       const defeatedBossWave=wave;
@@ -20589,49 +20620,66 @@ function loop(ts){
     }
     // Pet projectile collisions
     checkPetProjCollisions();
+    MXRun.after(dt);
     } catch(err){ console.error('[GameLoop]', err); }
   }
 
   // DRAW
+  if(!MXScene.frame(ts))return;
   try {
   // Screen shake transform
   ctx.save();
-  if(screenShake.t>0) ctx.translate(screenShake.x, screenShake.y);
+  if(screenShake.t>0&&MXWorld.cfg.shake&&!MXWorld.cfg.motion) ctx.translate(screenShake.x, screenShake.y);
   const combatEmphasis=typeof CombatJuiceSystem!=='undefined'?CombatJuiceSystem.enfaseAtual():0;
-  if(combatEmphasis>0){
+  if(combatEmphasis>0&&!MXWorld.cfg.motion){
     const zoom=1+combatEmphasis*.012;
     ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);
   }
-  if(bgCanvas) ctx.drawImage(bgCanvas,0,0);
+  MXCamera.apply(ctx);
+  MXScene.floor(ctx,t);
   // Web puddles + fire patches — draw under entities
   for(const wp of webPuddles) wp.draw();
   drawFirePatches(t);
-  drawAnimTorches(t);
+  MXScene.under(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t);
   campaignEvents.draw(ctx,t);
   const ents=[
-    ...coins.map(c=>({y:c.y,fn:()=>c.draw(t)})),
-    ...enemies.map(e=>({y:e.y,fn:()=>{e.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,e);drawEnemyStatusFx(e,t);}})),
+    ...MXScene.objects(ctx,t),
+    ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
+    ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,e);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
-    ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>{desenharChefe(bossOrc,t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossOrc);}}]:[]),
-    ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>{desenharChefe(bossSkel,t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSkel);}}]:[]),
-    ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>{desenharChefe(bossSpider,t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSpider);}}]:[]),
-    ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>{desenharChefe(bossMajor,t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossMajor);}}]:[]),
+    ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>{desenharChefe(bossOrc,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossOrc);}}]:[]),
+    ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>{desenharChefe(bossSkel,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSkel);}}]:[]),
+    ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>{desenharChefe(bossSpider,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSpider);}}]:[]),
+    ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>{desenharChefe(bossMajor,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossMajor);}}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
   ].sort((a,b)=>a.y-b.y);
   for(const e of ents) e.fn();
-  for(const p of projs) p.draw();
+  for(const p of projs) if(MXCamera.visible(p,118))p.draw();
   for(const wb of webBlobs) wb.draw();
   for(const m of meleeAnims) m.draw(t);
-  for(const p of parts) p.draw();
-  campaignObjectives.drawOverlay(ctx,t,W,H);
+  if(MXWorld.cfg.particles){
+    const stride=MXWorld.quality[2]<.5?4:MXWorld.quality[2]<.8?2:1;
+    for(let i=0;i<parts.length;i+=stride)if(MXCamera.visible(parts[i],94))parts[i].draw();
+  }
+
   if(campaignObjectives.getTodosAlvos){
     for(const alvo of campaignObjectives.getTodosAlvos())drawEnemyStatusFx(alvo,t);
   }
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.draw(ctx,t);
+  // Draw pet companion and wild pet boss
+  if(currentPet) currentPet.draw(t);
+  if(petBoss&&!petBoss.dead){petBoss.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);drawEnemyStatusFx(petBoss,t);}
+
+  if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
+  MXScene.over(ctx,t);
+  drawLevelNotices();
+  ctx.restore();
+  ctx.save();
+  campaignObjectives.drawOverlay(ctx,t,W,H);
   if(typeof ComboHUD!=='undefined')ComboHUD.desenhar(ctx,[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),W,H);
   // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar
   // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
@@ -20640,26 +20688,19 @@ function loop(ts){
       if(chefe&&!chefe.dead&&BossHUD.desenhar(ctx,chefe))break;
     }
   }
-  drawAbilityHUD(t);
+  if(player.abilityTimer>0||player.berserkActive)drawAbilityHUD(t);
   drawWaveAnnounce(t);
   drawWaveCountdown(t,dt);
   drawBossWarning(t);
   if(typeof CombatJuiceSystem!=='undefined'){
-    CombatJuiceSystem.desenharVinheta(ctx,W,H);
-    CombatJuiceSystem.desenhar(ctx);
+    if(MXWorld.cfg.flash)CombatJuiceSystem.desenharVinheta(ctx,W,H);
   }
-  drawLevelNotices();
-  // Draw pet companion and wild pet boss
-  if(currentPet) currentPet.draw(t);
-  if(petBoss&&!petBoss.dead){petBoss.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);drawEnemyStatusFx(petBoss,t);}
-
-  // Web puddles (below HUD)
-  for(const wp of webPuddles) wp.draw();
   // Blizzard snow overlay in snow arena
   if(currentArena==='snow') drawBlizzard(t);
   if(currentArena==='volcano') drawVolcanoEmbers(t);
   if(currentArena==='forest') drawHauntedForestMotes(t);
   if(currentArena==='desert') drawDesertDust(t);
+  MXScene.hud(ctx,t);
   ctx.restore(); // end screen shake
   } catch(err){ console.error('[Draw]', err); }
 }
@@ -20842,6 +20883,7 @@ function beginGame(){
   campaignObjectives.resetRun();
   campaignEvents.resetRun();
   const initialArena=bossRushMode?(bossRushQueue[0]?.arena||'crypt'):'crypt';
+  MXRun.start();
   buildBG(initialArena);
   weaponSlots=[null,null,null]; weaponSlots2=[null,null,null];
   updateWeaponUI();
@@ -22016,8 +22058,9 @@ window.endGame = function(){
 
 const _origEndWave = endWave;
 window.endWave = function(){
-  Audio.sfxWaveClear();
-  _origEndWave.apply(this,arguments);
+  const cleared=_origEndWave.apply(this,arguments);
+  if(cleared)Audio.sfxWaveClear();
+  return cleared;
 };
 
 const _origOpenShop = openShop;
@@ -22584,7 +22627,7 @@ window.ArqueiroNPC = (function(){
   ];
 
   let jaFalou = false;
-  try{ jaFalou = localStorage.getItem('mvh_arq_falou')==='1'; }catch(e){}
+  try{ jaFalou = SaveSystem.readText('mvh_arq_falou')==='1'; }catch(e){}
 
   function abrir(){
     document.getElementById('camp-arq-overlay')?.remove();
@@ -22652,7 +22695,7 @@ window.ArqueiroNPC = (function(){
       });
     }
     const primeira=!jaFalou;
-    if(primeira){ jaFalou=true; try{ localStorage.setItem('mvh_arq_falou','1'); }catch(e){} }
+    if(primeira){ jaFalou=true; try{ SaveSystem.writeText('mvh_arq_falou','1'); }catch(e){} }
     pintar(primeira?OI_PRIMEIRA:OI);
   }
   return {abrir, TEMAS};
@@ -22847,15 +22890,15 @@ window.CampV2 = (function(){
     const sem=sementeAtual();
     const seg=[
       {ic:'🪙', tx:String(typeof totalCoins!=='undefined'?totalCoins:0), cor:'#f0c040'},
-      {ic:'🌿', tx:prontas+' pronta(s)', cor:prontas?'#8fe07a':'#4a6a52'},
-      {ic:'🍲', tx:buffs+' bonus',       cor:buffs?'#ffb347':'#4a6a52'},
+      {ic:'🌿', tx:prontas+(prontas===1?' pronta':' prontas'), cor:prontas?'#8fe07a':'#afbeb3'},
+      {ic:'🍲', tx:buffs+' bônus',       cor:buffs?'#ffb347':'#afbeb3'},
       {ic:(sem?(ICONE_SEM[sem]||'🌱'):'🌱'), tx:(sem?NOME_SEM[sem]+' x'+(globalInventory[sem]||0)+' [Q]':'sem semente'),
-                cor:sem?'#e8d070':'#4a6a52'},
+                cor:sem?'#e8d070':'#afbeb3'},
       {ic:'',   tx:'ACAMPAMENTO', cor:'#7de89a'},
     ];
     let fs=11, larg=[];                       // escolhe a fonte que couber na largura
     for(;;){
-      c.font='bold '+fs+'px Courier New';
+      c.font='bold '+fs+'px Segoe UI';
       larg=seg.map(x=>(x.ic?14:0)+c.measureText(x.tx).width);
       if(larg.reduce((a,b)=>a+b,0)+seg.length*14 <= W-22 || fs<=7) break;
       fs--;
@@ -22863,7 +22906,7 @@ window.CampV2 = (function(){
     const bx=7, bw=W-14, by=5, bh=fs+13;
     c.fillStyle='rgba(8,16,11,.93)';
     c.beginPath(); if(c.roundRect) c.roundRect(bx,by,bw,bh,5); else c.rect(bx,by,bw,bh); c.fill();
-    c.strokeStyle='#8a6c22'; c.lineWidth=1.4; c.stroke();
+    c.strokeStyle='#c89857'; c.lineWidth=1.4; c.stroke();
     c.strokeStyle='rgba(210,170,70,.26)'; c.lineWidth=1;
     c.beginPath();
     if(c.roundRect) c.roundRect(bx+2.5,by+2.5,bw-5,bh-5,3.5); else c.rect(bx+2.5,by+2.5,bw-5,bh-5);
@@ -22872,8 +22915,8 @@ window.CampV2 = (function(){
     const cy=by+bh/2, folga=(bw-22-larg.reduce((a,b)=>a+b,0))/(seg.length-1);
     let sx=bx+11;
     for(let i=0;i<seg.length;i++){
-      if(seg[i].ic){ c.font=(fs-1)+'px Courier New'; c.fillText(seg[i].ic,sx,cy); sx+=14; }
-      c.font='bold '+fs+'px Courier New'; c.fillStyle=seg[i].cor;
+      if(seg[i].ic){ c.font=(fs-1)+'px Segoe UI'; c.fillText(seg[i].ic,sx,cy); sx+=14; }
+      c.font='bold '+fs+'px Segoe UI'; c.fillStyle=seg[i].cor;
       c.fillText(seg[i].tx,sx,cy); sx+=c.measureText(seg[i].tx).width;
       if(i<seg.length-1){                       // divisoria entre os campos
         const dx=Math.round(sx+folga/2);
@@ -22886,7 +22929,7 @@ window.CampV2 = (function(){
     if(S.alvo){
       const hx=Math.round(S.x-S.camX), hy=Math.round(S.y-S.camY)-46;
       const txt='[E] '+S.alvo.rotulo;
-      c.font='bold 12px Courier New';
+      c.font='bold 12px Segoe UI';
       const w=c.measureText(txt).width+18;
       c.fillStyle='rgba(6,14,9,.93)';
       c.beginPath();
@@ -22896,7 +22939,7 @@ window.CampV2 = (function(){
     }
     if(S.aviso && performance.now()<S.avisoAte){
       const a=Math.min(1,(S.avisoAte-performance.now())/400);
-      c.globalAlpha=a; c.font='bold 12px Courier New'; c.textAlign='center';
+      c.globalAlpha=a; c.font='bold 12px Segoe UI'; c.textAlign='center';
       const w=c.measureText(S.aviso).width+20;
       c.fillStyle='rgba(6,14,9,.92)';
       c.beginPath();

@@ -247,13 +247,18 @@
     }
     function enemies(){return alive(deps.getEnemies());}
     function validCampaign(){return !deps.isBossRush()&&!deps.isDungeon()&&deps.isCampaignActive();}
+    const world=global.MXWorld;
+    const right=(pad)=>world?world.bounds.r-pad:602-pad;
+    const bottom=(pad)=>world?world.bounds.b-pad:456-pad;
+    const top=(pad)=>world?world.bounds.t+pad:205+pad;
     function makeTarget(config){
+      if(world)Object.assign(config,world.free(world.project(config.x,config.y),world.props,config.radius+10));
       const target=new CampaignObjectiveTarget({id:`objective_${++targetSerial}`,...config},runtime);
       current.targets.push(target);return target;
     }
     function objectiveSpawns(source=current.id){return enemies().filter(enemy=>enemy.campaignObjectiveSource===source);}
     function spawnObjectiveEnemy(type,x,y,source=current.id,mutate=null){
-      const enemy=deps.spawnEnemy(type,clamp(x,38,602),clamp(y,210,456),source);
+      const enemy=deps.spawnEnemy(type,clamp(x,38,right(0)),clamp(y,top(5),bottom(0)),source);
       if(enemy){enemy.campaignObjectiveSource=source;enemy.noEventReward=true;mutate?.(enemy);onEnemySpawn(enemy);}
       return enemy;
     }
@@ -407,8 +412,8 @@
 
     function revealDarkAltar(){
       if(current.data.revealed)return;current.data.revealed=true;
-      makeTarget({kind:'dark_altar',label:'Altar Sombrio',x:320,y:270,radius:23,damageable:false,autoTarget:false,interactive:true,interactionText:'Escolher o preço'});
-      deps.spawnNotice(320,202,'UM ALTAR SOMBRIO DESPERTA',0);runtime.parts(320,270,'#a64fd1',24,85);
+      const altar=makeTarget({kind:'dark_altar',label:'Altar Sombrio',x:320,y:270,radius:23,damageable:false,autoTarget:false,interactive:true,interactionText:'Escolher o preço'});
+      deps.spawnNotice(320,202,'UM ALTAR SOMBRIO DESPERTA',0);runtime.parts(altar.x,altar.y,'#a64fd1',24,85);
     }
     function chooseDarkPath(){
       deps.showChoice({title:'O Preço da Escuridão',body:'A decisão é compartilhada por toda a expedição e dura até o fim da run.',options:[
@@ -443,7 +448,7 @@
         target.stateTimer-=ms;
         if(target.stateTimer<=0){const angle=Math.atan2(target.chargeY-target.y,target.chargeX-target.x);target.chargeVx=Math.cos(angle)*330;target.chargeVy=Math.sin(angle)*330;target.combatState='charge';target.stateTimer=620;target.chargeHits=new Set();}
       }else if(target.combatState==='charge'){
-        target.stateTimer-=ms;target.x+=target.chargeVx*dt;target.y+=target.chargeVy*dt;target.x=clamp(target.x,40,600);target.y=clamp(target.y,212,454);
+        target.stateTimer-=ms;target.x+=target.chargeVx*dt;target.y+=target.chargeVy*dt;target.x=clamp(target.x,40,right(2));target.y=clamp(target.y,top(7),bottom(2));
         for(const pl of candidates)if(!target.chargeHits.has(pl)&&distance(pl,target)<pl.radius+target.radius){target.chargeHits.add(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.22,18+current.wave));}
         if(target.stateTimer<=0){target.combatState='idle';target.attackTimer=2400;}
       }else{
@@ -489,7 +494,7 @@
       const aim=Math.atan2(nearest.y-target.y,nearest.x-target.x);
       for(let i=0;i<HUNTER_SKILLS.silkLimit&&target.silkTraps.length<HUNTER_SKILLS.silkLimit;i++){
         const angle=aim+i*Math.PI*2/3;
-        const trap={x:clamp(nearest.x+Math.cos(angle)*76,38,602),y:clamp(nearest.y+Math.sin(angle)*64,234,432),
+        const trap={x:clamp(nearest.x+Math.cos(angle)*76,38,right(0)),y:clamp(nearest.y+Math.sin(angle)*64,top(29),bottom(24)),
           armMs:HUNTER_SKILLS.silkWindMs,lifeMs:HUNTER_SKILLS.silkWindMs+HUNTER_SKILLS.silkLifeMs};
         if(target.silkTraps.some(other=>distance(other,trap)<65))continue;
         target.silkTraps.push(trap);
@@ -503,7 +508,7 @@
       const dx=nearest.x-target.x,dy=nearest.y-target.y,d=Math.hypot(dx,dy);
       // Trava o destino ANTES do aviso; não persegue o jogador durante a arrancada.
       const nx=d>0?dx/d:0,ny=d>0?dy/d:1,travel=Math.min(HUNTER_SKILLS.chargeDistance,Math.max(120,d+55));
-      const end={x:clamp(target.x+nx*travel,target.radius,640-target.radius),y:clamp(target.y+ny*travel,210,456)};
+      const end={x:clamp(target.x+nx*travel,target.radius,(world?.w||640)-target.radius),y:clamp(target.y+ny*travel,top(5),bottom(0))};
       const length=distance(target,end);
       if(length<45){target.chargeTimer=1000;return false;}
       target.charge={start:{x:target.x,y:target.y},end,length,travelled:0,hit:new Set()};
@@ -565,7 +570,7 @@
       }
       if(target.combatState==='phase_wind'){
         target.stateTimer-=ms;
-        if(target.stateTimer<=0){target.x=clamp(nearest.x+(Math.random()-.5)*90,42,598);target.y=clamp(nearest.y-55,215,450);target.combatState='phase_strike';target.stateTimer=500;target.phaseHit=false;runtime.parts(target.x,target.y,'#dceee6',14,65);}
+        if(target.stateTimer<=0){target.x=clamp(nearest.x+(Math.random()-.5)*90,42,right(4));target.y=clamp(nearest.y-55,top(10),bottom(6));target.combatState='phase_strike';target.stateTimer=500;target.phaseHit=false;runtime.parts(target.x,target.y,'#dceee6',14,65);}
       }else if(target.combatState==='phase_strike'){
         target.stateTimer-=ms;
         if(!target.phaseHit&&distance(target,nearest)<reach+29){target.phaseHit=true;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.phaseHpCap,HUNTER_SKILLS.phaseDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,2400);}
@@ -579,7 +584,7 @@
         if(d<reach+3&&target.attackTimer<=0){target.attackTimer=950;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.biteHpCap,HUNTER_SKILLS.biteDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,1900);}
         if(target.phaseTimer<=0){target.combatState='phase_wind';target.stateTimer=680;deps.spawnNotice(target.x,target.y-32,'FASE PARCIAL',0);}
       }
-      target.x=clamp(target.x,target.radius,640-target.radius);target.y=clamp(target.y,210,456);
+      target.x=clamp(target.x,target.radius,(world?.w||640)-target.radius);target.y=clamp(target.y,top(5),bottom(0));
     }
 
     function startSurvivorDefense(target){
@@ -683,7 +688,7 @@
         if(!(target.atacando>0))
           target.olhando=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
       }
-      target.x=clamp(target.x,30,610);target.y=clamp(target.y,208,452);
+      target.x=clamp(target.x,30,right(-8));target.y=clamp(target.y,top(3),bottom(4));
 
       if(target.atacando>0)target.atacando-=dt*1000;
       target.golpeT-=dt*1000;
@@ -812,14 +817,14 @@
     function updateTremor(dt){
       const data=current.data,ms=dt*1000;data.nextTremor-=ms;
       if(!data.tremor&&data.nextTremor<=0){
-        data.tremor={phase:'telegraph',timer:1200,y:238+Math.random()*180,hits:new Set()};data.nextTremor=8500;
+        data.tremor={phase:'telegraph',timer:1200,y:top(33)+Math.random()*(bottom(38)-top(33)),hits:new Set()};data.nextTremor=8500;
         deps.spawnNotice(320,data.tremor.y-36,'O CHÃO ESTREME...',0);
       }
       const tremor=data.tremor;if(!tremor)return;
       tremor.timer-=ms;
       if(tremor.phase==='telegraph'&&tremor.timer<=0){tremor.phase='action';tremor.timer=850;runtime.parts(40,tremor.y,'#d4aa62',18,90);}
       if(tremor.phase==='action'){
-        const x=40+(1-tremor.timer/850)*600;
+        const x=40+(1-tremor.timer/850)*right(2);
         for(const pl of players())if(!tremor.hits.has(pl)&&Math.abs(pl.y-tremor.y)<42&&Math.abs(pl.x-x)<58){tremor.hits.add(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.20,18+current.wave*.45));}
         if(tremor.timer<=0)data.tremor=null;
       }
@@ -1484,11 +1489,11 @@
         const tremor=current.data.tremor;ctx.save();
         if(tremor.phase==='telegraph'){
           ctx.globalAlpha=.62;ctx.strokeStyle='#f2bd6a';ctx.lineWidth=2;ctx.setLineDash([8,7]);
-          ctx.beginPath();ctx.moveTo(30,tremor.y-36);ctx.lineTo(610,tremor.y-36);ctx.lineTo(610,tremor.y+36);ctx.lineTo(30,tremor.y+36);ctx.closePath();ctx.stroke();
+          ctx.beginPath();ctx.moveTo(30,tremor.y-36);ctx.lineTo(right(-8),tremor.y-36);ctx.lineTo(right(-8),tremor.y+36);ctx.lineTo(30,tremor.y+36);ctx.closePath();ctx.stroke();
           ctx.setLineDash([]);ctx.strokeStyle='#8f5c32';
-          for(let x=42;x<610;x+=32){const off=Math.sin(x*.17+time*.018)*4;ctx.beginPath();ctx.moveTo(x,tremor.y+off);ctx.lineTo(x+9,tremor.y-6+off);ctx.lineTo(x+17,tremor.y+3+off);ctx.stroke();}
+          for(let x=42;x<right(-8);x+=32){const off=Math.sin(x*.17+time*.018)*4;ctx.beginPath();ctx.moveTo(x,tremor.y+off);ctx.lineTo(x+9,tremor.y-6+off);ctx.lineTo(x+17,tremor.y+3+off);ctx.stroke();}
         }else{
-          const x=40+(1-tremor.timer/850)*600,progresso=1-tremor.timer/850;
+          const x=40+(1-tremor.timer/850)*right(2),progresso=1-tremor.timer/850;
           ctx.globalAlpha=.72;ctx.fillStyle='#4b2d19';ctx.beginPath();ctx.ellipse(x,tremor.y+14,42,14,0,0,Math.PI*2);ctx.fill();
           ctx.globalAlpha=1;
           const quadro=Math.min(8,Math.floor(progresso*9));
@@ -1513,6 +1518,7 @@
       const aliado=current.data.aliado;
       if(aliado&&!aliado.dead)focos.push({x:aliado.x,y:aliado.y,r:96});
       for(const foco of focos){
+        if(global.MXCamera){Object.assign(foco,global.MXCamera.screen(foco));foco.r*=global.MXCamera.z;}
         const radius=foco.r;const gradient=stormCtx.createRadialGradient(foco.x,foco.y,20,foco.x,foco.y,radius);
         gradient.addColorStop(0,'rgba(0,0,0,1)');gradient.addColorStop(.62,'rgba(0,0,0,.86)');gradient.addColorStop(1,'rgba(0,0,0,0)');stormCtx.fillStyle=gradient;stormCtx.fillRect(foco.x-radius,foco.y-radius,radius*2,radius*2);
       }

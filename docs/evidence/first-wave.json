@@ -1,0 +1,175 @@
+{
+  "samples": [
+    {
+      "time": 0,
+      "wave": 1,
+      "state": "playing",
+      "kills": 0,
+      "hp": 95,
+      "x": 602,
+      "y": 356,
+      "enemies": 0
+    },
+    {
+      "time": 1.82,
+      "wave": 1,
+      "state": "playing",
+      "kills": 1,
+      "hp": 95,
+      "x": 687,
+      "y": 382,
+      "enemies": 0
+    },
+    {
+      "time": 3.87,
+      "wave": 1,
+      "state": "playing",
+      "kills": 2,
+      "hp": 95,
+      "x": 416,
+      "y": 382,
+      "enemies": 0
+    },
+    {
+      "time": 5.92,
+      "wave": 1,
+      "state": "playing",
+      "kills": 2,
+      "hp": 95,
+      "x": 657,
+      "y": 382,
+      "enemies": 2
+    },
+    {
+      "time": 7.97,
+      "wave": 1,
+      "state": "playing",
+      "kills": 3,
+      "hp": 95,
+      "x": 522,
+      "y": 382,
+      "enemies": 3
+    },
+    {
+      "time": 10,
+      "wave": 1,
+      "state": "playing",
+      "kills": 6,
+      "hp": 95,
+      "x": 659,
+      "y": 382,
+      "enemies": 2
+    },
+    {
+      "time": 12.05,
+      "wave": 1,
+      "state": "playing",
+      "kills": 8,
+      "hp": 95,
+      "x": 555,
+      "y": 382,
+      "enemies": 2
+    },
+    {
+      "time": 14.1,
+      "wave": 1,
+      "state": "playing",
+      "kills": 10,
+      "hp": 95,
+      "x": 689,
+      "y": 382,
+      "enemies": 2
+    },
+    {
+      "time": 16.15,
+      "wave": 1,
+      "state": "playing",
+      "kills": 13,
+      "hp": 95,
+      "x": 312,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 18.2,
+      "wave": 1,
+      "state": "playing",
+      "kills": 16,
+      "hp": 95,
+      "x": 582,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 20.24,
+      "wave": 1,
+      "state": "playing",
+      "kills": 17,
+      "hp": 95,
+      "x": 719,
+      "y": 382,
+      "enemies": 0
+    },
+    {
+      "time": 22.35,
+      "wave": 1,
+      "state": "playing",
+      "kills": 18,
+      "hp": 95,
+      "x": 470,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 24.4,
+      "wave": 1,
+      "state": "playing",
+      "kills": 20,
+      "hp": 95,
+      "x": 741,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 26.44,
+      "wave": 1,
+      "state": "playing",
+      "kills": 22,
+      "hp": 95,
+      "x": 467,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 28.49,
+      "wave": 1,
+      "state": "playing",
+      "kills": 24,
+      "hp": 95,
+      "x": 711,
+      "y": 382,
+      "enemies": 1
+    },
+    {
+      "time": 30.54,
+      "wave": 1,
+      "state": "playing",
+      "kills": 27,
+      "hp": 95,
+      "x": 435,
+      "y": 382,
+      "enemies": 2
+    },
+    {
+      "time": 32.01,
+      "wave": 1,
+      "state": "endwave",
+      "kills": 29,
+      "hp": 110,
+      "x": 633,
+      "y": 382,
+      "enemies": 1
+    }
+  ],
+  "errors": []
+}

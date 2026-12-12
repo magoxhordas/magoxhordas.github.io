@@ -44,6 +44,7 @@ let projeteis=[], avisos=[], particulas=[];
 const ctx={
   Math,
   distance:(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0)),
+  right:pad=>602-pad,top:pad=>205+pad,bottom:pad=>456-pad,
   clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
   enemies:()=>ctx.__inimigos,
   runtime:{parts:(...a)=>particulas.push(a)},

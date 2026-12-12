@@ -1,0 +1,33 @@
+# Arquitetura da edição local
+
+A entrada é index.html com scripts clássicos e imagens relativas. O jogo funciona sem empacotador ou instalação de bibliotecas em tempo de execução. As dependências de captura e análise estão separadas. O servidor de prévia usa Node e escuta apenas em 127.0.0.1. Ele expõe a entrada, os scripts do jogo e as imagens permitidas. Os relatórios podem ser abertos na pasta docs.
+
+| Componente | Responsabilidade |
+| --- | --- |
+| src/core/save-system.js | Conversão de chaves lógicas em físicas, manifesto, cópia de dados inválidos e recuperação. |
+| src/world/atlas.js | Área, limites, origem, aleatoriedade, perfis gráficos e colocação de objetos. |
+| src/world/expedition.js | Entrada de capítulo, zonas, escolhas, companheiro e ligação entre simulação e câmera. |
+| src/camera/controller.js | Projeção, inversão, visibilidade, enquadramento e restrição de distância. |
+| src/ai/director.js | Pressão da horda, lotes, composição, busca de posições e separação local. |
+| src/combat/resonance.js | Estado da partida, marcas, reações, postura, relíquia e evolução do cajado. |
+| src/animation/controller.js | Estados de personagem, amostragem das folhas e desenho das camadas de tecido. |
+| src/rendering/scene.js | Textura de terreno, iluminação, objetos, surgimento, morte, sinais e minimapa. |
+| src/ui/reforged.js e .css | Identidade, resumo do grupo, controles de vídeo, guia de reações e ativação do laboratório. |
+| src/debug/ | Ferramentas opcionais, catálogo de prévias, grade, corpos, geração de encontros e leitura de métricas. |
+
+## Ciclo de vida
+
+1. O carregamento cria o adaptador de saves, as definições do jogo, os módulos e os controles. No início de uma partida, MXRun.start limpa as estatísticas transitórias. MXRun.enter configura um bioma uma única vez por troca, posiciona a equipe e centraliza a câmera.
+2. Enquanto o estado permite jogar, o relógio avança em segundos com teto de 50 ms por atualização. Os objetivos e eventos podem interromper o quadro. MXRun.tick calcula pressão e zonas. Seguimos com jogadores, invocações, IA, separação, projéteis, chefes e colisões. MXRun.after aplica descobertas e atualiza animação e câmera.
+3. MXScene.frame controla a cadência de desenho. A resolução simulada, dano e raio de contato independem de perfil gráfico. Terreno em cache, camadas de solo, entidades ordenadas, efeitos, HUD em tela e controles HTML compartilham o mesmo quadro.
+4. O resumo usa o adaptador RunStats. Objetos do mapa não são gravados como progresso permanente. O acampamento permanece separado e acessa o mesmo progresso da edição.
+
+## Persistência e proteção
+
+As chaves físicas começam por `mxh_reforged_v1_`. No laboratório começam por `mxh_reforged_v1_lab_`. O manifesto e as cópias de recuperação seguem essa regra. O diálogo do arqueiro passou pelo mesmo adaptador. Não há importação do save clássico. Testes criam sentinelas em um perfil temporário, conferem sua integridade e recarregam as configurações. Protocolo, host, porta e perfil do navegador influenciam qual progresso fica disponível. Use sempre a mesma forma de abrir.
+
+O snapshot e o projeto novo têm repositórios locais separados, sem remotos e com push.default definido como nothing. O branch de trabalho é reforged. O original deve permanecer disponível apenas para leitura. Os scripts de comparação gravam sempre nesta cópia.
+
+## Próximas extrações
+
+O HTML ainda contém Player, Enemy, partes de colisão de projéteis, estado do jogo, input móvel, códigos do acampamento e grande volume de estilos. O fluxo usa globais compartilhadas com a campanha. Extrair uma fronteira por vez. Começar pelas colisões repetidas de chefes e pela injeção do relógio. Preservar as APIs e manter os testes de tela e os verificadores de contrato. Os diretórios antigos continuam descritos no [mapa original de módulos](../src/README.md).

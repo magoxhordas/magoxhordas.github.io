@@ -848,7 +848,7 @@ function drawSkeletonKingMagic(b,t){
 const SKING_ATK_MS=540;   // 9 quadros do golpe de espada
 class BossSkeletonKing {
   constructor(wave){
-    this.x=W/2; this.y=240; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=240; this.wave=wave;
     // Mais resistência no primeiro chefe; mantém o dano e a ressurreição de 30%.
     this.hp=2200+wave*160; this.maxHp=this.hp;
     this.speed=28+wave*1.5; this.damage=28+wave*3;
@@ -892,7 +892,7 @@ class BossSkeletonKing {
     else this.dir=dy<0?'up':'down';
     this.andando = d>1&&!this.isSpinning&&this.atkAnim<=0;
     if(this.andando){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
-    this.x=Math.max(36,Math.min(W-36,this.x)); this.y=Math.max(205,Math.min(H-36,this.y));
+    this.x=Math.max(36,Math.min((globalThis.MXWorld?.w||W)-36,this.x)); this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-36,this.y));
     // Summoning ability
     this.summonTimer-=dt*1000;
     if(this.summonTimer<=0){ this.summonTimer=this.summonCd; this._summonMinions(); }
@@ -971,7 +971,7 @@ class BossSkeletonKing {
     sw.angle+=dt*12;
     if(sw.state==='out'){
       sw.x+=sw.vx*dt;sw.y+=sw.vy*dt;sw.outTimer-=dt*1000;
-      if(sw.outTimer<=0||sw.x<-70||sw.x>W+70||sw.y<150||sw.y>H+70)sw.state='return';
+      if(sw.outTimer<=0||sw.x<-70||sw.x>(globalThis.MXWorld?.w||W)+70||sw.y<150||sw.y>(globalThis.MXWorld?.h||H)+70)sw.state='return';
     }else{
       const dx=this.x-sw.x,dy=this.y-9-sw.y,d=Math.hypot(dx,dy);
       if(d<24){this.swordBoomerang=null;spawnParts(this.x,this.y,'#ffc400',6,30);return;}
@@ -992,6 +992,7 @@ class BossSkeletonKing {
     for(let i=0;i<8;i++){
       const ang=i*Math.PI*2/8;
       const e=new Enemy(this.x+Math.cos(ang)*80,this.y+Math.sin(ang)*80,wave,'archer_skeleton');
+      globalThis.MXRun?.summon(e);
       e.hp=Math.round(e.maxHp*0.6); e.maxHp=e.hp;
       enemies.push(e);
     }
@@ -1338,7 +1339,7 @@ function drawAracneAncestralBoss(b,t){
 const ARACNE_HIT_MS=480;   // 9 quadros da mordida
 class BossAracne {
   constructor(wave){
-    this.x=W/2; this.y=250; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=250; this.wave=wave;
     // Reforço do segundo capítulo, sem acelerar saltos, teias ou ninhadas.
     this.hp=2250+wave*135; this.maxHp=this.hp;
     this.speed=26+wave*1.2; this.damage=30+wave*3;
@@ -1372,7 +1373,7 @@ class BossAracne {
       }
       this.isMoving=d>1&&this.hitAnim<=0;
       if(this.isMoving){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
-      this.x=Math.max(40,Math.min(W-40,this.x)); this.y=Math.max(205,Math.min(H-40,this.y));
+      this.x=Math.max(40,Math.min((globalThis.MXWorld?.w||W)-40,this.x)); this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-40,this.y));
       // Mordida: o dano sai no meio do golpe, so' em quem esta no arco da
       // frente. Nao sai durante o salto, a teia ou o cuspe.
       if(this.hitTimer>0) this.hitTimer-=dt*1000;
@@ -1409,7 +1410,7 @@ class BossAracne {
     // Update eggs
     for(const eg of this.eggs){
       eg.timer-=dt*1000;
-      if(eg.timer<=0&&!eg.hatched){ eg.hatched=true; spawnParts(eg.x,eg.y,'#888840',8,35); for(let i=0;i<2;i++){ const sp=new Enemy(eg.x+(Math.random()-0.5)*20,eg.y,wave,'spitting_spider'); sp.speed*=1.4; enemies.push(sp); } }
+      if(eg.timer<=0&&!eg.hatched){ eg.hatched=true; spawnParts(eg.x,eg.y,'#888840',8,35); for(let i=0;i<2;i++){ const sp=new Enemy(eg.x+(Math.random()-0.5)*20,eg.y,wave,'spitting_spider'); sp.speed*=1.4; globalThis.MXRun?.summon(sp); enemies.push(sp); } }
     }
     this.eggs=this.eggs.filter(eg=>!eg.hatched||eg.drawn);
     // Jump — dt-based state machine (no setTimeout!)
@@ -1431,8 +1432,8 @@ class BossAracne {
     if(this.jumpState==='jumping'){
       this.jumpAirTimer-=dt*1000;
       if(this.jumpAirTimer<=0){
-        this.x=Math.max(40,Math.min(W-40,this.jumpTarget.x));
-        this.y=Math.max(205,Math.min(H-40,this.jumpTarget.y));
+        this.x=Math.max(40,Math.min((globalThis.MXWorld?.w||W)-40,this.jumpTarget.x));
+        this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-40,this.jumpTarget.y));
         this.jumpState='landing'; this.jumpLandTimer=400;
         if(typeof BossModifierSystem!=='undefined')BossModifierSystem.golpeForte(this,this.jumpTarget.x,this.jumpTarget.y,this.damage);
         const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
@@ -1482,7 +1483,7 @@ class BossAracne {
   _spawnEggs(px,py){
     spawnLevelUpNotice(this.x,this.y-50,'🥚 OVOS!',0);
     for(let i=0;i<3;i++){
-      const ex=100+Math.random()*(W-200), ey=230+Math.random()*(H-260);
+      const ex=100+Math.random()*((globalThis.MXWorld?.w||W)-200), ey=230+Math.random()*((globalThis.MXWorld?.h||H)-260);
       this.eggs.push({x:ex,y:ey,timer:5000,hatched:false,drawn:false,maxTimer:5000});
       spawnParts(ex,ey,'#888840',5,25);
     }
@@ -1823,7 +1824,7 @@ function drawFrostGiantBoss(b,t){
   // Nevasca com vento horizontal e flocos pixelados.
   if(b.blizzardActive){
     ctx.save();
-    ctx.globalAlpha=0.10;ctx.fillStyle='#bcefff';ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=0.10;ctx.fillStyle='#bcefff';ctx.fillRect(0,0,(globalThis.MXWorld?.w||W),(globalThis.MXWorld?.h||H));
     // Tres camadas com velocidades diferentes dao profundidade; antes era
     // uma so, e a nevasca parecia um papel de parede deslizando.
     const CAMADAS=[{n:26,v:0.10,tam:2,a:0.18},{n:22,v:0.20,tam:3,a:0.30},{n:14,v:0.34,tam:5,a:0.5}];
@@ -1832,8 +1833,8 @@ function drawFrostGiantBoss(b,t){
       ctx.fillStyle=c===2?'#ffffff':'#a9e9ff';
       for(let i=0;i<L.n;i++){
         const semente=i*97+c*311;
-        const sx=((semente+t*L.v*b.blizzardDir)%(W+160))-80;
-        const sy=195+((semente*53)%Math.max(1,H-210))+Math.sin(t*0.004+i)*3*c;
+        const sx=((semente+t*L.v*b.blizzardDir)%((globalThis.MXWorld?.w||W)+160))-80;
+        const sy=195+((semente*53)%Math.max(1,(globalThis.MXWorld?.h||H)-210))+Math.sin(t*0.004+i)*3*c;
         ctx.globalAlpha=L.a;
         ctx.fillRect(Math.round(sx),Math.round(sy),L.tam*2,L.tam);
         if(c===2) ctx.fillRect(Math.round(sx+L.tam),Math.round(sy-L.tam),L.tam,L.tam*2);
@@ -1842,13 +1843,13 @@ function drawFrostGiantBoss(b,t){
     // gelo tomando as bordas da tela: mostra que a nevasca esta ativa sem
     // clarear o campo de jogo inteiro
     if(!drawFrostGiantBoss._vinheta){
-      const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.34,W/2,H/2,Math.max(W,H)*0.62);
+      const g=ctx.createRadialGradient((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2,Math.min((globalThis.MXWorld?.w||W),(globalThis.MXWorld?.h||H))*0.34,(globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2,Math.max((globalThis.MXWorld?.w||W),(globalThis.MXWorld?.h||H))*0.62);
       g.addColorStop(0,'rgba(120,225,255,0)');
       g.addColorStop(1,'rgba(120,225,255,0.30)');
       drawFrostGiantBoss._vinheta=g;
     }
     ctx.globalAlpha=0.55+0.15*Math.sin(t*0.003);
-    ctx.fillStyle=drawFrostGiantBoss._vinheta; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=drawFrostGiantBoss._vinheta; ctx.fillRect(0,0,(globalThis.MXWorld?.w||W),(globalThis.MXWorld?.h||H));
     ctx.restore();
   }
   // Leque de gelo do soco: abre na direcao do golpe e se apaga rapido.
@@ -1972,7 +1973,7 @@ function drawFrostGiantBoss(b,t){
 const GELO_HIT_MS=560;   // 9 quadros do soco de gelo
 class BossFrostBehemoth {
   constructor(wave){
-    this.x=W/2; this.y=250; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=250; this.wave=wave;
     this.hp=1600+wave*165; this.maxHp=this.hp;
     this.speed=18+wave*0.8; this.damage=38+wave*4;
     this.radius=48; this.xpVal=130+wave*22;
@@ -2010,7 +2011,7 @@ class BossFrostBehemoth {
     else this.dir=dy<0?'up':'down';
     this.isMoving = d>1 && this.hitAnim<=0;
     if(this.isMoving){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
-    this.x=Math.max(48,Math.min(W-48,this.x)); this.y=Math.max(210,Math.min(H-48,this.y));
+    this.x=Math.max(48,Math.min((globalThis.MXWorld?.w||W)-48,this.x)); this.y=Math.max(210,Math.min((globalThis.MXWorld?.h||H)-48,this.y));
     // Ataque basico: o dano sai quando o punho estende, perto do fim, e so
     // em quem esta no arco da frente. Aqui ha quadros nas quatro direcoes,
     // entao ele pode golpear de costas tambem.
@@ -2073,18 +2074,18 @@ class BossFrostBehemoth {
     }
     // Blizzard push
     this.blizzardTimer-=dt*1000;
-    if(this.blizzardTimer<=0&&!this.blizzardActive){ this.blizzardTimer=this.blizzardCd; this.blizzardActive=true; this.blizzardDur=4000; this.blizzardDir=Math.random()<0.5?1:-1; spawnLevelUpNotice(W/2,H/2-40,'❄ NEVASCA!',0); }
+    if(this.blizzardTimer<=0&&!this.blizzardActive){ this.blizzardTimer=this.blizzardCd; this.blizzardActive=true; this.blizzardDur=4000; this.blizzardDir=Math.random()<0.5?1:-1; spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'❄ NEVASCA!',0); }
     if(this.blizzardActive){
       this.blizzardDur-=dt*1000;
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-      for(const pl of allPl){ pl.x+=this.blizzardDir*60*dt*getCampaignShopKnockbackMultiplier(pl); pl.x=Math.max(16,Math.min(W-16,pl.x)); }
+      for(const pl of allPl){ pl.x+=this.blizzardDir*60*dt*getCampaignShopKnockbackMultiplier(pl); pl.x=Math.max(16,Math.min((globalThis.MXWorld?.w||W)-16,pl.x)); }
       if(this.blizzardDur<=0){
         this.blizzardActive=false;
         for(const pl of allPl){
           pl.frozen=true; pl.frozenTimer=600; pl.freezeFx='iceCube';
           spawnParts(pl.x,pl.y,'#bdefff',8,36);
         }
-        spawnLevelUpNotice(W/2,H/2-40,'❄ FRIO FINAL — 0,6s!',0);
+        spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'❄ FRIO FINAL — 0,6s!',0);
       }
     }
     this.frameTick+=dt*1000; if(this.frameTick>180){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
@@ -2098,8 +2099,8 @@ class BossFrostBehemoth {
     spawnParts(this.x,this.y,'#88ddff',10,60);
     const angles=[0,Math.PI/3,Math.PI*2/3];
     for(const a of angles){
-      this.iceLines.push({x1:this.x,y1:this.y,x2:this.x+Math.cos(a)*W,y2:this.y+Math.sin(a)*H,life:2200,warnTime:1600,active:false,damaged:false});
-      this.iceLines.push({x1:this.x,y1:this.y,x2:this.x+Math.cos(a+Math.PI)*W,y2:this.y+Math.sin(a+Math.PI)*H,life:2200,warnTime:1600,active:false,damaged:false});
+      this.iceLines.push({x1:this.x,y1:this.y,x2:this.x+Math.cos(a)*(globalThis.MXWorld?.w||W),y2:this.y+Math.sin(a)*(globalThis.MXWorld?.h||H),life:2200,warnTime:1600,active:false,damaged:false});
+      this.iceLines.push({x1:this.x,y1:this.y,x2:this.x+Math.cos(a+Math.PI)*(globalThis.MXWorld?.w||W),y2:this.y+Math.sin(a+Math.PI)*(globalThis.MXWorld?.h||H),life:2200,warnTime:1600,active:false,damaged:false});
     }
   }
   takeDmg(a){
@@ -2172,7 +2173,7 @@ class BossFrostBehemoth {
     if(this.blizzardActive){
       const blizAlpha = 0.10 + 0.05*Math.sin(t*0.003); // respira suave, não pisca
       ctx.save(); ctx.globalAlpha=blizAlpha;
-      ctx.fillStyle='#aaddff'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#aaddff'; ctx.fillRect(0,0,(globalThis.MXWorld?.w||W),(globalThis.MXWorld?.h||H));
       ctx.restore();
     }
 
@@ -2524,7 +2525,7 @@ function drawDevourerBoss(b,t){
 const VERME_HIT_MS=520;   // 9 quadros da mordida
 class BossSandworm {
   constructor(wave){
-    this.x=W/2; this.y=H/2; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=(globalThis.MXWorld?.h||H)/2; this.wave=wave;
     this.hp=2200+wave*205; this.maxHp=this.hp; // BALANCE v5
     this.speed=30+wave*1; this.damage=42+wave*4;
     this.radius=44; this.xpVal=160+wave*25;
@@ -2553,7 +2554,7 @@ class BossSandworm {
     // Cuspe ácido não teleguiado. Ao atingir ou perder força, vira uma poça temporária.
     for(const shot of this.acidShots){
       shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt*1000;
-      let impact=shot.life<=0||shot.x<-20||shot.x>W+20||shot.y<185||shot.y>H+20;
+      let impact=shot.life<=0||shot.x<-20||shot.x>(globalThis.MXWorld?.w||W)+20||shot.y<185||shot.y>(globalThis.MXWorld?.h||H)+20;
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
       for(const pl of allPl){
         if(!impact&&Math.hypot(pl.x-shot.x,pl.y-shot.y)<pl.radius+shot.r){
@@ -2570,16 +2571,16 @@ class BossSandworm {
     if(this.diveState==='diving'){
       this.x+=this.diveVx*dt; this.y+=this.diveVy*dt;
       this.divePassTimer-=dt*1000;
-      if(this.divePassTimer<=0||this.x<-80||this.x>W+80||this.y<160||this.y>H+80){
+      if(this.divePassTimer<=0||this.x<-80||this.x>(globalThis.MXWorld?.w||W)+80||this.y<160||this.y>(globalThis.MXWorld?.h||H)+80){
         this.diveCount--;
         if(this.diveCount>0){
           const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-          const tgt=allPl[Math.floor(Math.random()*allPl.length)]||{x:W/2,y:H/2};
+          const tgt=allPl[Math.floor(Math.random()*allPl.length)]||{x:(globalThis.MXWorld?.w||W)/2,y:(globalThis.MXWorld?.h||H)/2};
           this._beginDivePass(tgt,true);
         }
         else {
           const lastAngle=Math.atan2(this.diveVy,this.diveVx);
-          this.diveState='ground'; this.x=Math.max(44,Math.min(W-44,this.x)); this.y=Math.max(210,Math.min(H-44,this.y));
+          this.diveState='ground'; this.x=Math.max(44,Math.min((globalThis.MXWorld?.w||W)-44,this.x)); this.y=Math.max(210,Math.min((globalThis.MXWorld?.h||H)-44,this.y));
           this._resetBodyTrail(lastAngle);
         }
       }
@@ -2598,10 +2599,10 @@ class BossSandworm {
     // Normal movement
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
     if(d>1){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
-    this.x=Math.max(44,Math.min(W-44,this.x)); this.y=Math.max(210,Math.min(H-44,this.y));
+    this.x=Math.max(44,Math.min((globalThis.MXWorld?.w||W)-44,this.x)); this.y=Math.max(210,Math.min((globalThis.MXWorld?.h||H)-44,this.y));
     // Sinkhole
     this.sinkholeTimer-=dt*1000;
-    if(this.sinkholeTimer<=0){ this.sinkholeTimer=this.sinkholeCd; this.sinkhole={x:W/2,y:H/2,power:40,timer:3200,range:this.sinkholeRange}; if(typeof BossModifierSystem!=='undefined')BossModifierSystem.golpeForte(this,this.x,this.y,this.damage);spawnLevelUpNotice(W/2,H/2-50,'🌀 SUMIDOURO!',0); }
+    if(this.sinkholeTimer<=0){ this.sinkholeTimer=this.sinkholeCd; this.sinkhole={x:(globalThis.MXWorld?.w||W)/2,y:(globalThis.MXWorld?.h||H)/2,power:40,timer:3200,range:this.sinkholeRange}; if(typeof BossModifierSystem!=='undefined')BossModifierSystem.golpeForte(this,this.x,this.y,this.damage);spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-50,'🌀 SUMIDOURO!',0); }
     if(this.sinkhole){
       this.sinkhole.timer-=dt*1000;
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
@@ -2613,7 +2614,7 @@ class BossSandworm {
     }
     // Acid puddles
     this.acidTimer-=dt*1000;
-    if(this.acidTimer<=0){ this.acidTimer=this.acidCd; for(let i=0;i<3;i++){ this.acidPuddles.push({x:100+Math.random()*(W-200),y:230+Math.random()*(H-260),r:35,timer:5200,toxic:true,acid:true}); } spawnLevelUpNotice(this.x,this.y-60,'☠ CHUVA ÁCIDA!',0); }
+    if(this.acidTimer<=0){ this.acidTimer=this.acidCd; for(let i=0;i<3;i++){ this.acidPuddles.push({x:100+Math.random()*((globalThis.MXWorld?.w||W)-200),y:230+Math.random()*((globalThis.MXWorld?.h||H)-260),r:35,timer:5200,toxic:true,acid:true}); } spawnLevelUpNotice(this.x,this.y-60,'☠ CHUVA ÁCIDA!',0); }
     for(const ap of this.acidPuddles){
       ap.timer-=dt*1000;
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
@@ -2699,12 +2700,13 @@ class BossSandworm {
   _beginDivePass(target,respawn){
     if(respawn){
       const fromLeft=Math.random()<.5;
-      this.x=fromLeft?-70:W+70;
-      this.y=Math.max(220,Math.min(H-50,target.y+(Math.random()-.5)*80));
+      this.x=fromLeft?-70:(globalThis.MXWorld?.w||W)+70;
+      this.y=Math.max(220,Math.min((globalThis.MXWorld?.h||H)-50,target.y+(Math.random()-.5)*80));
     }
     const angle=Math.atan2(target.y-this.y,target.x-this.x);
     this.diveVx=Math.cos(angle)*650;this.diveVy=Math.sin(angle)*650;
-    this.divePassTimer=1400;this._resetBodyTrail(angle);
+    this.divePassTimer=Math.max(1400,1000*(Math.hypot(target.x-this.x,target.y-this.y)+210)/650);
+    this._resetBodyTrail(angle);
   }
   takeDmg(a){if(typeof BossModifierSystem!=='undefined')a=BossModifierSystem.levouDano(this,a);this.hp-=a;this.flashTimer=100;spawnParts(this.x,this.y,'#c8a840',4,35);if(this.hp<=0&&typeof BossModifierSystem!=='undefined')BossModifierSystem.pagarBonus(this.xpVal,this.x,this.y);}
   _dropLoot(){ if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.morteDeChefe({alvo:this,x:this.x,y:this.y}); if(typeof RunStats!=='undefined')RunStats.recordBossEnd({id:'worm',name:'Verme Devorador',victory:true,playerIndex:this._lastDamageOwner?.idx||0}); kills+=12; CampProgressionSystem.awardCampaignArtifact('presa_fossil',this); for(let i=0;i<14;i++) spawnCoin(this.x+(Math.random()-0.5)*80,this.y+(Math.random()-0.5)*45,Math.floor(this.xpVal/14)); const bl=['semente_erva','pedra','madeira','semente_tomate']; for(let bi=0;bi<7;bi++){const it=bl[Math.floor(Math.random()*bl.length)];globalInventory[it]=(globalInventory[it]||0)+1;spawnLootFlyAnim(this.x+(Math.random()-0.5)*50,this.y,it);} showInvNotif('Verme Devorador derrotado! +7 itens!'); savePersistentData(); spawnParts(this.x,this.y,'#c8a840',30,110); triggerScreenShake(22,650); }
@@ -2826,7 +2828,7 @@ class BossSandworm {
 const BALROG_HIT_MS=520;   // 9 quadros da chicotada curta
 class BossBalrog {
   constructor(wave){
-    this.x=W/2; this.y=260; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=260; this.wave=wave;
     this.hp=3500+wave*260; this.maxHp=this.hp; // BALANCE v5
     this.speed=22+wave*0.8; this.damage=50+wave*5;
     this.radius=50; this.xpVal=220+wave*30;
@@ -2851,7 +2853,7 @@ class BossBalrog {
     if(this.hp<=0){ pagarAmeacaDoChefe(this); this.dead=true; this._dropLoot(); return; }
     // Phase 2 trigger at 30% HP
     if(!this.phase2&&this.hp<this.maxHp*0.3){
-      this.phase2=true; this.speed*=2; spawnLevelUpNotice(W/2,H/2-40,'💥 FÚRIA DESPERTA!',0); spawnParts(this.x,this.y,'#ff4400',25,100); this.roarTimer=800;
+      this.phase2=true; this.speed*=2; spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'💥 FÚRIA DESPERTA!',0); spawnParts(this.x,this.y,'#ff4400',25,100); this.roarTimer=800;
     }
     // Move
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
@@ -2862,7 +2864,7 @@ class BossBalrog {
       if(Math.abs(dx)>2)this.facing=dx<0?-1:1;
       if(Math.abs(dy)>2)this.facingY=dy<0?-1:1;
     }
-    this.x=Math.max(50,Math.min(W-50,this.x)); this.y=Math.max(215,Math.min(H-50,this.y));
+    this.x=Math.max(50,Math.min((globalThis.MXWorld?.w||W)-50,this.x)); this.y=Math.max(215,Math.min((globalThis.MXWorld?.h||H)-50,this.y));
     // Fire trail in phase 2
     if(this.phase2){ this.fireTrail.push({x:this.x,y:this.y,timer:3000}); }
     for(const ft of this.fireTrail){ft.timer-=dt*1000;const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);for(const pl of allPl)if(Math.hypot(pl.x-ft.x,pl.y-ft.y)<28)danoChefe(this,pl,this.damage*.012,true);}
@@ -2896,7 +2898,7 @@ class BossBalrog {
     }
     // Meteor
     this.meteorTimer-=dt*1000;
-    if(this.meteorTimer<=0){ this.meteorTimer=this.meteorCd; this.lavaAnim=900; spawnLevelUpNotice(this.x,this.y-60,'☄ METEORO!',0); for(let i=0;i<5;i++) this.meteors.push({x:80+Math.random()*(W-160),y:230+Math.random()*(H-270),warnTimer:2000,active:false}); }
+    if(this.meteorTimer<=0){ this.meteorTimer=this.meteorCd; this.lavaAnim=900; spawnLevelUpNotice(this.x,this.y-60,'☄ METEORO!',0); for(let i=0;i<5;i++) this.meteors.push({x:80+Math.random()*((globalThis.MXWorld?.w||W)-160),y:230+Math.random()*((globalThis.MXWorld?.h||H)-270),warnTimer:2000,active:false}); }
     for(const m of this.meteors){m.warnTimer-=dt*1000;if(m.warnTimer<=0&&!m.active){m.active=true;spawnParts(m.x,m.y,'#ff4400',20,80);const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);for(const pl of allPl)if(Math.hypot(pl.x-m.x,pl.y-m.y)<70)danoChefe(this,pl,this.damage*1.8);}}
     this.meteors=this.meteors.filter(m=>!(m.active&&m.warnTimer<-500));
     // Ataque basico: chicotada curta. O dano sai perto do fim, so' em quem
@@ -3126,7 +3128,7 @@ class BossBalrog {
 // ═══════════════════════════════════════════════════════
 class BossBrute {
   constructor(wave){
-    this.x=W/2; this.y=230; this.wave=wave;
+    this.x=(globalThis.MXWorld?.w||W)/2; this.y=230; this.wave=wave;
     this.hp=1800+wave*190; this.maxHp=this.hp;
     this.speed=30+wave; this.damage=32+wave*2.5;
     this.radius=42; this.xpVal=150+wave*22;

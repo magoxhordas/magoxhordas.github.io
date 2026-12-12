@@ -30,7 +30,7 @@ function advWave(){
   bossSpawnedThisWave=false;
   // Remove qualquer obstáculo aleatório legado ao trocar de onda.
   const nextArena=campaignArenaForWave(wave);
-  if(nextArena!==currentArena) resetCampaignMapObjects();
+  if(nextArena!==currentArena){resetCampaignMapObjects();if(globalThis.MXRun)MXRun.enter(nextArena);}
   spawnWaveObstacles(nextArena);
   if(typeof campaignObjectives!=='undefined')campaignObjectives.startWave(wave);
 }
@@ -155,6 +155,7 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     else if(wave===25) bossMajor=new BossBalrog(wave);
     else if(wave===30) bossMajor=new BossBrute(wave);
     else bossMajor=(wave>30&&wave%10===0)?new BossBrute(wave):new BossOrc(wave);
+    globalThis.MXRun?.boss(bossMajor);
     // FIX v10: raridade de boss (Solo Leveling) existia mas nunca era aplicada
     if(typeof applyBossRarity==='function') applyBossRarity(bossMajor);
     // Recupera a resistencia original e aumenta a pressao a cada novo bioma.
@@ -299,7 +300,8 @@ function endWave(){
     const c=alive[i]; c.dead=true;
     // Give XP to all active players
     for(const p of activePlayers) p.gainXP(c.xpVal);
-    const sx=rect.left+c.x*scaleX, sy=rect.top+c.y*scaleY, d=delay;
+    const pos=globalThis.MXCamera?.screen(c)||c;
+    const sx=rect.left+pos.x*scaleX, sy=rect.top+pos.y*scaleY, d=delay;
     setTimeout(()=>spawnCoinFlyAnim(sx,sy), d);
     if((i+1)%BATCH===0) delay+=GAP;
   }

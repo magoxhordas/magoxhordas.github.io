@@ -68,8 +68,12 @@
         phase:'waiting',node:{id:`event_${++eventSerial}`,kind:definition.kind,x:320,y:270,radius:24,phase:deps.random()*Math.PI*2,dead:false},
         enemies:[],rewards:[],data:{},onDone:typeof onDone==='function'?onDone:()=>{},finished:false};
       if(definition.id==='profaned_treasure'){active.timeout=26000;active.data.duration=20000;active.data.rewardTimer=300;active.data.spawnTimer=1200;}
+      if(globalThis.MXWorld){
+        const world=globalThis.MXWorld,p=players()[0]||world.origin;
+        Object.assign(active.node,world.free({x:p.x+(p.x>world.w/2?-168:168),y:p.y+52},world.props,42));
+      }
       history.push(definition.id);completedCount++;
-      deps.setEncounterMode(true);deps.spawnNotice(320,200,definition.title.toUpperCase(),0);deps.spawnParts(320,270,eventColor(definition.id),20,80);
+      deps.setEncounterMode(true);deps.spawnNotice(320,200,definition.title.toUpperCase(),0);deps.spawnParts(active.node.x,active.node.y,eventColor(definition.id),20,80);
       refreshUi(true);
     }
     function cleanup(reason='cleanup'){
@@ -85,7 +89,8 @@
     function ignore(){finish('EVENTO IGNORADO');}
 
     function spawnEventEnemy(type,x,y,mutate=null){
-      const enemy=deps.spawnEnemy(type,clamp(x,42,598),clamp(y,212,452),`event:${active.id}`);
+      const q=globalThis.MXWorld?.confine({x:active.node.x+x-320,y:active.node.y+y-270},12)||{x:clamp(x,42,598),y:clamp(y,212,452)};
+      const enemy=deps.spawnEnemy(type,q.x,q.y,`event:${active.id}`);
       if(enemy){enemy.campaignEventSource=active.id;enemy.noEventReward=false;mutate?.(enemy);active.enemies.push(enemy);}
       return enemy;
     }
@@ -126,7 +131,7 @@
     }
     function buyMerchantOffer(offer){
       if(!deps.spendCoins(offer.cost)){deps.spawnNotice(320,210,'MOEDAS INSUFICIENTES',0);finish();return;}
-      offer.apply();deps.spawnParts(320,270,'#f1c96c',18,70);finish('NEGÓCIO FECHADO');
+      offer.apply();deps.spawnParts(active.node.x,active.node.y,'#f1c96c',18,70);finish('NEGÓCIO FECHADO');
     }
 
     function openGodAltar(){
@@ -166,7 +171,7 @@
       const types=arenaEnemies(),eliteType=types[2];
       spawnEventEnemy(eliteType,320,230,enemy=>{enemy.isElite=true;enemy.hp=Math.round(enemy.hp*1.55);enemy.maxHp=enemy.hp;enemy.damage*=1.12;});
       for(let index=0;index<3;index++)spawnEventEnemy(types[index%2],220+index*100,330+(index%2)*35);
-      deps.spawnNotice(320,198,'A MALDIÇÃO EXIGE COMBATE',0);deps.spawnParts(320,270,'#a947c6',22,85);
+      deps.spawnNotice(320,198,'A MALDIÇÃO EXIGE COMBATE',0);deps.spawnParts(active.node.x,active.node.y,'#a947c6',22,85);
     }
 
     function openSpiritChoice(){
@@ -186,7 +191,9 @@
          O objeto do evento continua mandando nas REGRAS (valor, tempo de vida,
          raio de coleta); a moeda cuida da queda e do desenho. Assim existe uma
          moeda so' no jogo inteiro — se ela mudar de arte, esta muda junto. */
-      const x=160+deps.random()*320, y=245+deps.random()*170;
+      let x=160+deps.random()*320, y=245+deps.random()*170;
+      const w=globalThis.MXWorld;
+      if(w)({x,y}=w.free({x:active.node.x+x-320,y:active.node.y+y-330},[active.node,...w.props],16));
       const recompensa={x,y,radius:8,life:6500,phase:deps.random()*Math.PI*2,dead:false,value:2};
       recompensa.moeda=deps.criarMoeda?.(x,y,recompensa.value)||null;
       active.rewards.push(recompensa);
@@ -351,7 +358,7 @@
     function debugSnapshot(){return active?{id:active.id,phase:active.phase,wave:active.wave,enemies:livingEventEnemies().length,rewards:active.rewards.length,history:[...history],completedCount}:{id:null,history:[...history],completedCount};}
     function debugWeights(){return Object.fromEntries(EVENT_DEFS.map(definition=>[definition.id,eventWeight(definition)]));}
 
-    return Object.freeze({resetRun,tryStartAfterWave,forceStart,update,draw,cleanup,isActive,blocksNormalWave,getSolidBodies,handleActionDown,handleActionUp,debugSnapshot,debugWeights});
+    return Object.freeze({resetRun,tryStartAfterWave,forceStart,update,draw,cleanup,getNode:()=>active?.node,isActive,blocksNormalWave,getSolidBodies,handleActionDown,handleActionUp,debugSnapshot,debugWeights});
   }
 
   global.CampaignEvents=Object.freeze({create,EVENT_DEFS,EVENT_CHANCE,MAX_EVENTS_PER_RUN});

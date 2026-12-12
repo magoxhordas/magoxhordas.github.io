@@ -39,7 +39,8 @@
     }
 
     function damagePlayer(player,amount,continuous){
-      if(player.dead)return 0;
+      if(player.dead||globalThis.MXLab?.invincible())return 0;
+      if(player.inv&&player._dashActive&&amount>0)globalThis.MXCombat?.dodge(player);
       const hpBefore=Math.max(0,Number(player.hp)||0);
       // Contact, trails and puddles use their own short cadence instead of
       // granting the full invulnerability window that protects big attacks.

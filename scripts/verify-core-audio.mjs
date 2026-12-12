@@ -104,7 +104,7 @@ vm.createContext(sandbox);
 vm.runInContext(source,sandbox,{filename:'src/core/audio-system.js'});
 const audio=vm.runInContext('Audio',sandbox);
 
-assert(Object.keys(audio).join(',')==='init,stopMusic,playMenuMusic,playCryptMusic,playHauntedForestMusic,playFrozenMusic,playFossilDesertMusic,playAncientVolcanoMusic,playCombatMusic,playBossMusic,playCampMusic,playDeathStinger,playBossDefeat,playBossSpawn,playDeityArrival,playChapterIntro,sfxSword,sfxBow,sfxAxe,sfxHit,sfxPlayerHit,sfxCoin,sfxEnemyDeath,sfxLevelUp,sfxWaveClear,sfxMenuClick,sfxShopBuy,sfxPetCapture,sfxNecroSoul,sfxNecroSummon,sfxNecroCurse,sfxNecroScythe,sfxNecroBell,setMusicVol,setSfxVol,setAttackVol,setAttackEnabled,toggle,enabled,attackEnabled,activeMusicTheme','API publica do Audio foi alterada');
+assert(Object.keys(audio).join(',')==='reforged,init,stopMusic,playMenuMusic,playCryptMusic,playHauntedForestMusic,playFrozenMusic,playFossilDesertMusic,playAncientVolcanoMusic,playCombatMusic,playBossMusic,playCampMusic,playDeathStinger,playBossDefeat,playBossSpawn,playDeityArrival,playChapterIntro,sfxSword,sfxBow,sfxAxe,sfxHit,sfxPlayerHit,sfxCoin,sfxEnemyDeath,sfxLevelUp,sfxWaveClear,sfxMenuClick,sfxShopBuy,sfxPetCapture,sfxNecroSoul,sfxNecroSummon,sfxNecroCurse,sfxNecroScythe,sfxNecroBell,setMusicVol,setSfxVol,setAttackVol,setAttackEnabled,toggle,enabled,attackEnabled,activeMusicTheme','API publica do Audio foi alterada');
 assert(audio.enabled===true&&audio.attackEnabled===true&&audio.activeMusicTheme==='none','estado inicial do Audio foi alterado');
 
 audio.init();

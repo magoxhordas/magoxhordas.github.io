@@ -52,7 +52,7 @@ includesAll(dungeon,[
 
 includesAll(html,[
   'function txtSeMudou(el,valor)',
-  "txtSeMudou(document.getElementById('wav'),wave);",
+  "txtSeMudou(document.getElementById('wav'),bossRushMode?bossRushCurrent+'/'+bossRushQueue.length:wave);",
   'function marcarElemento(alvo,elemento,dur=700)',
   'function tingirHeroi(ctx2,q,cor,forca)',
   'function drawLegacyEnemyStatusFx(e,t)',
