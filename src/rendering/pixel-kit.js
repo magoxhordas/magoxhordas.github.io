@@ -88,7 +88,7 @@
        box(a-2,b-1,5,3,col);box(a-1,b-1,i%2?1:3,1,lit);box(a,b,1,1,'#080818');
      }
    }
-   return {world,c,surface,W,H,T,B,L,X,arena,seed,rand,int,pick,lights,sparks,light,spark,box,line,stroke,poly,oval,ring,grad,halo,block,gem,crystal,chain};
+   return {motion:[],world,c,surface,W,H,T,B,L,X,arena,seed,rand,int,pick,lights,sparks,light,spark,box,line,stroke,poly,oval,ring,grad,halo,block,gem,crystal,chain};
  }
  g.MXPixel={make};
 })(globalThis);

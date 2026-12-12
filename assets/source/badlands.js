@@ -114,6 +114,7 @@
      for(let i=0;i<4;i++){
        const u=X+s*int(1,13),a=X+s*(13+i*7),b=X+s*(23+i*13);
        const path=[u,y,a,y+14,a+s*int(-2,8),y+22,b,y+30,b+s*4,y+38,X+s*(28+i*17),T-6];
+       p.motion.push({kind:'flow',path,x:X,y});
        stroke(path,'#a32629',5);stroke(path,'#fa4c1b',3);stroke(path,'#ffb52f',1);
      }
    }

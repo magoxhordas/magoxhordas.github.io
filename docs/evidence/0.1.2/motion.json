@@ -1,0 +1,103 @@
+{
+  "heroes": {
+    "mage": {
+      "idle": 8,
+      "walk": 8,
+      "attack": 8,
+      "hurt": 8,
+      "dash": 8
+    },
+    "warrior": {
+      "idle": 8,
+      "walk": 8,
+      "attack": 8,
+      "hurt": 8,
+      "dash": 8
+    },
+    "archer": {
+      "idle": 8,
+      "walk": 8,
+      "attack": 8,
+      "hurt": 8,
+      "dash": 8
+    },
+    "viking": {
+      "idle": 8,
+      "walk": 8,
+      "attack": 8,
+      "hurt": 8,
+      "dash": 8
+    },
+    "necromancer": {
+      "idle": 8,
+      "walk": 8,
+      "attack": 8,
+      "hurt": 8,
+      "dash": 8
+    }
+  },
+  "mobs": {
+    "runner_goblin": 8,
+    "archer_skeleton": 8,
+    "shield_orc": 8,
+    "spitting_spider": 8,
+    "shroom": 8,
+    "corrupt_ent": 8,
+    "hungry_wolf": 8,
+    "ice_zombie": 8,
+    "crystal_golem": 8,
+    "wind_specter": 8,
+    "sand_worm_small": 8,
+    "cultist": 8,
+    "obsidian_scorpion": 8,
+    "fire_imp": 8,
+    "demon_knight": 8,
+    "lava_bat": 8,
+    "skeleton": 8,
+    "spider": 8
+  },
+  "bosses": {
+    "BossSkeletonKing": 8,
+    "BossFrostBehemoth": 8,
+    "BossAracne": 8,
+    "BossBrute": 8,
+    "BossSandworm": 8,
+    "BossBalrog": 8,
+    "BossSpider": 8,
+    "BossOrc": 8,
+    "BossSkeleton": 8
+  },
+  "maps": {
+    "crypt": {
+      "different": 8,
+      "reduced": 1
+    },
+    "forest": {
+      "different": 8,
+      "reduced": 1
+    },
+    "snow": {
+      "different": 8,
+      "reduced": 1
+    },
+    "desert": {
+      "different": 8,
+      "reduced": 1
+    },
+    "volcano": {
+      "different": 8,
+      "reduced": 1
+    },
+    "camp": {
+      "different": 8,
+      "reduced": 1
+    }
+  },
+  "pets": {
+    "ignis": 8,
+    "zefiro": 8,
+    "aurora": 8,
+    "umbra": 8,
+    "aegis": 8
+  }
+}

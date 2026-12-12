@@ -47,9 +47,11 @@
  }
  function paint(t){
    if(t-last<1000/24||document.hidden)return;
+   MXWorld.cfg.motion=GameSettings.getCombatFx().reduzirMovimento;
    c.imageSmoothingEnabled=false;
    if(index===5){
-     if(last<0)c.drawImage(camp,0,0,camp.width*2,camp.height*2);
+     c.drawImage(camp,0,0,camp.width*2,camp.height*2);
+     MXLife.camp(c,t,0,0);
    }else MXScene.panorama(c,t);
    last=t;
  }

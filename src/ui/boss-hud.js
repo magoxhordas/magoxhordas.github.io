@@ -32,14 +32,7 @@
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 
-  /* Painel PEQUENO, logo acima do chefe. A primeira versao era uma faixa
-     fixa de 560px no alto da tela; ficou grande demais e longe da briga,
-     entao ela desceu para a cabeca do boneco e encolheu para caber la'.
-     A ancora nao e' calculada aqui: cada chefe registra o ponto onde ja'
-     desenhava o proprio nome (BossHUD.ancorar), que e' onde o autor dele
-     julgou ser "logo acima". Assim o painel acompanha bicho por bicho, em
-     vez de brigar com raios e escalas que variam de 32 a 50. */
-  const CX = { w: 150, ic: 20, pad: 3 };
+  const CX = { w: 262, ic: 23, pad: 4 };
   const BX = CX.pad + CX.ic + 5;              // onde comecam nome e barras
   const BW = CX.w - BX - CX.pad;
 
@@ -111,7 +104,7 @@
 
     // ── reacoes ──
     if (vida < e.vidaAntes - 0.0001) e.brilho = 1;          // levou dano
-    if (temEscudo && e.escudoAntes > 0 && escudo <= 0) {     // escudo acabou
+    if (!global.MXWorld?.cfg.motion && global.MXWorld?.cfg.particles!==false && temEscudo && e.escudoAntes > 0 && escudo <= 0) {     // escudo acabou
       for (let i = 0; i < 26; i++) {
         // x relativo ao inicio da barra: o painel anda junto com o chefe,
         // entao guardar posicao absoluta deixaria os cacos para tras.
@@ -131,100 +124,55 @@
     if (e.atraso > vida) e.atraso = Math.max(vida, e.atraso - dt * (0.22 + (e.atraso - vida) * 1.6));
     else e.atraso = vida;
 
-    // Ancora: o ponto que o chefe registrou. Sem ela (chefe que ainda nao
-    // registrou no quadro atual), cai numa estimativa pelo raio.
-    const ancX = Number.isFinite(chefe._hudAncoraX) ? chefe._hudAncoraX : chefe.x;
-    const ancY = Number.isFinite(chefe._hudAncoraY)
-      ? chefe._hudAncoraY
-      : chefe.y - (Number(chefe.radius) || 30) * (Number(chefe.scale) || 1) - 24;
-
-    const temMarco = f.marcos.length > 0;
-    const alt = 22 + (temEscudo ? 7 : 0) + (temMarco ? 9 : 0);
-    // presa a tela: um chefe encostado na borda nao empurra o painel para fora
-    const px = globalThis.MXCamera ? Math.round(320-CX.w/2) : Math.round(Math.max(4, Math.min(640 - CX.w - 4, ancX - CX.w / 2)));
-    const py = globalThis.MXCamera ? 43 : Math.round(Math.max(64, ancY - alt - 4));
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-
-    // ── caixa ──
-    ctx.globalAlpha = 0.80;
-    ctx.fillStyle = '#0b0910';
-    ctx.fillRect(px, py, CX.w, alt);
-    ctx.globalAlpha = 1;
-    const fu = e.furia;
-    ctx.strokeStyle = fu > 0
-      ? `rgba(255,${Math.round(70 + 90 * (1 - fu))},60,${0.55 + 0.45 * fu})`
-      : 'rgba(120,104,150,0.40)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(px + 0.5, py + 0.5, CX.w - 1, alt - 1);
-
-    // ── medalhao ──
-    const ix = px + CX.pad, iy = py + CX.pad;
-    const im = icone(f.icone);
-    ctx.fillStyle = '#151020'; ctx.fillRect(ix, iy, CX.ic, CX.ic);
-    if (im) ctx.drawImage(im, ix, iy, CX.ic, CX.ic);
-    if (fu > 0) {
-      ctx.globalAlpha = fu * 0.5;
-      ctx.fillStyle = '#ff5522'; ctx.fillRect(ix, iy, CX.ic, CX.ic);
-      ctx.globalAlpha = 1;
+    const cfg=global.MXWorld?.cfg||{};
+    const camera=global.MXCamera,temMarco=f.marcos.length>0;
+    const px=camera?Math.round(320-CX.w/2):Math.round(Math.max(12,Math.min(628-CX.w,(chefe._hudAncoraX??chefe.x)-CX.w/2)));
+    const py=camera?(global.innerHeight<=540?62:43):Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
+    const bx=px+BX,by=py+14,bh=7,sy=by+bh+2,ix=px+CX.pad,iy=py+2;
+    const fu=furiaLigada(chefe),edge=fu?'#ff7642':'#d7a05e',focus=temEscudo&&escudo>0?'#7edfff':fu?'#ff8547':'#ff577d';
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    function shape(x,y,points,color){
+      ctx.beginPath();
+      for(let i=0;i<points.length;i+=2)ctx.lineTo(x+points[i],y+points[i+1]);
+      ctx.closePath();ctx.fillStyle=color;ctx.fill();
     }
-    ctx.strokeStyle = fu > 0 ? '#ff7744' : '#6b5a86';
-    ctx.strokeRect(ix - 0.5, iy - 0.5, CX.ic + 1, CX.ic + 1);
-
-    // ── nome ──
-    ctx.font = 'bold 8px monospace';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#0a0810'; ctx.fillText(f.nome, px + BX + 1, py + 9);
-    ctx.fillStyle = fu > 0 ? '#ffd0b0' : '#e8dcff';
-    ctx.fillText(f.nome, px + BX, py + 8);
-
-    if (temRessurreicao(chefe)) {
-      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(agora * 0.005);
-      ctx.font = '9px monospace'; ctx.textAlign = 'right';
-      ctx.fillStyle = '#c99cff'; ctx.fillText('☠', px + CX.w - 3, py + 9);
-      ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    const width=CX.w;
+    shape(px,py,[-9,3,16,-4,35,1,width-14,1,width,10,width+13,6,width-2,26,25,26,16,32,0,25],edge);
+    shape(px,py,[-6,5,15,-2,34,2,width-14,2,width,12,width+9,9,width-3,25,24,25,16,30,1,24],'#130c1b');
+    shape(px,py,[width-3,13,width+15,4,width+7,13,width-6,19],'#f9d38d');
+    shape(px,py,[width+1,15,width+5,11,width+9,15,width+5,20],focus);
+    ctx.fillStyle='#321629';ctx.fillRect(ix,iy,CX.ic,CX.ic);
+    const im=icone(f.icone);
+    if(im)ctx.drawImage(im,ix,iy,CX.ic,CX.ic);
+    ctx.lineWidth=1;ctx.strokeStyle=edge;ctx.strokeRect(ix-.5,iy-.5,CX.ic+1,CX.ic+1);
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.font='bold 9px Georgia';
+    ctx.fillStyle=fu?'#ffb47c':'#fff0cd';
+    ctx.fillText(f.nome,bx,py+10,BW-84);
+    const broken=chefe._rvBroken>global.MXWorld?.elapsed;
+    const tag=broken?'VULNERÁVEL':fu?'FÚRIA':temRessurreicao(chefe)?'I / II':chefe.resurrected?'II / II':temEscudo&&escudo>0?'ESCUDO':'';
+    ctx.textAlign='right';ctx.font='bold 8px Arial';ctx.fillStyle=broken?'#ffd070':focus;
+    ctx.fillText(tag,bx+BW-32,py+10,56);ctx.fillStyle='#fff1db';
+    ctx.fillText(Math.ceil(vida*100)+'%',bx+BW,py+10);
+    barra(ctx,bx,by,BW,bh,vida,'#341225',fu?'#ed4421':'#b7193b','#ff7965');
+    ctx.fillStyle='#ffdfac';ctx.fillRect(bx,by,Math.round(BW*vida),1);
+    if(e.atraso>vida){
+      ctx.fillStyle='#ffeaaa';ctx.fillRect(bx+Math.round(BW*vida),by,Math.ceil(BW*(e.atraso-vida)),bh);
     }
-
-    // ── vida: sempre vermelha ──
-    const bx = px + BX, by = py + 11, bh = 7;
-    barra(ctx, bx, by, BW, bh, vida, '#2b0d12', '#c8202a', 'rgba(255,120,110,0.34)');
-    // O rastro vem DEPOIS da barra: desenhado antes, o fundo dela (que cobre
-    // a largura toda) o apagava e o dano recente nunca aparecia.
-    if (e.atraso > vida) {
-      const rx = bx + Math.round(BW * vida);
-      const rw = Math.max(1, Math.round(BW * (e.atraso - vida)));
-      ctx.fillStyle = 'rgba(255,228,214,0.82)'; ctx.fillRect(rx, by, rw, bh);
-      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(rx, by, rw, 2);
+    if(e.brilho>0&&cfg.flash!==false){
+      ctx.globalAlpha=e.brilho*.27;ctx.fillStyle='#ffe7d1';ctx.fillRect(bx,by,Math.round(BW*vida),bh);ctx.globalAlpha=1;
     }
-    if (e.brilho > 0) {
-      ctx.globalAlpha = e.brilho * 0.5;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx, by, Math.round(BW * vida), bh);
-      ctx.globalAlpha = 1;
+    if(temEscudo)barra(ctx,bx,sy,BW,4,escudo,'#101933','#398dda','#bef8ff');
+    if(temMarco)for(const m of f.marcos){
+      const x=bx+Math.round(BW*m.pct);
+      shape(x,by,[0,-3,3,3,0,10,-3,3],vida<=m.pct?'#65353a':'#ffdc80');
     }
-
-    // ── escudo: sempre azul ──
-    const sy = by + bh + 2;
-    if (temEscudo) {
-      barra(ctx, bx, sy, BW, 4, escudo, '#0a1a2a', '#2f8fd8', 'rgba(190,235,255,0.40)');
-    }
-
-    // ── marcos de fase ──
-    if (temMarco) {
-      ctx.font = '7px monospace';
-      for (const m of f.marcos) {
-        const mx = bx + Math.round(BW * m.pct);
-        const passou = vida <= m.pct;
-        ctx.fillStyle = passou ? '#6a5a2a' : '#f2c53d';
-        ctx.fillRect(mx - 1, by - 2, 2, bh + 4);
-        ctx.textAlign = 'center';
-        ctx.fillText(Math.round(m.pct * 100) + '% ' + m.texto, mx, py + alt - 2);
-        ctx.textAlign = 'left';
-      }
+    if(chefe._rvGuard>0||broken){
+      const y=sy+(temEscudo?6:1);
+      barra(ctx,bx,y,BW,2,broken?1:chefe._rvGuard,'#382938','#daa34f','#ffdc83');
     }
 
     // ── cacos do escudo partido ──
+    if (cfg.motion || cfg.particles===false) e.cacos.length=0;
     if (e.cacos.length) {
       for (const c of e.cacos) {
         c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 190 * dt;

@@ -99,6 +99,7 @@
      if(hollow){
        oval(x,T-18,6,12,bark[4]);oval(x,T-17,6,11,bark[0]);oval(x,T-16,4,8,'#040915');
        for(const s of [-1,1]){box(x+s*2-1,T-18,2,2,'#ef8151');spark(x+s*2-1,T-17,'#ffc978')}
+       p.motion.push({kind:'eyes',x,y:T-18});
        light(x,T-18,14,'#ff7036',.3);
      }
      for(let i=0;i<6;i++)foliage(x+int(-26,26),T-int(50,70),int(10,18),leaf);

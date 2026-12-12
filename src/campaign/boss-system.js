@@ -1051,7 +1051,7 @@ class BossSkeletonKing {
         q=Math.min(S.N_ATK-1,Math.floor(p*S.N_ATK));
       }
       else if(this.andando){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
-      usouArte=S.desenhar(ctx,this.x,groundY+3,this.dir,estado,q,this.skingEscala,flipArte);
+      usouArte=desenharCorpoChefe(ctx,this,t,()=>S.desenhar(ctx,this.x,groundY+3,this.dir,estado,q,this.skingEscala,flipArte));
     }
     if(!usouArte){
       let sprites=SKING_DOWN, flip=false;
@@ -1293,7 +1293,7 @@ function drawAracneAncestralBoss(b,t){
     }else if(b.hitAnim>0){
       estado='hit'; q=Math.min(S.N_HIT-1,Math.floor((1-b.hitAnim/ARACNE_HIT_MS)*S.N_HIT));
     }else if(b.isMoving){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
-    usouArte=S.desenhar(ctx,drawX,drawY+34,dirArte,estado,q,b.aracneEscala,flipArte);
+    usouArte=desenharCorpoChefe(ctx,b,t,()=>S.desenhar(ctx,drawX,drawY+34,dirArte,estado,q,b.aracneEscala,flipArte));
   }
   if(!usouArte) drawSpriteAt(sprites[b.frameIdx%3],PAL_ARACNE_ANCESTRAL,drawX,drawY+34,flip,b.scale);
   b._usouArte=usouArte;
@@ -1942,7 +1942,7 @@ function drawFrostGiantBoss(b,t){
       const p=1-Math.max(0,b.hitAnim)/GELO_HIT_MS;
       q=Math.min(S.N_HIT-1,Math.floor(p*S.N_HIT));
     }else if(b.isMoving){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
-    usouArte=S.desenhar(ctx,x,y+42+bob,b.dir,estado,q,b.golemEscala,b.dir==='right');
+    usouArte=desenharCorpoChefe(ctx,b,t,()=>S.desenhar(ctx,x,y+42+bob,b.dir,estado,q,b.golemEscala,b.dir==='right'));
   }
   if(!usouArte){
     let sprites=b.eruptionAnim>0?FROST_GIANT_CAST:FROST_GIANT_FRONT,flip=false;
@@ -2485,7 +2485,7 @@ function drawDevourerBoss(b,t){
       }
       ctx.restore();
     }
-    usouArte=S.desenhar(ctx,b.x,chao,dirArte,estado,q,b.vermeEscala,flipArte);
+    usouArte=desenharCorpoChefe(ctx,b,t,()=>S.desenhar(ctx,b.x,chao,dirArte,estado,q,b.vermeEscala,flipArte));
     b._alturaArte=(dirArte==='up'?51:dirArte==='down'?49:44);
   }
   if(!usouArte){
@@ -3052,8 +3052,8 @@ class BossBalrog {
       const passo=semQuadros
         ? Math.abs(Math.sin(t/(this.phase2?95:150)*Math.PI))*4
         : 0;
-      usouArte=window.BalrogSprites.desenhar(ctx,x,y+29-passo,arteDir,arteEstado,arteQ,
-                                             this.balrogEscala,arteFlip);
+      usouArte=desenharCorpoChefe(ctx,this,t,()=>window.BalrogSprites.desenhar(ctx,x,y+29-passo,arteDir,arteEstado,arteQ,
+                                             this.balrogEscala,arteFlip));
     }
     if(!usouArte) drawBossGrid(frameB, PAL_BOSS_BALROG, x, bodyY, pxB, flipB);
     // Chamas da juba e brasas dos punhos. As alturas vinham do grid
@@ -3385,8 +3385,8 @@ class BossBrute {
           q=Math.floor(t/window.OrcSprites.WALK_MS);
         }
       }
-      usouArte=window.OrcSprites.desenhar(ctx,this.x,groundY,dirArte,estado,q,
-                                          this.bruteEscala,flipArte);
+      usouArte=desenharCorpoChefe(ctx,this,t,()=>window.OrcSprites.desenhar(ctx,this.x,groundY,dirArte,estado,q,
+                                          this.bruteEscala,flipArte));
     }
     if(usouArte){
       if(this.flashTimer>0){
@@ -3466,4 +3466,8 @@ class BossBrute {
       });
     }
   }
+}
+
+function desenharCorpoChefe(c,b,t,draw){
+  return globalThis.MXActors?MXActors.body(c,b,t,draw):draw();
 }

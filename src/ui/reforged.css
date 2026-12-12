@@ -15,40 +15,132 @@
 #main-menu .mp-versao{font:11px var(--rv-sans);letter-spacing:.18em;color:#c5b5ac}
 .rv-eclipse{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 73% 16%,#e097ff32,transparent 25%);mix-blend-mode:screen;animation:rvGlow 7s ease-in-out infinite alternate}
 @keyframes rvGlow{from{opacity:.06}to{opacity:.98}}
+/* Brass, garnet and amethyst. SVG edges are aligned to the HUD's local grid. */
 body.campaign-hud-active #ui-top,body.campaign-hud-active.boss-rush-no-coins #ui-top{
-  display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr .8fr;gap:0;
-  width:min(660px,88vw);height:54px;min-height:0;padding:5px 16px;top:10px;
-  background:linear-gradient(#16121ff2,#0b0b16f2);border:1px solid #a87d50;border-radius:2px;
-  box-shadow:0 3px 12px #0007,inset 0 0 0 3px #0e0d14,inset 0 0 0 4px #ad915139;
-  font-family:var(--rv-sans);pointer-events:none
+  display:grid;grid-template-columns:90px 85px 208px 88px 79px!important;
+  width:650px;max-width:none;height:68px;min-height:0;top:7px;gap:0;padding:7px 50px 23px;
+  transform:translateX(-50%) scale(var(--rv-scale,1));transform-origin:top center;
+  pointer-events:none;border:none;box-shadow:none;background:none;filter:drop-shadow(0 3px 3px #090612cc)
 }
+.rv-ribbon,.rv-crest{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 body.campaign-hud-active #ui-top:before,body.campaign-hud-active #ui-top:after,
 body.campaign-hud-active #ui-top .campaign-health-stat,body.campaign-hud-active #ui-top .campaign-level-stat,
 body.campaign-hud-active .weapon-slots-group:before,body.campaign-hud-active .weapon-slots-group:after{display:none!important}
-body.campaign-hud-active #ui-top .stat-box,body.campaign-hud-active #coin-display{min-height:0;height:36px;padding:0 8px;gap:0;border-color:#a6805052}
-body.campaign-hud-active #ui-top .stat-label,body.campaign-hud-active #coin-display:before{font:600 10px var(--rv-sans);color:#cfb485;letter-spacing:.15em}
-body.campaign-hud-active #ui-top .stat-value,body.campaign-hud-active #coin-display{font:600 17px var(--rv-sans);letter-spacing:.02em;color:#fff3df}
-#rv-zone{text-align:center;font:600 14px Georgia;letter-spacing:.09em;text-transform:uppercase;color:var(--rv-gold)}
-#rv-clock{position:absolute;bottom:0;left:0;width:100%;height:2px}
-#rv-clock i,#rv-party i{display:block;height:100%;background:#edbd73}
-#rv-party{position:absolute;left:0;bottom:13px;display:flex;gap:5px;flex-direction:column;pointer-events:auto}
-#rv-party aside{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 4px;background:linear-gradient(105deg,#161425fa,#0e0b15eb);box-shadow:0 3px 12px #0007;border:1px solid #ac8756;border-radius:3px;color:#f8e5c7}
-#rv-party aside>div{width:clamp(146px,14vw,204px)}
-#rv-party img{width:46px;image-rendering:pixelated}
-.rv-line{display:flex;justify-content:space-between;font:600 13px var(--rv-sans);margin-bottom:4px}
-.rv-line b{font:600 13px Georgia;letter-spacing:.04em;color:#f3ca8c}
-.rv-hp,.rv-xp,.rv-dash{height:8px;background:#49323b;margin-top:3px}
-.rv-dash,.rv-xp{height:3px;background:#333046}
-#rv-party .rv-hp i{background:linear-gradient(#fe9076,#bc373a 55%,#8d2738)}
-#rv-party .rv-xp i{background:#a786ea}
-#rv-party .rv-dash i{background:#73d8e1}
-body.campaign-hud-active #weapon-slots-wrap{bottom:12px;transform:translateX(-50%) scale(.74);pointer-events:auto}
-body.campaign-hud-active .weapon-slots-group{padding:7px 8px;gap:6px;border:1px solid #bb965e;background:#0e0d19e8;box-shadow:0 3px 14px #03020988}
-body.campaign-hud-active .weapon-slots-group .wslot{background:#1e192a;border-color:#876c49;box-shadow:inset 0 0 7px #05050e}
-body.campaign-hud-active .wslot.empty .wicon{font-size:0!important}
-body.campaign-hud-active .wslot.empty .wicon:after{content:'◇';color:#a88f69;font:26px Georgia}
+body.campaign-hud-active #ui-top .stat-box,body.campaign-hud-active #coin-display{
+  min-height:0;height:36px;padding:0 4px;column-gap:6px;row-gap:0;border:0;box-shadow:none;
+  display:grid;grid-template-columns:22px auto;grid-template-rows:14px 22px;align-items:center;justify-content:center
+}
+body.campaign-hud-active #ui-top .stat-box svg{grid-row:1/3;width:22px;color:#e1b277;filter:drop-shadow(0 2px #713842)}
+body.campaign-hud-active #ui-top .rv-kiv svg{color:#ede2d1}
+body.campaign-hud-active #ui-top .rv-tiv svg{color:#99e7e8}
+body.campaign-hud-active #ui-top .stat-label,body.campaign-hud-active #coin-display:before{font:700 9px var(--rv-sans);color:#ddb583;letter-spacing:.13em;align-self:end}
+body.campaign-hud-active #ui-top .stat-value,body.campaign-hud-active #coin-display{font:700 17px/1 var(--rv-sans);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#fff4da}
+#rv-zone{grid-area:1/3;position:relative;display:grid;height:43px;place-content:center;text-align:center}
+#rv-zone strong{font:700 14px Georgia;letter-spacing:.045em;text-transform:uppercase;color:#ffe4a9;white-space:nowrap}
+#rv-zone strong.long{font-size:12px}
+#rv-zone:before,#rv-zone:after{content:"";position:absolute;top:5px;height:27px;width:2px;left:0;background:linear-gradient(transparent,#fdca82,transparent);transform:skew(21deg)}
+#rv-zone:after{left:auto;right:0;transform:skew(-21deg)}
+#rv-track{display:flex;justify-content:center;gap:11px;align-items:center;height:8px;margin-top:5px}
+#rv-track i{width:6px;height:6px;transform:rotate(45deg);border:1px solid #aa8255;background:#372a39}
+#rv-track .done{background:#dbac66}
+#rv-track .here{background:#eac4ff;box-shadow:0 0 7px #c288ff;border-color:#ffefdc;width:9px;height:9px}
+.rv-wav{grid-area:1/1}.rv-tiv{grid-area:1/2}.rv-kiv{grid-area:1/4}
+body.campaign-hud-active #coin-display{grid-area:1/5;display:flex;flex-direction:row;color:#ffda76;gap:7px}
+body.campaign-hud-active #coin-display:before{content:"";align-self:center;width:17px;height:18px;border:2px solid #ffe798;border-radius:50%;box-shadow:0 2px #9c5221,inset 0 0 0 2px #b76228;background:linear-gradient(120deg,#fff391 40%,#e6932e 43%,#ffc241 70%)}
+body.boss-rush-no-coins #ui-top .rv-kiv{grid-column:4/6}
+body.boss-rush-no-coins #rv-track,body.boss-rush-no-coins #br-hud{display:none!important}
+#rv-clock{position:absolute;top:49px;left:216px;width:218px;height:2px;background:#492e37}
+#rv-clock i,#rv-party i{display:block;height:100%;background:#f9cf83;transition:width .09s linear}
+#rv-party{position:absolute;left:0;bottom:16px;display:flex;flex-direction:column;gap:3px;transform-origin:left bottom;pointer-events:auto;filter:drop-shadow(0 3px 3px #040213ed)}
+#rv-party aside{isolation:isolate;position:relative;color:var(--class);width:348px;height:94px;font:700 13px var(--rv-sans)}
+#rv-party .fallen{filter:grayscale(1)}
+#rv-party img{position:absolute;top:13px;left:12px;width:62px;height:62px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 2px #0f081a)}
+#rv-party b,#rv-party strong,#rv-party small{position:absolute;line-height:1;white-space:nowrap}
+#rv-party b{top:11px;left:76px;font:700 15px Georgia;color:#ffedce;text-shadow:0 -2px 3px #080511,0 2px 1px #080511;background:linear-gradient(90deg,#100c17 80%,transparent);padding-right:32px}
+#rv-party strong{left:225px;bottom:67px;font-size:12px;letter-spacing:.1em;color:#ffda86;background:#150f19ed;padding:4px 16px 3px;clip-path:polygon(0 0,90% 0,100% 100%,10% 100%)}
+#rv-party small{font-size:10px;left:79px;top:56px;color:#ceb8fe}
+.rv-hp,.rv-xp{position:absolute;background:#431d30;overflow:hidden;transform:skewX(-22deg)}
+.rv-hp{left:77px;top:33px;width:239px;height:16px;box-shadow:0 0 0 2px #140815}
+.rv-hp em{position:absolute;height:100%;background:#ffda91;transition:width .48s ease-out}
+#rv-party .rv-hp i{position:relative;background:linear-gradient(#ffbf9c 0 9%,#ff5866 10%,#db233f 46%,#ac103a 49%,#7c1034 90%,#ec4755 91%)}
+.rv-hp span{position:absolute;inset:0;text-align:center;line-height:16px;transform:skewX(22deg);color:#fff7dd;text-shadow:0 1px 1px #330514,1px -1px #47072a,-1px 1px #47072a}
+.rv-xp{top:59px;left:99px;width:152px;height:5px;background:#30223e;box-shadow:0 0 0 1px #0f0916,0 1px 0 1px #8a6849}
+#rv-party .rv-xp i{background:linear-gradient(#f1d0ff,#a46aff)}
+.rv-dash{position:absolute;left:77px;top:70px;width:154px;padding:1px 11px 3px 4px;display:flex;align-items:center;gap:5px;color:#aafff6;font-size:11px;background:#100c17;clip-path:polygon(0 0,100% 0,91% 100%,0 86%)}
+.rv-dash svg{width:21px;height:16px}.rv-dash div{width:60px;height:5px;transform:skewX(-27deg);background:#263047}
+#rv-party .rv-dash i{background:linear-gradient(#bcfff8,#29b6c4)}
+#rv-party .low .rv-hp{box-shadow:0 0 10px #ff3342;animation:rvPulse 1s infinite alternate}
+@keyframes rvPulse{to{box-shadow:0 0 3px #ff3342}}
+body.campaign-hud-active #weapon-slots-wrap{transform:translateX(-50%) scale(.77);bottom:24px;pointer-events:auto;gap:30px}
+body.campaign-hud-active .weapon-slots-group{padding:0;gap:7px;border:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 4px #090611)}
+body.campaign-hud-active .weapon-slots-group .wslot{width:70px;height:64px;border:2px solid #d9ab6c;background:linear-gradient(140deg,#312338,#160f20);box-shadow:inset 0 0 0 3px #0a0812,inset 0 0 0 4px #95694d}
+body.campaign-hud-active .weapon-slots-group .wslot.empty{width:50px;height:50px;transform:rotate(45deg);margin:7px 9px;border-color:#b18858;background:radial-gradient(#291c32,#110e1b)}
+body.campaign-hud-active .weapon-slots-group .wslot:not(.empty){width:58px;height:58px;margin:3px 5px;transform:rotate(45deg);border-radius:7px}
+body.campaign-hud-active .wslot:not(.empty) .wicon{transform:rotate(-45deg)}
+body.campaign-hud-active .wslot:not(.empty) .campaign-weapon-medallion{--weapon-size:48px!important}
+body.campaign-hud-active .wslot.empty .wicon{font-size:0!important;transform:rotate(-45deg);filter:none}
+body.campaign-hud-active .wslot.empty .wicon:after{content:'✦';color:#b38b5b;font:26px Georgia}
+.rv-skill{position:absolute;left:226px;top:66px;white-space:nowrap;font:700 12px var(--rv-sans);background:#160e1bdf;color:#fdd290;padding:2px 10px;transform:skew(-10deg);border-bottom:2px solid #af7441}
+.rv-skill:empty{display:none}
 body.campaign-hud-active #dash-bar-wrap{display:none!important}
 body.campaign-hud-active #canvas{border-color:#57402c}
+body.campaign-coop-active #rv-party{transform:scale(.84)}
+body.campaign-hud-active #necromancer-resource-hud{border-color:#6a946e;background:#0e1220ef;color:#aceab6;font-family:var(--rv-sans)}
+@media(max-width:980px) and (min-width:681px){
+ body.campaign-coop-active #weapon-slots-wrap{left:59%}
+}
+@media(max-width:1040px),(max-height:690px){
+ #rv-party,body.campaign-coop-active #rv-party{transform:scale(.74);bottom:6px}
+ body.campaign-hud-active #weapon-slots-wrap{transform:translateX(-50%) scale(.58);bottom:12px}
+ body.campaign-hud-active #ui-top{--rv-scale:.85;top:0}
+ #main-menu .mp-item{font-size:12px;min-height:26px}
+}
+@media(max-width:850px){
+ #rv-party,body.campaign-coop-active #rv-party{transform:scale(.63)}
+ body.campaign-hud-active #weapon-slots-wrap{left:58%;transform:translateX(-50%) scale(.51)}
+}
+@media(max-width:680px),(pointer:coarse){
+ #main-menu .mp-painel{width:min(440px,98vw);padding:14px 19px}
+ .rv-brand{max-width:min(52vh,72vw)}
+ #rv-party,body.campaign-coop-active #rv-party{transform:scale(.56);bottom:0;pointer-events:none}
+ body.campaign-hud-active #ui-top{--rv-scale:min(.82,calc((100vw - 124px)/650px));margin-left:-22px;top:1px}
+ body.campaign-hud-active #weapon-slots-wrap{left:54%;transform:scale(.42);transform-origin:left bottom;pointer-events:none;bottom:2px}
+}
+@media(max-width:580px){
+ body.campaign-hud-active #ui-top{--rv-scale:calc((100vw - 72px)/650px);margin-left:-34px}
+ #rv-party{left:-6px}
+ body.campaign-hud-active #ui-top,body.campaign-hud-active.boss-rush-no-coins #ui-top{
+   top:max(5px,var(--safe-top));left:3px;margin:0;transform:none;width:calc(100vw - 87px);height:49px;
+   grid-template-columns:14% 15% 42% 16% 13%!important;padding:4px;
+   background:linear-gradient(#211728,#100d19);border-block:1px solid #c9975b;
+ }
+ body.campaign-hud-active #ui-top .stat-box svg,.rv-ribbon{display:none}
+ body.campaign-hud-active #ui-top .stat-box{display:flex;flex-direction:column;gap:2px;padding:0}
+ body.campaign-hud-active #ui-top .stat-label{align-self:center;font-size:8px;letter-spacing:0}
+ body.campaign-hud-active #ui-top .stat-value,body.campaign-hud-active #coin-display{font-size:12px;letter-spacing:0}
+ body.campaign-hud-active #coin-display{flex-direction:column;padding:0;gap:1px}
+ body.campaign-hud-active #coin-display:before{width:10px;height:10px;border-width:1px}
+ #rv-clock{left:30%;top:auto;bottom:0;width:40%}
+ #rv-zone{height:39px}#rv-zone strong,#rv-zone strong.long{font-size:10px;white-space:normal;letter-spacing:0}
+ #rv-track{margin-top:2px;gap:8px}#rv-track i{width:4px;height:4px}#rv-track .here{width:6px;height:6px}
+ #rv-zone:before,#rv-zone:after{transform:none}
+ body.campaign-coop-active #weapon-slots-wrap{flex-direction:column;gap:14px}
+
+}
+@media(max-width:720px) and (orientation:portrait){
+ body.campaign-hud-active #necromancer-resource-hud{width:98%;max-width:100%;flex-wrap:wrap;gap:4px 8px;font-size:9px;letter-spacing:0;top:21px;bottom:auto;padding:5px}
+ body.campaign-hud-active #necromancer-resource-hud .necro-resource b{font-size:10px}
+ body.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{display:none}
+ body.campaign-coop-active #necromancer-resource-hud{top:154px}
+ body.campaign-hud-active #weapon-slots-wrap{left:max(196px,56%)}
+ body.campaign-hud-active #rv-party{bottom:2px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #rv-party,body.campaign-coop-active #rv-party{transform:scale(.54);bottom:3px}
+ body.campaign-hud-active #ui-top{--rv-scale:.64;top:max(2px,var(--safe-top));margin-left:0}
+}
+.rv-still #rv-party *,.rv-still #rv-clock i,.rv-still .rv-eclipse{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.rv-eclipse,#rv-party *,#rv-clock i{animation:none!important;transition:none!important}}
 body .menu-btn,body .settings-tab,body .settings-card,body .coll-tab,body .shop-item,body .cs-atributo,body .pr-stat,body .contract-card{font-family:var(--rv-sans)}
 body .menu-panel,body .settings-card,body .pr-stat,body #collection-screen .coll-detail,body .settings-resolution{background:linear-gradient(155deg,#1e1a2bee,#100d1beb);border-color:#675039}
 body .menu-btn{font-weight:600;letter-spacing:.065em}
@@ -63,27 +155,6 @@ body #pause-menu .pause-sub,body .settings-help{color:#c6b6cb}
 .rv-guide p{margin:14px 0}
 .rv-guide>div{border-top:1px solid #534334;padding:7px 0}
 .rv-guide small{display:block;color:#c9bddb}
-@media(max-width:930px),(max-height:610px){
- #rv-party{transform:scale(.78);transform-origin:left bottom;bottom:5px}
- body.campaign-hud-active #weapon-slots-wrap{transform:translateX(-50%) scale(.57);bottom:5px}
- body.campaign-hud-active #ui-top{top:4px;height:43px;padding:3px 6px}
- #rv-zone{font-size:11px}
- body.campaign-hud-active #ui-top .stat-value,body.campaign-hud-active #coin-display{font-size:14px}
- #main-menu .mp-item{font-size:12px;min-height:26px}
-}
-@media(max-width:680px),(pointer:coarse){
- #main-menu .mp-painel{width:min(440px,98vw);padding:14px 19px}
- .rv-brand{max-width:min(52vh,72vw)}
- #rv-party{transform:scale(.68);bottom:2px;pointer-events:none}
- body.campaign-hud-active #weapon-slots-wrap{left:60%;transform:translateX(-40%) scale(.43);pointer-events:none;bottom:1px}
- body.campaign-hud-active #ui-top{width:96vw;top:2px;height:37px}
- body.campaign-hud-active #ui-top .stat-label,body.campaign-hud-active #coin-display:before{font-size:8px;letter-spacing:0}
- body.campaign-hud-active #ui-top .stat-box,body.campaign-hud-active #coin-display{padding:0 4px;height:29px}
-}
-@media(prefers-reduced-motion:reduce){.rv-eclipse{animation:none}}
-
-@media(pointer:coarse){body.campaign-hud-active #ui-top{width:min(66vw,550px);padding-inline:4px}body.campaign-hud-active #rv-zone{font-size:10px}}
-@media(pointer:coarse) and (max-width:600px){body.campaign-hud-active #ui-top{width:calc(100vw - 90px);margin-left:-30px}}
 #post-run-screen .pr-shell{font-family:var(--rv-sans);background:linear-gradient(156deg,#20192b,#0a0913 70%);border-color:#705637}
 #post-run-screen .pr-head{background:linear-gradient(90deg,#382531,#171522)}
 #post-run-screen .pr-head h1,#post-run-screen .pr-stat strong{font-family:Georgia;letter-spacing:.06em}
@@ -98,8 +169,6 @@ body #pause-menu .pause-sub,body .settings-help{color:#c6b6cb}
 #char-select .cs-heroi-nome{font-size:clamp(12px,1.45vw,20px)}
 #char-select .cs-heroi-badge,#char-select .cs-det-desc,#char-select .cs-atributo{font-family:var(--rv-sans)}
 
-body.campaign-hud-active.boss-rush-no-coins #ui-top{grid-template-columns:1.7fr 1fr 1fr 1fr!important}
-body.boss-rush-no-coins #br-hud{display:none!important}
 #shop{background:radial-gradient(ellipse at 50% 0,#36263f,#16111e 50%,#090810)!important;font-family:var(--rv-sans)}
 #shop .shop-title,#shop .advance-btn,#shop .reroll-btn{font-family:Georgia!important;letter-spacing:.1em}
 #shop .shop-inventory-panel,#shop .shop-inv-slot,#shop .shop-wave-badge,#inventory-panel,#crafting-panel,#pet-sanctuary .pet-card{background:#171420ed!important;border-color:#62516a!important}

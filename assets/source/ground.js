@@ -81,6 +81,7 @@
          crack(x,y,int(2,6),'#1d111f','#b6442e81');
        }else{
          crack(x,y,int(2,9),'#1b416c7a','#abeef784');
+         p.motion.push({kind:'ice',x,y});
          box(x+3,y,6,1,'#d7f8ff58');
        }
      }
@@ -130,6 +131,7 @@
      ring(x,y,10,6,col);c.restore();
    }
    emblem(X,origin,40);
+   p.motion.push({kind:'seal',x:X,y:origin});
    // Small anchors are inset in the surface. They never stand in for collisions.
    for(const o of world.props)if(o.type==='vault'||o.type==='rune'||o.type==='shrine'){
      const x=R(o.x/2),y=R(o.y/2)+1;

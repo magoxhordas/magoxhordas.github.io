@@ -78,6 +78,7 @@
      }
    },
    after(dt){
+     if(gameMode===2)for(const p of [player,player2])if(p?.dead)MXAnimation.step(p,dt);
      const heroes=campaignSharedPlayers();
      for(const p of heroes){
        MXAnimation.step(p,dt);

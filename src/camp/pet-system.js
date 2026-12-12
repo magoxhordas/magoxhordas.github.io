@@ -105,6 +105,7 @@
       const bal=voa?Math.sin(t*.004)*2:0;
       c.fillStyle=voa?'rgba(0,0,0,.20)':'rgba(0,0,0,.30)';
       c.beginPath(); c.ellipse(x,y,9,3.5,0,0,Math.PI*2); c.fill();
+      globalThis.MXActors?.companion(c,x,y-sobe+bal,t,false);
       const drawPetImage=getDrawPetImage();
       if(typeof drawPetImage==='function')
         drawPetImage(c,p.id,x,y-sobe+bal,p.flip,p.andando,t,p.dir);

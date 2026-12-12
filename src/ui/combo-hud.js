@@ -54,20 +54,22 @@
 
     // Tremor curto ao levar dano: avisa a perda sem texto gigante.
     const tremor=C.tremor(jogador);
-    const dx=tremor>0?(Math.random()-0.5)*2.4*(tremor/340):0;
+    const dx=!global.MXWorld?.cfg.motion&&tremor>0?(Math.random()-0.5)*2.4*(tremor/340):0;
 
     // Pulso ao subir de marco. Nao repete a cada ponto — so' na mudanca.
     const brilho=C.brilho(jogador);
-    const pulso=brilho>0?1+0.18*(brilho/1400):1;
+    const pulso=!global.MXWorld?.cfg.motion&&brilho>0?1+0.18*(brilho/1400):1;
 
     ctx.save();
     ctx.translate(x+dx,y);
     ctx.scale(pulso,pulso);
 
+    ctx.fillStyle='#100b19ce';ctx.fillRect(-72,-4,76,22);
+    ctx.fillStyle='#bc905e';ctx.fillRect(-73,-4,2,22);
     const dir=0;   // tudo alinhado a' direita a partir da ancora
 
     // COMBO xNN
-    texto(ctx,'COMBO',dir-30,0,'#9aa3ad',5,'right');
+    texto(ctx,'COMBO',dir-30,0,'#ffda97',7,'right');
     texto(ctx,'x'+pontos,dir,-2,caindo?'#b06a60':cor.texto,9,'right');
 
     // Barra do tempo que falta antes do decaimento. Vazia = perdendo.
@@ -124,7 +126,7 @@
     const C=global.ComboSystem;
     if(!C||!ctx||!jogadores||!jogadores.length)return;
     const coop=jogadores.length>1;
-    let y=H-46;
+    let y=H-34;
     for(let i=0;i<jogadores.length;i++){
       const alt=linha(ctx,C,jogadores[i],W-12,y,coop?('P'+(i+1)):'');
       if(alt>0)y-=alt+2;

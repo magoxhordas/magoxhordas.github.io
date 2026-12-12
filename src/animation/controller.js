@@ -8,6 +8,7 @@
    const next=p.dead?'death':p._dashActive?'dash':p._rvHurt?'hurt':p.isCasting?
      ({mage:'cast',necromancer:'summon'}[p.classId]||'attack'):p.isMoving&&d>.01?'walk':'idle';
    const change=next!==q.state;
+   q.land=change&&q.state==='dash' ? .18 : Math.max(0,(q.land||0)-dt);
    q.age=change?0:q.age+dt;q.state=next;
    if(next==='walk'){
      const previous=q.frame;
@@ -79,13 +80,20 @@
    let sheet=sheets[key];
    if(!sheet){sheet=sheets[key]=new Image();sheet.src='assets/atlases/'+key+'.png'}
    if(!sheet.naturalWidth)return false;
-   const state=p.isCasting?'atk':q.state==='walk'?'walk':'idle';
+   const dash=q.state==='dash';
+   const state=dash?'walk':p.isCasting?'atk':q.state==='walk'?'walk':'idle';
    const clip=spec.clips[dir+'_'+state],size=spec.cell;
    const frame=state==='atk'?Math.min(clip.count-1,Math.floor(progress*clip.count)):
-     state==='walk'?q.frame:Math.floor(t/165)%clip.count;
+     dash?[1,2,2,4,5][Math.min(4,Math.floor(q.age*35))]:
+     state==='walk'?q.frame%clip.count:Math.floor(t/165)%clip.count;
    c.save();c.translate(Math.round(p.x),Math.round(y));if(flip)c.scale(-1,1);
-   c.drawImage(sheet,size*frame,size*clip.row,size,size,-size/2,-spec.feet,size,size);
+   c.imageSmoothingEnabled=false;
+   g.MXActors.hero(c,p,q,t,dir,flip,progress,sheet,spec,clip,frame);
    c.restore();return true;
  }
- g.MXAnimation={step,pose,colors,aura,mantle,draw};
+ function camp(c,classId,dir,flip,x,y,walking,t){
+   const p={x,classId},q={state:walking?'walk':'idle',frame:Math.floor(t/110)%6,age:t/1000};
+   return draw(c,p,y,q,t,flip,dir,0);
+ }
+ g.MXAnimation={step,pose,colors,aura,mantle,draw,camp};
 })(globalThis);

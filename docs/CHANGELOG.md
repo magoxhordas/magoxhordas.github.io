@@ -1,5 +1,24 @@
 # Alterações
 
+## 0.1.2 · Animação e HUD de combate · 12 de dezembro de 2026
+
+[Ver as cinco classes em movimento](evidence/0.1.2/classes.gif) · [Duelo no vulcão](evidence/0.1.2/duelo.jpg) · [Galeria animada](http://127.0.0.1:8753/?mapas=1) · [Controle por toque](evidence/0.1.2/horizontal.jpg)
+
+A HUD reúne vida, XP e esquiva junto ao retrato. A faixa de cima identifica a região e a onda. No confronto com um chefe, a faixa vermelha indica vida, o azul mostra o escudo e o filete dourado acompanha a postura. A marca na barra antecipa a fúria dos chefes que têm essa fase.
+
+As cinco classes ganharam gestos próprios. O Mago folheia um grimório, o Arqueiro tem um falcão, o Guerreiro usa uma pluma articulada, os pingentes do Viking acompanham a passada e o Necromante conjura uma caveira. Os golpes acompanham a direção do alvo. As novas camadas usam as folhas de sprites existentes e desenho em tempo real.
+
+### Cenários e criaturas
+
+- A Cripta ganhou estandartes, morcegos e aparições no portão. Na floresta, olhos piscam entre as árvores e mariposas circulam por cima das raízes.
+- A aurora atravessa o céu do castelo, as aves planam sobre o deserto e a lava corre pelos canais do vulcão. No acampamento, os peixes, a fumaça, a fogueira e o portal são animados também na galeria.
+- Os inimigos reagem ao impacto e ao contato. Os chefes mostram gestos específicos, como o movimento dos fragmentos de gelo, a preparação da Aracne e a abertura das asas de fogo. Há efeitos adicionais em companheiros, criaturas selvagens e invocações.
+- A configuração de movimento reduzido estabiliza as novas camadas de ambiente e preserva a indicação dos ataques.
+
+[Detalhes da animação](ANIMATION_PIPELINE.md) · [Quadros amostrados](evidence/0.1.2/motion.json) · [Verificações](evidence/0.1.2/verification.txt) · [Campanha](evidence/0.1.2/playtestchrome.json) · [Encontros](evidence/0.1.2/encounters.json)
+
+As ondas foram iniciadas individualmente. A vitória foi testada com condições controladas. O teste de toque usa emulação em Chrome. A orientação recomendada continua sendo horizontal.
+
 ## 0.1.1 · Mapas em pixel art · 12 de dezembro de 2026
 
 Os cinco biomas e o acampamento foram redesenhados na escala dos objetos. A campanha mantém a área ampliada, as colisões e os objetivos. A opção Acampamento clássico fica em Configurações → Vídeo.

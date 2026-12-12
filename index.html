@@ -6708,6 +6708,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/camera/controller.js"></script>
 <script src="src/ai/director.js"></script>
 <script src="assets/atlases/heroes.js"></script>
+<script src="src/animation/actors.js"></script>
 <script src="src/animation/controller.js"></script>
 <script src="src/combat/resonance.js"></script>
 <script src="src/world/expedition.js"></script>
@@ -6718,6 +6719,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="assets/source/grove.js"></script>
 <script src="assets/source/badlands.js"></script>
 <script src="assets/source/camp.js"></script>
+<script src="src/animation/life.js"></script>
 <script src="src/rendering/landscape.js"></script>
 <script src="src/rendering/scene.js"></script>
 <script src="src/ui/reforged.js" defer></script>
@@ -8114,6 +8116,7 @@ class PetCompanion {
     ctx.fillStyle=pg; ctx.fillRect(x-16,finalY-20,32,32);
     ctx.globalAlpha=1;
 
+    MXActors.companion(ctx,x,finalY,t,this.attackAnim>0,this.def.color);
     this._drawSprite(t, x+(this._lungeX||0), finalY+(this._lungeY||0));
 
     // Zefiro: jump shadow grows on ground
@@ -13672,6 +13675,7 @@ function drawNecromancerSummon(renderCtx,summon,time){
   const g=renderCtx,walkFrame=Math.floor((summon.visualTime||0)/(summon.moving?115:210))%3;
   const flip=summon.facing==='left',attacking=(summon.attackAnim||0)>0;
   const attackPhase=attacking?1-Math.min(1,summon.attackAnim/(summon.type==='spirit'||summon.type==='skeleton_archer'?320:240)):0;
+  globalThis.MXActors?.companion(g,summon.x,summon.y,time,attacking,summon.color);
   const bob=summon.type==='spirit'?Math.sin(time*.007+summon.phase)*3:Math.sin(time*.004+summon.phase)*.7;
   const auraColor=summon.type==='spirit'?'#9b65e8':'#6d2e9b';
 
@@ -17184,7 +17188,7 @@ class Player {
   }
 
   draw(t){
-    if(this.dead) return;
+    if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     if(this.inv&&!this.frozen&&MXWorld.cfg.flash){
       ctx.save();ctx.strokeStyle='#ebf4ffa0';ctx.lineWidth=1.2;ctx.beginPath();
       ctx.ellipse(this.x,this.y-6,21,26,0,0,Math.PI*2);ctx.stroke();ctx.restore();
@@ -17211,6 +17215,13 @@ class Player {
       heroArg=1-Math.max(0,Math.min(1,this.castTimer/(this.castMaxTimer||1)));
     } else if(this.isMoving) heroState='walk';
     const pose=MXAnimation.pose(this);
+    // Aim the artwork at the same target as the cast, without steering movement.
+    if(pose.state==='dash'||(this.isCasting&&Number.isFinite(this.lastAngle))){
+      const angle=pose.state==='dash'?Math.atan2(this._dashVy,this._dashVx):this.lastAngle;
+      const side=Math.abs(Math.cos(angle))>.7071;
+      direction=side?'side':Math.sin(angle)<0?'up':'down';
+      flipX=side&&Math.cos(angle)>0;
+    }
     if(heroState==='walk'){heroState='walkFrame';heroArg=pose.frame;}
     const heroVisual=getHeroVisual(this.classId,direction,this.frameIdx,null,null,heroState,heroArg);
     const sprites=heroVisual.frames;
@@ -17220,13 +17231,14 @@ class Player {
     const feetY=this.y+14;
     let bobY=0, sclX=1, sclY=1;
     MXAnimation.aura(ctx,this,t,pose);
-    if(this.isCasting){ sclX=1.06; sclY=0.95; }
+    if(MXWorld.cfg.motion){ bobY=0; }
+    else if(this.isCasting){ sclX=1.02; sclY=.99; }
     else if(this.isMoving){
       const ph=((this._walkStep||0)+Math.min(1,this.frameTick/110))*Math.PI/2;
       bobY=-Math.abs(Math.sin(ph))*1.6;
     } else { sclY=1+0.018*Math.sin(t*0.004+(this.idx||0)*2); }
     ctx.save();
-    ctx.translate(this.x, feetY); if(pose.state==="hurt")ctx.rotate(-.095); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
+    ctx.translate(this.x, feetY); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
     const heroRendered=MXAnimation.draw(ctx,this,feetY+bobY,pose,t,flipX,direction,heroArg)
       ||drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX);
     if(!heroRendered){
@@ -17807,7 +17819,7 @@ class Enemy {
     ctx.beginPath(); ctx.ellipse(this.x,this.y+this.radius*0.8,this.radius,this.radius*0.35,0,0,Math.PI*2); ctx.fill();
 
     // Draw by type
-    this._drawSprite(t, fi, fl, sc);
+    MXActors.monster(ctx,this,t,fi,fl,sc);
 
     if(this.isSpecter && this.phased) ctx.restore();
     // HP bar
@@ -18302,7 +18314,7 @@ function desenharChefe(chefe,t){
   if(typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(chefe))return;
   const cobre=(typeof BossHUD!=='undefined')&&BossHUD.cobre(chefe);
   if(cobre) bossHudCobrindo=true;
-  try{ chefe.draw(t); } finally { bossHudCobrindo=false; }
+  try{ MXActors.boss(ctx,chefe,t); chefe.draw(t); } finally { bossHudCobrindo=false; }
   drawEnemyStatusFx(chefe,t);
 }
 
@@ -18855,6 +18867,7 @@ function collide(){
       if(Math.hypot(pl.x-e.x,pl.y-e.y)<pl.radius+e.radius){
         if(pl._dashActive&&e.damage>0){pl.takeDmg(e.damage);continue;}
         pl.takeDmg(e.damage);
+        globalThis.MXActors?.contact(e,pl);
         // Veneno do Escorpiao Obsidiana. A bandeira poison/isScorpion existia
         // na configuracao dele e nao era lida em lugar nenhum: ele picava como
         // um inimigo comum. Renova a cada picada e continua fora de contato.
@@ -20577,7 +20590,7 @@ function loop(ts){
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.draw(ctx,t);
   // Draw pet companion and wild pet boss
   if(currentPet) currentPet.draw(t);
-  if(petBoss&&!petBoss.dead){petBoss.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);drawEnemyStatusFx(petBoss,t);}
+  if(petBoss&&!petBoss.dead){MXActors.boss(ctx,petBoss,t);petBoss.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);drawEnemyStatusFx(petBoss,t);}
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
   MXScene.over(ctx,t);
@@ -20593,7 +20606,7 @@ function loop(ts){
       if(chefe&&!chefe.dead&&BossHUD.desenhar(ctx,chefe))break;
     }
   }
-  if(player.abilityTimer>0||player.berserkActive)drawAbilityHUD(t);
+  if(!globalThis.MXUI&&(player.abilityTimer>0||player.berserkActive))drawAbilityHUD(t);
   drawWaveAnnounce(t);
   drawWaveCountdown(t,dt);
   drawBossWarning(t);
@@ -20601,10 +20614,12 @@ function loop(ts){
     if(MXWorld.cfg.flash)CombatJuiceSystem.desenharVinheta(ctx,W,H);
   }
   // Blizzard snow overlay in snow arena
-  if(currentArena==='snow') drawBlizzard(t);
-  if(currentArena==='volcano') drawVolcanoEmbers(t);
-  if(currentArena==='forest') drawHauntedForestMotes(t);
-  if(currentArena==='desert') drawDesertDust(t);
+  if(MXWorld.cfg.particles&&!MXWorld.cfg.motion){
+    if(currentArena==='snow') drawBlizzard(t);
+    if(currentArena==='volcano') drawVolcanoEmbers(t);
+    if(currentArena==='forest') drawHauntedForestMotes(t);
+    if(currentArena==='desert') drawDesertDust(t);
+  }
   MXScene.hud(ctx,t);
   ctx.restore(); // end screen shake
   } catch(err){ console.error('[Draw]', err); }
@@ -22762,6 +22777,7 @@ window.CampV2 = (function(){
   });
 
   function desenharHeroi(c,cls,dir,flip,x,pesY,andando,t){
+    if(globalThis.MXAnimation?.camp(c,cls,dir,flip,x,pesY,andando,t))return;
     const set=(typeof HERO_IMG_SETS!=='undefined')?HERO_IMG_SETS[cls]:null;
     if(set && typeof heroImg==='function'){
       const idx=Math.floor(t/((typeof HERO_IMG_WALK_MS!=='undefined')?HERO_IMG_WALK_MS:110));
@@ -22904,7 +22920,11 @@ window.CampV2 = (function(){
     S.camY=Math.max(0,Math.min(MH-H, S.y-H/2));
     c.imageSmoothingEnabled=false;
     c.fillStyle='#070d08'; c.fillRect(0,0,W,H);
-    if(!MXWorld.cfg.classicCamp)MXCampArt.paint(c,S.camX,S.camY);
+    MXWorld.cfg.motion=GameSettings.getCombatFx().reduzirMovimento;
+    if(!MXWorld.cfg.classicCamp){
+      MXCampArt.paint(c,S.camX,S.camY);
+      MXLife.camp(c,t,S.camX,S.camY);
+    }
     else if(BG.complete && BG.naturalWidth)
       c.drawImage(BG, S.camX, S.camY, W, H, 0, 0, W, H);   // recorte do cenario
 

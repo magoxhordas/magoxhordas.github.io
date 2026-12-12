@@ -9,7 +9,7 @@
    if(w.arena==='crypt'||w.arena==='snow')g.MXCitadels(p);
    else if(w.arena==='forest')g.MXGrove(p);
    else g.MXBadlands(p);
-   return {surface:p.surface,generation:w.generation,lights:p.lights,sparks:p.sparks,theme:g.MXGround.themes[w.arena]};
+   return {motion:p.motion,surface:p.surface,generation:w.generation,lights:p.lights,sparks:p.sparks,theme:g.MXGround.themes[w.arena]};
  }
  function fire(c,x,y,t,phase,palette,scale=1){
    // Quantised strips keep the tips rooted in the bowl, even at low FPS.
@@ -32,6 +32,7 @@
    const {surface,lights,sparks,theme}=current;
    if(cfg.motion)t=0;
    c.imageSmoothingEnabled=!cfg.pixel;c.drawImage(surface,0,0,surface.width*2,surface.height*2);
+   g.MXLife.land(c,t,current,whole,pool);
    if(cfg.lights&&w.quality[0]){
      for(const v of lights){
        if(!whole&&!cam.visible(v,v.r))continue;

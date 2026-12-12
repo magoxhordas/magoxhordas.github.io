@@ -37,14 +37,8 @@
    function banner(x,y,n){
      const color=icy?['#142553','#284f91','#3f79ac','#a3e8fa']:['#311635','#712746','#a63d54','#ffbf69'];
      box(x-9,y,19,2,a[0]);box(x-9,y,18,1,warm[2]);
-     for(let i=-6;i<=6;i++){
-       const h=n-A(i)-(rand()<.16?int(1,4):0);
-       box(x+i,y+1,1,h,color[A(i)===6?0:i<0&&i>-4?2:1]);
-       if(A(i)===5)box(x+i,y+2,1,h-2,color[3]);
-       if(i%2===0)box(x+i,y+h-1,1,1,color[3]);
-     }
-     gem(x,y+10,2,5,[color[0],color[2],color[3],color[3]]);
-     box(x,y+15,1,5,color[3]);box(x-2,y+17,5,1,color[3]);
+     const hem=Array.from({length:13},(_,i)=>n-A(i-6)-(rand()<.16?int(1,4):0));
+     p.motion.push({kind:'banner',x,y,n,hem,color});
    }
    function pillar(x,y,h,w=16){
      box(x-w/2-1,y-h,w+4,h,'#0a09197f');
