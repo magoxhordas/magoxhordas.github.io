@@ -3,7 +3,7 @@
   const logo=$('.mp-logo'),brand=document.createElement('div');
   brand.className='rv-brand';logo.before(brand);brand.append(logo);
   brand.insertAdjacentHTML('beforeend','<div class="rv-subtitle">REFORGED</div>');
-  $('.mp-versao').textContent='REFORGED   /   0.1     ·     EDIÇÃO LOCAL';
+  $('.mp-versao').textContent='REFORGED   /   0.1.1   ·     EDIÇÃO LOCAL';
   $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   top.insertAdjacentHTML('afterbegin','<div id="rv-zone" title="Bioma atual e progresso da onda"></div>');
@@ -39,7 +39,7 @@
   const panel=$('[data-settings-panel="video"]'),controls=document.createElement('div');
   controls.className='rv-options';
   $('[data-settings-tab="video"]').textContent='Vídeo';
-  const fields={profile:['Qualidade',Object.keys(w.profiles)],fps:['Limite de FPS',[0,30,60,90,120]],zoom:['Zoom',[.85,1,1.15,1.3]],lights:['Iluminação'],shadows:['Sombras'],bloom:['Brilho mágico'],particles:['Partículas'],pixel:['Pixels nítidos']};
+  const fields={profile:['Qualidade',Object.keys(w.profiles)],fps:['Limite de FPS',[0,30,60,90,120]],zoom:['Zoom',[.85,1,1.15,1.3]],lights:['Iluminação'],shadows:['Sombras'],bloom:['Brilho mágico'],particles:['Partículas'],pixel:['Pixels nítidos'],classicCamp:['Acampamento clássico']};
   for(const [key,[label,values]] of Object.entries(fields)){
     const row=document.createElement('label');row.textContent=label;
     const input=document.createElement(values?'select':'input');input.id='rv-'+key;
@@ -63,7 +63,12 @@
   btn.onclick=()=>dialog.showModal();dialog.querySelector('button').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   g.MXUI={update};
-  if(new URLSearchParams(location.search).get('lab')==='1'){
+  if(new URLSearchParams(location.search).get('mapas')==='1'){
+    const browse=()=>{
+      const script=document.createElement('script');script.src='src/ui/maps.js';document.head.append(script);
+    };
+    if(document.readyState==='complete')browse();else addEventListener('load',browse,{once:true});
+  }else if(new URLSearchParams(location.search).get('lab')==='1'){
     const css=document.createElement('link');css.rel='stylesheet';css.href='src/debug/lab.css';document.head.append(css);
     const script=document.createElement('script');script.src='src/debug/lab.js';document.head.append(script);
   }

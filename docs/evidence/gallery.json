@@ -1,0 +1,36 @@
+{
+  "browser": "158.0.8127.108",
+  "tours": [
+    [
+      "crypt",
+      "playing",
+      1
+    ],
+    [
+      "forest",
+      "playing",
+      6
+    ],
+    [
+      "snow",
+      "playing",
+      11
+    ],
+    [
+      "desert",
+      "playing",
+      16
+    ],
+    [
+      "volcano",
+      "playing",
+      21
+    ],
+    [
+      "camp",
+      "hub",
+      null
+    ]
+  ],
+  "errors": []
+}

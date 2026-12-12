@@ -6711,7 +6711,15 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/animation/controller.js"></script>
 <script src="src/combat/resonance.js"></script>
 <script src="src/world/expedition.js"></script>
-<script src="assets/source/props.js"></script><script src="src/rendering/scene.js"></script>
+<script src="assets/source/props.js"></script>
+<script src="src/rendering/pixel-kit.js"></script>
+<script src="assets/source/ground.js"></script>
+<script src="assets/source/citadels.js"></script>
+<script src="assets/source/grove.js"></script>
+<script src="assets/source/badlands.js"></script>
+<script src="assets/source/camp.js"></script>
+<script src="src/rendering/landscape.js"></script>
+<script src="src/rendering/scene.js"></script>
 <script src="src/ui/reforged.js" defer></script>
 <link rel="stylesheet" href="src/ui/reforged.css">
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
@@ -15703,120 +15711,17 @@ const OGRE_SPR=[['   XXXX      L  ','  XPPPPX     L  ',' XPPPPPPX   XLX ',' XPOP
 // BACKGROUND
 // ═══════════════════════════════════════════════════════
 let currentArena = 'castle'; // 'crypt' | 'castle' | 'snow' | 'forest' | 'desert' | 'volcano'
-const campaignCryptImage=new Image();
-campaignCryptImage.decoding='async';
-campaignCryptImage.src='assets/backgrounds/campaign-crypt.png';
-const campaignHauntedForestImage=new Image();
-campaignHauntedForestImage.decoding='async';
-campaignHauntedForestImage.src='assets/backgrounds/campaign-haunted-forest.png';
-const campaignFrozenCastleImage=new Image();
-campaignFrozenCastleImage.decoding='async';
-campaignFrozenCastleImage.src='assets/backgrounds/campaign-frozen-castle.png';
-const campaignFossilDesertImage=new Image();
-campaignFossilDesertImage.decoding='async';
-campaignFossilDesertImage.src='assets/backgrounds/campaign-fossil-desert.png';
-const campaignVolcanicAbyssImage=new Image();
-campaignVolcanicAbyssImage.decoding='async';
-campaignVolcanicAbyssImage.src='assets/backgrounds/campaign-volcanic-abyss.png';
-
-function drawCampaignCryptBG(bc){
-  if(!campaignCryptImage.complete||!campaignCryptImage.naturalWidth) return false;
-  bc.save();
-  bc.imageSmoothingEnabled=true;
-  bc.imageSmoothingQuality='high';
-  bc.drawImage(campaignCryptImage,0,0,W,H);
-  bc.restore();
-  return true;
-}
-
-function drawCampaignHauntedForestBG(bc){
-  if(!campaignHauntedForestImage.complete||!campaignHauntedForestImage.naturalWidth) return false;
-  bc.save();
-  bc.imageSmoothingEnabled=true;
-  bc.imageSmoothingQuality='high';
-  bc.drawImage(campaignHauntedForestImage,0,0,W,H);
-  bc.restore();
-  return true;
-}
-
-function drawCampaignFrozenCastleBG(bc){
-  if(!campaignFrozenCastleImage.complete||!campaignFrozenCastleImage.naturalWidth) return false;
-  bc.save();
-  bc.imageSmoothingEnabled=true;
-  bc.imageSmoothingQuality='high';
-  bc.drawImage(campaignFrozenCastleImage,0,0,W,H);
-  bc.restore();
-  return true;
-}
-
-function drawCampaignFossilDesertBG(bc){
-  if(!campaignFossilDesertImage.complete||!campaignFossilDesertImage.naturalWidth) return false;
-  bc.save();
-  bc.imageSmoothingEnabled=true;
-  bc.imageSmoothingQuality='high';
-  bc.drawImage(campaignFossilDesertImage,0,0,W,H);
-  bc.restore();
-  return true;
-}
-
-function drawCampaignVolcanicAbyssBG(bc){
-  if(!campaignVolcanicAbyssImage.complete||!campaignVolcanicAbyssImage.naturalWidth) return false;
-  bc.save();
-  bc.imageSmoothingEnabled=true;
-  bc.imageSmoothingQuality='high';
-  bc.drawImage(campaignVolcanicAbyssImage,0,0,W,H);
-  bc.restore();
-  return true;
-}
-
-campaignCryptImage.addEventListener('load',()=>{
-  if(currentArena!=='crypt'||!bgCanvas) return;
-  drawCampaignCryptBG(bgCanvas.getContext('2d'));
-},{once:true});
-
-campaignHauntedForestImage.addEventListener('load',()=>{
-  if(currentArena!=='forest'||!bgCanvas) return;
-  drawCampaignHauntedForestBG(bgCanvas.getContext('2d'));
-},{once:true});
-
-campaignFrozenCastleImage.addEventListener('load',()=>{
-  if(currentArena!=='snow'||!bgCanvas) return;
-  drawCampaignFrozenCastleBG(bgCanvas.getContext('2d'));
-},{once:true});
-
-campaignFossilDesertImage.addEventListener('load',()=>{
-  if(currentArena!=='desert'||!bgCanvas) return;
-  drawCampaignFossilDesertBG(bgCanvas.getContext('2d'));
-},{once:true});
-
-campaignVolcanicAbyssImage.addEventListener('load',()=>{
-  if(currentArena!=='volcano'||!bgCanvas) return;
-  drawCampaignVolcanicAbyssBG(bgCanvas.getContext('2d'));
-},{once:true});
-
-function buildBG(arenaType) {
-  currentArena = arenaType || 'castle';
-  if(currentArena!=='castle'&&player)MXRun.enter(currentArena);
-  bgCanvas = document.createElement('canvas');
-  bgCanvas.width=W; bgCanvas.height=H;
-  const bc = bgCanvas.getContext('2d');
-  bc.imageSmoothingEnabled=false;
-  if(currentArena==='crypt'){
-    if(!drawCampaignCryptBG(bc)) buildCastleBG(bc);
+// Combat landscapes use the world-sized pixel grid, including Boss Rush.
+function buildBG(arenaType){
+  currentArena=arenaType||'castle';
+  if(currentArena!=='castle'){
+    if(player)MXRun.enter(currentArena);
+    return;
   }
-  else if(currentArena==='snow'){
-    if(!drawCampaignFrozenCastleBG(bc)) buildSnowBG(bc);
-  }
-  else if(currentArena==='forest'){
-    if(!drawCampaignHauntedForestBG(bc)) buildForestBG(bc);
-  }
-  else if(currentArena==='volcano'){
-    if(!drawCampaignVolcanicAbyssBG(bc)) buildVolcanoBG(bc);
-  }
-  else if(currentArena==='desert'){
-    if(!drawCampaignFossilDesertBG(bc)) buildDesertBG(bc);
-  }
-  else buildCastleBG(bc);
+  // Bootstrap only. This canvas is never stretched or tiled into a chapter.
+  bgCanvas=document.createElement('canvas');bgCanvas.width=W;bgCanvas.height=H;
+  const bc=bgCanvas.getContext('2d');bc.imageSmoothingEnabled=false;
+  buildCastleBG(bc);
 }
 
 function buildDesertBG(bc){
@@ -22720,8 +22625,7 @@ window.CampV2 = (function(){
   // As mesmas fabricas F/E continuam criando as formas, preservando o comportamento.
   const {BLOQUEIOS,BLOQUEIOS_CIRCULARES,PASSAGENS}=window.CampCollisionMap.create(F,E);
 
-  // Canteiros: 5x3, exatamente os 15 lotes persistentes. A grade foi movida
-  // para o gramado acima/direita da cabana, onde nenhuma parede corta o acesso.
+  // Grade 4 × 4 com três posições atrás da cabana. As 13 ativas vêm de CampFarmingSystem.
   // O solo e desenhado por cima do fundo, formando uma horta coesa e legivel.
   const HORTA=window.CampLayoutData.HORTA;
   const QUADRO=window.CampLayoutData.QUADRO;
@@ -23000,7 +22904,8 @@ window.CampV2 = (function(){
     S.camY=Math.max(0,Math.min(MH-H, S.y-H/2));
     c.imageSmoothingEnabled=false;
     c.fillStyle='#070d08'; c.fillRect(0,0,W,H);
-    if(BG.complete && BG.naturalWidth)
+    if(!MXWorld.cfg.classicCamp)MXCampArt.paint(c,S.camX,S.camY);
+    else if(BG.complete && BG.naturalWidth)
       c.drawImage(BG, S.camX, S.camY, W, H, 0, 0, W, H);   // recorte do cenario
 
     desenharAmbiente(c,t);

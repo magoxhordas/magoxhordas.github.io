@@ -65,6 +65,14 @@
    btn('prev','−1',()=>{paused=true;frame--});btn('play','Pausa / ciclo',()=>paused=!paused);btn('next','+1',()=>{paused=true;frame++});
    lab.onkeydown=e=>e.stopPropagation();
    g.MXLab={overlay,invincible:()=>ui('god').checked};
+   // Dedicated map tours start in the lab namespace. They never unlock the campaign.
+   const arena=new URLSearchParams(location.search).get('bioma');
+   if(arena==='camp'){
+     lab.open=false;w.cfg.classicCamp=false;CampV2.abrir();
+   }else if(Object.hasOwn(w.names,arena)){
+     ui('world').value=arena;ui('world').onchange();ui('god').checked=true;
+     go(+value('wave'));lab.open=false;
+   }
    requestAnimationFrame(update);
  }
  const cache=new Map();

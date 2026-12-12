@@ -1,5 +1,16 @@
 # Alterações
 
+## 0.1.1 · Mapas em pixel art · 12 de dezembro de 2026
+
+Os cinco biomas e o acampamento foram redesenhados na escala dos objetos. A campanha mantém a área ampliada, as colisões e os objetivos. A opção Acampamento clássico fica em Configurações → Vídeo.
+
+[Galeria local](http://127.0.0.1:8753/?mapas=1) · [Antes e depois](mapas.html) · [Evidências](evidence/maps.json)
+
+A galeria abre cada cenário no laboratório com progresso separado e invulnerabilidade nas arenas. A nova composição substitui as faixas espelhadas da versão anterior. Os relatórios de desempenho da 0.1 são históricos.
+
+## Registro da versão 0.1
+
+
 ## 0.1 · 11 de dezembro de 2026 · Alfa local
 
 - Criada cópia independente com branch reforged, separada do snapshot e sem remotos. Isolados manifestação de save, progresso, preferências, conversa do arqueiro e laboratório.

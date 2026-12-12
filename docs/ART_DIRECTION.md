@@ -1,5 +1,16 @@
 # Direção de arte
 
+## 0.1.1 · Mapas em pixel art · 12 de dezembro de 2026
+
+Os cinco biomas e o acampamento foram redesenhados na escala dos objetos. A campanha mantém a área ampliada, as colisões e os objetivos. A opção Acampamento clássico fica em Configurações → Vídeo.
+
+[Galeria local](http://127.0.0.1:8753/?mapas=1) · [Antes e depois](mapas.html) · [Evidências](evidence/maps.json)
+
+A galeria abre cada cenário no laboratório com progresso separado e invulnerabilidade nas arenas. A nova composição substitui as faixas espelhadas da versão anterior. Os relatórios de desempenho da 0.1 são históricos.
+
+## Registro da versão 0.1
+
+
 ## A Cripta como referência
 
 A paleta do ambiente parte de pedra violeta e azul-petróleo. Tochas e metal usam âmbar. O verde fica concentrado nas passagens, cura e efeitos mágicos específicos. O Mago tem contorno escuro, manto violeta e fecho dourado. A cor clara da interface se concentra nas letras e nos dados acionáveis. A arte principal de abertura e a assinatura do jogo vieram da base. O subtítulo, o tratamento da luz, a navegação e a tipografia foram ajustados para a edição local.

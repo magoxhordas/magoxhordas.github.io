@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/evidence',process.env.MXH_EVIDENCE||'');
 fs.mkdirSync(out,{recursive:true});
 async function open(original=false,opts={}) {
  const browser=await chromium.launch({channel:process.env.MXH_BROWSER||'chrome',args:['--disable-background-timer-throttling']});
