@@ -1187,6 +1187,7 @@ function codexArtIconHtml(path,size=46,extraClass='',ringColor='#c8a84b'){
   return `<span class="codex-art-medallion ${extraClass}" style="--codex-art-size:${px}px;--codex-art-ring:${ringColor||'#c8a84b'};" aria-hidden="true"><img class="codex-art-image" src="${path}" alt=""></span>`;
 }
 function gamePixelIconHtml(icon,size=26,pal,extraClass=''){
+  if(typeof icon==='string'&&!pal&&typeof LunarArt!=='undefined'){const svg=LunarArt.icon(icon,size,'game-pixel-icon '+extraClass);if(svg)return svg;}
   const data=typeof icon==='string'?collGameIcon(icon,pal):icon;
   if(!data||!data.spr)return '';
   const src=collSpriteDataUrl(data.spr,data.pal,size);
@@ -1792,7 +1793,7 @@ function renderCollBlessings(grid){
         }).join('');
         return `<div class="coll-boon-card" style="--boon-color:${rarities[rarities.length-1].color}">
           <div class="coll-boon-head">
-            ${collIconHtml(collBlessingIcon(boon),30)}
+            ${typeof LunarArt!=='undefined'?LunarArt.blessing(boon,26):collIconHtml(collBlessingIcon(boon),30)}
             <div class="coll-boon-title">
               <div class="coll-boon-name">${boon.name}</div>
               <div class="coll-boon-role">${boon.role||'DANO'}</div>
@@ -1806,7 +1807,7 @@ function renderCollBlessings(grid){
         <div class="coll-det-section-title">ASCENSÃO DE BUILD · DESBLOQUEIA EM 3/3</div>
         <div class="coll-affinity-ascensions">${ascensions.map(ascension=>`<div class="coll-boon-card coll-affinity-card" style="--boon-color:${godIcon.color||'#c8a84b'}">
           <div class="coll-boon-role">3/3 · ${ascension.role||'ASCENSÃO'}</div>
-          <div class="coll-boon-name">${ascension.icon||'★'} ${ascension.name}</div>
+          <div class="coll-boon-name">${typeof LunarArt!=='undefined'?LunarArt.blessing(ascension,21):ascension.icon||'★'} ${ascension.name}</div>
           <div class="coll-boon-desc">${ascension.desc}</div>
         </div>`).join('')}</div>`:'';
       det.innerHTML=`<div class="coll-det-header">

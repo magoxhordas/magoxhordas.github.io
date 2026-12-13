@@ -64,12 +64,12 @@
     ctx.translate(x+dx,y);
     ctx.scale(pulso,pulso);
 
-    ctx.fillStyle='#100b19ce';ctx.fillRect(-72,-4,76,22);
-    ctx.fillStyle='#bc905e';ctx.fillRect(-73,-4,2,22);
+    ctx.fillStyle='#081b31eb';ctx.fillRect(-72,-4,76,22);
+    ctx.fillStyle='#81c3e8';ctx.fillRect(-73,-4,2,22);
     const dir=0;   // tudo alinhado a' direita a partir da ancora
 
     // COMBO xNN
-    texto(ctx,'COMBO',dir-30,0,'#ffda97',7,'right');
+    texto(ctx,'COMBO',dir-30,0,'#cfebff',7,'right');
     texto(ctx,'x'+pontos,dir,-2,caindo?'#b06a60':cor.texto,9,'right');
 
     // Barra do tempo que falta antes do decaimento. Vazia = perdendo.

@@ -9,6 +9,7 @@
      ({mage:'cast',necromancer:'summon'}[p.classId]||'attack'):p.isMoving&&d>.01?'walk':'idle';
    const change=next!==q.state;
    q.land=change&&q.state==='dash' ? .18 : Math.max(0,(q.land||0)-dt);
+   if(change&&next==='dash')Audio.reforged('dash',currentArena);
    if(next==='dash')q.dashAngle=Math.atan2(p._dashVy||0,p._dashVx||0);
    const free=next==='idle'||next==='walk';
    q.recover=free?(q.casting ? .115:Math.max(0,(q.recover||0)-dt)):0;

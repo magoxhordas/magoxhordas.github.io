@@ -1,4 +1,46 @@
-# Mago X Hordas — Reforged · 0.1.3
+# Mago X Hordas — Reforged · 0.1.4
+
+## 0.1.4 · Luar · 13 de dezembro de 2026
+
+[Menu](evidence/0.1.4/luar-menu.jpg) · [Heróis](evidence/0.1.4/luar-herois-1280.jpg) · [HUD](evidence/0.1.4/luar-hud.jpg) · [Divindade](evidence/0.1.4/luar-artemis-1280.jpg) · [Bênçãos](evidence/0.1.4/luar-bencaos-1280.jpg) · [Ascensão](evidence/0.1.4/luar-ascensao.jpg) · [Loja](evidence/0.1.4/luar-loja.jpg) · [Acampamento](evidence/0.1.4/luar-camp.jpg)
+
+Extraia a pasta inteira e abra **Jogar-Reforged.cmd** ou **index.html**. No menu inicial, use **Ouvir tema** para escutar sem entrar na partida. O áudio começa após uma interação. Em **Configurações → Áudio**, música, efeitos sonoros e ataques têm volumes independentes. À direita do menu, **Silenciar música** mantém os efeitos. A opção de movimento reduzido interrompe as luzes e o movimento nos menus.
+
+[Ouvir a trilha, 61 s](evidence/0.1.4/luar.wav) · [Ouvir efeitos, 5 s](evidence/0.1.4/efeitos.wav) · [Controles de áudio](evidence/0.1.4/luar-audio.jpg)
+
+### Direção de arte
+
+- Cenário original em 512 × 288 com a cidadela, o mago na ponte, o luar, as lanternas e partículas em uma camada independente. As letras do título e as 41 máscaras de ícones foram desenhadas em grade.
+- Molduras de prata e fundo azul aplicados à navegação, às fichas das classes, à pausa, às configurações, ao códex, ao acampamento, à loja, às conquistas e ao resumo da partida. Vida, XP, esquiva e equipamentos continuam vinculados aos jogadores. Os indicadores dos chefes, do mapa e das ondas acompanham a nova paleta.
+- As 15 divindades preservam suas ilustrações do projeto. Cada audiência tem cor e selo próprios. As 75 bênçãos e 30 ascensões usam ícones por família de efeito. Os ícones se repetem em poderes relacionados. A escolha mantém texto da raridade, valor, confirmação e estado selecionado.
+- O aviso de conquista na loja aparece acima dos itens. As grades menores mantêm os controles de navegação acessíveis. [Heróis no celular](evidence/0.1.4/luar-herois-390.jpg) · [Dificuldade na horizontal](evidence/0.1.4/luar-dificuldade-844.jpg) · [Diálogo na vertical](evidence/0.1.4/luar-zeus-390.jpg)
+
+### Som
+
+A trilha é sintetizada offline com Web Audio. O arquivo WAV serve para ouvir uma seleção da trilha fora do jogo. O menu, acampamento, cinco biomas, loja e audiência divina receberam nove composições. Os chefes ganharam arranjos que usam os motivos do projeto. O ritmo do combate acompanha a pressão da horda. Há reverberação estéreo e variações de ambiente por bioma. Numa troca de cenário, o agendamento anterior é cancelado e o barramento de saída daquela cena perde volume.
+
+| Trecho | Início na amostra |
+| --- | --- |
+| Menu | 0 s |
+| Acampamento | 16 s |
+| Cripta | 21 s |
+| Floresta | 26 s |
+| Gelo | 31 s |
+| Deserto | 36 s |
+| Vulcão | 41 s |
+| Loja | 46 s |
+| Divindade | 51 s |
+| Chefe | 56 s |
+
+Os efeitos de navegação, seleção de bênção, confirmação, passos, esquiva, lançamento de magia, impacto, crítico, coleta e evolução têm intervalos mínimos por grupo. Não há download de áudio durante o jogo. O progresso continua no espaço de armazenamento do Reforged.
+
+### Verificação
+
+[47 verificadores](evidence/0.1.4/verification.txt) · [151 verificações da interface](evidence/0.1.4/lunar.json) · [Medições de áudio](evidence/0.1.4/audio.json) · [60 verificações gerais](evidence/0.1.4/playtestchrome.json) · [41 do acampamento](evidence/0.1.4/camp.json) · [18 de encontros](evidence/0.1.4/encounters.json)
+
+Foram testadas as resoluções 1280 × 720, 390 × 844 e 844 × 390 no Chrome. Os ensaios incluem passagem de cada divindade e das escolhas de ascensão, concessão de bênção, loja, retomada da música, preferências após recarregar e saída de áudio por canal. Os picos dos trechos renderizados em volumes padrão ficaram abaixo de 1 e o teste mudo retornou zero. Os testes por toque usaram emulação. Não houve medição em alto-falantes de um telefone físico. As ondas e os encontros foram verificados em condições controladas.
+
+Para reproduzir os testes, use Node, Chrome e Playwright. Defina MXH_EVIDENCE como 0.1.4. Execute `node scripts/verify-all.mjs`, `node scripts/check-lunar.cjs`, `node scripts/check-moon-audio.cjs`, `node scripts/playtest.cjs`, `node scripts/check-camp-ui.cjs` e `node scripts/encounters.cjs`.
 
 ## 0.1.3 · Gestos de combate e acampamento · 12 de dezembro de 2026
 

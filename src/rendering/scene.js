@@ -128,13 +128,13 @@
      const x=unsafe?15:540,b=w.bounds,k=84/w.w,h=w.h*k;
      const y=unsafe?58:Math.round((gameMode===2?389:427)-h);
      c.save();
-     c.fillStyle='#090c17c4';c.fillRect(x-3,y-3,90,h+6);c.strokeStyle='#b88954';c.lineWidth=.8;c.strokeRect(x-3,y-3,90,h+6);
+     c.fillStyle='#051328d2';c.fillRect(x-3,y-3,90,h+6);c.strokeStyle='#78afcd';c.lineWidth=.8;c.strokeRect(x-3,y-3,90,h+6);
      c.fillStyle='#ffd386';
      for(const a of [x-3,x+87])for(const b of [y-3,y+h+3]){
        c.save();c.translate(a,b);c.rotate(Math.PI/4);c.fillRect(-1.6,-1.6,3.2,3.2);c.restore();
      }
      c.fillStyle='#39415287';c.fillRect(x+b.l*k,y+b.t*k,(b.r-b.l)*k,(b.b-b.t)*k);
-     c.strokeStyle='#cdc2a194';c.strokeRect(x+cam.x*k,y+cam.y*k,640*k/cam.z,480*k/cam.z);
+     c.strokeStyle='#bee3ffae';c.strokeRect(x+cam.x*k,y+cam.y*k,640*k/cam.z,480*k/cam.z);
      function dot(p,col,r){
        if(!p||p.dead)return;
        c.fillStyle=col;c.fillRect(x+p.x*k-r/2,y+p.y*k-r/2,r,r);

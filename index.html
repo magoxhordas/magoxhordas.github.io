@@ -6018,7 +6018,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 
 <!-- ══ TEMPLE EVENT ══ -->
 <div class="screen" id="temple-screen" style="display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px 20px;">
-  <div class="temple-title">⛩ TEMPLO ANTIGO</div>
+  <div class="temple-title">TEMPLO ANTIGO</div>
   <div class="temple-sub">— Um lugar de descanso foi encontrado —</div>
   <div class="temple-scene-wrap">
     <canvas id="temple-canvas" width="500" height="200" style="display:block;image-rendering:pixelated;"></canvas>
@@ -6282,7 +6282,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   <!-- Footer -->
   <div class="card-screen-footer">
     <div class="card-active-blessings" id="card-active-preview"></div>
-    <div class="card-skip-btn" onclick="skipCardOffer()">‹ VOLTAR</div>
+    <button type="button" class="card-skip-btn" onclick="skipCardOffer()">‹ VOLTAR</button>
     <button type="button" class="card-confirm-btn" id="card-confirm-btn" onclick="confirmCardOffer()" disabled>CONFIRMAR ›</button>
   </div>
 </div>
@@ -6383,12 +6383,17 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
         <article class="settings-card">
           <div class="settings-card-copy"><h2>Música</h2><p>Trilha sonora e música ambiente.</p></div>
           <button class="settings-toggle" id="settings-music-toggle" onclick="GameSettings.toggleMusic()" aria-pressed="true"><span></span><b>ATIVADA</b></button>
-          <label class="settings-volume"><span>Volume</span><input id="settings-music-volume" type="range" min="0" max="100" value="48" oninput="GameSettings.setMusicVolume(this.value)"><output id="settings-music-output">48%</output></label>
+          <label class="settings-volume"><span>Volume</span><input id="settings-music-volume" aria-label="Volume da música" type="range" min="0" max="100" value="48" oninput="GameSettings.setMusicVolume(this.value)"><output id="settings-music-output">48%</output></label>
+        </article>
+        <article class="settings-card">
+          <div class="settings-card-copy"><h2>Efeitos sonoros</h2><p>Menus, passos, esquivas, impactos e recompensas.</p></div>
+          <button class="settings-toggle" id="settings-sfx-toggle" onclick="GameSettings.toggleSfx()" aria-pressed="true"><span></span><b>ATIVADOS</b></button>
+          <label class="settings-volume"><span>Volume</span><input aria-label="Volume de efeitos sonoros" id="settings-sfx-volume" type="range" min="0" max="100" value="65" oninput="GameSettings.setSfxVolume(this.value)"><output id="settings-sfx-output">65%</output></label>
         </article>
         <article class="settings-card">
           <div class="settings-card-copy"><h2>Som de ataque</h2><p>Espadas, flechas, machados e magias básicas.</p></div>
           <button class="settings-toggle" id="settings-attack-sound-toggle" onclick="GameSettings.toggleAttackSound()" aria-pressed="true"><span></span><b>ATIVADO</b></button>
-          <label class="settings-volume"><span>Volume</span><input id="settings-attack-volume" type="range" min="0" max="100" value="65" oninput="GameSettings.setAttackVolume(this.value)"><output id="settings-attack-output">65%</output></label>
+          <label class="settings-volume"><span>Volume</span><input id="settings-attack-volume" aria-label="Volume dos ataques" type="range" min="0" max="100" value="65" oninput="GameSettings.setAttackVolume(this.value)"><output id="settings-attack-output">65%</output></label>
         </article>
       </div>
 
@@ -6704,9 +6709,13 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/animation/life.js"></script>
 <script src="src/rendering/landscape.js"></script>
 <script src="src/rendering/scene.js"></script>
+<script src="src/ui/lunar-art.js"></script>
 <script src="src/ui/reforged.js" defer></script>
+<script src="src/ui/moonrise.js" defer></script>
+<script src="src/ui/lunar.js" defer></script>
 <link rel="stylesheet" href="src/ui/reforged.css">
 <link rel="stylesheet" href="src/ui/camp.css">
+<link rel="stylesheet" href="src/ui/lunar.css">
 <script src="src/ui/camp.js" defer></script>
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
 <script src="src/progression/achievement-data.js?v=20260905-dungeon-off"></script>
@@ -9349,7 +9358,7 @@ function updateBlessingsHUD(){
     const pip = document.createElement('div');
     pip.className = 'blessing-pip';
     pip.title = `${b.name} — ${b.desc}`;
-    pip.textContent = b.icon;
+    if(window.LunarArt)pip.innerHTML=LunarArt.blessing(b,18);else pip.textContent = b.icon;
     pip.style.animationDelay = `${i * 0.06}s`;
     // Color border by rarity
     const bc = {lendaria:'rgba(255,200,40,0.5)',epica:'rgba(190,50,255,0.4)',rara:'rgba(40,140,255,0.4)',incomum:'rgba(48,200,105,0.4)',comum:'rgba(150,148,165,0.3)'};
@@ -11415,6 +11424,7 @@ const MN_ICONES={
 /* Devolve o SVG pronto. `tam` e' so' a caixa: o traco acompanha porque
    vector-effect mantem a espessura ao escalar. */
 function mnIcone(nome,tam){
+  const glyph=window.LunarArt?.icon(nome,tam);if(glyph)return glyph;
   const d=MN_ICONES[nome]||MN_ICONES.espada;
   return `<svg class="mn-svg" viewBox="0 0 24 24" width="${tam}" height="${tam}"
     fill="none" stroke="currentColor" stroke-width="1.6"
@@ -20155,7 +20165,7 @@ if(typeof CombatJuiceSystem!=='undefined'){
         if(perfil==='massive'&&Audio.sfxEnemyDeath)Audio.sfxEnemyDeath();
         else if(perfil==='heavy'&&Audio.sfxAxe)Audio.sfxAxe();
         else if(Audio.sfxHit)Audio.sfxHit();
-        if(critico&&Audio.sfxCoin)Audio.sfxCoin();
+        if(critico&&Audio.reforged)Audio.reforged('critical');
       }catch(_){ }
     },
   });
@@ -21862,7 +21872,7 @@ function closeFishing(){
 function _audioStart(){
   Audio.init();
   if(typeof GameSettings!=='undefined') GameSettings.applyAudio();
-  Audio.playMenuMusic();
+  if(Audio.activeMusicTheme==='none')Audio.playMenuMusic();
   document.removeEventListener('click',_audioStart);
   document.removeEventListener('keydown',_audioStart);
 }
@@ -21879,8 +21889,8 @@ window.resumeCampaignMusic = function(){
 const _origEndGame = endGame;
 window.endGame = function(){
   Audio.stopMusic(0.4);
-  setTimeout(()=>Audio.playDeathStinger(), 300);
-  setTimeout(()=>Audio.playMenuMusic(), 5000);
+  setTimeout(()=>{if(state==='dead'&&Audio.activeMusicTheme==='none')Audio.playDeathStinger()},300);
+  setTimeout(()=>{if(state==='dead'&&Audio.activeMusicTheme==='none')Audio.playMenuMusic()},5000);
   _origEndGame.apply(this,arguments);
 };
 
@@ -21893,15 +21903,13 @@ window.endWave = function(){
 
 const _origOpenShop = openShop;
 window.openShop = function(){
-  Audio.stopMusic(1);
-  setTimeout(()=>Audio.playMenuMusic(), 1200);
+  Audio.reforged('forge');
   _origOpenShop.apply(this,arguments);
 };
 
 const _origGoToHub = goToHub;
 window.goToHub = function(){
-  Audio.stopMusic(1);
-  setTimeout(()=>Audio.playCampMusic(), 800);
+  Audio.playCampMusic();
   _origGoToHub.apply(this,arguments);
 };
 
@@ -21909,12 +21917,7 @@ const _origShowScreen = showScreen;
 window.showScreen = function(id){
   _origShowScreen.apply(this,arguments);
   if(id==='main-menu'&&typeof window.drawMenuHero==='function') window.drawMenuHero();
-  if(typeof Audio==='undefined'||!Audio._ctx) return;
-  if(id==='main-menu'){
-    Audio.stopMusic(1);
-    setTimeout(()=>Audio.playMenuMusic(), 600);
-  }
-  if(Audio.sfxMenuClick) Audio.sfxMenuClick();
+  if(typeof Audio!=='undefined'&&id==='main-menu')Audio.playMenuMusic();
 };
 
 // Patch weapon attacks
@@ -22717,12 +22720,12 @@ window.CampV2 = (function(){
     const buffs=(typeof activeCookingBuffs!=='undefined')?activeCookingBuffs.length:0;
     const sem=sementeAtual();
     const seg=[
-      {ic:'🪙', tx:String(typeof totalCoins!=='undefined'?totalCoins:0), cor:'#f0c040'},
-      {ic:'🌿', tx:prontas+(prontas===1?' pronta':' prontas'), cor:prontas?'#8fe07a':'#afbeb3'},
-      {ic:'🍲', tx:buffs+' bônus',       cor:buffs?'#ffb347':'#afbeb3'},
-      {ic:(sem?(ICONE_SEM[sem]||'🌱'):'🌱'), tx:(sem?NOME_SEM[sem]+' x'+(globalInventory[sem]||0)+' [Q]':'sem semente'),
+      {ic:'coin', tx:String(typeof totalCoins!=='undefined'?totalCoins:0), cor:'#f0c040'},
+      {ic:'tree', tx:prontas+(prontas===1?' pronta':' prontas'), cor:prontas?'#8fe07a':'#afbeb3'},
+      {ic:'goblet', tx:buffs+' bônus',       cor:buffs?'#ffb347':'#afbeb3'},
+      {ic:'broto', tx:(sem?NOME_SEM[sem]+' x'+(globalInventory[sem]||0)+' [Q]':'sem semente'),
                 cor:sem?'#e8d070':'#afbeb3'},
-      {ic:'',   tx:'ACAMPAMENTO', cor:'#7de89a'},
+      {ic:'',   tx:'ACAMPAMENTO', cor:'#a0ddff'},
     ];
     let fs=11, larg=[];                       // escolhe a fonte que couber na largura
     for(;;){
@@ -22732,10 +22735,10 @@ window.CampV2 = (function(){
       fs--;
     }
     const bx=7, bw=W-14, by=5, bh=fs+13;
-    c.fillStyle='rgba(8,16,11,.93)';
+    c.fillStyle='#071427ed';
     c.beginPath(); if(c.roundRect) c.roundRect(bx,by,bw,bh,5); else c.rect(bx,by,bw,bh); c.fill();
-    c.strokeStyle='#c89857'; c.lineWidth=1.4; c.stroke();
-    c.strokeStyle='rgba(210,170,70,.26)'; c.lineWidth=1;
+    c.strokeStyle='#9bcde8'; c.lineWidth=1.4; c.stroke();
+    c.strokeStyle='#537392'; c.lineWidth=1;
     c.beginPath();
     if(c.roundRect) c.roundRect(bx+2.5,by+2.5,bw-5,bh-5,3.5); else c.rect(bx+2.5,by+2.5,bw-5,bh-5);
     c.stroke();
@@ -22743,7 +22746,7 @@ window.CampV2 = (function(){
     const cy=by+bh/2, folga=(bw-22-larg.reduce((a,b)=>a+b,0))/(seg.length-1);
     let sx=bx+11;
     for(let i=0;i<seg.length;i++){
-      if(seg[i].ic){ c.font=(fs-1)+'px Segoe UI'; c.fillText(seg[i].ic,sx,cy); sx+=14; }
+      if(seg[i].ic){ LunarArt.paint(c,seg[i].ic,sx,cy-5,seg[i].cor); sx+=14; }
       c.font='bold '+fs+'px Segoe UI'; c.fillStyle=seg[i].cor;
       c.fillText(seg[i].tx,sx,cy); sx+=c.measureText(seg[i].tx).width;
       if(i<seg.length-1){                       // divisoria entre os campos
@@ -22772,7 +22775,7 @@ window.CampV2 = (function(){
       c.fillStyle='rgba(6,14,9,.92)';
       c.beginPath();
       if(c.roundRect) c.roundRect(W/2-w/2,H-46,w,24,6); else c.rect(W/2-w/2,H-46,w,24);
-      c.fill(); c.strokeStyle='#7de89a'; c.lineWidth=1.4; c.stroke();
+      c.fill(); c.strokeStyle='#a0ddff'; c.lineWidth=1.4; c.stroke();
       c.fillStyle='#bff0cc'; c.fillText(S.aviso,W/2,H-30);
       c.textAlign='left'; c.globalAlpha=1;
     }
@@ -22929,6 +22932,7 @@ window.CampV2 = (function(){
     if(typeof hideAllScreens==='function') hideAllScreens();
     if(typeof state!=='undefined') state='hub';
     totalCoins=campCoins;
+    if(typeof Audio!=='undefined'){Audio.init();Audio.playCampMusic()}
     const el=document.getElementById('camp2-screen'); if(el) el.style.display='flex';
     if(novaVisita && typeof ContractsSystem!=='undefined') ContractsSystem.aoEntrarNoAcampamento();
     dimensionar();

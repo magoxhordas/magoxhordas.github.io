@@ -1,4 +1,4 @@
-// SISTEMA DE ÁUDIO — Música procedural estilo Hollow Knight + SFX
+// Web Audio · trilhas e efeitos originais de Mago X Hordas, edição Luar.
 // ══════════════════════════════════════════════════════════════════
 const Audio = (function(){
   let ctx = null;
@@ -16,7 +16,7 @@ const Audio = (function(){
   }
 
   function init(){
-    if(ctx) return;
+    if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return;}
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       masterGain = ctx.createGain(); masterGain.gain.value = 1;
@@ -97,6 +97,7 @@ const Audio = (function(){
     try{ o.start(t); o.stop(t+dur+0.05); } catch(e){ return null; }
     const nd = {osc:o, gain:g, stop:()=>{ try{o.stop(0);}catch(e){} try{g.disconnect();}catch(e){} }};
     trackNodes.push(nd);
+    o.onended=()=>{const i=trackNodes.indexOf(nd);if(i>=0)trackNodes.splice(i,1)};
     return nd;
   }
 
@@ -124,7 +125,7 @@ const Audio = (function(){
   }
 
   function _addTimeout(fn, ms){
-    const id=setTimeout(fn,ms); _allTimeouts.push(id); return id;
+    const id=setTimeout(()=>{_allTimeouts=_allTimeouts.filter(x=>x!==id);fn()},ms); _allTimeouts.push(id); return id;
   }
 
   function stopMusic(fade=1.0){
@@ -135,7 +136,7 @@ const Audio = (function(){
     const now=ctx.currentTime;
     musicGain.gain.cancelScheduledValues(now);
     musicGain.gain.setValueAtTime(musicGain.gain.value||musicVol, now);
-    musicGain.gain.linearRampToValueAtTime(0.0001, now+fade);
+    musicGain.gain.linearRampToValueAtTime(0, now+Math.max(0,Number(fade)));
     // Restore after fade
     const rid=setTimeout(()=>{
       musicGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -144,410 +145,6 @@ const Audio = (function(){
     _allTimeouts.push(rid);
   }
 
-  // ══════════════════════════════════
-  // MENU — Hollow Knight atmosphere
-  // Sparse, high-register, haunting
-  // Key: D minor / Dorian, ~62 BPM
-  // ══════════════════════════════════
-  function playMenuMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(0.4);
-    const myGen = ++_gen;
-    markMusicTheme('menu');
-    // Restore gain after stopMusic fade
-    setTimeout(()=>{ if(_gen===myGen) musicGain.gain.setValueAtTime(musicVol, ctx.currentTime); }, 500);
-
-    const rev = makeReverb(2.5, 0.42);
-    const revG = ctx.createGain(); revG.gain.value = 0.55; rev.connect(revG); revG.connect(musicGain);
-    const dry = ctx.createGain(); dry.gain.value = 0.45; dry.connect(musicGain);
-
-    const ROOT = 293.66;
-    const minor = [0,2,3,5,7,8,10,12,14,15,17,19];
-    const BPM=62, BAR=60/BPM*4;
-    let t = ctx.currentTime + 0.6;
-
-    const melPats = [
-      [{s:0,d:1.5,ni:7},{s:1.5,d:0.5,ni:5},{s:2,d:1,ni:3},{s:3,d:1,ni:2}],
-      [{s:0,d:2,ni:9},{s:2,d:1,ni:7},{s:3,d:1,ni:5}],
-      [{s:0,d:0.5,ni:5},{s:0.5,d:0.5,ni:7},{s:1,d:1,ni:9},{s:2,d:2,ni:7}],
-      [{s:1,d:1.5,ni:12},{s:2.5,d:1.5,ni:9}],
-    ];
-    const bellPat = [{s:0,ni:12},{s:1,ni:9},{s:2,ni:7},{s:3.5,ni:5}];
-
-    function bars(rem=64){
-      if(_gen!==myGen||!enabled) return;
-      const barPhase = Math.floor((64-rem)/4);
-      const padFreqs = [ROOT, n(ROOT,3), n(ROOT,7)];
-      padFreqs.forEach(f=>{ osc(f,'sine',0.04,revG,t,BAR*1.2,0.6,1.0); });
-      const pat = melPats[barPhase%melPats.length];
-      const beat = BAR/4;
-      pat.forEach(step=>{
-        const f = n(ROOT*2, minor[step.ni%minor.length]);
-        osc(f,'sine',0.13,dry,t+step.s*beat,step.d*beat*0.88,0.015,step.d*beat*0.5);
-        osc(f,'sine',0.06,revG,t+step.s*beat,step.d*beat*1.5,0.015,step.d*beat);
-      });
-      if(rem%3===0||rem%7===0){
-        bellPat.forEach(b=>{
-          const bf=n(ROOT*4,minor[b.ni%minor.length]);
-          osc(bf,'sine',0.09,revG,t+b.s*beat,BAR*0.8,0.001,BAR*0.75);
-        });
-      }
-      if(rem%2===0){
-        const pizzFreq=n(ROOT,minor[(barPhase*3)%minor.length]);
-        osc(pizzFreq,'triangle',0.08,dry,t,0.18,0.003,0.15);
-      }
-      t+=BAR;
-      currentTrack=_addTimeout(()=>bars(rem-1),(BAR-0.08)*1000);
-    }
-    bars(64);
-  }
-
-  // ══════════════════════════════════
-  // CRIPTA — tema exclusivo das ondas 1–5
-  // Marcha fúnebre lenta, coral grave, pedra, correntes e sino distante.
-  // ══════════════════════════════════
-  function playCryptMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(.35);
-    const myGen=++_gen;
-    markMusicTheme('crypt');
-    setTimeout(()=>{if(_gen===myGen)musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);},460);
-
-    const dry=ctx.createGain();dry.gain.value=.48;dry.connect(musicGain);
-    const temple=ctx.createGain();temple.gain.value=.32;temple.connect(musicGain);
-    const delay=ctx.createDelay(.8);delay.delayTime.value=.37;
-    const echoFilter=ctx.createBiquadFilter();echoFilter.type='lowpass';echoFilter.frequency.value=1350;
-    const echoGain=ctx.createGain();echoGain.gain.value=.22;
-    temple.connect(delay);delay.connect(echoFilter);echoFilter.connect(echoGain);echoGain.connect(musicGain);
-    trackNodes.push({stop:()=>{try{dry.disconnect();temple.disconnect();delay.disconnect();echoFilter.disconnect();echoGain.disconnect();}catch(e){}}});
-
-    const ROOT=164.81;
-    const scale=[0,1,3,5,7,8,10,12,13];
-    const BPM=52,BEAT=60/BPM,BAR=BEAT*4;
-    const dirges=[
-      [[5,0,1.5],[3,1.5,.5],[1,2,2]],
-      [[7,0,2],[5,2,1],[3,3,1]],
-      [[4,0,1],[3,1,1],[1,2,2]],
-      [[5,0,.75],[4,.75,.75],[3,1.5,.5],[0,2,2]]
-    ];
-    let t=ctx.currentTime+.16;
-
-    function cryptBars(rem=96){
-      if(_gen!==myGen||!enabled||rem<=0){currentTrack=null;return;}
-      const barIndex=96-rem;
-      const phase=barIndex%dirges.length;
-
-      // Pedal grave e coral masculino: longos e pouco melódicos.
-      osc(ROOT*.5,'sine',.105,dry,t,BAR*1.04,.32,1.05);
-      [0,3,5].forEach((si,index)=>{
-        osc(n(ROOT,scale[si]),index===0?'triangle':'sine',index===0?.052:.026,temple,t,BAR*.96,.58,1.18);
-      });
-
-      // Impactos de pedra abafados; não há kick, caixa ou hi-hat.
-      [0,BEAT*2.5].forEach((offset,index)=>{
-        const at=t+offset;
-        const gain=ctx.createGain();gain.gain.setValueAtTime(index?.11:.16,at);gain.gain.exponentialRampToValueAtTime(.001,at+.32);gain.connect(dry);
-        const hit=ctx.createOscillator();hit.type='sine';hit.frequency.setValueAtTime(index?96:108,at);hit.frequency.exponentialRampToValueAtTime(82,at+.28);
-        hit.connect(gain);try{hit.start(at);hit.stop(at+.36);}catch(e){}
-        trackNodes.push({stop:()=>{try{hit.stop(0);}catch(e){}try{gain.disconnect();}catch(e){}}});
-      });
-
-      // Corrente e ar de corredor surgem em pontos diferentes a cada compasso.
-      noise(.035,temple,t+BEAT*(1.25+(phase*.19)),.3,720+phase*115,4.4);
-      noise(.018,temple,t+BEAT*3.45,.52,430,1.2);
-
-      // Lamento agudo muito esparso, com grandes espaços entre as notas.
-      dirges[phase].forEach(([si,start,dur])=>{
-        const at=t+start*BEAT;
-        osc(n(ROOT*2,scale[si]),'sine',.042,temple,at,dur*BEAT*.92,.055,dur*BEAT*.66);
-      });
-
-      // Sino funerário a cada dois compassos, com parciais metálicos discretos.
-      if(barIndex%2===0){
-        const bellAt=t+BEAT*3.08;
-        [[1,.045],[1.51,.022],[2.19,.012]].forEach(([ratio,vol])=>osc(ROOT*3*ratio,'sine',vol,temple,bellAt,BEAT*1.72,.004,BEAT*1.55));
-      }
-
-      t+=BAR;
-      currentTrack=_addTimeout(()=>cryptBars(rem-1),(BAR-.1)*1000);
-    }
-    cryptBars();
-  }
-
-  // ══════════════════════════════════
-  // FLORESTA ASSOMBRADA — ondas 6–10
-  // Madeira oca, sussurros, pulsos graves e cordas tensas sem aventura alegre.
-  // ══════════════════════════════════
-  function playHauntedForestMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(.38);
-    const myGen=++_gen;
-    markMusicTheme('haunted-forest');
-    setTimeout(()=>{if(_gen===myGen)musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);},500);
-
-    const dry=ctx.createGain();dry.gain.value=.43;dry.connect(musicGain);
-    const woods=ctx.createGain();woods.gain.value=.34;woods.connect(musicGain);
-    const reverb=makeReverb(3.6,.31);
-    const echo=ctx.createGain();echo.gain.value=.37;woods.connect(reverb);reverb.connect(echo);echo.connect(musicGain);
-    const whisper=ctx.createBiquadFilter();whisper.type='bandpass';whisper.frequency.value=940;whisper.Q.value=1.8;whisper.connect(woods);
-    trackNodes.push({stop:()=>{try{dry.disconnect();woods.disconnect();reverb.disconnect();echo.disconnect();whisper.disconnect();}catch(e){}}});
-
-    const ROOT=146.83,scale=[0,1,3,5,6,7,10,12,13,15];
-    const BPM=56,BEAT=60/BPM,BAR=BEAT*4;
-    const calls=[
-      [[5,.55,.65],[3,1.62,.42],[1,2.78,.75]],
-      [[7,.38,.82],[6,1.78,.5],[3,2.65,.9]],
-      [[3,.48,.55],[5,1.28,.48],[1,2.46,.74]],
-      [[6,.34,.68],[5,1.42,.55],[3,2.52,.44],[0,3.18,.62]]
-    ];
-    const roots=[[0,3,6],[0,5,7],[1,3,6],[0,3,7]];
-    let t=ctx.currentTime+.18;
-    function forestBars(rem=96){
-      if(_gen!==myGen||!enabled||rem<=0){currentTrack=null;return;}
-      const barIndex=96-rem,phase=barIndex%4;
-      osc(n(ROOT*.5,scale[phase===2?1:0]),'sine',.085,dry,t,BAR*1.03,.38,.92);
-      roots[phase].forEach((si,index)=>osc(n(ROOT,scale[si]),index===0?'triangle':'sine',index===0?.035:.019,woods,t,BAR*.91,.62,1.1));
-      noise(.013,whisper,t+BEAT*(.28+phase*.21),BAR*.66,720+phase*110,2.2);
-      noise(.01,woods,t+BEAT*3.34,.38,280,1.05);
-      calls[phase].forEach(([si,start,dur],index)=>{
-        const at=t+start*BEAT,freq=n(ROOT*2,scale[si]);
-        osc(freq,index%2?'sine':'triangle',index===0?.041:.028,whisper,at,dur*BEAT*.9,.06,dur*BEAT*.68);
-      });
-      if(barIndex%2===0){
-        const at=t+BEAT*2.52;
-        const g=ctx.createGain();g.gain.setValueAtTime(.095,at);g.gain.exponentialRampToValueAtTime(.001,at+.25);g.connect(dry);
-        const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(126,at);o.frequency.exponentialRampToValueAtTime(82,at+.22);o.connect(g);
-        try{o.start(at);o.stop(at+.29);}catch(e){}
-        trackNodes.push({stop:()=>{try{o.stop(0);}catch(e){}try{g.disconnect();}catch(e){}}});
-      }
-      if(barIndex%4===3) noise(.018,woods,t+BEAT*3.12,.46,1550,5.2);
-      t+=BAR;
-      currentTrack=_addTimeout(()=>forestBars(rem-1),(BAR-.1)*1000);
-    }
-    forestBars();
-  }
-
-  // ══════════════════════════════════
-  // FORTALEZA CONGELADA — ondas 11–15
-  // Dark fantasy frio, melancólico e esparso, sem pulso frenético.
-  // ══════════════════════════════════
-  function playFrozenMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(.45);
-    const myGen=++_gen;
-    markMusicTheme('frozen');
-    setTimeout(()=>{if(_gen===myGen)musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);},560);
-
-    const dry=ctx.createGain();dry.gain.value=.38;dry.connect(musicGain);
-    const hall=ctx.createGain();hall.gain.value=.36;hall.connect(musicGain);
-    const reverb=makeReverb(4.2,.28);
-    const reverbGain=ctx.createGain();reverbGain.gain.value=.44;
-    hall.connect(reverb);reverb.connect(reverbGain);reverbGain.connect(musicGain);
-    const coldFilter=ctx.createBiquadFilter();coldFilter.type='lowpass';coldFilter.frequency.value=1650;coldFilter.Q.value=.7;coldFilter.connect(hall);
-    trackNodes.push({stop:()=>{try{dry.disconnect();hall.disconnect();reverb.disconnect();reverbGain.disconnect();coldFilter.disconnect();}catch(e){}}});
-
-    const ROOT=146.83;
-    const scale=[0,2,3,5,7,8,11,12,14,15];
-    const BPM=50,BEAT=60/BPM,BAR=BEAT*4;
-    const laments=[
-      [[7,.35,1.4],[5,2.15,.8],[3,3.1,.7]],
-      [[8,.2,1.7],[7,2.3,1.1]],
-      [[5,.55,.75],[7,1.55,.8],[3,2.7,1.15]],
-      [[11,.4,1.25],[8,2.05,.7],[7,3.05,.75]]
-    ];
-    const chords=[[0,3,7],[0,5,8],[2,5,7],[0,3,8]];
-    let t=ctx.currentTime+.2;
-
-    function frozenBars(rem=96){
-      if(_gen!==myGen||!enabled||rem<=0){currentTrack=null;return;}
-      const barIndex=96-rem;
-      const phase=barIndex%4;
-
-      // Pedra gelada e vento distante sustentam o perigo, sem bateria.
-      osc(n(ROOT*.5,scale[phase===2?2:0]),'sine',.09,dry,t,BAR*1.04,.55,1.2);
-      chords[phase].forEach((si,index)=>{
-        osc(n(ROOT,scale[si]),index===0?'triangle':'sine',index===0?.034:.021,coldFilter,t,BAR*.94,.72,1.3);
-      });
-      noise(.012,hall,t+BEAT*(.55+phase*.18),BAR*.72,520+phase*95,1.15);
-
-      // Lamento curto e espaçado, com timbre vítreo de castelo congelado.
-      laments[phase].forEach(([si,start,dur],index)=>{
-        const at=t+start*BEAT;
-        const freq=n(ROOT*2,scale[si]);
-        osc(freq,'sine',index===0?.05:.036,hall,at,dur*BEAT*.92,.07,dur*BEAT*.74);
-        osc(freq*2.003,'sine',.011,coldFilter,at+.012,dur*BEAT*.7,.02,dur*BEAT*.6);
-      });
-
-      // Pequenos reflexos musicais de gelo, raros e irregulares.
-      if(barIndex%2===0){
-        const at=t+BEAT*(3.28+(phase%2)*.12);
-        const bell=n(ROOT*4,scale[7+(phase%3)]);
-        [[1,.036],[1.498,.014],[2.01,.009]].forEach(([ratio,vol])=>osc(bell*ratio,'sine',vol,hall,at,BEAT*1.65,.003,BEAT*1.55));
-      }
-      if(barIndex%4===3) noise(.018,hall,t+BEAT*3.52,.42,2250,7.2);
-
-      t+=BAR;
-      currentTrack=_addTimeout(()=>frozenBars(rem-1),(BAR-.11)*1000);
-    }
-    frozenBars();
-  }
-
-  // ══════════════════════════════════
-  // RUÍNAS FÓSSEIS — ondas 16–20
-  // Deserto antigo, horizonte vasto e tensão mística sem clima de aventura alegre.
-  // ══════════════════════════════════
-  function playFossilDesertMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(.42);
-    const myGen=++_gen;
-    markMusicTheme('fossil-desert');
-    setTimeout(()=>{if(_gen===myGen)musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);},520);
-
-    const dry=ctx.createGain();dry.gain.value=.42;dry.connect(musicGain);
-    const ruins=ctx.createGain();ruins.gain.value=.31;ruins.connect(musicGain);
-    const reverb=makeReverb(3.4,.32);
-    const reverbGain=ctx.createGain();reverbGain.gain.value=.38;
-    ruins.connect(reverb);reverb.connect(reverbGain);reverbGain.connect(musicGain);
-    const reedFilter=ctx.createBiquadFilter();reedFilter.type='bandpass';reedFilter.frequency.value=980;reedFilter.Q.value=1.25;reedFilter.connect(ruins);
-    trackNodes.push({stop:()=>{try{dry.disconnect();ruins.disconnect();reverb.disconnect();reverbGain.disconnect();reedFilter.disconnect();}catch(e){}}});
-
-    const ROOT=146.83;
-    const scale=[0,1,3,5,7,8,10,12,13,15];
-    const BPM=58,BEAT=60/BPM,BAR=BEAT*4;
-    const calls=[
-      [[7,.5,.72],[5,1.55,.48],[3,2.58,.88]],
-      [[8,.35,.65],[7,1.28,.58],[5,2.72,.9]],
-      [[5,.7,.48],[6,1.48,.62],[3,2.42,.5],[1,3.12,.62]],
-      [[7,.42,1.05],[8,2.02,.55],[5,3.02,.62]]
-    ];
-    const buriedChords=[[0,3,7],[0,5,8],[1,5,7],[0,3,8]];
-    let t=ctx.currentTime+.18;
-
-    function fossilBars(rem=96){
-      if(_gen!==myGen||!enabled||rem<=0){currentTrack=null;return;}
-      const barIndex=96-rem;
-      const phase=barIndex%4;
-
-      // Horizonte aberto: pedal grave e quintas longas, com bastante silêncio interno.
-      osc(n(ROOT*.5,scale[phase===2?1:0]),'sine',.085,dry,t,BAR*1.03,.42,1.05);
-      buriedChords[phase].forEach((si,index)=>{
-        osc(n(ROOT,scale[si]),index===0?'triangle':'sine',index===0?.034:.018,ruins,t,BAR*.9,.68,1.18);
-      });
-
-      // Sopro quente distante e areia raspando pedras antigas.
-      noise(.015,ruins,t+BEAT*(.32+phase*.17),BAR*.62,420+phase*85,1.05);
-      noise(.012,reedFilter,t+BEAT*3.36,.28,1750+phase*180,5.4);
-
-      // Frases modais lembram uma flauta de osso, nunca uma melodia festiva.
-      calls[phase].forEach(([si,start,dur],index)=>{
-        const at=t+start*BEAT;
-        const freq=n(ROOT*2,scale[si]);
-        osc(freq,index%2?'sine':'triangle',index===0?.043:.031,reedFilter,at,dur*BEAT*.88,.045,dur*BEAT*.62);
-        osc(freq*.501,'sine',.012,ruins,at+.025,dur*BEAT*.78,.06,dur*BEAT*.68);
-      });
-
-      // Impactos ocos e raros sugerem ruínas soterradas, sem virar bateria moderna.
-      if(barIndex%2===0){
-        const at=t+BEAT*(2.72+(phase%2)*.18);
-        const hitGain=ctx.createGain();hitGain.gain.setValueAtTime(.11,at);hitGain.gain.exponentialRampToValueAtTime(.001,at+.34);hitGain.connect(dry);
-        const hit=ctx.createOscillator();hit.type='sine';hit.frequency.setValueAtTime(104,at);hit.frequency.exponentialRampToValueAtTime(72,at+.31);
-        hit.connect(hitGain);try{hit.start(at);hit.stop(at+.38);}catch(e){}
-        trackNodes.push({stop:()=>{try{hit.stop(0);}catch(e){}try{hitGain.disconnect();}catch(e){}}});
-      }
-      if(barIndex%4===1){
-        const boneAt=t+BEAT*3.18;
-        [[1,.029],[1.47,.012],[2.12,.007]].forEach(([ratio,vol])=>osc(ROOT*3*ratio,'sine',vol,ruins,boneAt,BEAT*1.4,.003,BEAT*1.3));
-      }
-
-      t+=BAR;
-      currentTrack=_addTimeout(()=>fossilBars(rem-1),(BAR-.1)*1000);
-    }
-    fossilBars();
-  }
-
-  // ══════════════════════════════════
-  // INFERNO ANCESTRAL — ondas 21–25
-  // Calor, ameaça e ritual vulcânico: energia constante sem bateria moderna.
-  // ══════════════════════════════════
-  function playAncientVolcanoMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(.38);
-    const myGen=++_gen;
-    markMusicTheme('ancient-volcano');
-    setTimeout(()=>{if(_gen===myGen)musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);},480);
-
-    const dry=ctx.createGain();dry.gain.value=.46;dry.connect(musicGain);
-    const ritual=ctx.createGain();ritual.gain.value=.34;ritual.connect(musicGain);
-    const reverb=makeReverb(3.0,.37);
-    const reverbGain=ctx.createGain();reverbGain.gain.value=.42;
-    ritual.connect(reverb);reverb.connect(reverbGain);reverbGain.connect(musicGain);
-    const fireFilter=ctx.createBiquadFilter();fireFilter.type='bandpass';fireFilter.frequency.value=620;fireFilter.Q.value=.72;fireFilter.connect(ritual);
-    const hornFilter=ctx.createBiquadFilter();hornFilter.type='lowpass';hornFilter.frequency.value=920;hornFilter.Q.value=1.1;hornFilter.connect(ritual);
-    trackNodes.push({stop:()=>{try{dry.disconnect();ritual.disconnect();reverb.disconnect();reverbGain.disconnect();fireFilter.disconnect();hornFilter.disconnect();}catch(e){}}});
-
-    const ROOT=110;
-    const scale=[0,1,3,5,6,7,10,12,13,15,17];
-    const BPM=70,BEAT=60/BPM,BAR=BEAT*4;
-    const buriedChords=[[0,6,8],[0,5,7],[1,6,9],[0,3,6]];
-    const hornCalls=[
-      [[7,.34,.72],[6,1.72,.48],[3,2.58,.72]],
-      [[10,.28,.58],[7,1.35,.66],[6,2.72,.8]],
-      [[6,.42,.55],[7,1.18,.46],[3,2.18,.9]],
-      [[5,.3,.62],[3,1.48,.56],[1,2.45,.48],[0,3.12,.68]]
-    ];
-    let t=ctx.currentTime+.16;
-
-    function ritualImpact(at,heavy=false){
-      const g=ctx.createGain();g.gain.setValueAtTime(heavy?.18:.115,at);g.gain.exponentialRampToValueAtTime(.001,at+(heavy?.58:.38));g.connect(dry);
-      const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(heavy?126:108,at);o.frequency.exponentialRampToValueAtTime(heavy?82:88,at+(heavy?.48:.31));
-      o.connect(g);try{o.start(at);o.stop(at+(heavy?.62:.43));}catch(e){}
-      noise(heavy?.045:.025,ritual,at+.012,heavy?.28:.2,270,1.1);
-      trackNodes.push({stop:()=>{try{o.stop(0);}catch(e){}try{g.disconnect();}catch(e){}}});
-    }
-
-    function volcanoBars(rem=96){
-      if(_gen!==myGen||!enabled||rem<=0){currentTrack=null;return;}
-      const barIndex=96-rem;
-      const phase=barIndex%4;
-
-      // O vulcão sustenta um pedal grave e acordes com trítono, como um lugar vivo.
-      osc(n(ROOT,scale[phase===2?1:0]),'sine',.095,dry,t,BAR*1.04,.32,.95);
-      osc(n(ROOT*.5,scale[phase===3?3:0]),'triangle',.052,dry,t,BAR*.98,.38,.86);
-      buriedChords[phase].forEach((si,index)=>{
-        osc(n(ROOT*2,scale[si]),index===0?'triangle':'sine',index===0?.036:.02,ritual,t,BAR*.9,.42,1.05);
-      });
-
-      // Golpes cerimoniais largos: marcam o pulso sem formar uma bateria moderna.
-      ritualImpact(t,barIndex%4===0);
-      ritualImpact(t+BEAT*2.55,false);
-      if(barIndex%2===1) ritualImpact(t+BEAT*3.34,false);
-
-      // Fogo, pedra e ar quente mantêm movimento entre os ataques.
-      noise(.018,fireFilter,t+BEAT*.22,BAR*.72,520+phase*55,.82);
-      noise(.012,ritual,t+BEAT*2.02,.46,1280+phase*90,2.4);
-      hornCalls[phase].forEach(([si,start,dur],index)=>{
-        const at=t+start*BEAT;
-        const freq=n(ROOT*2,scale[si]);
-        osc(freq,index===0?'sawtooth':'triangle',index===0?.032:.026,hornFilter,at,dur*BEAT*.88,.09,dur*BEAT*.54);
-        osc(freq*.5,'sine',.014,ritual,at+.03,dur*BEAT*.76,.08,dur*BEAT*.64);
-      });
-
-      // Metal ancestral distante e irregular, como ressonância sob a rocha.
-      if(barIndex%4===2){
-        const at=t+BEAT*3.08;
-        [[1,.026],[1.505,.012],[2.04,.007]].forEach(([ratio,vol])=>osc(ROOT*4*ratio,'sine',vol,ritual,at,BEAT*1.75,.003,BEAT*1.62));
-      }
-
-      t+=BAR;
-      currentTrack=_addTimeout(()=>volcanoBars(rem-1),(BAR-.1)*1000);
-    }
-    volcanoBars();
-  }
-
-  // ══════════════════════════════════
-  // COMBAT — arenas abertas
-  // Percussion-forward, clear mid
-  // Key: D minor, 96 BPM
   // ══════════════════════════════════
   const COMBAT_THEMES={
     castle:{root:293.66,bpm:96,bass:[[0,0,3,5,0,0,7,5],[0,3,0,0,5,0,3,7]],lead:[[0,.5],[3,.25],[5,.25],[7,.5],[5,.25],[3,.25],[2,.5],[0,.5]]},
@@ -558,92 +155,6 @@ const Audio = (function(){
     dungeon:{root:246.94,bpm:102,bass:[[0,0,3,6,0,5,3,1],[0,3,1,5,6,5,3,0]],lead:[[0,.5],[6,.25],[5,.25],[3,.5],[1,.5],[5,.25],[3,.25],[0,.5]]}
   };
 
-  function playCombatMusic(theme='castle'){
-    if(theme==='crypt'){playCryptMusic();return;}
-    if(theme==='forest'){playHauntedForestMusic();return;}
-    if(theme==='snow'){playFrozenMusic();return;}
-    if(theme==='desert'){playFossilDesertMusic();return;}
-    if(theme==='volcano'){playAncientVolcanoMusic();return;}
-    if(!ctx||!enabled) return;
-    stopMusic(0.2);
-    const myGen = ++_gen;
-    markMusicTheme('combat:'+theme);
-    setTimeout(()=>{ if(_gen===myGen) musicGain.gain.setValueAtTime(musicVol, ctx.currentTime); }, 300);
-
-    const profile=COMBAT_THEMES[theme]||COMBAT_THEMES.castle;
-    const darkAmbient=!!profile.darkAmbient;
-    const rev = makeReverb(darkAmbient?2.8:1.0, darkAmbient?0.38:0.55);
-    const revG = ctx.createGain(); revG.gain.value=darkAmbient?0.48:0.22; rev.connect(revG); revG.connect(musicGain);
-    const dry = ctx.createGain(); dry.gain.value=darkAmbient?0.52:0.78; dry.connect(musicGain);
-
-    const ROOT=profile.root, minor=profile.scale||[0,2,3,5,7,8,10,12,14];
-    const BPM=profile.bpm, BEAT=60/BPM, BAR=BEAT*4;
-    let t=ctx.currentTime+0.1;
-    const bassSeqs=profile.bass;
-    const melSeq=profile.lead;
-
-    function combatBars(rem=80){
-      if(_gen!==myGen||!enabled||rem<=0){ currentTrack=null; return; }
-      const phase=Math.floor((80-rem)/4)%bassSeqs.length;
-      const bseq=bassSeqs[phase];
-      bseq.forEach((si,bi)=>{
-        const bt=t+bi*(BEAT/2);
-        const bf=n(ROOT*0.5,minor[si%minor.length]);
-        osc(bf,'triangle',darkAmbient?0.12:0.20,dry,bt,BEAT*(darkAmbient?.82:.38),darkAmbient?.035:.004,darkAmbient?.3:.08);
-        osc(bf*2,'sine',darkAmbient?0.035:0.05,darkAmbient?revG:dry,bt,BEAT*(darkAmbient?.7:.3),darkAmbient?.04:.004,darkAmbient?.38:.07);
-      });
-      if(darkAmbient){
-        // Batidas de pedra abafadas, correntes distantes e sino funerário: tensão sem bateria moderna.
-        [0,BEAT*2].forEach(kt=>{
-          const kg=ctx.createGain();kg.gain.setValueAtTime(.2,t+kt);kg.gain.exponentialRampToValueAtTime(.001,t+kt+.3);kg.connect(dry);
-          const ko=ctx.createOscillator();ko.type='sine';ko.frequency.setValueAtTime(104,t+kt);ko.frequency.exponentialRampToValueAtTime(82,t+kt+.26);
-          ko.connect(kg);try{ko.start(t+kt);ko.stop(t+kt+.34);}catch(e){}
-          trackNodes.push({stop:()=>{try{ko.stop(0);}catch(e){}}});
-        });
-        [BEAT*1.5,BEAT*3.4].forEach(st=>noise(.045,revG,t+st,.2,720,3.2));
-        if(rem%2===0){
-          osc(n(ROOT*2,minor[7]),'sine',.035,revG,t+BEAT*3.05,BEAT*1.55,.004,BEAT*1.35);
-          noise(.025,revG,t+BEAT*3.08,.34,1480,5.5);
-        }
-      }else{
-        // Percussão das arenas abertas.
-        [0,BEAT*2,BEAT*2.75].forEach(kt=>{
-          const kg=ctx.createGain(); kg.gain.setValueAtTime(0.5,t+kt); kg.gain.exponentialRampToValueAtTime(0.001,t+kt+0.11); kg.connect(dry);
-          const ko=ctx.createOscillator(); ko.type='sine'; ko.frequency.setValueAtTime(140,t+kt); ko.frequency.exponentialRampToValueAtTime(55,t+kt+0.09);
-          ko.connect(kg); try{ko.start(t+kt);ko.stop(t+kt+0.14);}catch(e){}
-          trackNodes.push({stop:()=>{try{ko.stop(0);}catch(e){}}});
-          noise(0.3,dry,t+kt,0.022,2500,2.0);
-        });
-        [BEAT,BEAT*3].forEach(st=>{
-          noise(0.26,dry,t+st,0.08,1800,1.5);
-          noise(0.10,revG,t+st,0.2,1000,1.0);
-          const sg=ctx.createGain(); sg.gain.setValueAtTime(0.16,t+st); sg.gain.exponentialRampToValueAtTime(0.001,t+st+0.09); sg.connect(dry);
-          const so=ctx.createOscillator(); so.type='triangle'; so.frequency.value=250; so.connect(sg); try{so.start(t+st);so.stop(t+st+0.11);}catch(e){}
-          trackNodes.push({stop:()=>{try{so.stop(0);}catch(e){}}});
-        });
-        for(let h=0;h<16;h++){ const hv=h%4===0?0:h%2===0?0.05:0.025; if(hv>0) noise(hv,dry,t+h*(BEAT/4),0.025,9500,0.8); }
-      }
-      // Melody
-      const melFilt=ctx.createBiquadFilter(); melFilt.type='lowpass'; melFilt.frequency.value=darkAmbient?1250:3000; melFilt.connect(darkAmbient?revG:dry);
-      let mt=t;
-      melSeq.forEach(([si,dur])=>{ osc(n(ROOT*2,minor[si%minor.length]),darkAmbient?'sine':'square',darkAmbient?.045:.05,melFilt,mt,dur*BEAT*(darkAmbient?.95:.85),darkAmbient?.035:.005,darkAmbient?dur*BEAT*.58:.04); mt+=dur*BEAT; });
-      if(darkAmbient){
-        osc(n(ROOT*.5,minor[0]),'sine',.085,dry,t,BAR,.35,.8);
-        osc(n(ROOT,minor[3]),'triangle',.035,revG,t,BAR,.5,.9);
-      }else{
-        osc(n(ROOT,minor[0]),'sawtooth',0.04,revG,t,BAR,0.3,0.5);
-        osc(n(ROOT,minor[0])*1.003,'sawtooth',0.04,revG,t,BAR,0.3,0.5);
-      }
-      t+=BAR;
-      currentTrack=_addTimeout(()=>combatBars(rem-1),(BAR-0.08)*1000);
-    }
-    combatBars(80);
-  }
-
-  // ══════════════════════════════════
-  // BOSS — Intense, heavy but clear
-  // 108 BPM, D minor, mid-forward
-  // ══════════════════════════════════
   const BOSS_THEMES={
     default:{root:293.66,bpm:108,scale:[0,2,3,5,7,8,10,12],bass:[0,0,3,0,0,5,0,3,7,0,3,0,0,3,5,7],lead:[[0,.25],[3,.25],[5,.5],[7,.25],[5,.25],[3,.5],[0,.5],[2,.5],[0,1]],accent:'war'},
     skeleton_king:{root:246.94,bpm:106,scale:[0,2,3,5,7,8,11,12],bass:[0,0,3,5,0,7,5,3,0,3,7,5,3,2,0,7],lead:[[7,.5],[5,.25],[3,.25],[0,.5],[11,.25],[7,.25],[5,.5],[3,.5],[0,1]],accent:'bell'},
@@ -660,110 +171,167 @@ const Audio = (function(){
     boss_brute:'brute',boss_orc:'brute'
   };
 
-  function playBossMusic(bossId='default'){
-    if(!ctx||!enabled) return;
-    stopMusic(0.15);
-    const myGen = ++_gen;
-    markMusicTheme('boss:'+bossId);
-    setTimeout(()=>{ if(_gen===myGen) musicGain.gain.setValueAtTime(musicVol, ctx.currentTime); }, 250);
-
-    const rev=makeReverb(1.4,0.5);
-    const revG=ctx.createGain(); revG.gain.value=0.28; rev.connect(revG); revG.connect(musicGain);
-    const dry=ctx.createGain(); dry.gain.value=0.72; dry.connect(musicGain);
-    const themeId=BOSS_THEME_ALIASES[bossId]||bossId;
-    const profile=BOSS_THEMES[themeId]||BOSS_THEMES.default;
-    const ROOT=profile.root, minor=profile.scale;
-    const BPM=profile.bpm, BEAT=60/BPM, BAR=BEAT*4;
-    let t=ctx.currentTime+0.1;
-    const ws=ctx.createWaveShaper();
-    ws.curve=(()=>{ const c=new Float32Array(512); for(let i=0;i<512;i++){ const x=i*2/512-1; c[i]=x/(1+Math.abs(x*3))*1.5; } return c; })();
-    ws.connect(dry);
-    const bassSeq=profile.bass;
-    const leadSeq=profile.lead;
-
-    function bossBars(rem=128){
-      if(_gen!==myGen||!enabled||rem<=0){ currentTrack=null; return; }
-      const bi=Math.floor((128-rem)/2)%4;
-      for(let b=0;b<8;b++){
-        const bf=n(ROOT*0.5,minor[bassSeq[(bi*4+b%4)%bassSeq.length]%minor.length]);
-        osc(bf,'sawtooth',0.17,dry,t+b*(BEAT/2),BEAT*0.32,0.003,0.06);
+  // Partituras originais de Luar. Cada letra é um grau, cada ponto uma pausa.
+  // Os quatro desenhos de melodia alternam pergunta, resposta e uma coda.
+  const scores={
+    menu:    [220,66,'afcgefda','e..hc..b g..ef... c..db.ca b....e..','lira',0],
+    camp:    [196,78,'adcefgda','c.e.g.fe d..ce... f.e.cb.d c..ba...','madeira',0],
+    temple:  [246.94,58,'afdegcba','h...e..c d..f..hg e..bc..d b...a...','cristal',0],
+    forge:   [174.61,88,'adfaegda','a.ce..dc f..e.d.. g.ef.e.c b.c..a..','madeira',.26],
+    crypt:   [196,96,'afdagfbe','a..cea.b c.d.e..h g..ec.dc b..e..ba','lira',.53],
+    'haunted-forest':[220,92,'acdgafde','ce.g.e.c d.h.ged. e..ge.dc b.d.e..b','sopro',.45],
+    frozen:  [246.94,80,'afcageda','h..g.ec. b..e.g.f d..ceg.i h...e...','cristal',.36],
+    'fossil-desert':[196,106,'abdfegba','ab.e..dc e.ged.c. b..fd.e. c.ba..ba','madeira',.6],
+    'ancient-volcano':[174.61,116,'aedabfea','ae.ce.ge f.e.d.ba c.de..hc b.db.aba','bronze',.78]
+  };
+  const timbres={
+    lira:[1,.42,.12,.19,.04,.07],madeira:[1,.18,.37,.045,.09],cristal:[1,.26,.025,.11,.02,.01,.055],
+    sopro:[1,.21,.075,.03],bronze:[1,.46,.28,.15,.11,.05],coro:[1,.33,.16,.08],baixo:[1,.58,.27,.095]
+  };
+  const waves={};
+  // Resposta de impulso estéreo própria, calculada uma vez por contexto.
+  let room;
+  function ambience(bus,amount){
+    if(!ctx.createPeriodicWave)return null;
+    if(!room){
+      const rate=ctx.sampleRate,len=Math.round(rate*2.65);
+      room=ctx.createBuffer(2,len,rate);
+      let seed=11;
+      for(let channel=0;channel<2;channel++){
+        const ch=room.getChannelData(channel);
+        let air=0;
+        for(let i=0;i<len;i++){
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          air=.78*air+.22*(seed/2147483648-1);
+          ch[i]=air*Math.exp(-6*i/len)*Math.min(1,i/(rate*.028));
+        }
       }
-      let lt=t;
-      leadSeq.forEach(([si,dur])=>{
-        const f=n(ROOT*2,minor[si%minor.length]);
-        const lo=ctx.createOscillator(); lo.type='sawtooth'; lo.frequency.value=f;
-        const lg=ctx.createGain(); lg.gain.setValueAtTime(0,lt); lg.gain.linearRampToValueAtTime(0.14,lt+0.008); lg.gain.linearRampToValueAtTime(0,lt+dur*BEAT-0.02);
-        lo.connect(lg); lg.connect(ws); try{lo.start(lt);lo.stop(lt+dur*BEAT);}catch(e){}
-        trackNodes.push({stop:()=>{try{lo.stop(0);}catch(e){}}}); lt+=dur*BEAT;
-      });
-      [0,BEAT*0.5,BEAT*2,BEAT*2.5,BEAT*3.75].forEach(kt=>{
-        const kg=ctx.createGain(); kg.gain.setValueAtTime(0.6,t+kt); kg.gain.exponentialRampToValueAtTime(0.001,t+kt+0.1); kg.connect(dry);
-        const ko=ctx.createOscillator(); ko.type='sine'; ko.frequency.setValueAtTime(140,t+kt); ko.frequency.exponentialRampToValueAtTime(50,t+kt+0.08);
-        ko.connect(kg); try{ko.start(t+kt);ko.stop(t+kt+0.12);}catch(e){}
-        trackNodes.push({stop:()=>{try{ko.stop(0);}catch(e){}}});
-        noise(0.4,dry,t+kt,0.02,2800,2.5);
-      });
-      [BEAT,BEAT*3].forEach(st=>{
-        noise(0.35,dry,t+st,0.09,1600,1.4); noise(0.12,revG,t+st,0.28,900,1.0);
-        const sg=ctx.createGain(); sg.gain.setValueAtTime(0.18,t+st); sg.gain.exponentialRampToValueAtTime(0.001,t+st+0.1); sg.connect(dry);
-        const so=ctx.createOscillator(); so.type='triangle'; so.frequency.value=240; so.connect(sg); try{so.start(t+st);so.stop(t+st+0.12);}catch(e){}
-        trackNodes.push({stop:()=>{try{so.stop(0);}catch(e){}}});
-      });
-      for(let h=0;h<16;h++) noise(h%2===0?0.044:0.02,dry,t+h*(BEAT/4),0.022,10000,0.7);
-      if(rem%8===0) noise(0.5,revG,t,0.6,7000,0.5);
-      [0,3,7].forEach(si=>osc(n(ROOT,minor[si]),'sawtooth',0.035,revG,t,BAR,0.3,0.5));
-      // Cada chefe possui uma assinatura audível própria, sem usar arquivos externos.
-      if(profile.accent==='bell') [0,2].forEach(k=>osc(n(ROOT*4,minor[(k*3+3)%minor.length]),'sine',0.08,revG,t+k*BEAT*2,BEAT*1.4,0.002,BEAT));
-      if(profile.accent==='web') [0.75,1.75,2.75,3.5].forEach(k=>noise(0.12,revG,t+k*BEAT,0.08,5200,5));
-      if(profile.accent==='ice') [0,1,2,3].forEach(k=>osc(n(ROOT*4,minor[(k+4)%minor.length]),'sine',0.065,revG,t+k*BEAT,BEAT*.8,0.002,BEAT*.65));
-      if(profile.accent==='sand') { osc(ROOT*.25,'triangle',0.16,dry,t,BAR*.9,0.08,.3); noise(0.09,revG,t,BAR*.7,650,1.1); }
-      if(profile.accent==='fire') [0,.5,1.5,2,3].forEach(k=>noise(0.16,dry,t+k*BEAT,0.045,3200,1.8));
-      if(profile.accent==='stone') [0,1.5,2.5].forEach(k=>{osc(58,'sine',0.22,dry,t+k*BEAT,.16,.002,.12);noise(.15,dry,t+k*BEAT,.05,900,2.4);});
-      if(profile.accent==='wild') [0,1,2,3].forEach(k=>osc(n(ROOT*2,minor[(k*2+1)%minor.length]),'square',0.035,revG,t+k*BEAT,BEAT*.35,.004,.08));
-      t+=BAR;
-      currentTrack=_addTimeout(()=>bossBars(rem-1),(BAR-0.08)*1000);
     }
-    bossBars(128);
+    const hall=ctx.createConvolver(),wet=ctx.createGain();
+    hall.buffer=room;wet.gain.value=amount;hall.connect(wet);wet.connect(bus);
+    return hall;
+  }
+  function scoreVoice(source,voice){
+    if(!ctx.createPeriodicWave){source.type=voice==='baixo'?'triangle':'sine';return;}
+    if(!waves[voice]){
+      const bands=new Float32Array([0,...timbres[voice]]);
+      waves[voice]=ctx.createPeriodicWave(new Float32Array(bands.length),bands);
+    }
+    source.setPeriodicWave(waves[voice]);
+  }
+  // Um barramento por cena. O relógio de áudio dita o tempo da música.
+  function playScore(name,track=scores[name]){
+    if(!enabled||!ctx||!track||activeMusicTheme===name)return;
+    _killAll();
+    musicGain.gain.cancelScheduledValues(ctx.currentTime);musicGain.gain.setValueAtTime(musicVol,ctx.currentTime);
+    const gen=++_gen;
+    markMusicTheme(name);
+    const [root,bpm,changes,phrase,solo,pulse]=track;
+    const desert=name==='fossil-desert',major=name==='camp',boss=name.startsWith('boss:');
+    const scale=major?[0,2,4,5,7,9,11]:desert?[0,1,4,5,7,8,10]:[0,2,3,5,7,8,10];
+    const pitch=(i)=>n(root,scale[((i%7)+7)%7]+12*Math.floor(i/7));
+    const bass=changes;
+    const tune=phrase.split(' '),beat=60/bpm,bar=beat*4;
+    const bus=ctx.createGain(),echo=ctx.createDelay(1.1),echoGain=ctx.createGain(),cut=ctx.createBiquadFilter();
+    bus.connect(musicGain);
+    const hall=ambience(bus,boss?.21:pulse?.34:.52);
+    echo.delayTime.value=beat*.75;echoGain.gain.value=.27;
+    cut.type='lowpass';cut.frequency.value=2250;
+    echo.connect(cut);cut.connect(echoGain);echoGain.connect(bus);
+    const live=new Set();
+    let time=ctx.currentTime+.045,measure=0;
+    bus.gain.setValueAtTime(0,ctx.currentTime);
+    bus.gain.linearRampToValueAtTime(.89,time+.24);
+    trackNodes.push({stop(){
+      const now=ctx.currentTime;
+      bus.gain.cancelScheduledValues(now);bus.gain.setValueAtTime(bus.gain.value,now);
+      bus.gain.linearRampToValueAtTime(0,now+.14);
+      for(const o of live)o.stop(now+.16);
+      setTimeout(()=>{bus.disconnect();hall?.disconnect();echo.disconnect();cut.disconnect();echoGain.disconnect()},250);
+    }});
+    function note(voice,f,at,dur,level,pan=0){
+      const o=ctx.createOscillator(),g=ctx.createGain(),soft=voice==='coro'||voice==='sopro';
+      scoreVoice(o,voice);
+      o.frequency.setValueAtTime(f,at);
+      if(soft)o.frequency.linearRampToValueAtTime(f*1.003,at+dur*.72);
+      const a=g.gain,rise=soft?dur*.25:.009;
+      a.setValueAtTime(0,at);a.linearRampToValueAtTime(level,at+rise);
+      if(soft)a.linearRampToValueAtTime(level*.69,at+dur*.58);
+      else a.exponentialRampToValueAtTime(level*.24,at+dur*.33);
+      a.exponentialRampToValueAtTime(.0001,at+dur);
+      o.connect(g);
+      let out=g;
+      if(pan&&ctx.createStereoPanner){out=ctx.createStereoPanner();out.pan.value=pan;g.connect(out)}
+      out.connect(bus);if(voice!=='baixo'){out.connect(echo);if(hall)out.connect(hall)}
+      live.add(o);o.onended=()=>live.delete(o);o.start(at);o.stop(at+dur+.01);
+    }
+    function queue(){
+      if(gen!==_gen||!enabled)return;
+      if(time<ctx.currentTime)time=ctx.currentTime+.04;
+      const i=measure%16,degree=bass.charCodeAt(i%bass.length)-97;
+      const intensity=pulse?Math.min(1,pulse+(globalThis.MXDirector?.pressure||0)*.42):0;
+      const notes=tune[[0,1,0,2,1,2,0,3,0,2,1,0,2,1,3,3][i]];
+      const tone=pitch(degree);
+      note('baixo',tone/2,time,bar*.94,.147);
+      note('coro',tone*.998,time,bar*1.28,.07,-.35);
+      note('coro',pitch(degree+2)*1.002,time+.04,bar*1.19,.059,.33);
+      note('coro',pitch(degree+4),time+.1,bar*1.17,.047,-.23);
+      const picking=major?[0,4,7,4,2,4,7,9]:desert?[0,2,4,2,7,4,7,2]:[0,4,7,9,4,7,2,4];
+      if(!pulse||name==='frozen'){
+        note('coro',tone/2,time,bar*1.35,.084,-.07);
+        note('sopro',pitch(degree+4)*.501,time+.15,bar*1.1,.05,.4);
+      }
+      if(name==='haunted-forest')note('sopro',pitch(degree+7),time+beat*1.75,beat*2.1,.059,-.5);
+      if(name==='ancient-volcano'||boss)note('bronze',tone*.501,time,bar*.8,.075,-.18);
+      for(let j=0;j<8;j++){
+        const t=time+beat*j/2;
+        if(notes[j]&&notes[j]!=='.'){
+          const k=notes.charCodeAt(j)-97;
+          const f=pitch(k+7);
+          note(solo,f,t,beat*(solo==='sopro'?1.55:solo==='cristal'?3.9:2.8),.103+.017*Math.cos(j*3),.17);
+          if(solo==='cristal'||j===0)note('cristal',f*2.008,t+.004,beat*.8,.017,-.26);
+          if(i>=8&&i<15&&j%3===0)note('sopro',pitch(k+2),t+beat*.25,beat*1.8,.047,-.43);
+        }
+        if(major||j%2===0||intensity>.52&&name!=='frozen'){
+          const step=picking[(i%3===1?7-j:j)];
+          note('lira',pitch(degree+step),t+.021,beat*1.32,.047,-.35);
+        }
+        if(intensity){
+          if(j===0||j===4||(j===6&&intensity>.64)){
+            note('baixo',j===4?139:103,t,.52,.19*intensity);
+            note('baixo',j===4?70:59,t,.61,.145*intensity);
+            noise(.10*intensity,bus,t,.103,j===4?1120:460,.85);
+          }
+          if(j%2===1&&intensity>.54)noise(.032*intensity,bus,t,.065,4100,1.7);
+          if(j%2===0||intensity>.76)note('baixo',pitch(degree+(j===6?4:0))/2,t,.24,.085*intensity);
+          if(boss&&j%2===1)note('bronze',pitch(degree+4),t,.27,.062);
+        }
+      }
+      measure++;time+=bar;
+      currentTrack=_addTimeout(queue,Math.max(45,(time-ctx.currentTime-.24)*1000));
+    }
+    queue();
+  }
+  function playMenuMusic(){playScore('menu')}
+  function playCampMusic(){playScore('camp')}
+  function playCryptMusic(){playScore('crypt')}
+  function playHauntedForestMusic(){playScore('haunted-forest')}
+  function playFrozenMusic(){playScore('frozen')}
+  function playFossilDesertMusic(){playScore('fossil-desert')}
+  function playAncientVolcanoMusic(){playScore('ancient-volcano')}
+  function playCombatMusic(theme='castle'){
+    const play={crypt:playCryptMusic,forest:playHauntedForestMusic,snow:playFrozenMusic,desert:playFossilDesertMusic,volcano:playAncientVolcanoMusic}[theme];
+    if(play)return play();
+    const p=COMBAT_THEMES[theme]||COMBAT_THEMES.castle;
+    playScore('combat:'+theme,[p.root,p.bpm,...scores.crypt.slice(2)]);
+  }
+  function playBossMusic(bossId='default'){
+    const p=BOSS_THEMES[BOSS_THEME_ALIASES[bossId]||bossId]||BOSS_THEMES.default;
+    const motif=p.lead.map(([k])=>String.fromCharCode(97+Math.max(0,p.scale.indexOf(k)))).join('').slice(0,8);
+    const voice=({ice:'cristal',web:'lira',sand:'madeira',wild:'sopro'})[p.accent]||'bronze';
+    playScore('boss:'+bossId,[p.root,p.bpm,'afdbagea',motif+' e.cdcea. f.ge.dea b.e.ba.a',voice,.9]);
   }
 
-  function playCampMusic(){
-    if(!ctx||!enabled) return;
-    stopMusic(0.7);
-    const myGen = ++_gen;
-    markMusicTheme('camp');
-    setTimeout(()=>{ if(_gen===myGen) musicGain.gain.setValueAtTime(musicVol, ctx.currentTime); }, 850);
-
-    const rev=makeReverb(3.0,0.35);
-    const revG=ctx.createGain(); revG.gain.value=0.55; rev.connect(revG); revG.connect(musicGain);
-    const dry=ctx.createGain(); dry.gain.value=0.45; dry.connect(musicGain);
-    const ROOT=392, major=[0,2,4,5,7,9,11,12,14,16];
-    const BPM=54, BEAT=60/BPM, BAR=BEAT*3;
-    let t=ctx.currentTime+0.7;
-    const melPats=[
-      [{s:0,d:1,ni:7},{s:1,d:0.5,ni:9},{s:1.5,d:0.5,ni:7},{s:2,d:1,ni:4}],
-      [{s:0,d:1.5,ni:9},{s:1.5,d:1.5,ni:7}],
-      [{s:0,d:0.5,ni:4},{s:0.5,d:0.5,ni:5},{s:1,d:1,ni:7},{s:2,d:1,ni:9}],
-      [{s:0,d:3,ni:7}],
-    ];
-    const chordProg=[[0,4,7],[5,9,12],[3,7,10],[0,4,7]];
-
-    function campBars(rem=64){
-      if(_gen!==myGen||!enabled||rem<=0){ currentTrack=null; return; }
-      const phase=Math.floor((64-rem)/4)%4;
-      osc(n(ROOT*0.5,major[(phase*2)%major.length]),'triangle',0.11,dry,t,0.22,0.003,0.18);
-      chordProg[phase].forEach(cs=>osc(n(ROOT,major[cs%major.length]),'sine',0.05,revG,t,BAR*1.1,0.45,0.9));
-      const pat=melPats[Math.floor((64-rem)/2)%melPats.length];
-      const beat=BAR/3;
-      pat.forEach(step=>{
-        osc(n(ROOT*2,major[step.ni%major.length]),'sine',0.12,dry,t+step.s*beat,step.d*beat*0.9,0.018,step.d*beat*0.5);
-        osc(n(ROOT*2,major[step.ni%major.length]),'sine',0.055,revG,t+step.s*beat,step.d*beat*1.4,0.018,step.d*beat);
-      });
-      if(rem%5===0) osc(n(ROOT*4,major[((64-rem)*2)%major.length]),'sine',0.07,revG,t+beat,BAR*0.9,0.001,BAR*0.88);
-      t+=BAR;
-      currentTrack=_addTimeout(()=>campBars(rem-1),(BAR-0.08)*1000);
-    }
-    campBars(64);
-  }
 
   function playDeathStinger(){
     if(!ctx||!enabled) return;
@@ -817,6 +385,7 @@ const Audio = (function(){
 
   function sfxSword(){
     if(!ctx||!enabled||!attackEnabled) return;
+    if(!admit("Sword",.065))return;
     const g=ctx.createGain(); g.gain.value=0.42; g.connect(attackGain); const t=ctx.currentTime;
     // Whoosh — high freq, fast
     noise(0.5, g, t, 0.11, 4500, 1.8);
@@ -828,6 +397,7 @@ const Audio = (function(){
 
   function sfxBow(){
     if(!ctx||!enabled||!attackEnabled) return;
+    if(!admit("Bow",.065))return;
     const g=ctx.createGain(); g.gain.value=0.38; g.connect(attackGain); const t=ctx.currentTime;
     // Twang — mid
     const o=ctx.createOscillator(); o.type='triangle'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(280,t+0.1);
@@ -838,6 +408,7 @@ const Audio = (function(){
 
   function sfxAxe(){
     if(!ctx||!enabled||!attackEnabled) return;
+    if(!admit("Axe",.065))return;
     const g=ctx.createGain(); g.gain.value=0.52; g.connect(attackGain); const t=ctx.currentTime;
     // Heavy thud — centered, not sub
     noise(0.65, g, t, 0.18, 1200, 1.2);
@@ -847,14 +418,7 @@ const Audio = (function(){
     noise(0.18, g, t+0.04, 0.18, 3000, 1.5); // scrape
   }
 
-  function sfxHit(){
-    if(!ctx||!enabled) return;
-    const g=ctx.createGain(); g.gain.value=0.42; g.connect(sfxGain); const t=ctx.currentTime;
-    noise(0.5, g, t, 0.09, 900, 1.3);
-    const o=ctx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(280,t); o.frequency.exponentialRampToValueAtTime(90,t+0.09);
-    const og=ctx.createGain(); og.gain.setValueAtTime(0.22,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.11);
-    o.connect(og); og.connect(g); o.start(t); o.stop(t+0.13);
-  }
+  function sfxHit(){reforged("hit")}
 
   function sfxPlayerHit(){
     if(!ctx||!enabled) return;
@@ -870,26 +434,17 @@ const Audio = (function(){
     o2.connect(og2); og2.connect(g); o2.start(t); o2.stop(t+0.14);
   }
 
-  function sfxCoin(){
-    if(!ctx||!enabled) return;
-    const g=ctx.createGain(); g.gain.value=0.28; g.connect(sfxGain); const t=ctx.currentTime;
-    const f=900+Math.random()*500;
-    osc(f,'sine',0.28,g,t,0.09,0.002,0.08);
-    osc(f*1.5,'sine',0.14,g,t+0.03,0.07,0.002,0.06);
-  }
+  function sfxCoin(){reforged("coin")}
 
   function sfxEnemyDeath(){
     if(!ctx||!enabled) return;
+    if(!admit("EnemyDeath",.065))return;
     const g=ctx.createGain(); g.gain.value=0.32; g.connect(sfxGain); const t=ctx.currentTime;
     noise(0.38,g,t,0.1,700,1.4);
     osc(250,'sine',0.18,g,t,0.14,0.003,0.13);
   }
 
-  function sfxLevelUp(){
-    if(!ctx||!enabled) return;
-    const g=ctx.createGain(); g.gain.value=0.38; g.connect(sfxGain); const t=ctx.currentTime;
-    [0,4,7,12,16].forEach((s,i)=>{ osc(n(523.25,s),'sine',0.24-i*0.03,g,t+i*0.07,0.32,0.002,0.28); });
-  }
+  function sfxLevelUp(){reforged("level")}
 
   function sfxWaveClear(){
     if(!ctx||!enabled) return;
@@ -898,18 +453,9 @@ const Audio = (function(){
     osc(n(1046.5,0),'sine',0.14,g,t+0.5,0.9,0.002,0.85);
   }
 
-  function sfxMenuClick(){
-    if(!ctx||!enabled) return;
-    const g=ctx.createGain(); g.gain.value=0.22; g.connect(sfxGain); const t=ctx.currentTime;
-    osc(1100,'sine',0.25,g,t,0.07,0.002,0.06);
-    osc(1380,'sine',0.12,g,t+0.04,0.05,0.002,0.04);
-  }
+  function sfxMenuClick(){reforged("select")}
 
-  function sfxShopBuy(){
-    if(!ctx||!enabled) return;
-    const g=ctx.createGain(); g.gain.value=0.28; g.connect(sfxGain); const t=ctx.currentTime;
-    [0,4,7,12].forEach((s,i)=>osc(n(523.25,s),'sine',0.2-i*0.02,g,t+i*0.07,0.18,0.003,0.16));
-  }
+  function sfxShopBuy(){reforged("buy")}
 
   function sfxPetCapture(){
     if(!ctx||!enabled) return;
@@ -1035,6 +581,7 @@ const Audio = (function(){
   function playDeityArrival(deityId=''){
     if(!ctx) init();
     if(!ctx||!enabled||!sfxGain) return false;
+    playScore('temple');
     if(ctx.state==='suspended') ctx.resume().catch(()=>{});
 
     const limiter=ctx.createDynamicsCompressor();
@@ -1253,22 +800,57 @@ const Audio = (function(){
   function setAttackEnabled(v){ attackEnabled=!!v; if(attackGain) attackGain.gain.value=attackEnabled?attackVol:0; }
   function toggle(){ enabled=!enabled; if(!enabled) stopMusic(0.2); return enabled; }
 
+  // Contenção por família. A flutuação altera o timbre sem desafinar os acordes da interface.
   const voices=new Map();
-  function reforged(kind,arena){
-    if(!enabled||!ctx||!sfxGain||ctx.state!=='running')return;
+  function admit(kind,interval){
     const t=ctx.currentTime;
-    if((voices.get(kind)||0)>t)return;
-    voices.set(kind,t+(kind==='step'?.16:.115));
-    const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235}[arena]||525)*(1+Math.sin(t*13)*.055);
-    if(kind==='ambient'){noise(.026,musicGain,t,.92,pitch*.55,1.5);noise(.012,musicGain,t+.4,.82,pitch*1.4,1.8);return;}
-    if(kind==='step'){noise(.06,sfxGain,t,.063,pitch,1.1);return}
-    const attack=kind==='cast',freq=attack?405:kind==='reaction'?226:513;
-    const osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.type=attack?'sine':'triangle';osc.frequency.setValueAtTime(freq+pitch*.035,t);
-    osc.frequency.exponentialRampToValueAtTime(freq*(attack?1.7:.45),t+.19);
-    gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(attack?.035:.085,t+.012);
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.24);osc.connect(gain);gain.connect(sfxGain);
-    osc.start(t);osc.stop(t+.25);
+    if((voices.get(kind)||0)>t)return false;
+    voices.set(kind,t+interval);return true;
+  }
+  function cue(f,end,delay,dur,amp,wave='sine',dest=sfxGain){
+    const o=ctx.createOscillator(),g=ctx.createGain(),at=ctx.currentTime+delay;
+    o.type=wave;
+    o.frequency.setValueAtTime(f,at);
+    o.frequency.exponentialRampToValueAtTime(end,at+dur);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(amp,at+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.01);
+  }
+  const chords={hover:[659,988],select:[440,660,880],back:[587,392],choose:[494,740,988],bless:[294,440,587,740,880,1174],
+    critical:[990,1470],coin:[1175,1568],level:[392,494,587,784,988],buy:[523,659,784,1046],pulse:[294,587,880],reaction:[370,554,740]};
+  function reforged(kind,arena){
+    if(!enabled||!ctx||!sfxGain)return;
+    if(kind==='forge'){playScore('forge');return}
+    if(!admit(kind,({step:.14,hover:.092,critical:.09,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
+    const t=ctx.currentTime,waver=1+.047*Math.sin(t*13);
+    const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235}[arena]||525)*waver;
+    if(kind==='ambient'){
+      noise(.028,musicGain,t,1.8,pitch*.62,1.8);noise(.019,musicGain,t+.48,1.45,pitch*1.4,2);
+      if(arena==='forest'||arena==='snow'){
+        cue(pitch,pitch*1.36,.27,.32,.029,'sine',musicGain);cue(pitch*1.26,pitch*.99,.46,.39,.023,'sine',musicGain);
+      }else if(arena==='volcano'||arena==='desert'){
+        for(let i=0;i<4;i++)noise(.035,musicGain,t+.18*i,.12,pitch*(i+1),1.3);
+      }else{
+        cue(1360,1300,0,.6,.022,'triangle',musicGain);cue(1610,1510,.16,.65,.017,'sine',musicGain);
+      }
+      return;
+    }
+    if(kind==='step'){noise(.072,sfxGain,t,.075,pitch,1.25);cue(168*waver,87,0,.09,.076);return}
+    if(kind==='dash'){noise(.17,sfxGain,t,.18,1420*waver,.65);cue(420,113,0,.25,.071,'triangle');cue(930,370,.04,.23,.041);return}
+    if(kind==='hit'){noise(.21,sfxGain,t,.073,1150*waver,.88);cue(310*waver,86,0,.14,.16);return}
+    if(kind==='cast'){
+      if(!attackEnabled)return;
+      cue(320*waver,855,0,.23,.066,'sine',attackGain);cue(480*waver,1280,.027,.18,.041,'sine',attackGain);return
+    }
+    const notes=chords[kind];if(!notes)return;
+    const short=kind==='hover'||kind==='coin'||kind==='critical',long=kind==='bless'||kind==='level';
+    const dur=short?.135:long?1.35:.52;
+    notes.forEach((f,i)=>{
+      const offset=i*(short?.021:long?.081:.048),amp=(short?.052:long?.104:.086)/(1+i*.25);
+      cue(f,f,offset,dur,amp);
+      if(!short)cue(2.014*f,2*f,offset+.004,dur*.52,amp*.23,'triangle');
+    });
+    if(kind==='bless'||kind==='reaction')noise(.065,sfxGain,t,.51,2100,1.4);
   }
   return {
     reforged,

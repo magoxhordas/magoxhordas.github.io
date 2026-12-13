@@ -1,5 +1,15 @@
 # Alterações
 
+## 0.1.4 · Luar · 13 de dezembro de 2026
+
+[Menu](evidence/0.1.4/luar-menu.jpg) · [Heróis](evidence/0.1.4/luar-herois-1280.jpg) · [HUD](evidence/0.1.4/luar-hud.jpg) · [Divindade](evidence/0.1.4/luar-artemis-1280.jpg) · [Bênçãos](evidence/0.1.4/luar-bencaos-1280.jpg) · [Ascensão](evidence/0.1.4/luar-ascensao.jpg) · [Loja](evidence/0.1.4/luar-loja.jpg) · [Acampamento](evidence/0.1.4/luar-camp.jpg)
+
+Extraia a pasta inteira e abra **Jogar-Reforged.cmd** ou **index.html**. No menu inicial, use **Ouvir tema** para escutar sem entrar na partida. O áudio começa após uma interação. Em **Configurações → Áudio**, música, efeitos sonoros e ataques têm volumes independentes. À direita do menu, **Silenciar música** mantém os efeitos. A opção de movimento reduzido interrompe as luzes e o movimento nos menus.
+
+[Ouvir a trilha, 61 s](evidence/0.1.4/luar.wav) · [Ouvir efeitos, 5 s](evidence/0.1.4/efeitos.wav) · [Controles de áudio](evidence/0.1.4/luar-audio.jpg)
+
+A atualização inclui o novo menu animado, 41 ícones em grade, HUD de combate, nova apresentação das 15 divindades, música por cenário, arranjos de chefe e controles por canal. [Detalhes e validação](PROJECT_STATUS.md).
+
 ## 0.1.3 · Gestos de combate e acampamento · 12 de dezembro de 2026
 
 [Cinco classes](evidence/0.1.3/classes.gif) · [Seis chefes](evidence/0.1.3/chefes.gif) · [Combate na Cripta](evidence/0.1.3/combate.gif) · [Mochila](evidence/0.1.3/mochila.jpg) · [Oficina](evidence/0.1.3/oficina.jpg) · [Merlin](evidence/0.1.3/merlin.jpg)

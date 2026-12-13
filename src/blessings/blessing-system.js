@@ -239,6 +239,7 @@ selectedCardOffer=null;selectedCardElement=null;
 const confirm=document?.getElementById?.('card-confirm-btn');if(confirm){confirm.disabled=true;confirm.textContent='CONFIRMAR ›';}
 const skip=document?.querySelector?.('#card-screen .card-skip-btn');if(skip){skip.textContent=offers.isAscension?'ASCENSÃO OBRIGATÓRIA':'‹ VOLTAR';skip.disabled=!!offers.isAscension;}
 const waveLabel=document?.getElementById?.('card-wave-label');if(waveLabel)waveLabel.textContent=offers.isAscension?'3 bênçãos reunidas · escolha 1 Ascensão':`Onda ${waveNumber()} concluída`;
+const frame=document?.getElementById?.('card-screen');if(frame?.dataset)frame.dataset.deity=deity?.id||'';
 renderCardOffers(offers);document?.getElementById?.('card-screen')?.classList.add('open');
 };
 openCardOffer=function(){
@@ -248,17 +249,17 @@ const offers=rollCardOffer(3);if(offers.length!==3){try{closeCardOffer();}catch(
 };
 renderCardOffers=function(offers){
 const row=document?.getElementById?.('cards-row');if(!row)return;row.innerHTML='';row.classList.toggle('ascension-offer',!!offers.isAscension);
-const preview=document.getElementById('card-active-preview');if(preview)preview.innerHTML=activeCards().map(b=>`<span class="card-active-pip r-${b.rarity}" title="${b.name}">${b.icon}</span>`).join('');
+const preview=document.getElementById('card-active-preview');if(preview)preview.innerHTML=activeCards().map(b=>`<span class="card-active-pip r-${b.rarity}" title="${b.name}">${global.LunarArt?.blessing(b,18)||b.icon}</span>`).join('');
 offers.forEach((card,index)=>{
 const rarity=card.isAscension?{label:'ASCENSÃO'}:RARITY_META[card.rarity],el=document.createElement('button');el.type='button';el.className=`bless-card r-${card.rarity}${card.isAscension?' ascension-card':''}`;el.style.animationDelay=`${index*.11}s`;
 el.setAttribute('aria-label',`${rarity.label}: ${card.name}. ${card.valueText}`);
-el.innerHTML=`<div class="bless-card-header"><span class="bless-card-icon" aria-hidden="true">${card.icon}</span><div class="bless-card-heading"><div class="bless-card-name">${card.name}</div><div class="bless-card-rarity">${rarity.label}</div></div></div><div class="bless-card-body"><div class="bless-card-role">${card.role}</div><div class="bless-card-desc">${card.desc}</div><div class="bless-card-divider"><span></span></div><div class="bless-card-value">${card.valueText}</div></div>`;
+el.innerHTML=`<div class="bless-card-header"><span class="bless-card-icon" aria-hidden="true">${global.LunarArt?.blessing(card,36)||card.icon}</span><div class="bless-card-heading"><div class="bless-card-name">${card.name}</div><div class="bless-card-rarity">${rarity.label}</div></div></div><div class="bless-card-body"><div class="bless-card-role">${card.role}</div><div class="bless-card-desc">${card.desc}</div><div class="bless-card-divider"><span></span></div><div class="bless-card-value">${card.valueText}</div></div>`;
 el.onclick=()=>pickCard(card,el);row.appendChild(el);
 });
 };
 pickCard=function(card,el){
 if(!card||activeCards().some(owned=>owned.id===card.id))return;selectedCardOffer=card;selectedCardElement=el;
-document?.querySelectorAll?.('#cards-row .bless-card')?.forEach(node=>node.classList.toggle('selected',node===el));
+document?.querySelectorAll?.('#cards-row .bless-card')?.forEach(node=>{node.classList.toggle('selected',node===el);node.setAttribute?.('aria-pressed',String(node===el))});
 const confirm=document?.getElementById?.('card-confirm-btn');if(confirm){confirm.disabled=false;confirm.textContent=`CONFIRMAR ${card.name.toUpperCase()} ›`;confirm.focus({preventScroll:true});}
 };
 skipCardOffer=function(){if(currentOfferIsAscension)return false;legacySkipCardOffer();return true;};

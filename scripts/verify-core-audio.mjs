@@ -27,7 +27,7 @@ function includesAll(haystack,needles,context){
 new vm.Script(source,{filename:'src/core/audio-system.js'});
 assert(!/new Audio\s*\(/.test(source),'o sistema procedural nao deve ganhar assets Audio externos');
 assert((source.match(/new \(window\.AudioContext \|\| window\.webkitAudioContext\)\(\)/g)||[]).length===1,'deve existir uma unica criacao de AudioContext');
-assert((source.match(/currentTrack=_addTimeout\(/g)||[]).length===9,'os nove loops procedurais foram alterados');
+assert((source.match(/currentTrack=_addTimeout\(/g)||[]).length===1,'deve haver uma única fila de agendamento das partituras');
 
 const scheduled=[];
 const cleared=[];
@@ -131,14 +131,23 @@ audio.sfxNecroScythe();
 audio.sfxNecroBell();
 assert(allNodes.length>necroNodesBefore,'efeitos sonoros do Necromante nao criaram fontes de audio');
 
+const menuStart=allNodes.length;
 audio.playMenuMusic();
 assert(audio.activeMusicTheme==='menu'&&document.documentElement.dataset.musicTheme==='menu','musica do menu nao registra o tema atual');
-const zeroStopsBefore=allNodes.reduce((total,node)=>total+node.stops.filter(value=>value===0).length,0);
+const playingMenu=allNodes.slice(menuStart).filter(node=>node.kind==='oscillator'&&node.starts.length);
+assert(playingMenu.length>0&&scheduled.length>0,'menu precisa agendar instrumentos e a próxima frase');
 audio.playCombatMusic('forest');
-const zeroStopsAfter=allNodes.reduce((total,node)=>total+node.stops.filter(value=>value===0).length,0);
+const retired=playingMenu.some(node=>node.stops.length>1&&node.stops.at(-1)<=10.2);
 assert(audio.activeMusicTheme==='haunted-forest','mapeamento da campanha para a floresta foi alterado');
-assert(zeroStopsAfter>zeroStopsBefore&&cleared.length>0,'trocar de musica nao encerrou nos/timeouts da faixa anterior');
+assert(retired&&cleared.length>0,'trocar de musica nao encerrou nos/timeouts da faixa anterior');
 
+for(const [action,name] of [['playCampMusic','camp'],['playCryptMusic','crypt'],['playFrozenMusic','frozen'],['playFossilDesertMusic','fossil-desert'],['playAncientVolcanoMusic','ancient-volcano'],['playBossMusic','boss:default']]){
+  const before=scheduled.filter(t=>t.ms>1000).length;
+  audio[action]();
+  assert(audio.activeMusicTheme===name&&scheduled.filter(t=>t.ms>1000).length===before+1,'partitura ausente '+name);
+  audio[action]();
+  assert(scheduled.filter(t=>t.ms>1000).length===before+1,'agendamento duplicado '+name);
+}
 assert(audio.toggle()===false&&audio.enabled===false&&audio.activeMusicTheme==='none','mute global nao interrompe a musica atual');
 assert(audio.toggle()===true&&audio.enabled===true,'reativar audio deixou de restaurar o estado enabled');
 

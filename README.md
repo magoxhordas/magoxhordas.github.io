@@ -1,5 +1,15 @@
 # Mago X Hordas — Reforged
 
+## 0.1.4 · Luar · 13 de dezembro de 2026
+
+[Menu](docs/evidence/0.1.4/luar-menu.jpg) · [Heróis](docs/evidence/0.1.4/luar-herois-1280.jpg) · [HUD](docs/evidence/0.1.4/luar-hud.jpg) · [Divindade](docs/evidence/0.1.4/luar-artemis-1280.jpg) · [Bênçãos](docs/evidence/0.1.4/luar-bencaos-1280.jpg) · [Ascensão](docs/evidence/0.1.4/luar-ascensao.jpg) · [Loja](docs/evidence/0.1.4/luar-loja.jpg) · [Acampamento](docs/evidence/0.1.4/luar-camp.jpg)
+
+Extraia a pasta inteira e abra **Jogar-Reforged.cmd** ou **index.html**. No menu inicial, use **Ouvir tema** para escutar sem entrar na partida. O áudio começa após uma interação. Em **Configurações → Áudio**, música, efeitos sonoros e ataques têm volumes independentes. À direita do menu, **Silenciar música** mantém os efeitos. A opção de movimento reduzido interrompe as luzes e o movimento nos menus.
+
+[Ouvir a trilha, 61 s](docs/evidence/0.1.4/luar.wav) · [Ouvir efeitos, 5 s](docs/evidence/0.1.4/efeitos.wav) · [Controles de áudio](docs/evidence/0.1.4/luar-audio.jpg)
+
+[Notas, controles e resultados dos testes](docs/PROJECT_STATUS.md)
+
 ## 0.1.3 · Gestos de combate e acampamento · 12 de dezembro de 2026
 
 [Cinco classes](docs/evidence/0.1.3/classes.gif) · [Seis chefes](docs/evidence/0.1.3/chefes.gif) · [Combate na Cripta](docs/evidence/0.1.3/combate.gif) · [Mochila](docs/evidence/0.1.3/mochila.jpg) · [Oficina](docs/evidence/0.1.3/oficina.jpg) · [Merlin](docs/evidence/0.1.3/merlin.jpg)
