@@ -7562,6 +7562,7 @@ class PetWildBoss {
       return;
     }
 
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     this.abilityTimer-=dt*1000;
 
     // Movement — orbit + chase
@@ -7740,7 +7741,7 @@ class PetWildBoss {
     if(!sp){ return; }
     const attackProgress=this.specialAnim>0
       ?Math.max(0,Math.min(1,1-this.specialAnim/700))
-      :0;
+      :(globalThis.MXDuels?.petProgress(this)||0);
     const sheetDrawn=!this.tamed&&typeof drawPetBossSheetSprite==='function'
       ?drawPetBossSheetSprite(ctx,id,x,y+bob,Math.max(.82,sc/2.6),this.facingLeft,{
         time:t,
@@ -13926,6 +13927,7 @@ class BossOrc {
     this.flashTimer=0;
   }
   update(dt,px,py){
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     this.chargeCdTimer-=dt*1000;
     if(this.chargeCdTimer<=0&&!this.isCharging&&this.hitAnim<=0){
       this.isCharging=true; this.chargeTimer=500;
@@ -14093,6 +14095,7 @@ class BossSkeleton {
     this.axeAngle=0;
   }
   update(dt,px,py){
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     // Movement — track player
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
     const spd=this.isSpinning?this.speed*0.3:this.speed;
@@ -17211,7 +17214,7 @@ function separarDosCorpos(){
   const corpos=chefes.concat(corposDeCenario());
   for(const pl of [player,player2]){
     if(!pl||pl.dead)continue;
-    for(const corpo of corpos) empurrarParaForaDe(pl,corpo);
+    for(const corpo of corpos)if(!globalThis.MXDuels?.airborne(corpo))empurrarParaForaDe(pl,corpo);
   }
 }
 
@@ -18608,6 +18611,8 @@ class HomingFireball {
   <script src="src/bosses/aracne-sprites.js"></script>
   <script src="src/bosses/sandworm-sprites.js"></script>
   <script src="src/enemies/normais-sprites.js"></script>
+  <script src="src/campaign/boss-duels.js"></script>
+  <script src="src/animation/duel-fx.js"></script>
   <script src="src/campaign/boss-system.js?v=20260905-juice1"></script>
   <script>
 const enemyCollisionGrid=new SpatialHash(64);
@@ -18799,16 +18804,16 @@ function collide(){
     }
   }
   if(bossOrc&&!bossOrc.dead){
-    for(const pl of allPlayers) if(Math.hypot(pl.x-bossOrc.x,pl.y-bossOrc.y)<pl.radius+bossOrc.radius) pl.takeDmg(bossOrc.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossOrc)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossOrc.x,pl.y-bossOrc.y)<pl.radius+bossOrc.radius) pl.takeDmg(bossOrc.damage*0.016,true);
   }
   if(bossSkel&&!bossSkel.dead){
-    for(const pl of allPlayers) if(Math.hypot(pl.x-bossSkel.x,pl.y-bossSkel.y)<pl.radius+bossSkel.radius) pl.takeDmg(bossSkel.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossSkel)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSkel.x,pl.y-bossSkel.y)<pl.radius+bossSkel.radius) pl.takeDmg(bossSkel.damage*0.016,true);
   }
   if(bossSpider&&!bossSpider.dead){
-    for(const pl of allPlayers) if(Math.hypot(pl.x-bossSpider.x,pl.y-bossSpider.y)<pl.radius+bossSpider.radius) pl.takeDmg(bossSpider.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossSpider)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSpider.x,pl.y-bossSpider.y)<pl.radius+bossSpider.radius) pl.takeDmg(bossSpider.damage*0.016,true);
   }
   if(bossMajor&&!bossMajor.dead&&!(typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor))){
-    for(const pl of allPlayers) if(Math.hypot(pl.x-bossMajor.x,pl.y-bossMajor.y)<pl.radius+(bossMajor.radius||40)) danoChefe(bossMajor,pl,(bossMajor.damage||30)*0.016,true);
+    if(globalThis.MXDuels?.contact(bossMajor)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossMajor.x,pl.y-bossMajor.y)<pl.radius+(bossMajor.radius||40)) danoChefe(bossMajor,pl,(bossMajor.damage||30)*0.016,true);
   }
   // Structure projectiles (BeaconArrow, BallistaBolt) hit enemies
   for(const p of projs){
@@ -19548,6 +19553,7 @@ class BossSpider {
     this.isCrawling=false;
   }
   update(dt,px,py){
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     // Erratic crawl toward player
     this.crawlTimer-=dt*1000;
     if(this.crawlTimer<=0){
@@ -20465,6 +20471,9 @@ function loop(ts){
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t);
   campaignEvents.draw(ctx,t);
+  for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
+    if(boss&&!BossModifierSystem.chefeOculto(boss))MXDuelFX.ground(ctx,boss);
+  }
   const ents=[
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
@@ -20506,7 +20515,9 @@ function loop(ts){
   // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
   if(typeof BossHUD!=='undefined'){
     for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss]){
-      if(chefe&&!chefe.dead&&BossHUD.desenhar(ctx,chefe))break;
+      if(!chefe||chefe.dead||BossModifierSystem.chefeOculto(chefe))continue;
+      if(BossHUD.desenhar(ctx,chefe))break;
+      if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,320,86);break}
     }
   }
   if(!globalThis.MXUI&&(player.abilityTimer>0||player.berserkActive))drawAbilityHUD(t);

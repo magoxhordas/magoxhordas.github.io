@@ -20,8 +20,17 @@
       let z=clamp(+w.cfg.zoom,.8,1.35);
       const blend=this.snap||w.cfg.motion?1:1-Math.exp(-10*dt);
       const fit=Math.min(640/(Math.abs(a.x-b.x)+126),480/(Math.abs(a.y-b.y)+148));
-      if(boss&&!boss.dead&&w.dist({x,y},boss)<345){
-        x+=(boss.x-x)*.17;y+=(boss.y-y)*.15;z*=.95;
+      if(boss&&!boss.dead&&!boss.tamed){
+        // Reserve espaço para a barra e o topo do sprite. Um chefe distante
+        // deixa de influir aos poucos. Os limites dos dois heróis têm prioridade.
+        const dx=boss.x-x,dy=boss.y-y;
+        const weight=clamp((480-Math.hypot(dx,dy))/112,0,1);
+        const spanX=Math.max(a.x,b.x,boss.x)-Math.min(a.x,b.x,boss.x);
+        const spanY=Math.max(a.y,b.y,boss.y)-Math.min(a.y,b.y,boss.y);
+        const zoom=Math.min(z*.96,640/(spanX+212),480/(spanY+275));
+        z+=(zoom-z)*weight;
+        x+=dx*.36*weight;
+        y+=(dy*.46-(dy<0?Math.min(55,-dy*.43):0))*weight;
       }
       this.z=clamp(Math.min(fit,this.z+(Math.min(z,fit)-this.z)*blend),Math.max(640/w.w,480/w.h,.78),1.35);
       const follow=(key,center,size,max,slack)=>{

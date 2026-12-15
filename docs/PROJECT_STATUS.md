@@ -1,4 +1,35 @@
-# Mago X Hordas — Reforged · 0.1.4
+# Mago X Hordas — Reforged · 0.1.5
+
+## 0.1.5 · Duelos · 14 de dezembro de 2026
+
+[Doze golpes dos chefes principais](evidence/0.1.5/golpes.gif) · [Saltos](evidence/0.1.5/saltos.gif) · [Arqueiro contra Balrog](evidence/0.1.5/duelo.gif)
+
+Extraia a pasta inteira e abra **Jogar-Reforged.cmd** ou **index.html**. Para treinar sem mexer na campanha, abra `index.html?lab=1` no navegador, escolha o herói e use **Duelo solo → Chefe → Treinar**. A opção **Invulnerável** permite observar os ataques. Com o servidor local em execução, [entre no laboratório](http://127.0.0.1:8753/?lab=1) ou [enfrente Balrog](http://127.0.0.1:8753/?lab=1&duelo=balrog).
+
+O contorno marca o alcance do ataque. O traço claro indica quanto falta para o impacto. Ao aparecer **Contra-ataque**, cada jogador tem 0,76 s para acertar um golpe com 25% de dano extra. Quebrar a postura antes do impacto interrompe a sequência.
+
+| Chefe | Primeiro golpe | Segundo golpe |
+| --- | --- | --- |
+| Rei Cadáver | Corte dos espectros abre um leque depois do corte central | Sentença real faz espadas caírem no centro e nos flancos |
+| Aracne Ancestral | Fio da caçadora combina uma investida com uma teia no destino | Ninhada explosiva fecha as saídas laterais antes de atingir o centro |
+| Gigante de Gelo | Presas de gelo cruza duas fileiras de cristais e ataca a transversal | Maré glacial passa do centro para um anel com interior seguro |
+| Verme Devorador | Fenda faminta faz mandíbulas brotarem em sequência | Bile cruzada alterna duas faixas perpendiculares |
+| Balrog | Sol partido intercala dois leques de fogo | Eclipse de cinzas fecha o cerco de fora para dentro |
+| Brutamontes | Abalo sísmico cria uma sequência de fissuras | Investida brutal termina em uma pancada no solo |
+
+Também há um golpe para cada um dos cinco pets selvagens e três para os minichefes do código legado, um por tipo. A fila de treino inclui os seis principais e os cinco pets. Os minichefes legados foram verificados por simulação.
+
+Os passos acompanham a distância percorrida. Cada golpe fixa a direção da mira. Aracne e Brutamontes percorrem arcos visíveis e deixam a sombra no chão. Os três botes do Verme partem da posição anterior. A câmera dá mais espaço à parte superior do chefe e mantém a prioridade dos jogadores em dupla. Os sprites vêm dos arquivos da própria cópia Reforged.
+
+A primeira marca dos novos ataques dura pelo menos 0,82 s. Os impactos de uma mesma sequência podem causar dano uma vez por jogador. Antes dos modificadores de ameaça e defesa, o dano dos novos golpes fica limitado a 14,5% da vida máxima, ou 17,5% na fase agressiva. Os ataques diretos que passam pela rotina de dano dos chefes têm teto de 38% no Modo Chefão e 50% na campanha. Perigos contínuos seguem a regra anterior. O gelo pode pausar um novo golpe por até 0,54 s. Após o degelo há 2,4 s de resistência a novo congelamento.
+
+### Verificação
+
+[Golpes, esquivas e som](evidence/0.1.5/duels.json) · [Movimento](evidence/0.1.5/motion.json) · [Encontros](evidence/0.1.5/encounters.json) · [Partidas](evidence/0.1.5/playtestchrome.json) · [Verificadores do projeto](evidence/0.1.5/verification.txt)
+
+O Chrome executou 20 golpes em 14 tipos de chefe, as transições para o repertório antigo, a interrupção por postura, a retomada após o gelo, o contra-ataque em dupla e a esquiva perfeita. Os sons de preparação e impacto dos seis chefes foram renderizados no Web Audio, incluindo um teste com ataques silenciados. Os GIFs de golpes e saltos usam cenas de teste com passo fixo. O duelo com Balrog foi capturado no jogo em execução. Os testes não substituem uma campanha completa com jogadores nem uma avaliação em telefone físico.
+
+Para repetir com Node, Chrome e Playwright, defina `MXH_EVIDENCE=0.1.5`. Execute `node scripts/check-duels.cjs`, `node scripts/verify-all.mjs`, `node scripts/encounters.cjs`, `node scripts/playtest.cjs` e `node scripts/check-motion.cjs`. A opção `node scripts/check-duels.cjs --capture` usa também Sharp e um servidor temporário de loopback para gerar os GIFs.
 
 ## 0.1.4 · Luar · 13 de dezembro de 2026
 

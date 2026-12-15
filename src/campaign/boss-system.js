@@ -522,6 +522,12 @@ const BRUTE_ROCK_THROW=makeBruteSideFrameV2(0,true);
 // alimentam o modificador Vampírico.
 function danoChefe(chefe,jogador,dano,continuo=false){
   if(!jogador||typeof jogador.takeDmg!=='function')return 0;
+  // Dano por contato, chão e perigos contínuos mantém sua cadência própria.
+  // Na fila solo o herói começa no nível 1 mesmo contra o chefe da onda 25.
+  if(!continuo&&jogador.maxHp>0){
+    const limite=typeof bossRushMode!=='undefined'&&bossRushMode ? .38 : .50;
+    dano=Math.min(dano,jogador.maxHp*limite);
+  }
   if(typeof BossModifierSystem!=='undefined'&&typeof BossModifierSystem.causarDano==='function'){
     return BossModifierSystem.causarDano(chefe,jogador,dano,continuo);
   }
@@ -874,6 +880,9 @@ class BossSkeletonKing {
   update(dt,px,py){
     // Phase 2 trigger
     if(!this.phase2Triggered && this.hp<=0){
+      globalThis.MXDuels?.cancel(this);
+      this.isSpinning=this.spinWarning=false;this.atkAnim=this.summonAnim=0;
+      this.andando=false;this.dir='down';this.swordBoomerang=null;
       this.phase2Triggered=true;
       this.resurrected=true;
       this.hp=Math.round(this.maxHp*0.3);
@@ -885,20 +894,26 @@ class BossSkeletonKing {
       return;
     }
     if(this.hp<=0&&this.resurrected){ pagarAmeacaDoChefe(this); this.dead=true; this._dropLoot(); return; }
+    if(this.resurrectAnim>0){
+      this.resurrectAnim=Math.max(0,this.resurrectAnim-dt*1000);
+      this.flashTimer=Math.max(0,this.flashTimer-dt*1000);
+      return;
+    }
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     this._updateBoomerang(dt);
     // Move toward player
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-    if(Math.abs(dx)>Math.abs(dy)) this.dir=dx<0?'left':'right';
-    else this.dir=dy<0?'up':'down';
-    this.andando = d>1&&!this.isSpinning&&this.atkAnim<=0;
+    if(this.atkAnim<=0&&!this.isSpinning&&!this.spinWarning&&this.summonAnim<=0)
+      this.dir=orientarChefe(this,dx,dy);
+    this.andando = d>1&&!this.spinWarning&&this.summonAnim<=0&&!this.isSpinning&&this.atkAnim<=0;
     if(this.andando){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
     this.x=Math.max(36,Math.min((globalThis.MXWorld?.w||W)-36,this.x)); this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-36,this.y));
     // Summoning ability
     this.summonTimer-=dt*1000;
-    if(this.summonTimer<=0){ this.summonTimer=this.summonCd; this._summonMinions(); }
+    if(this.summonTimer<=0&&!this.isSpinning&&!this.spinWarning&&this.atkAnim<=0){ this.summonTimer=this.summonCd; this._summonMinions(); }
     // Spin warning
     this.spinTimer-=dt*1000;
-    if(this.spinTimer<=0&&!this.isSpinning&&!this.spinWarning){
+    if(this.spinTimer<=0&&this.atkAnim<=0&&this.summonAnim<=0&&!this.isSpinning&&!this.spinWarning){
       this.spinWarning=true; this.spinWarnTimer=1200;
       spawnLevelUpNotice(this.x,this.y-40,'⚠ GIRO MORTAL!',0);
     }
@@ -949,7 +964,7 @@ class BossSkeletonKing {
     this.frameTick+=dt*1000; if(this.frameTick>160){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
     if(this.flashTimer>0) this.flashTimer-=dt*1000;
     if(this.summonAnim>0) this.summonAnim-=dt*1000;
-    if(this.resurrectAnim>0) this.resurrectAnim-=dt*1000;
+
   }
   _throwBoomerang(allPl){
     if(this.swordBoomerang||!allPl||!allPl.length) return;
@@ -1044,13 +1059,13 @@ class BossSkeletonKing {
       const S=window.SkelKingSprites;
       let estado='idle', q=0, flipArte=this.dir==='right';
       if(this.summonAnim>0||this.resurrectAnim>0) estado='cast';
-      else if(this.isSpinning){ estado='spin'; flipArte=false; q=Math.floor(t/S.SPIN_MS); }
+      else if(this.isSpinning){ estado='spin'; flipArte=false; q=Math.floor((1200-this.spinDur)/S.SPIN_MS); }
       else if(this.atkAnim>0){
         estado='atk';
         const p=1-Math.max(0,this.atkAnim)/SKING_ATK_MS;
         q=Math.min(S.N_ATK-1,Math.floor(p*S.N_ATK));
       }
-      else if(this.andando){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
+      else if(this.andando){ estado='walk'; q=passoChefe(this,t/S.WALK_MS); }
       usouArte=desenharCorpoChefe(ctx,this,t,()=>S.desenhar(ctx,this.x,groundY+3,this.dir,estado,q,this.skingEscala,flipArte));
     }
     if(!usouArte){
@@ -1246,18 +1261,15 @@ function drawAracneAncestralBoss(b,t){
   if(b.jumpState==='jumping'){
     const p=Math.max(0,Math.min(1,1-b.jumpAirTimer/1200));
     drawX=b.jumpStart.x+(b.jumpTarget.x-b.jumpStart.x)*p;
-    drawY=b.jumpStart.y+(b.jumpTarget.y-b.jumpStart.y)*p-Math.sin(p*Math.PI)*105;
+    drawY=b.y-4*p*(1-p)*(globalThis.MXWorld?.cfg.motion?38:105);
     sprites=ARACNE_CROUCH;
   }else if(b.jumpState==='jumpWind'||b.jumpState==='landing') sprites=ARACNE_CROUCH;
   else if(b.dir==='up') sprites=ARACNE_BACK;
   else if(b.dir==='left'||b.dir==='right'){ sprites=ARACNE_SIDE; flip=b.dir==='left'; }
 
-  // Sombra do corpo e alvo do salto.
-  ctx.fillStyle='rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(drawX,drawY+31,66,17,0,0,Math.PI*2); ctx.fill();
-  if(b.jumpState==='jumping'||b.jumpState==='jumpWind'){
-    ctx.save(); ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(b.jumpShadowX,b.jumpShadowY,80,30,0,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='#ff5b25'; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
-  }
+  const height=Math.max(0,b.y-drawY);
+  ctx.fillStyle='rgba(0,0,0,0.38)';ctx.beginPath();
+  ctx.ellipse(drawX,b.y+31,61-height*.19,17-height*.05,0,0,Math.PI*2);ctx.fill();
   if(b.jumpState==='landing'){
     const p=1-b.jumpLandTimer/400;
     ctx.save(); ctx.globalAlpha=1-p; ctx.strokeStyle='#ffd34c'; ctx.lineWidth=5;
@@ -1279,23 +1291,22 @@ function drawAracneAncestralBoss(b,t){
       // o agachamento antes de pular (0..3) e o baque ao cair (4..8).
       estado='fall'; q=Math.min(3,Math.floor((1-b.jumpWindTimer/300)*4));
     }else if(b.jumpState==='jumping'){
-      estado='fall'; q=4;
+      estado='hit'; q=2+Math.round(4*(1-b.jumpAirTimer/1200));
     }else if(b.jumpState==='landing'){
       estado='fall'; q=5+Math.min(3,Math.floor((1-b.jumpLandTimer/400)*4));
     }else if(b.isConing){
-      estado='web'; q=Math.floor(t/S.WEB_MS);
+      estado='web'; q=Math.min(8,Math.floor(9*(1-b.coneDur/700)));
       // A teia sai na direcao da mira, e nao para onde ela anda.
       const ca=b.coneAngle;
       dirArte=Math.abs(Math.cos(ca))>0.45?'left':(Math.sin(ca)<0?'up':'down');
       flipArte=(dirArte==='left')&&Math.cos(ca)>0;
-      // The original web clip has no front view. Use the frontal body,
-      // and let the articulated forelegs follow the actual web angle.
-      if(dirArte==='down'){estado='idle';q=0;}
+      // Não existe teia frontal. A abertura das quelíceras acompanha o cone.
+      if(dirArte==='down'){estado='hit';q=[0,1,2,2,3,4,4,5,6][q];}
     }else if(b.eggAnim>0){
       estado='egg'; q=Math.min(S.N_EGG-1,Math.floor((1-b.eggAnim/700)*S.N_EGG));
     }else if(b.hitAnim>0){
       estado='hit'; q=Math.min(S.N_HIT-1,Math.floor((1-b.hitAnim/ARACNE_HIT_MS)*S.N_HIT));
-    }else if(b.isMoving){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
+    }else if(b.isMoving){ estado='walk'; q=passoChefe(b,t/S.WALK_MS); }
     usouArte=desenharCorpoChefe(ctx,b,t,()=>S.desenhar(ctx,drawX,drawY+34,dirArte,estado,q,b.aracneEscala,flipArte));
   }
   if(!usouArte) drawSpriteAt(sprites[b.frameIdx%3],PAL_ARACNE_ANCESTRAL,drawX,drawY+34,flip,b.scale);
@@ -1368,13 +1379,18 @@ class BossAracne {
   }
   update(dt,px,py){
     if(this.hp<=0){ pagarAmeacaDoChefe(this); this.dead=true; this._dropLoot(); return; }
+    for(const eg of this.eggs){
+      eg.timer-=dt*1000;
+      if(eg.timer<=0&&!eg.hatched){ eg.hatched=true; spawnParts(eg.x,eg.y,'#888840',8,35); for(let i=0;i<2;i++){ const sp=new Enemy(eg.x+(Math.random()-0.5)*20,eg.y,wave,'spitting_spider'); sp.speed*=1.4; globalThis.MXRun?.summon(sp); enemies.push(sp); } }
+    }
+    this.eggs=this.eggs.filter(eg=>!eg.hatched||eg.drawn);
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     if(this.jumpState==='ground'){
       const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-      if(this.hitAnim<=0){        // congela a mira durante a mordida
-        if(Math.abs(dx)>Math.abs(dy)) this.dir=dx<0?'left':'right';
-        else this.dir=dy<0?'up':'down';
+      if(this.hitAnim<=0&&!this.isConing&&this.eggAnim<=0){        // congela a mira durante a mordida
+        this.dir=orientarChefe(this,dx,dy);
       }
-      this.isMoving=d>1&&this.hitAnim<=0;
+      this.isMoving=d>1&&this.hitAnim<=0&&!this.isConing&&this.eggAnim<=0;
       if(this.isMoving){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
       this.x=Math.max(40,Math.min((globalThis.MXWorld?.w||W)-40,this.x)); this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-40,this.y));
       // Mordida: o dano sai no meio do golpe, so' em quem esta no arco da
@@ -1401,7 +1417,7 @@ class BossAracne {
           spawnParts(this.x+Math.cos(face)*26,this.y+Math.sin(face)*26,'#e6dcc0',10,52);
           this.hitFx=220; this.hitFxAng=face;   // rasgo de presas, no draw
         }
-      } else if(this.hitTimer<=0&&d<this.hitAlcance+18&&!this.isConing){
+      } else if(this.hitTimer<=0&&d<this.hitAlcance+18&&!this.isConing&&this.eggAnim<=0){
         this.hitAnim=ARACNE_HIT_MS; this.hitAcertou=false; this.hitTimer=this.hitCd;
       }
     }
@@ -1409,20 +1425,14 @@ class BossAracne {
     if(this.hitFx>0) this.hitFx-=dt*1000;
     // Eggs
     this.eggTimer-=dt*1000;
-    if(this.eggTimer<=0){ this.eggTimer=this.eggCd; this.eggAnim=700; this._spawnEggs(px,py); }
+    if(this.eggTimer<=0&&this.jumpState==='ground'&&this.hitAnim<=0&&!this.isConing){ this.eggTimer=this.eggCd; this.eggAnim=700; this._spawnEggs(px,py); }
     // Update eggs
-    for(const eg of this.eggs){
-      eg.timer-=dt*1000;
-      if(eg.timer<=0&&!eg.hatched){ eg.hatched=true; spawnParts(eg.x,eg.y,'#888840',8,35); for(let i=0;i<2;i++){ const sp=new Enemy(eg.x+(Math.random()-0.5)*20,eg.y,wave,'spitting_spider'); sp.speed*=1.4; globalThis.MXRun?.summon(sp); enemies.push(sp); } }
-    }
-    this.eggs=this.eggs.filter(eg=>!eg.hatched||eg.drawn);
-    // Jump — dt-based state machine (no setTimeout!)
     this.jumpTimer-=dt*1000;
-    if(this.jumpTimer<=0&&this.jumpState==='ground'){
+    if(this.jumpTimer<=0&&this.jumpState==='ground'&&this.hitAnim<=0&&!this.isConing&&this.eggAnim<=0){
       this.jumpState='jumpWind'; this.jumpWindTimer=300;
       this.jumpAttempts=1; this.jumpHit=false;
       this.jumpStart={x:this.x,y:this.y};
-      this.jumpTarget={x:px,y:py}; this.jumpShadowX=px; this.jumpShadowY=py;
+      this.jumpTarget=alvoSalto(this,px,py);
       this.jumpTimer=this.jumpCd;
       spawnParts(this.x,this.y,'#888840',8,40);
     }
@@ -1434,6 +1444,9 @@ class BossAracne {
     }
     if(this.jumpState==='jumping'){
       this.jumpAirTimer-=dt*1000;
+      const k=Math.min(1,1-this.jumpAirTimer/1200);
+      this.x=this.jumpStart.x+(this.jumpTarget.x-this.jumpStart.x)*k;
+      this.y=this.jumpStart.y+(this.jumpTarget.y-this.jumpStart.y)*k;
       if(this.jumpAirTimer<=0){
         this.x=Math.max(40,Math.min((globalThis.MXWorld?.w||W)-40,this.jumpTarget.x));
         this.y=Math.max(205,Math.min((globalThis.MXWorld?.h||H)-40,this.jumpTarget.y));
@@ -1454,16 +1467,17 @@ class BossAracne {
       if(this.jumpLandTimer<=0){
         if(!this.jumpHit&&this.jumpAttempts<2){
           this.jumpAttempts++;
+          this.dir=orientarChefe(this,px-this.x,py-this.y);
           this.jumpState='jumpWind';this.jumpWindTimer=240;
           this.jumpStart={x:this.x,y:this.y};
-          this.jumpTarget={x:px,y:py};this.jumpShadowX=px;this.jumpShadowY=py;
+          this.jumpTarget=alvoSalto(this,px,py);
           spawnLevelUpNotice(this.x,this.y-50,'SEGUNDO SALTO!',0);
         }else this.jumpState='ground';
       }
     }
     // Cone web
     this.coneTimer-=dt*1000;
-    if(this.coneTimer<=0&&!this.isConing){ this.coneTimer=this.coneCd; this.isConing=true; this.coneDur=700; this.coneAngle=Math.atan2(py-this.y,px-this.x); spawnLevelUpNotice(this.x,this.y-50,'🕸 TEIA CÔNICA!',0); }
+    if(this.coneTimer<=0&&!this.isConing&&this.jumpState==='ground'&&this.hitAnim<=0&&this.eggAnim<=0){ this.coneTimer=this.coneCd; this.isConing=true; this.coneDur=700; this.coneAngle=Math.atan2(py-this.y,px-this.x); spawnLevelUpNotice(this.x,this.y-50,'🕸 TEIA CÔNICA!',0); }
     if(this.isConing){
       this.coneDur-=dt*1000;
       if(this.coneDur<=0){
@@ -1503,7 +1517,7 @@ class BossAracne {
       ctx.save(); ctx.globalAlpha=0.5+(this.jumpState==='jumpWind'?0:0);
       ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(this.jumpShadowX,this.jumpShadowY,80,30,0,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle='#ff2200'; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
-      if(this.jumpState==='jumping') return; // Boss is in the air — invisible
+      if(this.jumpState==='jumping') return;
     }
     // Aura
     const ag=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,70);
@@ -1939,12 +1953,12 @@ function drawFrostGiantBoss(b,t){
       const p=1-Math.max(0,b.shieldAnim)/700;
       q=Math.min(S.N_SHIELD-1,Math.floor(p*S.N_SHIELD));
     }else if(b.eruptionAnim>0){
-      estado='aura'; q=Math.floor(t/S.AURA_MS);
+      estado='aura'; q=Math.min(8,Math.floor(9*(1-b.eruptionAnim/2200)));
     }else if(b.hitAnim>0){
       estado='hit';
       const p=1-Math.max(0,b.hitAnim)/GELO_HIT_MS;
       q=Math.min(S.N_HIT-1,Math.floor(p*S.N_HIT));
-    }else if(b.isMoving){ estado='walk'; q=Math.floor(t/S.WALK_MS); }
+    }else if(b.isMoving){ estado='walk'; q=passoChefe(b,t/S.WALK_MS); }
     usouArte=desenharCorpoChefe(ctx,b,t,()=>S.desenhar(ctx,x,y+42+bob,b.dir,estado,q,b.golemEscala,b.dir==='right'));
   }
   if(!usouArte){
@@ -2009,10 +2023,10 @@ class BossFrostBehemoth {
     if(this.shieldActive){
       this.hp=Math.min(this.maxHp,this.hp+18*dt);
     }
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-    if(Math.abs(dx)>Math.abs(dy)) this.dir=dx<0?'left':'right';
-    else this.dir=dy<0?'up':'down';
-    this.isMoving = d>1 && this.hitAnim<=0;
+    if(this.hitAnim<=0&&this.eruptionAnim<=0&&this.shieldAnim<=0)this.dir=orientarChefe(this,dx,dy);
+    this.isMoving = d>1 && this.hitAnim<=0&&this.eruptionAnim<=0&&this.shieldAnim<=0;
     if(this.isMoving){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
     this.x=Math.max(48,Math.min((globalThis.MXWorld?.w||W)-48,this.x)); this.y=Math.max(210,Math.min((globalThis.MXWorld?.h||H)-48,this.y));
     // Ataque basico: o dano sai quando o punho estende, perto do fim, e so
@@ -2049,7 +2063,7 @@ class BossFrostBehemoth {
     }
     // Ice spike lines
     this.iceLineTimer-=dt*1000;
-    if(this.iceLineTimer<=0){ this.iceLineTimer=this.iceLineCd; this._spawnIceLines(); }
+    if(this.iceLineTimer<=0&&this.hitAnim<=0&&this.shieldAnim<=0&&!this.blizzardActive){ this.iceLineTimer=this.iceLineCd; this._spawnIceLines(); }
     for(const il of this.iceLines){ il.life-=dt*1000; il.active=il.life<il.warnTime; }
     if(!this.eruptionThreatTriggered&&this.iceLines.some(il=>il.active)){
       this.eruptionThreatTriggered=true;
@@ -2077,7 +2091,7 @@ class BossFrostBehemoth {
     }
     // Blizzard push
     this.blizzardTimer-=dt*1000;
-    if(this.blizzardTimer<=0&&!this.blizzardActive){ this.blizzardTimer=this.blizzardCd; this.blizzardActive=true; this.blizzardDur=4000; this.blizzardDir=Math.random()<0.5?1:-1; spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'❄ NEVASCA!',0); }
+    if(this.blizzardTimer<=0&&this.eruptionAnim<=0&&!this.blizzardActive){ this.blizzardTimer=this.blizzardCd; this.blizzardActive=true; this.blizzardDur=4000; this.blizzardDir=Math.random()<0.5?1:-1; spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'❄ NEVASCA!',0); }
     if(this.blizzardActive){
       this.blizzardDur-=dt*1000;
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
@@ -2434,10 +2448,11 @@ function drawDevourerBoss(b,t){
     ctx.restore();
   }
   const diving=b.diveState==='diving',frame=b.frameIdx%DEVOURER_HEAD_FRAMES.length;
-  const dirX=diving?b.diveVx:(b.bodySegments[1]?b.x-b.bodySegments[1].x:1);
-  const dirY=diving?b.diveVy:(b.bodySegments[1]?b.y-b.bodySegments[1].y:0);
+  const aim=b.hitAnim>0?b.biteAngle:b.acidAnim>0?b.acidMira:null;
+  const dirX=aim!=null?Math.cos(aim):diving?b.diveVx:(b.bodySegments[1]?b.x-b.bodySegments[1].x:1);
+  const dirY=aim!=null?Math.sin(aim):diving?b.diveVy:(b.bodySegments[1]?b.y-b.bodySegments[1].y:0);
   const heading=Math.atan2(dirY,dirX),waveAmp=diving?7:4;
-  if(diving){
+  if(diving&&b.diveWarn<=0){
     ctx.save();ctx.globalAlpha=.64;
     const nx=Math.cos(heading),ny=Math.sin(heading),px=-ny,py=nx;
     for(let i=1;i<=7;i++){
@@ -2461,11 +2476,11 @@ function drawDevourerBoss(b,t){
     if(b.acidAnim>0){
       estado='acid'; q=Math.min(S.N_ACID-1,Math.floor((1-b.acidAnim/620)*S.N_ACID));
     }else if(diving){
-      estado='run'; q=Math.floor(t/S.RUN_MS);
+      estado=b.diveWarn>0?'idle':'run'; q=Math.floor(t/S.RUN_MS);
     }else if(b.hitAnim>0){
       estado='hit'; q=Math.min(S.N_HIT-1,Math.floor((1-b.hitAnim/VERME_HIT_MS)*S.N_HIT));
     }else if(b._ultimoX!==undefined&&(b.x!==b._ultimoX||b.y!==b._ultimoY)){
-      estado='walk'; q=Math.floor(t/S.WALK_MS);
+      estado='walk'; q=passoChefe(b,t/S.WALK_MS);
     }
     // O chao dele e' quase a base do raio de colisao: em b.y+28 a barriga
     // ficava 16px acima do proprio circulo e ele parecia pairar.
@@ -2552,7 +2567,13 @@ class BossSandworm {
   }
   update(dt,px,py){
     if(this.hp<=0){ pagarAmeacaDoChefe(this); this.dead=true; this._dropLoot(); return; }
-    // guarda onde ele estava, para o desenho saber se andou neste quadro
+    for(const ap of this.acidPuddles){
+      ap.timer-=dt*1000;
+      const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
+      for(const pl of allPl) if(Math.hypot(pl.x-ap.x,pl.y-ap.y)<ap.r+pl.radius){danoChefe(this,pl,this.damage*.012,true);}
+    }
+    this.acidPuddles=this.acidPuddles.filter(ap=>ap.timer>0);
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     this._ultimoX=this.x; this._ultimoY=this.y;
     // Cuspe ácido não teleguiado. Ao atingir ou perder força, vira uma poça temporária.
     for(const shot of this.acidShots){
@@ -2572,6 +2593,8 @@ class BossSandworm {
     this.acidShots=this.acidShots.filter(shot=>!shot.dead);
     // Dive state
     if(this.diveState==='diving'){
+      this.flashTimer=Math.max(0,this.flashTimer-dt*1000);
+      if(this.diveWarn>0){this.diveWarn-=dt*1000;return}
       this.x+=this.diveVx*dt; this.y+=this.diveVy*dt;
       this.divePassTimer-=dt*1000;
       if(this.divePassTimer<=0||this.x<-80||this.x>(globalThis.MXWorld?.w||W)+80||this.y<160||this.y>(globalThis.MXWorld?.h||H)+80){
@@ -2579,7 +2602,7 @@ class BossSandworm {
         if(this.diveCount>0){
           const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
           const tgt=allPl[Math.floor(Math.random()*allPl.length)]||{x:(globalThis.MXWorld?.w||W)/2,y:(globalThis.MXWorld?.h||H)/2};
-          this._beginDivePass(tgt,true);
+          this._beginDivePass(tgt);return;
         }
         else {
           const lastAngle=Math.atan2(this.diveVy,this.diveVx);
@@ -2601,7 +2624,7 @@ class BossSandworm {
     }
     // Normal movement
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-    if(d>1){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
+    if(d>1&&this.hitAnim<=0&&this.acidAnim<=0){ this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt; }
     this.x=Math.max(44,Math.min((globalThis.MXWorld?.w||W)-44,this.x)); this.y=Math.max(210,Math.min((globalThis.MXWorld?.h||H)-44,this.y));
     // Sinkhole
     this.sinkholeTimer-=dt*1000;
@@ -2618,21 +2641,13 @@ class BossSandworm {
     // Acid puddles
     this.acidTimer-=dt*1000;
     if(this.acidTimer<=0){ this.acidTimer=this.acidCd; for(let i=0;i<3;i++){ this.acidPuddles.push({x:100+Math.random()*((globalThis.MXWorld?.w||W)-200),y:230+Math.random()*((globalThis.MXWorld?.h||H)-260),r:35,timer:5200,toxic:true,acid:true}); } spawnLevelUpNotice(this.x,this.y-60,'☠ CHUVA ÁCIDA!',0); }
-    for(const ap of this.acidPuddles){
-      ap.timer-=dt*1000;
-      const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-      for(const pl of allPl) if(Math.hypot(pl.x-ap.x,pl.y-ap.y)<ap.r+pl.radius){danoChefe(this,pl,this.damage*.012,true);}
-    }
-    this.acidPuddles=this.acidPuddles.filter(ap=>ap.timer>0);
-    // Cuspe ácido adicional entre as chuvas.
-    // Ataque basico: mordida de perto. Nao sai durante o mergulho.
     if(this.acidAnim>0) this.acidAnim-=dt*1000;
     if(this.hitTimer>0) this.hitTimer-=dt*1000;
     if(this.hitAnim>0){
       this.hitAnim-=dt*1000;
       if(!this.hitAcertou&&1-Math.max(0,this.hitAnim)/VERME_HIT_MS>=0.55){
         this.hitAcertou=true;
-        const dxh=px-this.x, dyh=py-this.y;
+        const dxh=Math.cos(this.biteAngle), dyh=Math.sin(this.biteAngle);
         const face=Math.abs(dxh)>Math.abs(dyh)?(dxh<0?Math.PI:0):(dyh<0?-Math.PI/2:Math.PI/2);
         const alvos=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>p&&!p.dead);
         for(const pl of alvos){
@@ -2649,12 +2664,12 @@ class BossSandworm {
         triggerScreenShake(6,160);
         spawnParts(this.x+Math.cos(face)*30,this.y+Math.sin(face)*30,'#d8c27a',12,58);
       }
-    } else if(this.hitTimer<=0&&this.diveState==='ground'&&
+    } else if(this.hitTimer<=0&&this.acidAnim<=0&&this.diveState==='ground'&&
               Math.hypot(px-this.x,py-this.y)<this.hitAlcance+18){
-      this.hitAnim=VERME_HIT_MS; this.hitAcertou=false; this.hitTimer=this.hitCd;
+      this.biteAngle=Math.atan2(py-this.y,px-this.x);this.hitAnim=VERME_HIT_MS; this.hitAcertou=false; this.hitTimer=this.hitCd;
     }
     this.acidSpitTimer-=dt*1000;
-    if(this.acidSpitTimer<=0){
+    if(this.acidSpitTimer<=0&&this.hitAnim<=0){
       this.acidSpitTimer=this.acidSpitCd; this.acidAnim=620;
       this.acidMira=Math.atan2(py-this.y,px-this.x); this.acidCuspiu=false;
       spawnLevelUpNotice(this.x,this.y-55,'CUSPE ÁCIDO!',0);
@@ -2671,11 +2686,11 @@ class BossSandworm {
     }
     // Triple dive
     this.diveTimer-=dt*1000;
-    if(this.diveTimer<=0&&this.diveState==='ground'){
+    if(this.diveTimer<=0&&this.hitAnim<=0&&this.acidAnim<=0&&this.diveState==='ground'){
       this.diveTimer=this.diveCd;this.diveCount=3;this.diveHitPlayers.clear();
       const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
       this.diveTargets=allPl.map(p=>({x:p.x,y:p.y}));
-      this.diveState='diving';this._beginDivePass(this.diveTargets.shift()||{x:px,y:py},false);
+      this.diveState='diving';this._beginDivePass(this.diveTargets.shift()||{x:px,y:py});
       spawnLevelUpNotice(this.x,this.y-60,'🌊 MERGULHO TRIPLO!',0);
     }
     this._updateBodyTrail(dt);
@@ -2700,15 +2715,13 @@ class BossSandworm {
       this.bodySegments[i].y=this.y-ny*spacing*i;
     }
   }
-  _beginDivePass(target,respawn){
-    if(respawn){
-      const fromLeft=Math.random()<.5;
-      this.x=fromLeft?-70:(globalThis.MXWorld?.w||W)+70;
-      this.y=Math.max(220,Math.min((globalThis.MXWorld?.h||H)-50,target.y+(Math.random()-.5)*80));
-    }
+  _beginDivePass(target){
+    // O próximo bote nasce no fim do anterior, sem reaparecer na borda do mapa.
+    if(typeof clampCampaignEntity==='function')clampCampaignEntity(this,this.radius);
     const angle=Math.atan2(target.y-this.y,target.x-this.x);
-    this.diveVx=Math.cos(angle)*650;this.diveVy=Math.sin(angle)*650;
-    this.divePassTimer=Math.max(1400,1000*(Math.hypot(target.x-this.x,target.y-this.y)+210)/650);
+    this.diveWarn=720;
+    this.diveVx=Math.cos(angle)*560;this.diveVy=Math.sin(angle)*560;
+    this.divePassTimer=1000*(Math.hypot(target.x-this.x,target.y-this.y)+138)/560;
     this._resetBodyTrail(angle);
   }
   takeDmg(a){if(typeof BossModifierSystem!=='undefined')a=BossModifierSystem.levouDano(this,a);this.hp-=a;this.flashTimer=100;spawnParts(this.x,this.y,'#c8a840',4,35);if(this.hp<=0&&typeof BossModifierSystem!=='undefined')BossModifierSystem.pagarBonus(this.xpVal,this.x,this.y);}
@@ -2859,22 +2872,31 @@ class BossBalrog {
       this.phase2=true; this.speed*=2; spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'💥 FÚRIA DESPERTA!',0); spawnParts(this.x,this.y,'#ff4400',25,100); this.roarTimer=800;
     }
     // Move
+    for(const ft of this.fireTrail)ft.timer-=dt*1000;
+    this.fireTrail=this.fireTrail.filter(ft=>ft.timer>0);
+    if(this.fireTrail.length){
+      for(const pl of [player,gameMode===2&&player2]){
+        if(pl&&!pl.dead&&this.fireTrail.some(ft=>Math.hypot(pl.x-ft.x,pl.y-ft.y)<28))
+          danoChefe(this,pl,this.damage*.012,true);
+      }
+    }
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-    this.isMoving=d>3&&this.hitAnim<=0;
-    this.moveDx=dx; this.moveDy=dy;
-    if(d>1&&this.hitAnim<=0){
+    this.isMoving=d>3&&this.hitAnim<=0&&this.whipAnim<=0&&this.lavaAnim<=0&&this.roarTimer<=0;
+    if(this.isMoving){
+      this.moveDx=dx; this.moveDy=dy;
       this.x+=(dx/d)*this.speed*dt; this.y+=(dy/d)*this.speed*dt;
       if(Math.abs(dx)>2)this.facing=dx<0?-1:1;
       if(Math.abs(dy)>2)this.facingY=dy<0?-1:1;
     }
     this.x=Math.max(50,Math.min((globalThis.MXWorld?.w||W)-50,this.x)); this.y=Math.max(215,Math.min((globalThis.MXWorld?.h||H)-50,this.y));
     // Fire trail in phase 2
-    if(this.phase2){ this.fireTrail.push({x:this.x,y:this.y,timer:3000}); }
-    for(const ft of this.fireTrail){ft.timer-=dt*1000;const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);for(const pl of allPl)if(Math.hypot(pl.x-ft.x,pl.y-ft.y)<28)danoChefe(this,pl,this.damage*.012,true);}
-    this.fireTrail=this.fireTrail.filter(ft=>ft.timer>0);
-    // Whip attack
+    const last=this.fireTrail[this.fireTrail.length-1];
+    if(this.phase2&&this.isMoving&&(!last||Math.hypot(this.x-last.x,this.y-last.y)>=13)){
+      this.fireTrail.push({x:this.x,y:this.y,timer:3000});
+    }
     this.whipTimer-=dt*1000;
-    if(this.whipTimer<=0){ this.whipTimer=this.whipCd; this.whipAnim=600;
+    if(this.whipTimer<=0&&this.lavaAnim<=0&&this.hitAnim<=0&&this.roarTimer<=0){ this.whipTimer=this.whipCd; this.whipAnim=600;
       // O lado estava invertido: com o jogador a esquerda ele escolhia 1,
       // e o dano de whipSide===1 atinge quem esta a DIREITA. Media 0 de
       // dano a 200px dos dois lados; so' acertava por acidente quem
@@ -2892,7 +2914,7 @@ class BossBalrog {
         const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
         for(const pl of allPl){
           if((this.whipSide===1&&pl.x>this.x-50)||(this.whipSide===-1&&pl.x<this.x+50)){
-            if(Math.abs(pl.y-this.y)<110)danoChefe(this,pl,this.damage*1.5);
+            if(Math.abs(pl.y-this.y)<110&&(pl.x-this.x)*this.whipSide<256)danoChefe(this,pl,this.damage*1.5);
           }
         }
         spawnParts(this.x+this.whipSide*150,this.y,'#ff4400',15,70);
@@ -2901,7 +2923,7 @@ class BossBalrog {
     }
     // Meteor
     this.meteorTimer-=dt*1000;
-    if(this.meteorTimer<=0){ this.meteorTimer=this.meteorCd; this.lavaAnim=900; spawnLevelUpNotice(this.x,this.y-60,'☄ METEORO!',0); for(let i=0;i<5;i++) this.meteors.push({x:80+Math.random()*((globalThis.MXWorld?.w||W)-160),y:230+Math.random()*((globalThis.MXWorld?.h||H)-270),warnTimer:2000,active:false}); }
+    if(this.meteorTimer<=0&&this.whipAnim<=0&&this.hitAnim<=0&&this.roarTimer<=0){ this.meteorTimer=this.meteorCd; this.lavaAnim=900; spawnLevelUpNotice(this.x,this.y-60,'☄ METEORO!',0); for(let i=0;i<5;i++) this.meteors.push({x:80+Math.random()*((globalThis.MXWorld?.w||W)-160),y:230+Math.random()*((globalThis.MXWorld?.h||H)-270),warnTimer:2000,active:false}); }
     for(const m of this.meteors){m.warnTimer-=dt*1000;if(m.warnTimer<=0&&!m.active){m.active=true;spawnParts(m.x,m.y,'#ff4400',20,80);const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);for(const pl of allPl)if(Math.hypot(pl.x-m.x,pl.y-m.y)<70)danoChefe(this,pl,this.damage*1.8);}}
     this.meteors=this.meteors.filter(m=>!(m.active&&m.warnTimer<-500));
     // Ataque basico: chicotada curta. O dano sai perto do fim, so' em quem
@@ -3025,7 +3047,7 @@ class BossBalrog {
         arteQ=Math.min(S.N_WHIP-1,Math.floor((1-this.hitAnim/BALROG_HIT_MS)*S.N_WHIP));
       }else if(this.isMoving){
         arteEstado=this.phase2?'run':'walk';
-        arteQ=Math.floor(t/(this.phase2?S.RUN_MS:S.WALK_MS));
+        arteQ=passoChefe(this,t/(this.phase2?S.RUN_MS:S.WALK_MS));
       }else arteEstado='idle';
     }
     let frameB=BALROG_BODY[0],flipB=false;
@@ -3093,7 +3115,7 @@ class BossBalrog {
       ctx.save(); ctx.globalAlpha=some*0.9;
       ctx.strokeStyle='#ff4400'; ctx.lineWidth=6;
       ctx.shadowBlur=24; ctx.shadowColor='#ff2200';
-      const wx=x+this.whipSide*W*0.55*alc;
+      const wx=x+this.whipSide*256*alc;
       const wy=y+Math.sin((1-alc)*Math.PI)*50;
       ctx.beginPath(); ctx.moveTo(x,y-5);
       // a barriga da curva some conforme ele estica: de chicote enrolado
@@ -3105,7 +3127,7 @@ class BossBalrog {
     }
 
     // ── Phase 2 rage ──
-    if(this.phase2){
+    if(this.phase2&&globalThis.MXWorld?.cfg.flash!==false){
       ctx.save(); ctx.globalAlpha=0.2+0.15*Math.sin(t*0.015);
       const rage=ctx.createRadialGradient(x,y,15,x,y,this.radius+20);
       rage.addColorStop(0,'rgba(255,0,0,0.5)'); rage.addColorStop(1,'rgba(0,0,0,0)');
@@ -3176,21 +3198,25 @@ class BossBrute {
       spawnParts(this.x,this.y,'#ff3322',26,90); triggerScreenShake(12,400);
     }
     // ── ESPECIAL: Salto Esmagador Triplo ──
+    if(globalThis.MXDuels?.step(this,dt,px,py))return;
     if(this.leapState==='ground'){
       this.leapTimer-=ms;
-      if(this.leapTimer<=0){
+      if(this.leapTimer<=0&&this.rockWind<=0&&this.rockThrowAnim<=0&&this.hitAnim<=0){
         this.leapChain=3;
-        this.leapState='wind'; this.leapWind=this.leapWindMax=700; this.leapTarget={x:px,y:py};
+        this._prepareLeap(px,py,700);
         spawnLevelUpNotice(this.x,this.y-58,'💥 SALTO TRIPLO!',0);
       }
     } else if(this.leapState==='wind'){
       this.leapWind-=ms;
       if(this.leapWind<=0){
         this._spawnLeapPebbles(9,0.72);
-        this.leapState='air'; this.leapAir=560;
+        this.leapStart={x:this.x,y:this.y};this.leapState='air'; this.leapAir=560;
       }
     } else if(this.leapState==='air'){
       this.leapAir-=ms;
+      const k=Math.min(1,1-this.leapAir/560);
+      this.x=this.leapStart.x+(this.leapTarget.x-this.leapStart.x)*k;
+      this.y=this.leapStart.y+(this.leapTarget.y-this.leapStart.y)*k;
       if(this.leapAir<=0){
         this.x=this.leapTarget.x; this.y=this.leapTarget.y;
         this.impactTimer=650;
@@ -3205,7 +3231,7 @@ class BossBrute {
         if(typeof BossModifierSystem!=='undefined')BossModifierSystem.golpeForte(this,this.x,this.y,this.damage*hitMult);
         this.leapChain--;
         if(this.leapChain>0){
-          this.leapState='wind'; this.leapWind=this.leapWindMax=280; this.leapTarget={x:px,y:py};
+          this._prepareLeap(px,py,280);
         }else{
           this.leapState='ground'; this.leapTimer=this.leapCd;
         }
@@ -3213,10 +3239,12 @@ class BossBrute {
     }
     if(this.leapState!=='air'){
       const dx=px-this.x,dy=py-this.y,d=Math.hypot(dx,dy);
-      this.moveDx=dx;this.moveDy=dy;
-      if(Math.abs(dx)>2)this.facing=dx<0?-1:1;
-      if(Math.abs(dy)>2)this.facingY=dy<0?-1:1;
-      this.isMoving=d>34&&this.rockWind<=0&&this.leapState==='ground'&&this.hitAnim<=0;
+      if(this.leapState==='ground'&&this.hitAnim<=0&&this.impactTimer<=0&&this.rockWind<=0){
+        this.moveDx=dx;this.moveDy=dy;
+        if(Math.abs(dx)>2)this.facing=dx<0?-1:1;
+        if(Math.abs(dy)>2)this.facingY=dy<0?-1:1;
+      }
+      this.isMoving=d>34&&this.impactTimer<=0&&this.rockThrowAnim<=0&&this.rockWind<=0&&this.leapState==='ground'&&this.hitAnim<=0;
       if(this.isMoving){this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;}
       // Soco: o dano sai quando o punho estende, no fim da animacao, e so
       // em quem esta no arco da frente. De costas nao ha animacao, entao
@@ -3275,7 +3303,7 @@ class BossBrute {
       }else{
         this.rockTimer-=ms;
       }
-      if(this.rockWind<=0&&this.rockTimer<=0&&d>140){
+      if(this.leapState==='ground'&&this.impactTimer<=0&&this.hitAnim<=0&&this.rockWind<=0&&this.rockTimer<=0&&d>140){
         this.rockTimer=this.rockCd;
         this.rockWind=650;this.rockAim={x:px,y:py};this.isMoving=false;
       }
@@ -3310,13 +3338,8 @@ class BossBrute {
     ctx.fillStyle='rgba(0,0,0,0.38)';
     ctx.beginPath(); ctx.ellipse(this.x,groundY+2,gw*0.42+bob,7+bob*0.5,0,0,Math.PI*2); ctx.fill();
     // marcador de aterrissagem do salto
-    if(this.leapState==='wind'||this.leapState==='air'){
-      ctx.save(); ctx.globalAlpha=0.55;
-      ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(this.leapTarget.x,this.leapTarget.y,86,32,0,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle='#ff3322'; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
-      if(this.leapState==='air') { this._drawRocks(); return; } // no ar — invisível
-    }
-    // aura de fúria
+    const air=this.leapState==='air', u=air?1-this.leapAir/560:0;
+    const lift=4*u*(1-u)*(globalThis.MXWorld?.cfg.motion?32:94);
     if(this.enraged){
       const ag=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,78);
       ag.addColorStop(0,`rgba(255,50,30,${0.14+0.07*Math.sin(t*0.008)})`); ag.addColorStop(1,'rgba(0,0,0,0)');
@@ -3360,18 +3383,15 @@ class BossBrute {
         dirArte=Math.abs(this.rockAim.x-this.x)>Math.abs(this.rockAim.y-this.y)?'side':
                 (this.rockAim.y<this.y?'up':'down');
         flipArte=(dirArte==='side')&&this.rockAim.x>this.x;
-      }else if(this.leapState==='wind'||this.impactTimer>0){
-        // O jogo esconde o chefe enquanto ele voa (o estado 'air' sai do draw
-        // mais acima). Entao os 9 quadros do salto se dividem nas duas metades
-        // que aparecem de fato: a preparacao (0..4) e o baque depois de cair
-        // (5..8). Antes o trecho do impacto nunca era visto.
+      }else if(air||this.leapState==='wind'||this.impactTimer>0){
+        // O brilho vermelho do quadro 5 pertence ao contato com o chão.
         estado='atk';
-        if(this.leapState==='wind'){
-          const dur=this.leapWindMax||700;
-          q=Math.min(4,Math.floor((1-Math.max(0,this.leapWind)/dur)*5));
-        }else{
-          q=5+Math.min(3,Math.floor((1-this.impactTimer/650)*4));
-        }
+        if(air)q=u<.2?3:4;
+        else if(this.impactTimer>520)q=5+Math.floor((650-this.impactTimer)/44);
+        else if(this.leapState==='wind'){
+          const dur=Math.min(this.leapWindMax, this.leapChain===3?700:150);
+          q=Math.min(4,Math.max(0,Math.floor((1-this.leapWind/dur)*5)));
+        }else q=8;
         dirArte=Math.abs(this.moveDx||0)>Math.abs(this.moveDy||0)?'side':
                 ((this.facingY||1)<0?'up':'down');
         flipArte=(dirArte==='side')&&(this.facing||1)>0;
@@ -3385,17 +3405,17 @@ class BossBrute {
           q=Math.min(window.OrcSprites.N_HIT-1,Math.floor(p*window.OrcSprites.N_HIT));
         }else{
           estado=this.isMoving?'walk':'idle';
-          q=Math.floor(t/window.OrcSprites.WALK_MS);
+          q=passoChefe(this,t/window.OrcSprites.WALK_MS);
         }
       }
-      usouArte=desenharCorpoChefe(ctx,this,t,()=>window.OrcSprites.desenhar(ctx,this.x,groundY,dirArte,estado,q,
+      usouArte=desenharCorpoChefe(ctx,this,t,()=>window.OrcSprites.desenhar(ctx,this.x,groundY-lift,dirArte,estado,q,
                                           this.bruteEscala,flipArte));
     }
     if(usouArte){
       if(this.flashTimer>0){
         ctx.save();ctx.globalAlpha=Math.min(1,this.flashTimer/100)*.5;
         ctx.fillStyle='#ffd2a6';
-        ctx.beginPath();ctx.arc(this.x,groundY-gh*.45,this.radius*.95,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(this.x,groundY-lift-gh*.45,this.radius*.95,0,Math.PI*2);ctx.fill();
         ctx.restore();
       }
     } else if(this.flashTimer>0){
@@ -3409,6 +3429,13 @@ class BossBrute {
     drawHPBar(this.x,groundY-gh-16,this.hp/this.maxHp,100);
     ctx.fillStyle=this.enraged?'#ff5544':'#7ab048'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
     if(typeof BossHUD!=='undefined') BossHUD.ancorar(this,this.x,groundY-gh-20); if(typeof bossHudCobrindo==='undefined'||!bossHudCobrindo) ctx.fillText('🗿 BRUTAMONTES DA GUERRA',this.x,groundY-gh-20); ctx.textAlign='left';
+  }
+  _prepareLeap(px,py,duration){
+    this.leapState='wind';
+    this.leapWind=this.leapWindMax=duration;
+    this.leapTarget=alvoSalto(this,px,py);
+    this.moveDx=this.leapTarget.x-this.x;this.moveDy=this.leapTarget.y-this.y;
+    this.facing=this.moveDx<0?-1:1;this.facingY=this.moveDy<0?-1:1;
   }
   _drawRocks(){
     for(const rk of this.rocks){
@@ -3441,13 +3468,14 @@ class BossBrute {
       }
       ctx.restore();
     }
+    if(globalThis.MXWorld?.cfg.particles===false||globalThis.MXWorld?.cfg.motion)return;
     for(const pb of this.leapPebbles){
       const alpha=Math.max(0,Math.min(1,pb.life/260));
       ctx.save();
       ctx.globalAlpha=alpha*0.25;
       ctx.fillStyle='#171815';
       ctx.beginPath();ctx.ellipse(pb.x,pb.y+2,pb.r*1.25,pb.r*0.5,0,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=alpha;
+      ctx.globalAlpha=alpha*(Math.abs(pb.x-this.x)<26?.32:1);
       ctx.translate(pb.x,pb.y-pb.z);ctx.rotate(pb.rot);
       ctx.fillStyle='#332d24';ctx.fillRect(-pb.r-1,-pb.r-1,pb.r*2+2,pb.r*2+2);
       ctx.fillStyle=pb.color;ctx.fillRect(-pb.r,-pb.r,pb.r*2,pb.r*2);
@@ -3460,7 +3488,7 @@ class BossBrute {
       const a=Math.PI*2*i/count+(Math.random()-0.5)*0.22;
       const speed=(70+Math.random()*115)*power;
       this.leapPebbles.push({
-        x:this.x+Math.cos(a)*10,y:this.y+Math.sin(a)*5,
+        x:this.x+Math.cos(a)*30,y:this.y+Math.sin(a)*14,
         vx:Math.cos(a)*speed,vy:Math.sin(a)*speed*0.55,
         z:2+Math.random()*8,vz:(95+Math.random()*145)*power,
         r:2+Math.floor(Math.random()*3),rot:Math.random()*Math.PI*2,
@@ -3471,6 +3499,15 @@ class BossBrute {
   }
 }
 
+function alvoSalto(b,x,y){
+  const alvo={x,y};
+  return typeof clampCampaignEntity==='function'?clampCampaignEntity(alvo,b.radius):alvo;
+}
+function passoChefe(b,fallback){return globalThis.MXDuels?.stride(b,Math.floor(fallback))??Math.floor(fallback)}
+function orientarChefe(b,dx,dy){
+  return globalThis.MXDuels?.face(dx,dy,b.dir)||
+    (Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));
+}
 function desenharCorpoChefe(c,b,t,draw){
   return globalThis.MXActors?MXActors.body(c,b,t,draw):draw();
 }

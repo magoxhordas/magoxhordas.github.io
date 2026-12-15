@@ -824,6 +824,22 @@ const Audio = (function(){
     if(!admit(kind,({step:.14,hover:.092,critical:.09,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
     const t=ctx.currentTime,waver=1+.047*Math.sin(t*13);
     const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235}[arena]||525)*waver;
+    if(kind==='windup'||kind==='rupture'){
+      if(!attackEnabled)return;
+      const root=({boss_skel_king:244,boss_aracne:413,boss_frost:349,boss_sandworm:112,
+        boss_balrog:82,boss_brute:128})[arena]||206;
+      if(kind==='windup'){
+        cue(root*.5,root,.01,.56,.083,'triangle',attackGain);
+        cue(root*1.5,root*2,.21,.43,.048,'sine',attackGain);
+        noise(.075,attackGain,t,.52,root*4,.8);
+      }else{
+        cue(140,41,0,.29,.173,'sine',attackGain);
+        cue(root*2,root*.72,0,.21,.088,'triangle',attackGain);
+        noise(.17,attackGain,t,.25,root*6,.88);
+        if(root>200)cue(root*4.04,root*3.96,.036,.47,.052,'sine',attackGain);
+      }
+      return;
+    }
     if(kind==='ambient'){
       noise(.028,musicGain,t,1.8,pitch*.62,1.8);noise(.019,musicGain,t+.48,1.45,pitch*1.4,2);
       if(arena==='forest'||arena==='snow'){

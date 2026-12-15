@@ -80,6 +80,11 @@
          spawnLevelUpNotice(e.x,e.y-48,'POSTURA ROMPIDA',p.idx);this.summary.breaks++;
        }
      }
+     if(g.MXDuels?.counter(e,p)){
+       extra(p,e,dmg*.25,'Contra-ataque');
+       spawnLevelUpNotice(e.x,e.y-64,'CONTRA-ATAQUE',p.idx);
+       Audio.reforged('critical',w.arena);
+     }
      if(e._rvBroken>t)extra(p,e,dmg*.22,'Postura rompida');
      if(p.classId==='archer'&&w.dist(p,e)>225)extra(p,e,dmg*.1,'Precisão');
      if(p.classId==='viking'&&MXDirector.near>=4)extra(p,e,dmg*.12,'Fúria');

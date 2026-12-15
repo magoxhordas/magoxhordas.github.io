@@ -1,5 +1,15 @@
 # Alterações
 
+## 0.1.5 · Duelos · 14 de dezembro de 2026
+
+[Doze golpes dos chefes principais](evidence/0.1.5/golpes.gif) · [Saltos](evidence/0.1.5/saltos.gif) · [Arqueiro contra Balrog](evidence/0.1.5/duelo.gif)
+
+- Doze novos golpes para os seis chefes principais, cinco para os pets selvagens e três para minichefes legados.
+- Direção fixa durante os golpes, saltos visíveis, sinais no chão, sons de preparação e impacto e janela de contra-ataque com bônus de 25%.
+- Treino solo no laboratório, câmera ajustada para manter as poses visíveis, recuperação do congelamento e limites de dano direto.
+
+[Lista de ataques, valores de balanceamento e testes](PROJECT_STATUS.md)
+
 ## 0.1.4 · Luar · 13 de dezembro de 2026
 
 [Menu](evidence/0.1.4/luar-menu.jpg) · [Heróis](evidence/0.1.4/luar-herois-1280.jpg) · [HUD](evidence/0.1.4/luar-hud.jpg) · [Divindade](evidence/0.1.4/luar-artemis-1280.jpg) · [Bênçãos](evidence/0.1.4/luar-bencaos-1280.jpg) · [Ascensão](evidence/0.1.4/luar-ascensao.jpg) · [Loja](evidence/0.1.4/luar-loja.jpg) · [Acampamento](evidence/0.1.4/luar-camp.jpg)

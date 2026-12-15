@@ -1,5 +1,13 @@
 # Mago X Hordas — Reforged
 
+## 0.1.5 · Duelos · 14 de dezembro de 2026
+
+[Doze golpes dos chefes principais](docs/evidence/0.1.5/golpes.gif) · [Saltos](docs/evidence/0.1.5/saltos.gif) · [Arqueiro contra Balrog](docs/evidence/0.1.5/duelo.gif)
+
+Extraia a pasta inteira e abra **Jogar-Reforged.cmd** ou **index.html**. Para treinar sem mexer na campanha, abra `index.html?lab=1` no navegador, escolha o herói e use **Duelo solo → Chefe → Treinar**. A opção **Invulnerável** permite observar os ataques. Com o servidor local em execução, [entre no laboratório](http://127.0.0.1:8753/?lab=1) ou [enfrente Balrog](http://127.0.0.1:8753/?lab=1&duelo=balrog).
+
+O contorno marca o alcance do ataque. O traço claro indica quanto falta para o impacto. Ao aparecer **Contra-ataque**, cada jogador tem 0,76 s para acertar um golpe com 25% de dano extra. Quebrar a postura antes do impacto interrompe a sequência.
+
 ## 0.1.4 · Luar · 13 de dezembro de 2026
 
 [Menu](docs/evidence/0.1.4/luar-menu.jpg) · [Heróis](docs/evidence/0.1.4/luar-herois-1280.jpg) · [HUD](docs/evidence/0.1.4/luar-hud.jpg) · [Divindade](docs/evidence/0.1.4/luar-artemis-1280.jpg) · [Bênçãos](docs/evidence/0.1.4/luar-bencaos-1280.jpg) · [Ascensão](docs/evidence/0.1.4/luar-ascensao.jpg) · [Loja](docs/evidence/0.1.4/luar-loja.jpg) · [Acampamento](docs/evidence/0.1.4/luar-camp.jpg)

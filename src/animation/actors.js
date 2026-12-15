@@ -307,93 +307,6 @@
      line(c,u-d,v-d-edgeOffset,h.x-d,h.y-d-edgeOffset,size,col);
    }
  }
- // Use the head, chest and boots only while a gesture replaces the arms.
- // The shoulder masks are in source pixels of the three 64px sheets.
- function core(c,b){
-   let sheet,scale,feet,bands;
-   if(b.type==='boss_frost'&&b.eruptionAnim>0&&!(b.shieldAnim>0)){
-     sheet=g.IceGolemSprites;scale=b.golemEscala;feet=42;
-     bands=[[8,28,19],[28,37,10],[37,46,8],[46,54,13]];
-   }else if(b.type==='boss_balrog'&&(b.lavaAnim>0||b.roarTimer>0)){
-     sheet=g.BalrogSprites;scale=b.balrogEscala;feet=29;
-     bands=[[5,33,22],[33,39,11],[39,46,9],[46,55,14]];
-   }else if(b.type==='boss_brute'&&b.rockWind>0){
-     sheet=g.OrcSprites;scale=b.bruteEscala;feet=23;
-     bands=[[8,35,22],[35,45,9],[45,55,14]];
-   }else return false;
-   const im=sheet?.quadro('idle','down',0);
-   if(!im)return false;
-   c.save();c.imageSmoothingEnabled=false;c.translate(R(b.x),R(b.y+feet));c.scale(scale,scale);
-   for(const [top,end,w] of bands)c.drawImage(im,32-w,top,w*2,end-top,-w,top-53,w*2,end-top);
-   c.restore();return true;
- }
- function special(c,b,t){
-   const id=b.type,f=t*.006;
-   if(id==='boss_aracne'&&(b.isConing||b.jumpState==='jumpWind'||b.jumpState==='landing')){
-     const spit=b.isConing,k=spit?sin(PI*sat(b.coneDur/700)):b.jumpState==='landing'?-sat(b.jumpLandTimer/400):1-sat(b.jumpWindTimer/300);
-     c.save();
-     if(spit)c.rotate(b.coneAngle-PI/2);
-     c.translate(0,-6);
-     for(const s of [-1,1]){
-       const tip={x:s*(21-13*k),y:23+16*k};
-       arm(c,s,13,-7,s*(36+6*k),6-k*8,6,tip,'#642c71','#c47ad6');
-       line(c,tip.x-2,tip.y,tip.x-s*5,tip.y+8,4,ink);
-       line(c,tip.x-1,tip.y,tip.x-s*5,tip.y+7,2,ivory);
-     }
-     c.restore();
-   }else if(id==='boss_frost'&&b.eruptionAnim>0&&!(b.shieldAnim>0)){
-     const u=1-sat(b.eruptionAnim/2200),raise=sat(u*2.4)-sat((u-.55)*7)+sat((u-.84)*6)*.4;
-     for(const s of [-1,1]){
-       const p={x:s*R(48+raise*10),y:R(12-raise*81)};
-       arm(c,s,26,-27,s*45,-12-raise*18,18,p,'#385696','#68bde5');
-       jewel(c,s*45,-12-raise*18,11,'#63c4ee');
-       jewel(c,s*30,-22,13,'#60b3ec');
-       jewel(c,p.x,p.y,21,'#27568a');jewel(c,p.x,p.y,17,'#5ac9f5');
-       for(let j=-1;j<=1;j++){
-         jewel(c,p.x+8*j,p.y-3,7,'#b2f8fe');
-         line(c,p.x+8*j,p.y+6,p.x+7*j,p.y+11,3,'#377ec7');
-       }
-     }
-   }else if(id==='boss_sandworm'&&b.acidAnim>0){
-     const prev=b.bodySegments[1],dx=prev?b.x-prev.x:1,dy=prev?b.y-prev.y:0;
-     const vert=A(dy)>A(dx)*1.15,k=sin(PI*sat(1-b.acidAnim/620));
-     c.save();c.translate(vert?0:dx>0?40:-40,vert?dy>0?14:-8:4);
-     c.rotate(vert?(dy>0?PI/2:-PI/2):dx>0?0:PI);
-     for(const s of [-1,1]){
-       const y=s*(9+16*k);
-       arm(c,1,-9,s*8,7,y,6,{x:21,y:y*.64},'#a0542a','#ffd380');
-       line(c,20,y*.64,25,y*.25,3,ivory);
-     }
-     jewel(c,9,0,4+R(k*7),'#a0ea47');c.restore();
-   }else if(id==='boss_balrog'&&(b.lavaAnim>0||b.roarTimer>0)){
-     const k=sin(PI*sat(b.lavaAnim>0?b.lavaAnim/900:b.roarTimer/800));
-     for(const s of [-1,1]){
-       const p={x:s*(42+k*22),y:-11-54*k};
-       arm(c,s,24,-39,s*(43+k*9),-22,16,p,'#542334','#ff6822');
-       jewel(c,s*(43+k*9),-22,12,'#843331');
-       jewel(c,s*(43+k*9),-22,7,'#ff782b');
-       jewel(c,s*29,-33,12,'#692438');
-       jewel(c,p.x,p.y,15,'#8c3020');jewel(c,p.x,p.y,10,'#fc7b18');
-       for(let j=-1;j<=1;j++)line(c,p.x+j*5,p.y-3,p.x+j*9,p.y-11-5*k,3,ivory);
-     }
-   }else if(id==='boss_brute'&&b.rockWind>0){
-     const k=1-sat(b.rockWind/650),y=R(5-103*k),x=R(sin(f)*4);
-     for(const s of [-1,1]){
-       const p={x:x+s*20,y:y+8};
-       arm(c,s,16,-20,s*36,-2-55*k,11,p,'#58612c','#a19e4a');
-       jewel(c,s*36,-2-55*k,9,'#8c8d8b');
-       jewel(c,s*19,-14,10,'#6d6677');
-       jewel(c,p.x,p.y,9,'#96a04c');
-     }
-     const rock=g.OrcSprites.pedra();
-     if(rock){c.drawImage(rock,0,0,24,24,x-24,y-24,48,48);return}
-     for(let j=-18;j<=18;j+=2){
-       const w=R(23-A(j)*.6);
-       box(c,x-w,y+j,w*2,3,ink);box(c,x-w+3,y+j,w*2-6,2,j<-12?'#c49068':j<2?'#815949':'#4f3540');
-     }
-     line(c,x-11,y-12,x+1,y,3,'#392739');line(c,x+1,y,x-3,y+9,3,'#392739');
-   }
- }
  // The four contact-only species have no attack strip. Extend paired
  // pincers, forelegs or hands along the actual contact direction.
  function grasp(c,id,angle,r,amount){
@@ -416,30 +329,29 @@
  // are drawn in world coordinates, outside the pose.
  function body(c,b,t,paint){
    const w=g.MXWorld;
-   if(w.cfg.motion||b.frozen||b.jumpState==='jumping')return paint();
+   if(g.MXDuels?.pose(c,b))return true;
+   if(w.cfg.motion||b.frozen||b.jumpState==='jumping'||b.leapState==='air')return paint();
    if(b.type==='boss_skel_king'&&b.resurrectAnim>0&&rise(c,b))return true;
-   const f=t*.004+(b.phase||0);
-   const hit=sat((b.atkAnim||b.hitAnim||0)/540),stagger=b._rvBroken>w.elapsed;
-   const wind=b.jumpState==='jumpWind'||b.leapState==='wind'||b.spinWarning||b.rockWind>0;
-   const tilt=stagger ? .095 : wind?-.055:sin(hit*PI*2)*.11;
-   const lift=b.type==='boss_sandworm'?sin(f)*4:b.type==='boss_aracne'?1.8*sin(f*2):sin(f)*1.75;
+   const stagger=b._rvBroken>w.elapsed;
    const impact=sin(sat(1-(w.elapsed-(b._rvImpact??-1))/.16)*PI);
-   const drop=stagger?6:wind?4:lift+impact*2;
+   // Os quadros já incluem braços, mandíbulas e asas. Mantenha o apoio dos pés.
+   const wind=b.jumpState==='jumpWind'?1-b.jumpWindTimer/300:
+     b.leapState==='wind'?1-b.leapWind/b.leapWindMax:b.spinWarning?1-b.spinWarnTimer/1200:0;
+   const settle=b.impactTimer>0?sin(PI*sat(1-b.impactTimer/650)):0;
+   const height=R(stagger?5:wind*5+impact*2+settle*3);
+   if(!height)return paint();
    c.save();
    try{
-     c.translate(b.x,b.y+b.radius);c.rotate((b.dir==='right'?1:-1)*tilt);
-     c.scale(1,1-drop/(b.radius*2.5));c.translate(-b.x,-b.y-b.radius);
-     const rendered=core(c,b)||paint();
-     if(rendered){
-       c.translate(b.x,b.y);
-       special(c,b,t);
-     }
-     return rendered;
+     const anchor=R(b.y+b.radius*.75);
+     c.translate(0,anchor);c.scale(1,1-height/(b.radius*2.6));c.translate(0,-anchor);
+     return paint();
    }finally{c.restore()}
  }
  function boss(c,b,t){
    const w=g.MXWorld;
    if(w.cfg.motion||b.frozen||b.tamed||b.jumpState==='jumping'||b.leapState==='air')return;
+   g.MXDuelFX?.charge(c,b);
+   if(!w.cfg.particles)return;
    const f=t*.004+(b.phase||0),r=b.radius,id=b.type,fx=w.cfg.particles;
    const entry=sat((w.elapsed-(b._rvArrival??-2))/.85);
    c.save();c.translate(b.x,b.y);
@@ -451,7 +363,7 @@
      }
      c.globalAlpha=1;
    }
-   if(id==='boss_skel_king'||id==='boss_skel'){
+   if((id==='boss_skel_king'||id==='boss_skel')&&(b.summonAnim>0||b.spinWarning||b.isSpinning||b.resurrectAnim>0)){
      const cast=b.summonAnim>0||b.resurrectAnim>0,spin=b.isSpinning||b.spinWarning;
      for(let i=0;i<3;i++){
        const a=(spin?f*2:f*.67)+i*PI*2/3,R0=spin?75:r*(cast?1.8:1.38);
@@ -461,7 +373,7 @@
      }
    }else if(id==='boss_aracne'||b.constructor.name==='BossSpider'){
      const k=b.jumpState==='jumpWind'?1:b.isConing ? .8 : b.jumpState==='landing'?-.54:.12;
-     c.save();c.translate(0,r*.62);legs(c,r*1.09,f*1.82,k);c.restore();
+     if(id!=='boss_aracne'){c.save();c.translate(0,r*.62);legs(c,r*1.09,f*1.82,k);c.restore()}
      if(b.isConing)for(let i=-2;i<=2;i++){
        const a=b.coneAngle+i*.23;
        line(c,0,0,cos(a)*64,sin(a)*64,1,'#edfab4');
@@ -469,8 +381,8 @@
    }else if(id==='boss_frost'){
      // Shards orbit with the intact barrier, collapse into the fists on release.
      const k=b.shieldActive?1:sat((b.eruptionAnim||0)/1200);
-     for(let i=0;i<8;i++){
-       const a=i*PI/4+f*(b.blizzardActive?1.6:.49),x=cos(a)*(r+24*k),y=sin(a)*(r+10)-24;
+     if(k||b.blizzardActive)for(let i=0;i<6;i++){
+       const a=i*PI/3+f*(b.blizzardActive?1.6:.49),x=cos(a)*(r+24*k),y=sin(a)*(r+10)-24;
        jewel(c,x,y,4+R(k*6),'#59cfff');
        if(fx)glint(c,x,y-6,2,'#cefaff');
      }
@@ -482,38 +394,14 @@
        if(k&&fx)jewel(c,cos(a)*39,-u*76,3,'#bdff65');
      }
    }else if(id==='boss_balrog'){
-     // Spars pivot at the shoulders. The membrane trails their leading edge.
      const flare=b.phase2||b.lavaAnim>0||b.roarTimer>0;
-     for(const s of [-1,1]){
-       const lift=sin(f*1.7)*11+(flare?16:0),k=flare?1.12:1;
-       const joint=s*44,tip=s*85*k,top=-74-lift;
-       c.save();
-       c.translate(0,-8);
-       for(let x=0;x<36;x++){
-         const u=x/35,xx=s*(9+u*(A(tip)-9)),strut=sin(u*PI);
-         const start=-17+(top+17)*u-18*strut;
-         const end=-13+sin(u*PI)*16+u*(top+37)-12*A(sin(PI*u*3))+.3*lift*strut;
-         if(end<=start)continue;
-         box(c,xx,start,3,R(end-start),u>.74?'#af3028':'#792339');
-         box(c,xx,start,3,4,'#eb5624');
-         box(c,xx,end-3,3,3,'#fe8629');
-       }
-       line(c,s*8,-16,joint,-49-lift*.58,5,'#50172b');
-       for(let i=0;i<4;i++){
-         const a=i/3,x=tip*(1-a*.64),y=top+(a===0?0:24+32*a)-sin(a*3)*10;
-         line(c,joint,-49-lift*.58,x,y,4,'#511527');
-         line(c,joint,-49-lift*.58,x,y,1,'#ff7723');
-         for(let j=0;j<7;j++)box(c,x+j*s+sin(j+f*3)*2,y-j*2,5-F(j*.5),4,j<4?'#ff5920':'#ffcb34');
-       }
-       c.restore();
+     for(let i=0;i<(flare?18:7);i++){
+       const u=(f*.29+i*.37)%1;
+       box(c,cos(i*2.42)*r*1.22+sin(f+u*6)*5,r*.5-u*(flare?136:68),3,5, u<.5?'#ffd055':'#ff6530');
      }
    }else if(id==='boss_brute'||id==='boss_orc'){
      const wind=b.leapState==='wind'||b.rockWind>0||b.isCharging;
      for(const s of [-1,1]){
-       for(let j=0;j<16;j++){
-         const x=s*(r*.72+j*2),y=-r+sin(f*2-j*.36)*j*.37+(wind?-1.9:.67)*j;
-         box(c,x,y,3,12-F(j*.66),b.enraged?'#ff632a':'#a33237');box(c,x,y,3,2,ivory);
-       }
        if(wind||b.impactTimer>0)for(let i=0;i<6;i++)jewel(c,s*(r+i*6),r*.6-A(sin(f+i))*14,4,'#c88760');
      }
    }else if(id==='boss_pet'){

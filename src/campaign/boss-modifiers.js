@@ -256,12 +256,17 @@
     }
     if(est.furiaAte&&t>=est.furiaAte)est.furiaAte=0;
   }
+  function deslocando(chefe){
+    return ativo()&&est.chefe===chefe&&!!(est.investida||est.sumico);
+  }
   function atualizarMobilidade(chefe,dt,t,alvo){
+    const fixo=global.MXDuels?.current(chefe)||global.MXDuels?.airborne(chefe)||
+      chefe.diveState==='diving'||chefe.resurrectAnim>0;
     if(tem('hunter')&&!est.cacadaAte&&pronto('hunter',parametro('hunter','cooldownMs'))){
       est.cacadaAte=t+parametro('hunter','duracaoMs');aviso(chefe.x,chefe.y-44,'CACADA');
     }
     if(est.cacadaAte&&t>=est.cacadaAte)est.cacadaAte=0;
-    if(tem('teleporter')&&!est.sumico&&pronto('teleporter',parametro('teleporter','cooldownMs'))){
+    if(!fixo&&!est.investida&&tem('teleporter')&&!est.sumico&&pronto('teleporter',parametro('teleporter','cooldownMs'))){
       est.sumico=t+parametro('teleporter','sumicoMs');partes(chefe.x,chefe.y,'#9b6bff',14,60);
     }
     if(est.sumico&&t>=est.sumico){
@@ -272,7 +277,7 @@
       chefe.x=p.x;chefe.y=p.y;partes(chefe.x,chefe.y,'#c9a4ff',16,70);
     }
     if(tem('charger')){
-      if(!est.investida&&alvo&&pronto('charger',parametro('charger','cooldownMs'))){
+      if(!fixo&&!est.sumico&&!est.investida&&alvo&&pronto('charger',parametro('charger','cooldownMs'))){
         est.investida={ang:Math.atan2(alvo.y-chefe.y,alvo.x-chefe.x),avisoAte:t+parametro('charger','avisoMs'),fimAte:0,acertou:new Set()};
       }
       const inv=est.investida;
@@ -499,7 +504,7 @@
     configurar,iniciarRun,ajustarNivel,limitePara,dificuldadePermite,nivelAtual,ativo,
     multiplicadorRecompensa,cobrarRecompensa,pagarBonus,sortear,catalogoDoChefe,
     aoNascerChefe,forcarModificadores,golpeForte,acertouJogador,causarDano,
-    multiplicadorDano,levouDano,acertarObjetos,alvosAtivos,chefeOculto,
+    multiplicadorDano,levouDano,acertarObjetos,alvosAtivos,chefeOculto,deslocando,
     update,draw,limpar,iconesAtivos,modsAtivos,revelando,_estado:()=>est,_agora:()=>agora(),
   });
 })(typeof window!=='undefined'?window:globalThis);

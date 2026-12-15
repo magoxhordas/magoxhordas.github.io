@@ -190,6 +190,7 @@
       ctx.globalAlpha = 1;
     }
 
+    global.MXDuelFX?.hud(ctx,chefe,px+width/2,py+(temEscudo?35:30));
     ctx.restore();
     return true;
   }
