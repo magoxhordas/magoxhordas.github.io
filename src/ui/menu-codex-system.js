@@ -1225,7 +1225,7 @@ function gamePetIconHtml(id,size=38,extraClass=''){
 function gamePetBossIconHtml(id,size=104){
   if(typeof PET_DEFS==='undefined'||!PET_DEFS[id])return '';
   const px=Math.max(20,Number(size)||104);
-  // Primeiro quadro de repouso da mesma folha 4 × 3 usada no combate.
+  // A prévia 4 × 3 inclui quatro quadros frontais na primeira linha.
   // O recorte por CSS funciona antes de a imagem carregar e também via file://.
   return `<span class="pet-wild-art" role="img" aria-label="${PET_DEFS[id].bossName}" style="--pet-wild-size:${px}px;background-image:url('assets/pets/animated-v2/${id}.png')"></span>`;
 }
@@ -1730,6 +1730,8 @@ function renderCollPets(grid){
         <div style="background:rgba(100,30,160,0.15);border:1px solid rgba(180,80,255,0.3);border-radius:4px;padding:7px 10px;">
           <div style="font-size:12px;color:#bb88ff;font-weight:bold;margin-bottom:3px;">ᛞ ${def.ability}</div>
           <div style="font-size:12px;color:#8a5aaa;">${def.abilityDesc}</div>
+          <div style="margin-top:7px;font-size:12px;color:#ffd491">${def.bossName}</div>
+          <div style="font-size:12px;line-height:1.5;color:#ddc8fe">${globalThis.MXDuels?.names(def.id).join(' · ')||def.bossSpecial}</div>
         </div>
         <div class="coll-det-stats" style="margin-top:8px;">
           ${collStatBar('HP Boss',def.bossHp,800,'#44cc66')}

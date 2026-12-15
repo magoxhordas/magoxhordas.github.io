@@ -8,7 +8,7 @@ function serve(port=8753){
    if(url==='/')url='/index.html';
    const target=path.resolve(root,'.'+url),ext=path.extname(target).toLowerCase();
    const type={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2'}[ext];
-   if(!type||!['GET','HEAD'].includes(req.method)||!target.startsWith(root+path.sep)||!/^(?:\/index\.html|\/(?:assets|src)\/[^\\:]+)$/.test(url)||url.split('/').some(s=>s.startsWith('.'))){res.writeHead(404);return res.end()}
+   if(!type||!['GET','HEAD'].includes(req.method)||!target.startsWith(root+path.sep)||!/^(?:\/(?:index|Treinar-Pets)\.html|\/(?:assets|src)\/[^\\:]+)$/.test(url)||url.split('/').some(s=>s.startsWith('.'))){res.writeHead(404);return res.end()}
    fs.stat(target,(err,stat)=>{
      if(err||!stat.isFile()){res.writeHead(404);return res.end()}
      res.writeHead(200,{'Content-Type':type,'Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});

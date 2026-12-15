@@ -40,7 +40,7 @@
   function icone(nome) {
     if (typeof Image !== 'function') return null;
     let im = cache[nome];
-    if (!im) { im = new Image(); im.src = 'assets/bosses/' + nome + '/icon.png'; cache[nome] = im; }
+    if (!im) { im = new Image(); im.src = (nome.startsWith('pet/')?'assets/pets/'+nome.slice(4):'assets/bosses/'+nome)+'/icon.png'; cache[nome] = im; }
     return (im.complete && im.naturalWidth) ? im : null;
   }
 
@@ -51,7 +51,8 @@
   }
 
   function ficha(chefe) {
-    if (!chefe || chefe.dead) return null;
+    if (!chefe || chefe.dead || chefe.tamed) return null;
+    if (chefe.type==='boss_pet') return {nome:chefe.def.bossName.toUpperCase(),icone:'pet/'+chefe.petId,marcos:[{pct:.4,texto:'FÚRIA'}]};
     const nome = chefe.constructor && chefe.constructor.name;
     return FICHAS[nome] || null;
   }

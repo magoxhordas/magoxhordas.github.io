@@ -1,0 +1,292 @@
+{
+  "moves": {
+    "BossSkeletonKing": [
+      "Corte dos espectros",
+      "Sentença real"
+    ],
+    "BossAracne": [
+      "Fio da caçadora",
+      "Ninhada explosiva"
+    ],
+    "BossFrostBehemoth": [
+      "Presas de gelo",
+      "Maré glacial"
+    ],
+    "BossSandworm": [
+      "Fenda faminta",
+      "Bile cruzada"
+    ],
+    "BossBalrog": [
+      "Sol partido",
+      "Eclipse de cinzas"
+    ],
+    "BossBrute": [
+      "Abalo sísmico",
+      "Investida brutal"
+    ],
+    "BossOrc": [
+      "Ruptura"
+    ],
+    "BossSkeleton": [
+      "Corte profano"
+    ],
+    "BossSpider": [
+      "Laço de seda"
+    ],
+    "ignis": [
+      "Mandíbulas de lava",
+      "Salto da caldeira",
+      "Erupção em cadeia",
+      "Tridente solar"
+    ],
+    "zefiro": [
+      "Mergulho do trovão",
+      "Penas fulminantes",
+      "Tesoura de vento",
+      "Olho do ciclone"
+    ],
+    "aurora": [
+      "Uivo do inverno",
+      "Bote polar",
+      "Pilares de geada",
+      "Prisma"
+    ],
+    "umbra": [
+      "Garras da meia-noite",
+      "Passo espectral",
+      "Lua vazia",
+      "Crepúsculo"
+    ],
+    "aegis": [
+      "Juba radiante",
+      "Investida real",
+      "Sóis gêmeos",
+      "Bastião"
+    ]
+  },
+  "hits": {
+    "Corte dos espectros": [
+      1,
+      0
+    ],
+    "Sentença real": [
+      1,
+      0
+    ],
+    "Fio da caçadora": [
+      1,
+      0
+    ],
+    "Ninhada explosiva": [
+      1,
+      0
+    ],
+    "Presas de gelo": [
+      1,
+      0
+    ],
+    "Maré glacial": [
+      1,
+      0
+    ],
+    "Fenda faminta": [
+      1,
+      0
+    ],
+    "Bile cruzada": [
+      1,
+      0
+    ],
+    "Sol partido": [
+      1,
+      0
+    ],
+    "Eclipse de cinzas": [
+      1,
+      0
+    ],
+    "Abalo sísmico": [
+      1,
+      0
+    ],
+    "Investida brutal": [
+      1,
+      0
+    ],
+    "Ruptura": [
+      1,
+      0
+    ],
+    "Corte profano": [
+      1,
+      0
+    ],
+    "Laço de seda": [
+      1,
+      0
+    ],
+    "Mandíbulas de lava": [
+      1,
+      0
+    ],
+    "Salto da caldeira": [
+      1,
+      0
+    ],
+    "Erupção em cadeia": [
+      1,
+      0
+    ],
+    "Tridente solar": [
+      1,
+      0
+    ],
+    "Mergulho do trovão": [
+      1,
+      0
+    ],
+    "Penas fulminantes": [
+      1,
+      0
+    ],
+    "Tesoura de vento": [
+      1,
+      0
+    ],
+    "Olho do ciclone": [
+      1,
+      0
+    ],
+    "Uivo do inverno": [
+      1,
+      0
+    ],
+    "Bote polar": [
+      1,
+      0
+    ],
+    "Pilares de geada": [
+      1,
+      0
+    ],
+    "Prisma": [
+      1,
+      0
+    ],
+    "Garras da meia-noite": [
+      1,
+      0
+    ],
+    "Passo espectral": [
+      1,
+      0
+    ],
+    "Lua vazia": [
+      1,
+      0
+    ],
+    "Crepúsculo": [
+      1,
+      0
+    ],
+    "Juba radiante": [
+      1,
+      0
+    ],
+    "Investida real": [
+      1,
+      0
+    ],
+    "Sóis gêmeos": [
+      1,
+      0
+    ],
+    "Bastião": [
+      1,
+      0
+    ]
+  },
+  "normal": [
+    "BossSkeletonKing",
+    "BossAracne",
+    "BossFrostBehemoth",
+    "BossSandworm",
+    "BossBalrog",
+    "BossBrute"
+  ],
+  "rage": [
+    {
+      "boss": "BossSkeletonKing",
+      "hits": 4
+    },
+    {
+      "boss": "BossAracne",
+      "hits": 2
+    },
+    {
+      "boss": "BossFrostBehemoth",
+      "hits": 3
+    },
+    {
+      "boss": "BossSandworm",
+      "hits": 4
+    },
+    {
+      "boss": "BossBalrog",
+      "hits": 14
+    },
+    {
+      "boss": "BossBrute",
+      "hits": 6
+    }
+  ],
+  "interrupted": [
+    "BossSkeletonKing",
+    "BossAracne",
+    "BossFrostBehemoth",
+    "BossSandworm",
+    "BossBalrog",
+    "BossBrute"
+  ],
+  "perfectDodge": true,
+  "coop": true,
+  "counter": true,
+  "freeze": true,
+  "sounds": [
+    {
+      "id": "boss_skel_king",
+      "wind": 0.07284795492887497,
+      "hit": 0.13946466147899628
+    },
+    {
+      "id": "boss_aracne",
+      "wind": 0.07818267494440079,
+      "hit": 0.172775536775589
+    },
+    {
+      "id": "boss_frost",
+      "wind": 0.06677019596099854,
+      "hit": 0.17688028514385223
+    },
+    {
+      "id": "boss_sandworm",
+      "wind": 0.041962821036577225,
+      "hit": 0.13018862903118134
+    },
+    {
+      "id": "boss_balrog",
+      "wind": 0.04175490140914917,
+      "hit": 0.09457435458898544
+    },
+    {
+      "id": "boss_brute",
+      "wind": 0.04879085347056389,
+      "hit": 0.15449468791484833
+    },
+    {
+      "id": "muted",
+      "wind": 0,
+      "hit": 0
+    }
+  ]
+}

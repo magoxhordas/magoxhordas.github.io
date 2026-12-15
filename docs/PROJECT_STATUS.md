@@ -1,4 +1,28 @@
-# Mago X Hordas — Reforged · 0.1.5
+# Mago X Hordas — Reforged · 0.1.6
+
+## 0.1.6 · Companheiros · 14 de dezembro de 2026
+
+[Escolher um duelo](../Treinar-Pets.html) · [Dez formas em movimento](evidence/0.1.6/pets.gif) · [Zéfiro contra o Cérbero](evidence/0.1.6/cerbero.gif)
+
+Extraia a pasta inteira. Abra **index.html** para jogar a campanha ou **Treinar-Pets.html** para escolher qualquer companheiro e chefe. O duelo usa o Mago e um salvamento de treino separado. Para mudar de classe, abra **Treinar com outro herói** e escolha as opções em **Duelo solo**.
+
+Os cinco companheiros receberam novos desenhos, movimentos, sons e ataques. Eles também enfrentam chefes. Cada forma selvagem tem quatro golpes, com a área de perigo marcada antes do impacto. Abaixo de 40% de vida, o chefe entra em fúria e usa sequências mais rápidas. Ataque durante a recuperação para aproveitar o bônus de contra-ataque.
+
+| Companheiro | Ataque e especial | Forma selvagem | Três golpes novos |
+| --- | --- | --- | --- |
+| Ignis | Mordida e três brasas teleguiadas | Cérbero Vulcânico | Mandíbulas de lava, Salto da caldeira, Erupção em cadeia |
+| Zéfiro | Rajada e raio em cadeia | Roc da Tempestade | Mergulho do trovão, Penas fulminantes, Tesoura de vento |
+| Aurora | Lasca de gelo e cristais em área | Loba do Inverno Eterno | Uivo do inverno, Bote polar, Pilares de geada |
+| Umbra | Garras e execução de alvos feridos | Pantera do Eclipse | Garras da meia-noite, Passo espectral, Lua vazia |
+| Aegis | Patada, escudo de um golpe e repulsão | Leão Solar Blindado | Juba radiante, Investida real, Sóis gêmeos |
+
+A versão preserva capturas, expedições e o bônus de treino de 15% por nível. A captura acontece na campanha. Vencer no laboratório ou no Modo Chefão mantém a coleção intacta.
+
+### Verificação local
+
+- [Companheiros e áudio](evidence/0.1.6/familiars.json) e [35 golpes em 14 chefes](evidence/0.1.6/duels.json). Os testes simulam acerto, desvio, pausa, captura, escudo, retorno da expedição e fim de duelo. As 25 combinações foram verificadas no seletor.
+- 47 verificadores especializados, 60 testes de partida, 18 cenários e a bateria de animação passaram. O seletor foi medido em larguras de 360, 768 e 1280 px no Chrome. Sem teste em aparelho móvel físico.
+- Com Playwright e Chrome, execute `node scripts/check-familiars.cjs` e `node scripts/check-duels.cjs`. A opção `--capture` requer sharp e grava as animações. O script `node scripts/build-familiars.cjs` redesenha os dez atlas de 8 × 11 quadros, ícones e prévias a partir das formas programadas.
 
 ## 0.1.5 · Duelos · 14 de dezembro de 2026
 

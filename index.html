@@ -2376,7 +2376,26 @@ body.boss-rush-no-coins #coin-display { display:none !important; }
   background:rgba(6,0,20,0.85); border:1px solid rgba(140,40,220,0.4); border-radius:3px;
   pointer-events:none;
 }
-#pet-enc-hpbar-wrap.visible { display:flex; }
+/* Vida e fúria ficam no painel compartilhado dos chefes. */
+#pet-enc-hpbar-wrap.visible { display:none; }
+@keyframes pet-watch {
+  0%,100% { background-position:0 0 }
+  25% { background-position:33.3333% 0 }
+  50% { background-position:66.6667% 0 }
+  75% { background-position:100% 0 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.rv-still) .pet-wild-art { animation:pet-watch 1s steps(1) infinite }
+  body:not(.rv-still) .pet-pose { animation:pet-loop 1.12s steps(8) infinite }
+  body:not(.rv-still) .pet-card:hover .pet-pose { background-position-y:30%;animation-duration:.78s }
+}
+@keyframes pet-loop {
+  to { background-position-x:114.285714% }
+}
+.pet-pose {
+  display:inline-block;width:70px;height:70px;margin:-6px;image-rendering:pixelated;
+  background-size:800% 1100%;background-position:0 70%;background-repeat:no-repeat;
+}
 .pet-enc-hpbar-inner { width:380px; height:16px; background:#08041a; border:1px solid rgba(180,80,255,0.5); border-radius:3px; overflow:hidden; margin-bottom:3px; }
 .pet-enc-hpbar-fill { height:100%; background:linear-gradient(90deg,#7700cc,#dd44ff,#ff88ff); transition:width .12s; }
 .pet-enc-hpbar-label { font-size:14px; color:#8a5aaa; letter-spacing:2px; font-family:'Courier New',monospace; }
@@ -6696,6 +6715,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="assets/atlases/heroes.js"></script>
 <script src="src/animation/poses.js"></script>
 <script src="src/animation/actors.js"></script>
+<script src="src/animation/familiars.js"></script>
 <script src="src/animation/controller.js"></script>
 <script src="src/combat/resonance.js"></script>
 <script src="src/world/expedition.js"></script>
@@ -7039,65 +7059,65 @@ const PET_DEFS = {
   ignis: {
     id:'ignis', name:'Ignis', title:'Cão Infernal',
     icon:'🔥', role:'DANO FOCADO', color:'#ff6622',
-    desc:'Dispara bolas de fogo teleguiadas nos inimigos mais próximos. Excelente contra alvos com muita vida.',
-    shortDesc:'Fogo teleguiado contra alvos fortes.',
-    ability:'Bola de Fogo Teleguiada',
-    abilityDesc:'A cada 2s, dispara uma bola de fogo que persegue o inimigo mais próximo causando 35 de dano.',
-    shortAbility:'A cada 2s: 35 de dano no inimigo mais próximo.',
+    desc:'Morde a presa e a persegue com brasas que se separam e voltam a se juntar.',
+    shortDesc:'Mordida e fogo teleguiado.',
+    ability:'Três brasas',
+    abilityDesc:'A cada 2 s, lança três brasas de 12 de dano. Se a presa cair, elas procuram outra perto.',
+    shortAbility:'3 brasas de 12 de dano a cada 2 s.',
     bossHp:700, bossName:'Cérbero Vulcânico',
-    bossSpecial:'Inferno das Caudas',
+    bossSpecial:'Mandíbulas de lava',
     passiveSpeedBonus:0,
     tick:2000,
   },
   zefiro: {
     id:'zefiro', name:'Zéfiro', title:'Águia da Tempestade',
     icon:'⚡', role:'ÁREA E MOBILIDADE', color:'#44aaff',
-    desc:'Voa sobre você aumentando velocidade. A cada 4s invoca um raio que encadeia em inimigos próximos.',
-    shortDesc:'Velocidade e raios em cadeia.',
-    ability:'Raio em Cadeia',
-    abilityDesc:'+5% Velocidade passivo. A cada 4s, raio que atinge até 3 inimigos próximos causando 25 de dano.',
-    shortAbility:'+5% velocidade · raio em até 3 alvos a cada 4s.',
+    desc:'Ataca de longe com uma rajada de vento. Aumenta sua velocidade em 5%.',
+    shortDesc:'Rajadas, mobilidade e raios.',
+    ability:'Arco da tempestade',
+    abilityDesc:'A cada 4 s, uma descarga salta entre até três inimigos e causa 28 de dano em cada um.',
+    shortAbility:'+5% de velocidade e raios em até 3 alvos.',
     bossHp:600, bossName:'Roc da Tempestade',
-    bossSpecial:'Coroa de Trovões',
+    bossSpecial:'Mergulho do trovão',
     passiveSpeedBonus:0.05,
     tick:4000,
   },
   aurora: {
     id:'aurora', name:'Aurora', title:'Raposa Glacial',
     icon:'❄️', role:'CONTROLE DE GRUPO', color:'#88ddff',
-    desc:'Deixa rastro de geada que retarda inimigos que pisam. Ideal para agrupar hordas.',
-    shortDesc:'Geada que controla grupos.',
-    ability:'Rastro Glacial',
-    abilityDesc:'Deixa rastro de geada no chão. Inimigos que pisam sofrem -60% velocidade por 2.5s.',
-    shortAbility:'Rastro reduz 60% da velocidade por 2,5s.',
+    desc:'Dispara lascas de gelo. As patas deixam um rastro que desacelera perseguidores.',
+    shortDesc:'Lascas de gelo e rastro de geada.',
+    ability:'Jardim de cristal',
+    abilityDesc:'A cada 3,5 s, ergue cristais ao redor da presa. Causa 24 de dano em área e lentidão por 2,5 s.',
+    shortAbility:'Cristais causam dano e lentidão em área.',
     bossHp:650, bossName:'Loba do Inverno Eterno',
-    bossSpecial:'Prisão Glacial',
+    bossSpecial:'Uivo do inverno',
     passiveSpeedBonus:0,
-    tick:0,
+    tick:3500,
   },
   umbra: {
     id:'umbra', name:'Umbra', title:'Gato das Sombras',
-    icon:'🐈‍⬛', role:'EXECUÇÃO E ESQUIVA', color:'#aa66ff',
-    desc:'+8% esquiva passiva. Teleporta para executar inimigos com menos de 30% de vida.',
-    shortDesc:'Esquiva e execução de alvos feridos.',
-    ability:'Execução nas Sombras',
-    abilityDesc:'+8% chance de esquiva. A cada 3s verifica inimigos baixos e executa instantaneamente.',
-    shortAbility:'+8% esquiva · executa alvos abaixo de 30% a cada 3s.',
+    icon:'🐈‍⬛', role:'EXECUÇÃO E DEFESA', color:'#aa66ff',
+    desc:'Ataca com as garras e aumenta sua defesa em 8 pontos percentuais, até 50%.',
+    shortDesc:'Garras, defesa e execução.',
+    ability:'Rasgo do eclipse',
+    abilityDesc:'A cada 3 s, salta até um alvo. Executa inimigos comuns abaixo de 30% de vida ou causa 25 de dano. Contra chefes, causa 43.',
+    shortAbility:'Executa feridos ou causa 43 de dano em chefes.',
     bossHp:550, bossName:'Pantera do Eclipse',
-    bossSpecial:'Salto do Vazio',
+    bossSpecial:'Garras da meia-noite',
     passiveSpeedBonus:0,
     tick:3000,
   },
   aegis: {
     id:'aegis', name:'Aegis', title:'Leão Dourado',
     icon:'🦁', role:'DEFESA E SOBREVIVÊNCIA', color:'#ffcc44',
-    desc:'A cada 6s solta um rugido que concede escudo temporário ou empurra inimigos próximos.',
-    shortDesc:'Escudo e afastamento de inimigos.',
-    ability:'Rugido Protetor',
-    abilityDesc:'A cada 6s: concede escudo (absorve 1 hit) e empurra todos inimigos num raio de 90px.',
-    shortAbility:'A cada 6s: bloqueia 1 golpe e afasta inimigos.',
+    desc:'Protege o herói com patadas e ondas de luz que afastam a horda.',
+    shortDesc:'Patada e proteção solar.',
+    ability:'Guarda do sol',
+    abilityDesc:'A cada 6 s, bloqueia um golpe por até 3,2 s. Ao ativar, causa 23 de dano ao redor do herói e repele inimigos comuns.',
+    shortAbility:'Escudo de 1 golpe e onda de luz a cada 6 s.',
     bossHp:800, bossName:'Leão Solar Blindado',
-    bossSpecial:'Rugido do Sol',
+    bossSpecial:'Juba radiante',
     passiveSpeedBonus:0,
     tick:6000,
   },
@@ -7199,7 +7219,7 @@ function _renderRosterTab(cont){
     const onMission=!!petMissions[id];
     html+=`<div class="pet-card${!captured?' locked':''}${selected?' selected':''}" style="--pet-color:${def.color}" ${captured?`onclick="_selectPet('${id}')"`:''}">
       <div class="pet-form-label">FORMA DOMADA</div>
-      <div class="pet-card-icon">${gamePetIconHtml(id,58)}</div>
+      <div class="pet-card-icon"><span class="pet-pose" aria-hidden="true" style="background-image:url(assets/pets/reforged/${id}.png)"></span></div>
       <div class="pet-card-name">${def.name}</div>
       <div class="pet-card-role">${def.role}</div>
       ${lv>0?`<div style="font-size:11px;color:#aa66dd;margin:2px 0;">Nv${lv} · +${lv*15}% dano</div>`:''}
@@ -7479,36 +7499,23 @@ class PetWildBoss {
     this.tamed = false;
     this.tamingAnim = 0;    // counts up after hp=0
     this.phase = Math.random()*Math.PI*2;
-    this.frameIdx = 0; this.frameTick = 0;
-    this.radius = 64;    // hitbox alinhada à forma selvagem ampliada
-    this.scale = 2.6;
-    this.type = 'boss_pet';   // so applyClassHitEffect doesn't crash
-    this.damage = 10;         // dano de contato controlado por intervalo
-    this.atkTimer = 0;
-    this.moveAngle = Math.random()*Math.PI*2;
+    this.radius = 60;
+    this.type = 'boss_pet';
+    this.damage = 22;
     this.flashTimer = 0;
-    this.speed = 55 + wave*2;
-    // Boss-specific timers
-    this.abilityTimer = 2600;
-    this.abilityCd = 5200;
+    this.speed = 64 + wave*2;
     this.contactCooldown = 0;
-    this.specialAnim = 0;
     this.introTimer = 1800;
     this.facingLeft = false;
-    this.motionAmount = 0;
-    this.chargeTimer = 0;
-    this.isCharging = false;
-    this.chargeTarget = {x:MXWorld.w/2,y:MXWorld.h/2};
-    this.trailParticles = [];
+    this.clock = this.motionAmount = 0;
   }
   update(dt, px, py){
     if(this.tamed){
       this.tamingAnim += dt*1000;
       // Walk toward player
-      const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-      if(d>30){ this.x+=dx/d*60*dt; this.y+=dy/d*60*dt; }
-      // Scale down over 2s
-      this.scale = Math.max(0.7, this.scale - dt*0.8);
+      const dx=px-this.x,dy=py-this.y,d=Math.hypot(dx,dy);
+      this.clock+=dt*1000;
+      if(this.tamingAnim>1250&&d>30){this.x+=dx/d*72*dt;this.y+=dy/d*72*dt}
       if(this.tamingAnim > 2500){
         // Captured!
         capturedPets[this.petId] = true;
@@ -7524,7 +7531,7 @@ class PetWildBoss {
         showInvNotif(`🐾 ${this.def.name} capturado!`);
         spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`🐾 ${this.def.name} CAPTURADO!`,0);
         spawnParts(MXWorld.w/2,MXWorld.h/2,this.def.color,25,90);
-        setTimeout(()=>{ openShop(); },1200);
+        setTimeout(()=>{ if(state==='endwave'&&!petBoss)openShop(); },1200);
       }
       return;
     }
@@ -7537,7 +7544,8 @@ class PetWildBoss {
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         spawnParts(this.x,this.y,this.def.color,25,90);
         spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`⚔ ${this.def.name} DERROTADO!`,0);
-        setTimeout(()=>{ state='playing'; enemies=[]; spawnNextBossRush(); },1200);
+        enemies=[];
+        bossRushAgendarProximo(1200);
         return;
       }
       this.tamed=true;
@@ -7546,613 +7554,20 @@ class PetWildBoss {
       return;
     }
     // Update HP bar
-    const pct = this.hp/this.maxHp;
-    document.getElementById('pet-enc-hp-bar').style.width = (pct*100)+'%';
-    document.getElementById('pet-enc-hp-text').textContent = `${this.def.bossName.toUpperCase()}: ${Math.ceil(pct*100)}%`;
-
-    this.frameTick+=dt*1000; if(this.frameTick>150){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
-    if(this.flashTimer>0) this.flashTimer-=dt*1000;
-    if(this.specialAnim>0) this.specialAnim-=dt*1000;
-    if(this.contactCooldown>0) this.contactCooldown-=dt*1000;
-
-    // A apresentação em splash art termina antes do chefe começar a atacar.
-    if(this.introTimer>0){
-      this.introTimer-=dt*1000;
-      this.motionAmount=Math.max(0,this.motionAmount-dt*4);
-      return;
-    }
-
-    if(globalThis.MXDuels?.step(this,dt,px,py))return;
-    this.abilityTimer-=dt*1000;
-
-    // Movement — orbit + chase
-    const prevX=this.x, prevY=this.y;
-    if(!this.isCharging){
-      const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-      if(d>100){
-        this.x+=dx/d*this.speed*dt; this.y+=dy/d*this.speed*dt;
-      } else {
-        // Orbit
-        this.moveAngle+=dt*1.2;
-        this.x+=Math.cos(this.moveAngle)*this.speed*0.5*dt;
-        this.y+=Math.sin(this.moveAngle)*this.speed*0.5*dt;
-      }
-    } else {
-      // Charge toward target
-      this.chargeTimer-=dt*1000;
-      const dx=this.chargeTarget.x-this.x, dy=this.chargeTarget.y-this.y, d=Math.hypot(dx,dy);
-      if(d>8&&this.chargeTimer>0){
-        this.x+=dx/d*this.speed*4*dt; this.y+=dy/d*this.speed*4*dt;
-      } else { this.isCharging=false; }
-    }
-    this.x=Math.max(40,Math.min(MXWorld.w-40,this.x));
-    this.y=Math.max(210,Math.min(MXWorld.h-40,this.y));
-    const moved=Math.hypot(this.x-prevX,this.y-prevY);
-    this.motionAmount+=(Math.min(1,moved/Math.max(1,this.speed*dt)) - this.motionAmount)*Math.min(1,dt*10);
-    if(Math.abs(this.x-prevX)>.08) this.facingLeft=this.x<prevX;
-
-    // Ability attacks based on pet type
-    if(this.abilityTimer<=0){
-      this.abilityTimer = this.abilityCd;
-      this._doAbility(px,py);
-    }
-    // Contact damage to player
-    const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-    if(this.contactCooldown<=0){
-      for(const pl of allPl){
-        if(Math.hypot(pl.x-this.x,pl.y-this.y)<pl.radius+this.radius){
-          pl.takeDmg(Math.round(8+wave*.45));
-          this.contactCooldown=850;
-          break;
-        }
-      }
-    }
-  }
-  _doAbility(px,py){
-    const id=this.petId;
-    const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-    this.facingLeft=px<this.x;
-    this.specialAnim=700;
-    spawnLevelUpNotice(this.x,this.y-92,this.def.bossSpecial||'ATAQUE ESPECIAL!',0);
-    if(id==='ignis'){
-      // Inferno das Caudas: leque frontal seguido por chamas em todas as direções.
-      const aim=Math.atan2(py-this.y,px-this.x);
-      for(let i=-3;i<=3;i++){
-        projs.push(new EnemyProj(this.x,this.y,aim+i*0.18,13,'#ff5a18'));
-      }
-      for(let i=0;i<6;i++){
-        projs.push(new EnemyProj(this.x,this.y,(i/6)*Math.PI*2,8,'#ffb020'));
-      }
-      spawnParts(this.x,this.y,'#ff4400',22,105);
-      this.isCharging=true; this.chargeTimer=600;
-      this.chargeTarget={x:px,y:py};
-    } else if(id==='zefiro'){
-      // Coroa de Trovões: tempestade circular e relâmpago nos heróis próximos.
-      for(let i=0;i<10;i++){
-        projs.push(new EnemyProj(this.x,this.y,(i/10)*Math.PI*2,10,'#5bbcff'));
-      }
-      for(const pl of allPl){
-        if(Math.hypot(pl.x-this.x,pl.y-this.y)<230){
-          pl.takeDmg(7);
-          spawnParts(pl.x,pl.y,'#d8f6ff',14,72);
-        }
-      }
-      spawnParts(this.x,this.y,'#88ccff',24,115);
-    } else if(id==='aurora'){
-      // Prisão Glacial: duas coroas de estilhaços e congelamento em área.
-      for(let i=0;i<12;i++){
-        const ang=(i/12)*Math.PI*2+Date.now()*0.001;
-        projs.push(new EnemyProj(this.x,this.y,ang,9,i%2?'#d6fbff':'#65cfff'));
-      }
-      for(const pl of allPl){
-        if(Math.hypot(pl.x-this.x,pl.y-this.y)<180){
-          pl.slowed=true;
-          pl.slowTimer=Math.max(pl.slowTimer||0,2300);
-          pl.takeDmg(6);
-          spawnParts(pl.x,pl.y,'#b9f5ff',12,55);
-        }
-      }
-      spawnParts(this.x,this.y,'#aaeeff',26,110);
-    } else if(id==='umbra'){
-      // Salto do Vazio: teleporte, explosão sombria e bote.
-      if(allPl.length){
-        const pl=allPl[Math.floor(Math.random()*allPl.length)];
-        this.x=pl.x+(Math.random()<0.5?-1:1)*72;
-        this.y=pl.y+(Math.random()-0.5)*48;
-        if(Math.hypot(pl.x-this.x,pl.y-this.y)<90) pl.takeDmg(8);
-      }
-      for(let i=0;i<8;i++){
-        projs.push(new EnemyProj(this.x,this.y,(i/8)*Math.PI*2,9,'#a94dff'));
-      }
-      this.isCharging=true; this.chargeTimer=400;
-      this.chargeTarget={x:px,y:py};
-      spawnParts(this.x,this.y,'#aa44ff',22,95);
-    } else if(id==='aegis'){
-      // Rugido do Sol: onda de choque, empurrão e lanças solares.
-      for(const pl of allPl){
-        const d=Math.hypot(pl.x-this.x,pl.y-this.y);
-        if(d<185){
-          const ang=Math.atan2(pl.y-this.y,pl.x-this.x);
-          const knock=95*getCampaignShopKnockbackMultiplier(pl);
-          pl.x+=Math.cos(ang)*knock;
-          pl.y+=Math.sin(ang)*knock;
-          pl.takeDmg(14);
-        }
-      }
-      for(let i=0;i<10;i++){
-        projs.push(new EnemyProj(this.x,this.y,(i/10)*Math.PI*2,7,'#ffd75a'));
-      }
-      spawnParts(this.x,this.y,'#ffcc44',30,130);
-    }
+    MXFamiliars.advance(this,dt,px,py);
   }
   takeDmg(a){
-    if(this.tamed||this.introTimer>0) return;
-    this.hp-=a; this.flashTimer=100;
+    if(this.tamed||this.dead||this.hp<=0||this.introTimer>0)return;
+    this.hp-=a;
+    if(this.clock>(this._flinchUntil||0)+570)this._flinchUntil=this.clock+100;
+    this.flashTimer=100;
     spawnParts(this.x,this.y,this.def.color,4,35);
   }
-  draw(t){
-    if(this.tamed && this.tamingAnim>2500) return;
-    const def=this.def;
-    const sc=this.scale;
-    if(!this.tamed){
-      ctx.save();
-      ctx.globalAlpha=0.5+0.18*Math.sin(t*0.006+this.phase);
-      ctx.strokeStyle=def.color; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.ellipse(this.x,this.y+20,58,18,0,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
-    }
-    // Shadow
-    ctx.fillStyle='rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(this.x,this.y+this.radius*0.7,this.radius*1.3*sc/2.2,this.radius*0.4,0,0,Math.PI*2); ctx.fill();
-    // Aura glow
-    const pulse=0.6+0.4*Math.sin(t*0.004+this.phase);
-    const ag=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,65*pulse);
-    ag.addColorStop(0,def.color+'44'); ag.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=ag; ctx.fillRect(this.x-68,this.y-68,136,136);
-    // Flash
-    if(this.flashTimer>0){ ctx.save(); ctx.globalAlpha=this.flashTimer/100*.55; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(this.x,this.y,this.radius*sc/2.2,0,Math.PI*2); ctx.fill(); ctx.restore(); }
-    // Draw per-pet pixel art
-    this._drawBody(t, sc);
-    // Taming sparkles
-    if(this.tamed){
-      for(let i=0;i<8;i++){
-        const sa=t*0.01+i*Math.PI/4;
-        const sr=30+15*Math.sin(t*0.005+i);
-        ctx.fillStyle=def.color; ctx.globalAlpha=0.7+0.3*Math.sin(t*0.008+i);
-        ctx.beginPath(); ctx.arc(this.x+Math.cos(sa)*sr, this.y+Math.sin(sa)*sr, 3, 0, Math.PI*2); ctx.fill();
-      }
-      ctx.globalAlpha=1;
-    }
-    // HP bar (only while fighting)
-    const bossArtReady=!this.tamed&&typeof PET_BOSS_SHEET!=='undefined'&&PET_BOSS_SHEET.complete&&PET_BOSS_SHEET.naturalWidth;
-    const bossLabelOffset=bossArtReady?188:this.radius*sc/2.2+20;
-    if(!this.tamed) drawHPBar(this.x, this.y-bossLabelOffset, this.hp/this.maxHp, 110);
-    ctx.fillStyle=def.color; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
-    if(!this.tamed) ctx.fillText(`⚠ ${def.bossName.toUpperCase()}`, this.x, this.y-bossLabelOffset-5);
-    else ctx.fillText('✨ DOMANDO...', this.x, this.y-50);
-    ctx.textAlign='left';
-  }
-  _drawBody(t, sc){
-    // Renderiza o sprite NOVO do pet em escala de boss + efeitos por elemento
-    const x=this.x, y=this.y, id=this.petId;
-    const flies=id==='zefiro';
-    const bob=flies?Math.sin(t*0.004+this.phase)*5:-Math.abs(Math.sin(t*0.01+this.phase))*3;
-    const sp=PET_SPRITES[id];
-    if(!sp){ return; }
-    const attackProgress=this.specialAnim>0
-      ?Math.max(0,Math.min(1,1-this.specialAnim/700))
-      :(globalThis.MXDuels?.petProgress(this)||0);
-    const sheetDrawn=!this.tamed&&typeof drawPetBossSheetSprite==='function'
-      ?drawPetBossSheetSprite(ctx,id,x,y+bob,Math.max(.82,sc/2.6),this.facingLeft,{
-        time:t,
-        phase:this.phase,
-        moving:this.motionAmount,
-        attack:attackProgress
-      })
-      :false;
-    if(!sheetDrawn){
-      // Ao ser domado, volta à forma pequena do companheiro.
-      const frame=this.tamed
-        ? sp.idle
-        : (sp.boss||((Math.floor(t/170)%2)?sp.walk:sp.idle));
-      const PXB=this.tamed
-        ? Math.max(1,Math.round((sc/2.2)*2.4))
-        : Math.max(3,Math.round((sc/2.2)*3.4));
-      const Wd=frame.reduce((m,r)=>Math.max(m,r.length),0), Hd=frame.length;
-      const ox=Math.round(x-Wd*PXB/2), oy=Math.round(y+bob+26-Hd*PXB);
-      for(let r=0;r<frame.length;r++){
-        const row=frame[r];
-        for(let c=0;c<row.length;c++){
-          const ch=row[c]; if(ch===' ') continue;
-          const clr=sp.pal[ch]; if(!clr) continue;
-          ctx.fillStyle=clr;
-          ctx.fillRect(ox+c*PXB, oy+r*PXB, PXB, PXB);
-        }
-      }
-    }
-    // Partículas elementais orbitando (cor do pet)
-    const particleCount=this.tamed?5:10;
-    for(let p=0;p<particleCount;p++){
-      const ang=t*(this.tamed?0.0022:0.0032)+p*(Math.PI*2/particleCount);
-      const rr=(34+8*Math.sin(t*0.004+p))*(sc/2.2);
-      ctx.globalAlpha=0.4+0.3*Math.sin(t*0.006+p*2);
-      ctx.fillStyle=this.def.color;
-      ctx.beginPath(); ctx.arc(x+Math.cos(ang)*rr, y+bob+Math.sin(ang)*rr*0.55, 2.6, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.globalAlpha=1;
-  }
+  draw(){MXFamiliars.wild(ctx,this)}
 }
 
-// ── In-game companion pet ──
-class PetCompanion {
-  constructor(petId, owner){
-    this.petId = petId;
-    this.def = PET_DEFS[petId];
-    this.owner = owner;
-    this.x = owner.x - 55;
-    this.y = owner.y;
-    this.tickTimer = this.def.tick || 3000;
-    this.contactTimer = 0;
-    this.attackAnim = 0;
-    this.lastDx = 1;
-    this.isMoving = false;
-    this.phase = Math.random()*Math.PI*2;
-    this.frostTrail = [];
-    this.shieldActive = false;
-    this.aegisDash = false; this.aegisDashReturn = false; this.aegisDashTarget = {x:0,y:0};
-    this.umbraDash = false; this.umbraReturn = false; this.umbraTarget = null; this.umbraPhase = false;
-    this.zefiroJump = false; this.zefiroJumpTimer = 0; this.zefiroJumpY = 0;
-    // Apply passives
-    if(this.def.passiveSpeedBonus > 0) owner.speed *= (1 + this.def.passiveSpeedBonus);
-    if(petId==='umbra') owner.dmgReduce = Math.min(0.5, (owner.dmgReduce||0) + 0.08);
-  }
-  update(dt){
-    const owner = this.owner;
-    if(!owner||owner.dead) return;
+class PetCompanion extends MXFamiliars.Companion {}
 
-    // Tick down attack animation
-    if(this.attackAnim>0) this.attackAnim-=dt*1000;
-
-    // Pet only chases normal enemies — never bosses
-    const allEnemies=[...enemies].filter(e=>!e.dead);
-
-    let target=null, minD=999;
-    for(const e of allEnemies){
-      const d=Math.hypot(e.x-this.x,e.y-this.y);
-      if(d<minD){minD=d;target=e;}
-    }
-
-    const CHASE_SPEED=95, ATTACK_RANGE=34, RETURN_DIST=280;
-    // Preferred idle offset — stays 55px to the side, not touching
-    const IDLE_OFFSET_X = 55, IDLE_OFFSET_Y = 8;
-    const ownerDist=Math.hypot(owner.x-this.x,owner.y-this.y);
-
-    // Aegis special: dash toward enemy cluster for roar
-    if(this.petId==='aegis' && this.aegisDash){
-      const dx=this.aegisDashTarget.x-this.x, dy=this.aegisDashTarget.y-this.y, d=Math.hypot(dx,dy);
-      if(d>12){
-        this.x+=dx/d*160*dt; this.y+=dy/d*160*dt; this.isMoving=true; this.lastDx=dx;
-      } else {
-        // Roar explosion
-        this.aegisDash=false;
-        const allE=[...enemies,...(bossMajor&&!bossMajor.dead?[bossMajor]:[])].filter(e=>!e.dead);
-        const aegisLv=(typeof petLevels!=='undefined'&&petLevels['aegis'])||0;
-        const aegisMult=1+aegisLv*0.15;
-        for(const e of allE){
-          const ed=Math.hypot(e.x-this.x,e.y-this.y);
-          if(ed<100&&ed>0){ const ang=Math.atan2(e.y-this.y,e.x-this.x); e.x+=Math.cos(ang)*70; e.y+=Math.sin(ang)*70; e.takeDmg(Math.round(10*aegisMult)); }
-        }
-        owner.inv=true; owner.invT=Math.max(owner.invT||0,1200);
-        owner.dmgReduce=Math.min(0.8,(owner.dmgReduce||0)+0.5);
-        setTimeout(()=>{ if(owner&&!owner.dead){owner.dmgReduce=Math.max(0,(owner.dmgReduce||0)-0.5); this.shieldActive=false;} },2200);
-        spawnParts(this.x,this.y,'#ffcc44',18,90);
-        spawnLevelUpNotice(owner.x,owner.y-35,'🦁 RUGIDO!',0);
-        this.attackAnim=500;
-        // Return to owner after dash
-        this.aegisDashReturn=true;
-      }
-    } else if(this.aegisDashReturn){
-      const tx=owner.x+IDLE_OFFSET_X, ty=owner.y+IDLE_OFFSET_Y;
-      const dx=tx-this.x, dy=ty-this.y, d=Math.hypot(dx,dy);
-      if(d>10){ this.x+=dx/d*130*dt; this.y+=dy/d*130*dt; this.isMoving=true; this.lastDx=dx; }
-      else { this.aegisDashReturn=false; this.isMoving=false; }
-    }
-    // Umbra: teleport dash to low-HP enemy
-    else if(this.petId==='umbra' && this.umbraDash){
-      const dx=this.umbraTarget.x-this.x, dy=this.umbraTarget.y-this.y, d=Math.hypot(dx,dy);
-      if(d>10){ this.x+=dx/d*200*dt; this.y+=dy/d*200*dt; this.isMoving=true; this.lastDx=dx; }
-      else {
-        this.umbraDash=false;
-        if(!this.umbraTarget.dead){ this.umbraTarget.dead=true; kills++; spawnParts(this.umbraTarget.x,this.umbraTarget.y,'#cc44ff',14,65); spawnLevelUpNotice(this.umbraTarget.x,this.umbraTarget.y-20,'💀 EXECUÇÃO!',0); spawnCoin(this.umbraTarget.x,this.umbraTarget.y,this.umbraTarget.xpVal||3); }
-        this.attackAnim=400;
-        // Fade back to owner
-        this.umbraReturn=true;
-      }
-    } else if(this.umbraReturn){
-      const tx=owner.x+IDLE_OFFSET_X*(this.lastDx<0?-1:1), ty=owner.y+IDLE_OFFSET_Y;
-      const dx=tx-this.x, dy=ty-this.y, d=Math.hypot(dx,dy);
-      if(d>10){ this.x+=dx/d*150*dt; this.y+=dy/d*150*dt; this.isMoving=true; this.lastDx=dx; }
-      else { this.umbraReturn=false; this.isMoving=false; }
-    }
-    else if(target && ownerDist < RETURN_DIST){
-      const dx=target.x-this.x, dy=target.y-this.y, d=Math.hypot(dx,dy);
-      if(d>0) this.lastDx=dx;
-      if(d>ATTACK_RANGE){
-        this.x+=(dx/d)*CHASE_SPEED*dt; this.y+=(dy/d)*CHASE_SPEED*dt; this.isMoving=true;
-      } else {
-        this.isMoving=false;
-        this.contactTimer=(this.contactTimer||0)-dt*1000;
-        if(this.contactTimer<=0){
-          this.contactTimer=800; target.takeDmg(18);
-          this.attackAnim=250; this.attackAnimMax=250;
-          this._atkAng=Math.atan2(target.y-this.y,target.x-this.x);   // direcao do bote
-          this._atkDist=Math.hypot(target.x-this.x,target.y-this.y);
-          spawnParts(target.x,target.y,this.def.color,7,34);
-        }
-      }
-    } else {
-      // Return to side — keep IDLE_OFFSET distance so not touching player
-      const side = this.lastDx<0 ? -1 : 1;
-      const tx=owner.x+IDLE_OFFSET_X*side, ty=owner.y+IDLE_OFFSET_Y;
-      const dx=tx-this.x, dy=ty-this.y, d=Math.hypot(dx,dy);
-      if(d>14){
-        const spd=d>80?130:60;
-        this.x+=(dx/d)*spd*dt; this.y+=(dy/d)*spd*dt;
-        this.isMoving=d>18; this.lastDx=dx;
-      } else {
-        this.isMoving=false;
-      }
-    }
-
-    this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
-    this.y=Math.max(210,Math.min(MXWorld.h-24,this.y));
-
-    // Ability tick
-    if(this.def.tick){
-      this.tickTimer-=dt*1000;
-      if(this.tickTimer<=0){ this.tickTimer=this.def.tick; this._doAbility(); }
-    }
-
-    // Aurora frost trail + slow
-    if(this.petId==='aurora'){
-      this.frostTrail.push({x:this.x,y:this.y,life:2500});
-      if(this.frostTrail.length>35) this.frostTrail.shift();
-      this.frostTrail.forEach(p=>{p.life-=dt*1000;});
-      this.frostTrail=this.frostTrail.filter(p=>p.life>0);
-      for(const e of allEnemies) for(const fp of this.frostTrail) if(Math.hypot(e.x-fp.x,e.y-fp.y)<22){e.slowed=true;e.slowTimer=Math.max(e.slowTimer||0,2500);break;}
-    }
-  }
-
-  _doAbility(){
-    const owner=this.owner;
-    const allEnemies=[...enemies].filter(e=>!e.dead);
-    // Multiplicador de dano do treinamento
-    const trainLv=(typeof petLevels!=='undefined'&&petLevels[this.petId])||0;
-    const dmgMult=1+trainLv*0.15; // +15% por nível
-
-    if(this.petId==='ignis'){
-      if(!allEnemies.length) return;
-      let best=null,md=999;
-      for(const e of allEnemies){ const d=Math.hypot(e.x-this.x,e.y-this.y); if(d<md){md=d;best=e;} }
-      if(best){
-        this.lastDx=best.x-this.x;
-        const ang=Math.atan2(best.y-this.y,best.x-this.x);
-        const fb=new EnemyProj(this.x,this.y,ang,Math.round(35*dmgMult),'#ff6622');
-        fb.isFriendly=true;
-        projs.push(fb);
-        const lx=this.x, ly=this.y;
-        this.x+=Math.cos(ang)*22; this.y+=Math.sin(ang)*22;
-        this.attackAnim=350;
-        spawnParts(this.x,this.y,'#ff4400',8,55);
-        setTimeout(()=>{ this.x=lx; this.y=ly; },180);
-      }
-    } else if(this.petId==='zefiro'){
-      if(!allEnemies.length) return;
-      this.zefiroJump=true; this.zefiroJumpTimer=400;
-      this.zefiroJumpY=this.y;
-      this.attackAnim=500;
-      spawnParts(this.x,this.y,'#44aaff',8,55);
-      setTimeout(()=>{
-        const cur=allEnemies.filter(e=>!e.dead);
-        let hit=[], chain=cur.length? cur.reduce((a,b)=>Math.hypot(b.x-this.x,b.y-this.y)<Math.hypot(a.x-this.x,a.y-this.y)?b:a) : null;
-        for(let i=0;i<3&&chain;i++){
-          chain.takeDmg(Math.round(28*dmgMult)); hit.push(chain);
-          spawnParts(chain.x,chain.y,'#44aaff',7,50);
-          spawnLevelUpNotice(chain.x,chain.y-14,'⚡',0);
-          const next=cur.filter(e=>!hit.includes(e)&&Math.hypot(e.x-chain.x,e.y-chain.y)<95);
-          chain=next.length?next.reduce((a,b)=>Math.hypot(b.x-this.x,b.y-this.x)<Math.hypot(a.x-this.x,a.y-this.x)?b:a):null;
-        }
-        this.zefiroJump=false;
-      },400);
-    } else if(this.petId==='aurora'){
-      if(!allEnemies.length) return;
-      // Sprint through enemies leaving ice trail
-      let best=null,md=999;
-      for(const e of allEnemies){ const d=Math.hypot(e.x-this.x,e.y-this.y); if(d<md){md=d;best=e;} }
-      if(best){
-        this.lastDx=best.x-this.x;
-        const ang=Math.atan2(best.y-this.y,best.x-this.x);
-        const ox=this.x, oy=this.y;
-        this.x+=Math.cos(ang)*45; this.y+=Math.sin(ang)*45;
-        this.attackAnim=400;
-        for(const e of allEnemies){
-          if(Math.hypot(e.x-this.x,e.y-this.y)<55){ e.slowed=true; e.slowTimer=3000; e.takeDmg(Math.round(12*dmgMult)); spawnParts(e.x,e.y,'#88ddff',6,35); }
-        }
-        spawnParts(this.x,this.y,'#aaddff',10,50);
-        setTimeout(()=>{ this.x=ox; this.y=oy; },250);
-      }
-    } else if(this.petId==='umbra'){
-      const lowHp=allEnemies.filter(e=>e.hp/e.maxHp<0.30);
-      const execTarget=lowHp.length?lowHp[0]:null;
-      if(execTarget&&!this.umbraDash&&!this.umbraReturn){
-        this.umbraDash=true;
-        this.umbraTarget=execTarget;
-        // Dano de execução escalado com nível
-        execTarget._umbraExecDmgMult=dmgMult;
-        spawnParts(this.x,this.y,'#aa33ff',8,45);
-        this.umbraPhase=true;
-        setTimeout(()=>{ this.umbraPhase=false; },600);
-      }
-    } else if(this.petId==='aegis'){
-      // Dash toward enemy cluster, roar, return with shield
-      if(this.aegisDash||this.aegisDashReturn) return;
-      const cx=allEnemies.length?allEnemies.reduce((a,b)=>a.x+b.x)/allEnemies.length:owner.x;
-      const cy=allEnemies.length?allEnemies.reduce((a,b)=>a.y+b.y)/allEnemies.length:owner.y;
-      this.aegisDash=true;
-      this.aegisDashTarget={x:cx,y:cy};
-      this.shieldActive=true;
-      spawnParts(this.x,this.y,'#ffcc44',8,50);
-    }
-  }
-
-  draw(t){
-    const owner = this.owner;
-    const x=this.x, y=this.y;
-    // Zefiro jump arc
-    const jumpOff=this.zefiroJump?(this.zefiroJumpTimer||0)/400*-22:0;
-    const drawY=y+jumpOff;
-    // Locomoção: quem VOA (zefiro) flutua sempre; quem ANDA quica nos passos
-    const flies=this.petId==='zefiro';
-    let bob;
-    if(flies) bob=Math.sin(t*0.004+this.phase)*3.5;
-    else if(this.isMoving) bob=-Math.abs(Math.sin(t*0.014+this.phase))*2.2; // passos
-    else bob=Math.sin(t*0.003+this.phase)*0.8;                              // respiração
-    const finalY=drawY+bob;
-
-    // Aurora frost trail
-    if(this.petId==='aurora'){
-      for(const fp of this.frostTrail){
-        ctx.globalAlpha=(fp.life/2500)*0.4;
-        ctx.fillStyle='#88ddff';
-        ctx.fillRect(fp.x-5,fp.y-1,10,3);
-      }
-      ctx.globalAlpha=1;
-    }
-
-    // Aegis shield glow on player
-    if(this.petId==='aegis'&&this.shieldActive){
-      ctx.save(); ctx.globalAlpha=0.3+0.15*Math.sin(t*0.01);
-      const sg=ctx.createRadialGradient(owner.x,owner.y,18,owner.x,owner.y,48);
-      sg.addColorStop(0,'rgba(255,200,50,0.5)'); sg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=sg; ctx.fillRect(owner.x-50,owner.y-50,100,100);
-      ctx.restore();
-    }
-
-    // Umbra phase (semi-transparent during dash)
-    if(this.umbraPhase) ctx.globalAlpha=0.35;
-
-    // Shadow (ellipse under pet, like enemies)
-    ctx.fillStyle='rgba(0,0,0,0.32)';
-    ctx.beginPath(); ctx.ellipse(x, y+10, 10, 3, 0, 0, Math.PI*2); ctx.fill();
-
-    // Ataque: bote na direcao do alvo + risco de garras + impacto
-    if(this.attackAnim>0){
-      const max=this.attackAnimMax||250;
-      const p=1-Math.max(0,Math.min(1,this.attackAnim/max));   // 0 = inicio, 1 = fim
-      const ang=(this._atkAng!==undefined)?this._atkAng:(this.lastDx<0?Math.PI:0);
-      const cor=this.def.color;
-      // avanco: sai rapido e volta devagar
-      const bote=Math.sin(Math.min(1,p*1.5)*Math.PI)*10;
-      this._lungeX=Math.cos(ang)*bote; this._lungeY=Math.sin(ang)*bote*.6;
-      const gx=x+Math.cos(ang)*(14+bote), gy=finalY-6+Math.sin(ang)*(9+bote*.6);
-      ctx.save();
-      // 3 riscos de garra abrindo em leque
-      if(p<.75){
-        const a=Math.max(0,1-p/.75);
-        ctx.globalAlpha=a*.95; ctx.strokeStyle=cor; ctx.lineWidth=2.2;
-        ctx.shadowColor=cor; ctx.shadowBlur=8; ctx.lineCap='round';
-        for(let i=-1;i<=1;i++){
-          const off=i*0.34, raio=11+p*9;
-          ctx.beginPath();
-          ctx.arc(gx,gy,raio,ang+off-0.42,ang+off+0.42);
-          ctx.stroke();
-        }
-        ctx.shadowBlur=0;
-      }
-      // clarao de impacto no fim do bote
-      if(p>.25&&p<.8){
-        const a=1-Math.abs(p-.5)/.3;
-        ctx.globalAlpha=a*.75;
-        const g=ctx.createRadialGradient(gx,gy,0,gx,gy,13);
-        g.addColorStop(0,'#ffffff'); g.addColorStop(.45,cor); g.addColorStop(1,cor+'00');
-        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(gx,gy,13,0,Math.PI*2); ctx.fill();
-        // lascas saindo do impacto
-        ctx.globalAlpha=a*.9; ctx.fillStyle='#ffffff';
-        for(let i=0;i<4;i++){
-          const sa=ang+(i-1.5)*.5;
-          ctx.fillRect(gx+Math.cos(sa)*(9+p*10), gy+Math.sin(sa)*(9+p*10), 2,2);
-        }
-      }
-      ctx.restore();
-    } else { this._lungeX=0; this._lungeY=0; }
-
-    // Subtle glow
-    ctx.globalAlpha=0.25+0.1*Math.sin(t*0.004+this.phase);
-    const pg=ctx.createRadialGradient(x,finalY,0,x,finalY,16);
-    pg.addColorStop(0,this.def.color+'aa'); pg.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=pg; ctx.fillRect(x-16,finalY-20,32,32);
-    ctx.globalAlpha=1;
-
-    MXActors.companion(ctx,x,finalY,t,this.attackAnim>0,this.def.color);
-    this._drawSprite(t, x+(this._lungeX||0), finalY+(this._lungeY||0));
-
-    // Zefiro: jump shadow grows on ground
-    if(this.zefiroJump){
-      ctx.fillStyle='rgba(0,0,0,0.25)';
-      const sz=8+(1-Math.abs(jumpOff)/22)*8;
-      ctx.beginPath(); ctx.ellipse(x,y+10,sz,sz*0.35,0,0,Math.PI*2); ctx.fill();
-    }
-
-    if(this.umbraPhase) ctx.globalAlpha=1;
-  }
-
-  _drawSprite(t, x, y){
-    // arte nova (PNG) quando existir — com a direcao tirada do proprio movimento
-    if(typeof drawPetImg==='function' && typeof PET_IMG_SETS!=='undefined' && PET_IMG_SETS[this.petId]){
-      const mvx=this.x-(this._lastPX!==undefined?this._lastPX:this.x);
-      const mvy=this.y-(this._lastPY!==undefined?this._lastPY:this.y);
-      this._lastPX=this.x; this._lastPY=this.y;
-      // suaviza para nao trocar de sprite a cada tremida
-      this._dirX=(this._dirX||0)*0.7+mvx*0.3;
-      this._dirY=(this._dirY||0)*0.7+mvy*0.3;
-      let dir='south', flip=this.lastDx<0;
-      if(Math.abs(this._dirY)>Math.abs(this._dirX)*1.3){
-        dir=this._dirY<0?'north':'south';
-      }else if(Math.abs(this._dirX)>0.05){
-        dir='side'; flip=this._dirX<0;   // a arte de lado olha p/ a direita
-      }
-      const chaoY = y + PET_GROUND_Y - (PET_FLIES[this.petId] ? PET_FLY_LIFT : 0);
-      if(drawPetImg(ctx, this.petId, x, chaoY, flip, this.isMoving, t, dir)) return;
-    }
-    const sp=PET_SPRITES[this.petId];
-    if(!sp) return;
-    // Animação: alterna walk/idle a cada 140ms enquanto anda (gait de 2 tempos)
-    const sprite=this.isMoving ? (Math.floor(t/140)%2 ? sp.walk : sp.idle) : sp.idle;
-    const PX2=2;
-    const flipX=this.lastDx<0;
-    // âncora: pé no (x,y), tamanho derivado do grid do sprite
-    const W=sprite.reduce((m,r)=>Math.max(m,r.length),0);
-    const H=sprite.length;
-    const ox=x-Math.round(W*PX2/2);
-    const oy=y-H*PX2;
-    ctx.save();
-    if(flipX){ ctx.translate(x,0); ctx.scale(-1,1); ctx.translate(-x,0); }
-    for(let row=0;row<sprite.length;row++){
-      const rowStr=sprite[row];
-      for(let col=0;col<rowStr.length;col++){
-        const ch=rowStr[col];
-        if(ch===' ') continue;
-        const clr=sp.pal[ch];
-        if(!clr) continue;
-        ctx.fillStyle=clr;
-        ctx.fillRect(ox+col*PX2, oy+row*PX2, PX2, PX2);
-      }
-    }
-    ctx.restore();
-  }
-}
-
-// ── Hook into pet system ──
 function initPetForRun(){
   currentPet = null;
   if(activePetId && capturedPets[activePetId]){
@@ -10330,514 +9745,14 @@ function drawHubNewProps(c, now){}
 // 'pal' mapeia 1 caractere → cor. Espaço = transparente.
 // ════════════════════════════════════════════
 
-// IGNIS — Raposa/Cão de Fogo. Silhueta escura preenchida com chamas
-// (laranja/vermelho/amarelo), orelhas pontudas e cauda flamejante.
-// Formas selvagens originais, maiores e mais detalhadas. A folha possui
-// cinco quadros horizontais: Ignis, Zéfiro, Aurora, Umbra e Aegis.
-const PET_BOSS_SHEET = new Image();
-PET_BOSS_SHEET.decoding = 'async';
-PET_BOSS_SHEET.src = 'assets/pets/pet-bosses-sheet.png';
-const PET_BOSS_SHEET_INDEX = {ignis:0,zefiro:1,aurora:2,umbra:3,aegis:4};
-const PET_BOSS_ANIMATED_SHEETS = {};
-const PET_BOSS_FRAME_BOTTOMS = {
-  aegis:[[165,165,167,166],[154,144,144,149],[146,147,147,145]],
-  aurora:[[168,168,168,168],[138,138,136,136],[122,111,125,122]],
-  ignis:[[157,157,158,158],[150,148,143,149],[140,140,140,142]],
-  umbra:[[156,156,156,156],[141,141,141,141],[135,108,138,135]],
-};
-for(const petId of Object.keys(PET_BOSS_SHEET_INDEX)){
-  const sheet=new Image();
-  sheet.decoding='async';
-  sheet.src=`assets/pets/animated-v2/${petId}.png`;
-  PET_BOSS_ANIMATED_SHEETS[petId]=sheet;
+// Atlas compartilhado com o acampamento e a coleção.
+const PET_FLIES = {zefiro:true}, PET_FLY_LIFT = 11;
+const PET_IMG_SETS = Object.fromEntries(Object.keys(PET_DEFS).map(id=>[id,{frame:56,feet:47,walk:8}]));
+function drawPetImg(c,id,x,y,flip,moving,t,dir){
+  return MXFamiliars.camp(c,id,x,y,flip,moving,t,dir);
 }
-
-function drawPetBossAnimatedSprite(c,petId,x,y,scale=1,flipX=false,anim={}){
-  const sheet=PET_BOSS_ANIMATED_SHEETS[petId];
-  if(!sheet||!sheet.complete||!sheet.naturalWidth) return false;
-  const frameW=sheet.naturalWidth/4;
-  const frameH=sheet.naturalHeight/3;
-  const time=anim.time||performance.now();
-  const phase=anim.phase||0;
-  const moving=Math.max(0,Math.min(1,anim.moving||0));
-  const attack=Math.max(0,Math.min(1,anim.attack||0));
-  const row=attack>0 ? 2 : (moving>.18 ? 1 : 0);
-  const frame=row===2
-    ?Math.min(3,Math.floor(attack*4))
-    :Math.floor(time/(row===1?105:210)+phase*3)%4;
-  const drawSize=250*scale;
-  const lift=petId==='zefiro'
-    ?-8-Math.sin(time*.008+phase)*4
-    :0;
-  let drawY=-drawSize*.82;
-  if(petId!=='zefiro'){
-    const frameBottom=PET_BOSS_FRAME_BOTTOMS[petId]?.[row]?.[frame]||155;
-    const intentionalJump=row===2
-      ?(petId==='aurora'&&frame===1 ? -28 : petId==='umbra'&&frame===1 ? -30 : 0)
-      :0;
-    // Cada quadro usa o último pixel dos pés como âncora. Assim corrida,
-    // repouso e golpes permanecem no mesmo chão, sem remover os botes.
-    drawY=(45+intentionalJump)*scale-(frameBottom/frameH)*drawSize;
-  }
-  c.save();
-  c.imageSmoothingEnabled=false;
-  c.translate(x,y+lift);
-  if(flipX) c.scale(-1,1);
-  c.drawImage(
-    sheet,
-    frame*frameW,row*frameH,frameW,frameH,
-    -drawSize/2,drawY,drawSize,drawSize
-  );
-  c.restore();
-  return true;
-}
-
-function drawPetBossSheetSprite(c,petId,x,y,scale=1,flipX=false,anim={}){
-  if(drawPetBossAnimatedSprite(c,petId,x,y,scale,flipX,anim)) return true;
-  if(!PET_BOSS_SHEET.complete||!PET_BOSS_SHEET.naturalWidth) return false;
-  const index=PET_BOSS_SHEET_INDEX[petId];
-  if(index===undefined) return false;
-  const slotW=PET_BOSS_SHEET.naturalWidth/5;
-  const sourceY=Math.min(90,PET_BOSS_SHEET.naturalHeight*0.12);
-  const sourceH=PET_BOSS_SHEET.naturalHeight-sourceY-Math.min(70,PET_BOSS_SHEET.naturalHeight*0.08);
-  const drawW=184*scale, drawH=198*scale;
-  const time=anim.time||performance.now();
-  const phase=anim.phase||0;
-  const moving=Math.max(0,Math.min(1,anim.moving||0));
-  const attack=Math.max(0,Math.min(1,anim.attack||0));
-  const attackWave=Math.sin(attack*Math.PI);
-  const breathe=Math.sin(time*0.0045+phase);
-  const gait=Math.sin(time*0.012+phase);
-  let scaleX=1+breathe*.012, scaleY=1-breathe*.016;
-  let tilt=gait*.008*moving;
-  let lift=-Math.abs(gait)*3*moving;
-  if(petId==='ignis'){ scaleX+=attackWave*.10; scaleY-=attackWave*.05; tilt+=breathe*.008; }
-  if(petId==='zefiro'){ scaleX+=Math.abs(Math.sin(time*.009+phase))*.035; lift-=4+Math.sin(time*.005+phase)*3; }
-  if(petId==='aurora'){ scaleX+=moving*.035; scaleY-=moving*.02; tilt-=gait*.012*moving; }
-  if(petId==='umbra'){ scaleX+=attackWave*.14; scaleY-=attackWave*.08; lift-=attackWave*8; }
-  if(petId==='aegis'){ scaleX+=Math.abs(gait)*.018*moving; scaleY-=Math.abs(gait)*.012*moving; lift-=Math.abs(gait)*2*moving; }
-  const direction=flipX?-1:1;
-  c.save();
-  c.imageSmoothingEnabled=false;
-  c.translate(x+direction*attackWave*13,y+lift);
-  c.rotate(tilt);
-  c.scale((flipX?-1:1)*scaleX,scaleY);
-  if(petId==='umbra'&&attackWave>.05){
-    c.save();
-    c.globalAlpha=.18*attackWave;
-    c.drawImage(
-      PET_BOSS_SHEET,
-      Math.floor(index*slotW),sourceY,Math.ceil(slotW),sourceH,
-      Math.round(-drawW/2-18),Math.round(-drawH+28*scale),
-      Math.round(drawW),Math.round(drawH)
-    );
-    c.drawImage(
-      PET_BOSS_SHEET,
-      Math.floor(index*slotW),sourceY,Math.ceil(slotW),sourceH,
-      Math.round(-drawW/2+18),Math.round(-drawH+28*scale),
-      Math.round(drawW),Math.round(drawH)
-    );
-    c.restore();
-  }
-  c.drawImage(
-    PET_BOSS_SHEET,
-    Math.floor(index*slotW),sourceY,Math.ceil(slotW),sourceH,
-    Math.round(-drawW/2),Math.round(-drawH+28*scale),
-    Math.round(drawW),Math.round(drawH)
-  );
-  c.restore();
-  return true;
-}
-
-const PET_IGNIS = {
-  pal:{
-    'B':'#1c0a00','b':'#2e1100',       // contorno/sombra escura
-    'O':'#ff6a00','o':'#ff9026',       // laranja fogo
-    'R':'#e22200','r':'#b81800',       // vermelho brasa
-    'Y':'#ffd21a','y':'#fff070',       // amarelo chama
-    'N':'#ffe9a0',                     // brilho focinho
-  },
-  walk:[
-    " Y           O  O ",
-    " yO          OyOy ",
-    " OYo        OYOOYO",
-    "  OYo      bOYOyOON",
-    "   oOYOOOOOoOOOOOb",
-    "   OYoOROoOYOoOOOb",
-    "   RoOYOoOOoROoOO ",
-    "   bRrOoYoOoRorRb ",
-    "    OO OO  OO OO  ",
-    "    Ro Ro  oR oR  ",
-    "    br br  rb rb  ",
-  ],
-  idle:[
-    " Y           O  O ",
-    " yO          OyOy ",
-    " OYo        OYOOYO",
-    "  OYo      bOYOyOON",
-    "   oOYOOOOOoOOOOOb",
-    "   OYoOROoOYOoOOOb",
-    "   RoOYOoOOoROoOO ",
-    "   bRrOoYoOoRorRb ",
-    "    OO OO  OO OO  ",
-    "    Oo Oo  oO oO  ",
-    "    br br  rb rb  ",
-  ],
-  boss:[
-    " RY                 YR ",
-    " RRY               YRR ",
-    "  RRY   YY   YY   YRR  ",
-    "   RROOYYYYYYYYYOORR   ",
-    "  RROOOOOOOOOOOOOOORR  ",
-    " RROORRROOOOOOORRROORR ",
-    "RROORYYYYOOOOOYYYYROORR",
-    "ROOORYYBOOOOOOOByYROOOR",
-    "ROOOOOOOOOYOOOOOOOOOOOR",
-    " RROOOOOOYYYOOOOOOOORR ",
-    "  RROOOORRRRROOOOOORR  ",
-    "   bROOOrrrrrOOOOORb   ",
-    "    bROOOOOOOOOOORb    ",
-    "   bROORROOOOORROORb   ",
-    "  bRRRb RROORR bRRRb  ",
-    "  bbbb   bRRb   bbbb   ",
-    "          bb            "
-  ],
-};
-
-// ZEFIRO — Águia da Tempestade. Perfil, cabeça branca, asa azul-escura, bico amarelo.
-const PET_ZEFIRO = {
-  pal:{
-    'D':'#16294d','d':'#27457a',       // navy escuro (contorno/ponta da asa)
-    'B':'#3a6fb5','b':'#2b5590',       // azul tempestade
-    'L':'#6aa0e0','l':'#bcd8f8',       // azul claro / brilho da pena
-    'W':'#eef2f8','w':'#ffffff',       // branco da cabeça/peito (águia)
-    'Y':'#ffc832','y':'#e0a000',       // bico dourado
-    'E':'#0c1a2e',                     // olho fero
-    'T':'#b87a10','t':'#ffcc3a',       // garra escura/dourada
-    'Z':'#fff272',                     // raio (identidade tempestade)
-  },
-  walk:[
-  "       W       ",
-  "      WwW      ",
-  "     WEWEW     ",
-  "   dBWWYWWBd   ",
-  "  dBLWWwWWLBd  ",
-  " dBLLBLLLBLLBd ",
-  "dBLLdBLLLBdLLBd",
-  "DBLd BLZLB dLBD",
-  "Dd   BLLLB   dD",
-  "     dBLBd     ",
-  "     dBLBd     ",
-  "      TYT      ",
-  "     tt tt     ",
-  "      t t      "
-  ],
-  idle:[
-  "D             D",
-  "Dd           dD",
-  "DBd    W    dBD",
-  "dBBd  WwW  dBBd",
-  "dBLd WEWEW dLBd",
-  "dBLd WWYWW dLBd",
-  " BLdWWwwwWWdLB ",
-  " bLdBLLLLLBdLb ",
-  "  LdBLlLlLBdL  ",
-  "  bdBLLBLLBdb  ",
-  "   dBLZLZLBd   ",
-  "    dBLLLBd    ",
-  "     TtYtT     ",
-  "    tt   tt    "
-  ],
-  boss:[
-  "D                       D",
-  "DDd        ZZZ        dDD",
-  "DBBDd      ZWZ      dDBBD",
-  "DBLLBDd   WWWWW   dDBLLBD",
-  "DBLLLLBDdWEWEWEWdDBLLLLBD",
-  "DBLLLLLLBWWYLYWWBLLLLLLBD",
-  "DBLLLZLLLWWWWWLLLZLLLLLBD",
-  "DBLLLLLLLBLLLLLBLLLLLLLLBD",
-  " DBLLLLLLLBLLLBLLLLLLLLBD ",
-  "  DBLLLLLLBLLLBLLLLLLLBD  ",
-  "   DBLLLLBLLZLLBLLLLLBD   ",
-  "    dBLLBLLLLLBLLLBd      ",
-  "      dBLLLLLLLBd         ",
-  "       dBLLZLLBd          ",
-  "        dBLLLBd           ",
-  "       TTLYLTT            ",
-  "      TTT T TTT           "
-  ],
-};
-
-// AURORA — Raposa de Gelo. Branca/azul, orelhas rosadas, olho de gelo, cauda fofa.
-const PET_AURORA = {
-  pal:{
-    'W':'#eaf6ff','w':'#ffffff',       // branco
-    'B':'#9fcfe8','b':'#7fb0d8',       // azul gelo (contorno/sombra)
-    'L':'#cfeeff','l':'#bfe6ff',       // luz gelo
-    'P':'#ffb3c8','p':'#ff8fb0',       // orelha rosada
-    'E':'#1ec8ff','e':'#8fe6ff',       // olho gelo
-    'N':'#7fb0d8',                     // nariz
-  },
-  walk:[
-    " L           B  B ",
-    " Lw         BpPpB ",
-    " WLw       BWWWWWB",
-    "  WLw     bWWWEWWN",
-    "   WWWWWWWWWWWWWWb",
-    "   WLwLwLwLwWWWLWb",
-    "   bWWwWwWwWwWWWb ",
-    "   bwLwLwLwLwLwb ",
-    "    WW WW  WW WW  ",
-    "    bW bW  Wb Wb  ",
-    "    bb bb  bb bb  ",
-  ],
-  idle:[
-    " L           B  B ",
-    " Lw         BpPpB ",
-    " WLw       BWWWWWB",
-    "  WLw     bWWWEWWN",
-    "   WWWWWWWWWWWWWWb",
-    "   WLwLwLwLwWWWLWb",
-    "   bWWwWwWwWwWWWb ",
-    "   bwLwLwLwLwLwb ",
-    "    WW WW  WW WW  ",
-    "    Ww Ww  wW wW  ",
-    "    bb bb  bb bb  ",
-  ],
-  boss:[
-    " BB                 BB ",
-    " BpB      LLL      BpB ",
-    " BBWB   LLWWWLL   BWBB ",
-    "  BWWBLLWWWWWWWLBWWB  ",
-    " BWWWWWWWWWWWWWWWWWWB ",
-    "BWWWBWWWEEEEEEEWWBWWWB",
-    "BWWWWWWWEEWWWEEWWWWWWB",
-    "BWWWWWWWWWNWWWWWWWWWWB",
-    " BWWWWWWWWWWWWWWWWWWB ",
-    "  BWWWBBWWWWWWWBBWWWB  ",
-    "   BWWWBBBBBBBBBWWWB   ",
-    "    BWWWWWWWWWWWWB    ",
-    "   BWWBWWWWWWWWBWWB   ",
-    "  BWWB BWWWWWB BWWB  ",
-    "  BBB   BWWWB   BBB   ",
-    "         BBB            "
-  ],
-};
-
-// UMBRA — Gato das Sombras. Corpo preto, orelhas pontudas, olho amarelo, lenço vermelho.
-const PET_UMBRA = {
-  pal:{
-    'B':'#0a0612','b':'#160a28',       // preto / sombra arroxeada
-    'E':'#ffd21a','e':'#fff36b',       // olho amarelo
-    'R':'#c52a22','r':'#8f1d17',       // lenço vermelho
-    'N':'#d24be0',                     // nariz
-    'W':'#e8d8ff',                     // bigode
-  },
-  walk:[
-    " B           B B  ",
-    " BB         BB BB ",
-    " BB        BBBBBBB",
-    "  BB       BBBeEBB",
-    "   BBBBBBBBBBBBBBN",
-    "   BBBBBBRRRRBBBBB",
-    "   BBBBBBBrrBBBBB ",
-    "   bbbbbbbbbbbbb  ",
-    "    BB BB  BB BB  ",
-    "   BB  BB BB  BB  ",
-    "   bb  bb bb  bb  ",
-  ],
-  idle:[
-    " B           B B  ",
-    " BB         BB BB ",
-    " BB        BBBBBBB",
-    "  BB       BBBeEBB",
-    "   BBBBBBBBBBBBBBN",
-    "   BBBBBBRRRRBBBBB",
-    "   BBBBBBBrrBBBBB ",
-    "   bbbbbbbbbbbbb  ",
-    "    BB BB  BB BB  ",
-    "    BB BB  BB BB  ",
-    "    bb bb  bb bb  ",
-  ],
-  boss:[
-    " B                   B ",
-    " BBB       B       BBB ",
-    " BEEB     BBB     BEEB ",
-    "  BBBB   BBBBB   BBBB  ",
-    " BBBBBBBBBBBBBBBBBBBBB ",
-    "BBBBEBBBBBNBBBBBEBBBBBB",
-    "BBBBBBBBBEEEWBBBBBBBBBB",
-    "BBBBRRRRBBBBBBBRRRRBBBB",
-    " BBBBrrrBBBBBBBrrrBBBB ",
-    "  BBBBBBBBBBBBBBBBBBB  ",
-    "   bBBBBBBBBBBBBBBBb   ",
-    "    bBBBBBBBBBBBBBb    ",
-    "   BBBbBBBBBBBBBbBBB   ",
-    "  BBBb BBBBBBBBB bBBB  ",
-    " BBBb   BBBBBBB   bBBB ",
-    " bbb     bBBBB     bbb ",
-    "          bbb          "
-  ],
-};
-
-// AEGIS — Leão Dourado (visão frontal). Juba laranja em volta, olhos verdes, corpo dourado.
-const PET_AEGIS = {
-  pal:{
-    'M':'#b35e0e','m':'#8f4a06',       // juba escura
-    'O':'#ff9c1f','o':'#ffb347',       // juba brilhante
-    'G':'#ffc24a','g':'#f0ab2e',       // dourado rosto/corpo
-    'L':'#ffe49a',                     // luz dourada
-    'E':'#2faf3a','e':'#5fe05a',       // olho verde
-    'W':'#ffffff',                     // branco do olho
-    'N':'#7a4a20',                     // nariz/focinho
-    'B':'#5a3408','b':'#3e2406',       // contorno
-  },
-  walk:[
-    "    MOMMMMOM    ",
-    "   MMOMMMMOMM   ",
-    "  MMOMMOOMMOMM  ",
-    " MMOMGGGGGGMOMM ",
-    " MOMGGLLLLGGMOM ",
-    " MMGLWEWWEWLGMM ",
-    " MMGLLLLLLLLGMM ",
-    " MMGGLLNNLLGGMM ",
-    "  MMGGGNNGGGMM  ",
-    "   MMOGGGGOMM   ",
-    "    BGGGGGGB    ",
-    "   BGGggGGggB   ",
-    "   BGGGGGGGGB   ",
-    "   BG BggB GB   ",
-    "   bb b  b bb   ",
-  ],
-  idle:[
-    "    MOMMMMOM    ",
-    "   MMOMMMMOMM   ",
-    "  MMOMMOOMMOMM  ",
-    " MMOMGGGGGGMOMM ",
-    " MOMGGLLLLGGMOM ",
-    " MMGLWEWWEWLGMM ",
-    " MMGLLLLLLLLGMM ",
-    " MMGGLLNNLLGGMM ",
-    "  MMGGGNNGGGMM  ",
-    "   MMOGGGGOMM   ",
-    "    BGGGGGGB    ",
-    "   BGGggGGggB   ",
-    "   BGGGGGGGGB   ",
-    "   BGG BB GGB   ",
-    "   bb   b  bb   ",
-  ],
-  boss:[
-    " M M               M M ",
-    "MOMM     OOO     MMOMM",
-    "MMOMM  OMMMMMO  MMOMMM",
-    "MOMOMMOMOOOOOMMOMOMOMM",
-    "MMOMMMMMMMMMMMMMMMMOMMM",
-    "MOMMGGGGLLLLLGGGGGMOMM",
-    "MMMGGLWEEWWEEWLGGMMMMM",
-    "MOMGGLLLNNNLLLGGMOMOMM",
-    "MMMGGGLLLNNLLLGGGMMMMM",
-    "MOMMGGGGGGGGGGGGGMOMMM",
-    " MMOMMOGGGGGGGOMMOMMM ",
-    "  MMMMBBGGGGGBBMMMMM  ",
-    "   MMBBGGGGGGGBBMMM   ",
-    "    BGGGGGGGGGGGB     ",
-    "   BGGGBBGGGBBGGGB    ",
-    "  BBBB  BGGGB  BBBB   ",
-    "  bbb    BBB    bbb   "
-  ],
-};
-
-
-// ═══════════════════════════════════════════════════════
-// PETS EM IMAGEM (PNG) — arte original. 'feet' = linha do chao no quadro.
-// Os pets sao desenhados de frente (o jogo so espelha ao andar p/ a esquerda).
-// PET_IMG_SCALE deixa o bicho menor que o heroi, como companheiro.
-// ═══════════════════════════════════════════════════════
-const PET_IMG_SCALE = 0.75, PET_IMG_WALK_MS = 130;
-// A sombra do pet fica 10px abaixo do seu y: terrestres precisam pisar NELA.
-// Quem voa (so o Zefiro) fica acima dela.
-const PET_GROUND_Y = 10, PET_FLY_LIFT = 11;
-const PET_FLIES = {zefiro:true};
-const PET_IMG_SETS = {
-  zefiro: {frame:68, feet:53, walk:9, crop:{x:5, y:10, w:58, h:45}},
-  ignis:  {frame:48, feet:45, walk:8, crop:{x:7, y:0,  w:34, h:47}},
-  aurora: {frame:48, feet:44, walk:8, crop:{x:10,y:4,  w:32, h:42}},
-  umbra:  {frame:48, feet:46, walk:8, crop:{x:10,y:1,  w:28, h:47}},
-  aegis:  {frame:48, feet:43, walk:8, crop:{x:7, y:2,  w:35, h:43}},
-};
-const _petImgCache = {};
-function petImg(petId, state, idx, dir){
-  const set = PET_IMG_SETS[petId]; if(!set) return null;
-  const d = (dir === 'north' || dir === 'side') ? dir : 'south';
-  const file = (state === 'walk')
-    ? 'walk_' + d + '_' + (Math.max(0, idx|0) % set.walk) + '.png'
-    : 'idle_' + d + '.png';
-  const key = petId + '/' + file;
-  let im = _petImgCache[key];
-  if(!im){ im = new Image(); im.src = 'assets/pets/' + petId + '/' + file; _petImgCache[key] = im; }
-  return (im.complete && im.naturalWidth) ? im : null;
-}
-(function preloadPetImgs(){
-  for(const id in PET_IMG_SETS)
-    for(const d of ['south','north','side']){
-      petImg(id, 'idle', 0, d);
-      for(let i = 0; i < PET_IMG_SETS[id].walk; i++) petImg(id, 'walk', i, d);
-    }
-})();
-// Desenha o pet pela arte nova; devolve false se ainda nao carregou.
-function drawPetImg(c, petId, x, y, flipX, moving, now, dir){
-  const set = PET_IMG_SETS[petId]; if(!set) return false;
-  const im = moving ? petImg(petId, 'walk', Math.floor(now / PET_IMG_WALK_MS), dir)
-                    : petImg(petId, 'idle', 0, dir);
-  if(!im) return false;
-  const S = PET_IMG_SCALE, w = Math.round(set.frame * S), h = w;
-  const dx = Math.round(x - w / 2), dy = Math.round(y - set.feet * S);
-  c.save(); c.imageSmoothingEnabled = false;
-  if(flipX){ c.translate(dx + w, dy); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); }
-  else { c.drawImage(im, dx, dy, w, h); }
-  c.restore();
-  return true;
-}
-
-const PET_SPRITES = {
-  ignis: PET_IGNIS,
-  zefiro: PET_ZEFIRO,
-  aurora: PET_AURORA,
-  umbra: PET_UMBRA,
-  aegis: PET_AEGIS,
-};
-
-// Generic sprite renderer for pets (tamanho derivado do grid, ancorado pelo pé)
-function drawPetSprite(c, petId, x, y, flipX, now){
-  if(typeof drawPetImg==='function' && drawPetImg(c, petId, x, y, flipX, true, now||0)) return;
-  const sp = PET_SPRITES[petId];
-  if(!sp) return;
-  const fi = Math.floor(now/280)%2;
-  const sprite = fi===0 ? sp.idle : sp.walk;
-  const PX2 = 2;
-  const W = sprite.reduce((m,r)=>Math.max(m,r.length),0);
-  const H = sprite.length;
-  const ox = x - Math.round(W*PX2/2);
-  const oy = y - H*PX2;
-  c.save();
-  if(flipX){
-    c.translate(x, 0);
-    c.scale(-1, 1);
-    c.translate(-x, 0);
-  }
-  for(let row=0;row<sprite.length;row++){
-    const rowStr=sprite[row];
-    for(let col=0;col<rowStr.length;col++){
-      const ch=rowStr[col];
-      if(ch===' ') continue;
-      const clr=sp.pal[ch];
-      if(!clr) continue;
-      c.fillStyle=clr;
-      c.fillRect(ox+col*PX2, oy+row*PX2, PX2, PX2);
-    }
-  }
-  c.restore();
+function drawPetSprite(c,id,x,y,flip,t){
+  return drawPetImg(c,id,x,y,flip,false,t,'south');
 }
 
 </script>
@@ -20194,6 +19109,11 @@ function drawEnemyStatusFx(e,t){
   const temObjeto=e._ultimoObjeto&&typeof CampaignObjectives!=='undefined'&&CampaignObjectives.tingirObjeto;
   const temQuadro=e._ultimoQuadro&&I?.tingir;
   const temHeroi=e._ultimoQuadroHeroi;
+  if(e.type==='boss_pet'){
+    if(!e.tamed)MXFamiliars.status(ctx,e,[ice&&'#84ecff',fire&&'#ff7837',poison&&'#98ff57',
+      electric&&'#faff8c',shadow&&'#c48aff',arcane&&'#eb88ff',solar&&'#ffd67a',wind&&'#acffe8',blood&&'#ff5069'].filter(Boolean));
+    return;
+  }
   if(!temObjeto&&!temQuadro&&!temHeroi&&!e.frozen){
     drawLegacyEnemyStatusFx(e,t);
     return;
@@ -20440,7 +19360,12 @@ function loop(ts){
     // Pet companion update
     if(currentPet){ currentPet.update(dt); clampCampaignEntity(currentPet); }
     // Wild pet boss update
-    if(petBoss&&!petBoss.dead){ petBoss.update(dt,player.x,player.y); clampCampaignEntity(petBoss,40); }
+    if(petBoss&&!petBoss.dead){
+      const alvo=gameMode===2&&player2&&!player2.dead&&
+        (player.dead||Math.hypot(player2.x-petBoss.x,player2.y-petBoss.y)<Math.hypot(player.x-petBoss.x,player.y-petBoss.y))?player2:player;
+      petBoss.update(dt,alvo.x,alvo.y);
+      clampCampaignEntity(petBoss,petBoss.tamed?20:petBoss.radius);
+    }
     if(petBoss&&petBoss.dead){
       // In boss rush, petBoss death is handled inside PetWildBoss.update
       petBoss=null;
@@ -20471,6 +19396,7 @@ function loop(ts){
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t);
   campaignEvents.draw(ctx,t);
+    MXFamiliars.drawTrail(ctx,currentPet);
   for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
     if(boss&&!BossModifierSystem.chefeOculto(boss))MXDuelFX.ground(ctx,boss);
   }
@@ -20483,6 +19409,13 @@ function loop(ts){
     ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>{desenharChefe(bossSkel,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSkel);}}]:[]),
     ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>{desenharChefe(bossSpider,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSpider);}}]:[]),
     ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>{desenharChefe(bossMajor,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossMajor);}}]:[]),
+    ...(currentPet?[{y:currentPet.y,fn:()=>currentPet.draw()}]:[]),
+    ...(petBoss&&!petBoss.dead?[{y:petBoss.y,fn:()=>{
+      MXActors.boss(ctx,petBoss,petBoss.clock);
+      petBoss.draw();
+      if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);
+      drawEnemyStatusFx(petBoss,t);
+    }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
@@ -20501,8 +19434,8 @@ function loop(ts){
   }
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.draw(ctx,t);
   // Draw pet companion and wild pet boss
-  if(currentPet) currentPet.draw(t);
-  if(petBoss&&!petBoss.dead){MXActors.boss(ctx,petBoss,t);petBoss.draw(t);if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);drawEnemyStatusFx(petBoss,t);}
+  MXFamiliars.effects(ctx,currentPet);
+
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
   MXScene.over(ctx,t);

@@ -1,5 +1,20 @@
 # Alterações
 
+## 0.1.6 · Companheiros · 14 de dezembro de 2026
+
+[Escolher um duelo](../Treinar-Pets.html) · [Dez formas em movimento](evidence/0.1.6/pets.gif) · [Zéfiro contra o Cérbero](evidence/0.1.6/cerbero.gif)
+
+| Companheiro | Ataque e especial | Forma selvagem | Três golpes novos |
+| --- | --- | --- | --- |
+| Ignis | Mordida e três brasas teleguiadas | Cérbero Vulcânico | Mandíbulas de lava, Salto da caldeira, Erupção em cadeia |
+| Zéfiro | Rajada e raio em cadeia | Roc da Tempestade | Mergulho do trovão, Penas fulminantes, Tesoura de vento |
+| Aurora | Lasca de gelo e cristais em área | Loba do Inverno Eterno | Uivo do inverno, Bote polar, Pilares de geada |
+| Umbra | Garras e execução de alvos feridos | Pantera do Eclipse | Garras da meia-noite, Passo espectral, Lua vazia |
+| Aegis | Patada, escudo de um golpe e repulsão | Leão Solar Blindado | Juba radiante, Investida real, Sóis gêmeos |
+
+- Um golpe anterior por chefe foi mantido. As formas selvagens ganharam barra de vida, avisos de impacto e transição de captura.
+- Os companheiros agora atingem chefes. O escudo do Aegis absorve o próximo golpe válido e as ações param junto com a partida.
+
 ## 0.1.5 · Duelos · 14 de dezembro de 2026
 
 [Doze golpes dos chefes principais](evidence/0.1.5/golpes.gif) · [Saltos](evidence/0.1.5/saltos.gif) · [Arqueiro contra Balrog](evidence/0.1.5/duelo.gif)

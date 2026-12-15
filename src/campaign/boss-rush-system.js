@@ -37,7 +37,7 @@ const BOSS_RUSH_ART={
 function bossRushPixelIcon(b,size=46){
   const art=BOSS_RUSH_ART[b.id];
   if(art&&!b.petId)return codexArtIconHtml(art.path,size,'br-boss-art',art.color);
-  if(b.petId)return gamePetIconHtml(b.petId,size);
+  if(b.petId)return gamePetBossIconHtml(b.petId,size);
   let data=null;
   if(b.id==='skeleton_king'&&typeof SKING_DOWN!=='undefined'&&typeof PAL_SKELETON_KING!=='undefined')data={spr:SKING_DOWN[0],pal:PAL_SKELETON_KING};
   else if(b.id==='aracne'&&typeof ARACNE_FRONT!=='undefined'&&typeof PAL_ARACNE_ANCESTRAL!=='undefined')data={spr:ARACNE_FRONT[0],pal:PAL_ARACNE_ANCESTRAL};

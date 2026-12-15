@@ -83,10 +83,25 @@
       rect(c,X-s,Y,s*.6,3,chalk);
     }
   }
+  function arcSweep(c,x,y,r,a,col){
+    c.beginPath();c.arc(x,y,r,a,a+2.1);stroke(c,col,3);
+  }
   function pillar(c,x,y,k,col,fx,i){
     const wave=unit(k*7)*(1-k*k),bias=sin(i*15.7+1);
     const H=(28+13*bias)*wave;
-    if(fx==='ice'){
+    if(fx==='bolt'||fx==='moon'||fx==='sun'||fx==='wind'){
+      if(fx==='wind'||fx==='moon'){
+        const a=i*.7+k*3;
+        arcSweep(c,x,y-10*wave,3+13*wave,a,fx==='moon'?'#e6b1ff':chalk);
+      }else if(fx==='bolt'){
+        c.beginPath();c.moveTo(x,y);
+        for(let j=1;j<=4;j++)c.lineTo(round(x+9*sin(4*j+i)),round(y-H*j*.53));
+        stroke(c,'#408ef0',6);stroke(c,chalk,2);
+      }else{
+        shard(c,x,y,H*1.45,7,'#ff8738',bias*6);
+        shard(c,x,y,H*1.24,4,chalk,bias*6);
+      }
+    }else if(fx==='ice'){
       shard(c,x,y,H*1.4,8,col,bias*9);
       shard(c,x+5,y,H*.76,5,'#57a4f5',7);
     }else if(fx==='flame'){
@@ -174,7 +189,23 @@
       if(fx==='maw'){
         ring(c,h.x,h.y,R,ink,18);ring(c,h.x,h.y,R+10,'#ffda76',3);
       }
-      if(fx==='sword'){
+      if(fx==='bolt'){
+        c.beginPath();c.moveTo(h.x,h.y);
+        for(let i=1;i<=8;i++)c.lineTo(h.x+16*sin(i*3.8+Math.floor(k*12)),h.y-i*20);
+        stroke(c,'#4180f2',10);stroke(c,col,6);stroke(c,chalk,3);
+      }else if(fx==='moon'||fx==='sun'){
+        for(let i=0;i<8;i++){
+          const a=i*PI/4+k*1.5;
+          if(fx==='moon')arcSweep(c,h.x,h.y,R*(1-.36*k),a,col);
+          else{
+            const len=R*(.82+sin(PI*k)*.45);
+            c.beginPath();c.moveTo(h.x+cos(a)*R*.54,h.y+sin(a)*R*.54);
+            c.lineTo(h.x+cos(a)*len,h.y+sin(a)*len);stroke(c,'#ff8135',8);stroke(c,chalk,3);
+          }
+        }
+        ring(c,h.x,h.y,R,fx==='sun'?'#ffb031':'#a762e7',7);
+        ring(c,h.x,h.y,R-3,fx==='sun'?chalk:'#ead5ff',3);
+      }else if(fx==='sword'){
         const y=h.y-41*(1-unit(k*6));
         for(let j=0;j<18;j++){
           const w=min(7,1+j*2);

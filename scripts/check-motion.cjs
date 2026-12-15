@@ -70,7 +70,7 @@ const fs=require('node:fs'),{once}=require('node:events');
      }
      for(const id of Object.keys(PET_DEFS)){
        const b=new PetWildBoss(id,5);b.x=160;b.y=170;
-       report.pets[id]=sample((t,i)=>{b.specialAnim=i*85;MXActors.boss(ctx,b,t);b.draw(t)});
+       report.pets[id]=sample((t,i)=>{b.introTimer=850-i*105;b.clock=t;b.draw(t)});
      }
      const cv=document.createElement('canvas');cv.width=1450;cv.height=1090;
      const c=cv.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=false;

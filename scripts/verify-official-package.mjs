@@ -48,6 +48,8 @@ for(const [hero,[walkFrames,attackFrames]] of Object.entries(heroes)){
 const pets={ignis:8,aurora:8,umbra:8,aegis:8,zefiro:9};
 for(const [pet,walkFrames] of Object.entries(pets)){
   required(`assets/pets/${pet}/icon.png`);
+  required(`assets/pets/reforged/${pet}.png`);
+  required(`assets/pets/reforged/${pet}-wild.png`);
   required(`assets/pets/animated-v2/${pet}.png`);
   for(const direction of ['north','side','south']){
     required(`assets/pets/${pet}/idle_${direction}.png`);

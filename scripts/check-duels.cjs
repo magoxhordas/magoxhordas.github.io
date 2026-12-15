@@ -45,7 +45,7 @@ const capture=process.argv.includes('--capture');
       for(const T of all){
         const b=fresh(T),id=b.petId||T.name;
         moves[id]=[];
-        for(let j=0;j<(major.includes(T)?2:1);j++){
+        for(let j=0;j<(typeof T==='string'?4:major.includes(T)?2:1);j++){
           const c=waitFor(b);
           test(c.first>=800&&c.last<c.first+1500,'Aviso ou duração '+id);
           test(!moves[id].includes(c.name),'Repetiu golpe '+id);

@@ -36,10 +36,12 @@
    }
    btn('start','Iniciar',()=>go(+value('wave')));btn('boss','Chefe',()=>go(Math.ceil(+value('wave')/5)*5));
    group('Duelo solo');
+   list('familiar','Companheiro',[['','Sem pet'],...Object.values(PET_DEFS).map(d=>[d.id,d.name])]);
    list('duel','Chefe',[...BOSS_RUSH_LIST,...PET_BOSS_RUSH_LIST].map(b=>[b.id,b.name]));
    btn('practice','Treinar',()=>{
      bossRushSelected=[value('duel')];
      startBossRush();selectedClass.p1=value('class');confirmCharSelect();
+     if(value('familiar'))currentPet=new PetCompanion(value('familiar'),player);
      lab.open=false;
    });
    group('Mapa');check('grid','Grade de 128 px');check('collision','Corpos e colisões');
@@ -80,6 +82,8 @@
    g.MXLab={overlay,invincible:()=>ui('god').checked};
    // Dedicated map tours start in the lab namespace. They never unlock the campaign.
    const arena=new URLSearchParams(location.search).get('bioma');
+   const pet=new URLSearchParams(location.search).get('pet');
+   if(Object.hasOwn(PET_DEFS,pet))ui('familiar').value=pet;
    const duel=new URLSearchParams(location.search).get('duelo');
    if(duel&&[...ui('duel').options].some(o=>o.value===duel)){
      ui('duel').value=duel;ui('practice').click();

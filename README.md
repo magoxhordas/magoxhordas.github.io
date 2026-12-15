@@ -1,5 +1,21 @@
 # Mago X Hordas — Reforged
 
+## 0.1.6 · Companheiros · 14 de dezembro de 2026
+
+[Escolher um duelo](Treinar-Pets.html) · [Dez formas em movimento](docs/evidence/0.1.6/pets.gif) · [Zéfiro contra o Cérbero](docs/evidence/0.1.6/cerbero.gif)
+
+Extraia a pasta inteira. Abra **index.html** para jogar a campanha ou **Treinar-Pets.html** para escolher qualquer companheiro e chefe. O duelo usa o Mago e um salvamento de treino separado. Para mudar de classe, abra **Treinar com outro herói** e escolha as opções em **Duelo solo**.
+
+Os cinco companheiros receberam novos desenhos, movimentos, sons e ataques. Eles também enfrentam chefes. Cada forma selvagem tem quatro golpes, com a área de perigo marcada antes do impacto. Abaixo de 40% de vida, o chefe entra em fúria e usa sequências mais rápidas. Ataque durante a recuperação para aproveitar o bônus de contra-ataque.
+
+| Companheiro | Ataque e especial | Forma selvagem | Três golpes novos |
+| --- | --- | --- | --- |
+| Ignis | Mordida e três brasas teleguiadas | Cérbero Vulcânico | Mandíbulas de lava, Salto da caldeira, Erupção em cadeia |
+| Zéfiro | Rajada e raio em cadeia | Roc da Tempestade | Mergulho do trovão, Penas fulminantes, Tesoura de vento |
+| Aurora | Lasca de gelo e cristais em área | Loba do Inverno Eterno | Uivo do inverno, Bote polar, Pilares de geada |
+| Umbra | Garras e execução de alvos feridos | Pantera do Eclipse | Garras da meia-noite, Passo espectral, Lua vazia |
+| Aegis | Patada, escudo de um golpe e repulsão | Leão Solar Blindado | Juba radiante, Investida real, Sóis gêmeos |
+
 ## 0.1.5 · Duelos · 14 de dezembro de 2026
 
 [Doze golpes dos chefes principais](docs/evidence/0.1.5/golpes.gif) · [Saltos](docs/evidence/0.1.5/saltos.gif) · [Arqueiro contra Balrog](docs/evidence/0.1.5/duelo.gif)
