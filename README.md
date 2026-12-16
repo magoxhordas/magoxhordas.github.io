@@ -1,5 +1,24 @@
 # Mago X Hordas — Reforged
 
+## 0.1.7 · Vila da Fogueira · 15 de dezembro de 2026
+
+[Ver a vila em movimento](docs/evidence/0.1.7/vila.gif) · [Mapa](docs/evidence/0.1.7/mapa.jpg) · [Conversa](docs/evidence/0.1.7/conversa.jpg) · [Píer à noite](docs/evidence/0.1.7/lago.jpg)
+
+Extraia a pasta inteira, abra **index.html** e escolha **Acampamento**. Com o servidor local do jogo, acrescente `?acampamento=1` ao endereço para entrar direto na vila.
+
+| Controle | Ação |
+| --- | --- |
+| Clique ou toque | Caminhar até um lugar, visitar um morador ou abrir uma estação ao chegar |
+| WASD ou setas | Assumir o movimento e cancelar a rota automática |
+| Shift | Correr |
+| M | Consultar os 11 destinos e encontrar moradores pelo retrato |
+| R | Reunir seis moradores na fogueira ou encerrar a roda |
+| F | Conversar com o morador próximo |
+| E | Usar a estação ou o canteiro por perto |
+| Q e I | Trocar semente e abrir a mochila |
+
+A vila passa por entardecer, noite, amanhecer e dia enquanto você a explora. Brina, Dália, Iara, Bento, Merlin e Nara alternam trabalho, passeios e encontros. As conversas lembram a última resposta. Uma campanha que termina com vitória ou derrota libera outra história por morador. Cada vínculo acende uma pedra no caminho do portal, com até três níveis de brilho. Você pode partir direto para a próxima expedição.
+
 ## 0.1.6 · Companheiros · 14 de dezembro de 2026
 
 [Escolher um duelo](Treinar-Pets.html) · [Dez formas em movimento](docs/evidence/0.1.6/pets.gif) · [Zéfiro contra o Cérbero](docs/evidence/0.1.6/cerbero.gif)

@@ -1,4 +1,13 @@
-# Camp
+# Acampamento
+
+## Vila da Fogueira
+
+- `paths.js` consulta a função de colisão do CampV2 para calcular rotas. O controle manual interrompe a caminhada automática.
+- `residents.js` define os postos de trabalho, pontos de encontro, conversas individuais e histórias em grupo.
+- `village.js` atualiza a rotina, os deslocamentos e a roda da fogueira enquanto o acampamento está ativo. O vínculo usa a chave `mvh_camp_friends_v1` em SaveSystem. A identificação da última campanha vem do histórico do próprio jogo.
+- `village-art.js` compõe personagens, decoração e luz. As folhas de 48 × 56 pixels por quadro são geradas por `scripts/build-residents.cjs`. Cada linha contém oito quadros, em repouso frontal, lateral e de costas, caminhada nas três direções, trabalho e cumprimento.
+- `village-ui.js` e `village.css` controlam o mapa, o diálogo, os atalhos e os indicadores. Usam as ações das estações do CampV2.
+
 
 ## collision-map.js
 
@@ -36,7 +45,7 @@ Save, `farmCells`, `globalInventory`, `selectedSeed`, `activeTool` e `farmAction
 
 ## interaction-data.js
 
-Centraliza somente os dados dos nove pontos de interacao (id, coordenadas, raio, rotulo e cor). As acoes reais continuam criadas dentro do CampV2 e sao injetadas no modulo, preservando exatamente os mesmos callbacks.
+Centraliza somente os dados dos onze pontos de interacao (id, coordenadas, raio, rotulo e cor). As acoes reais continuam criadas dentro do CampV2 e sao injetadas no modulo, preservando exatamente os mesmos callbacks.
 
 ## pet-system.js
 

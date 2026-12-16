@@ -6123,7 +6123,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
       <button onclick="openMetaShop()" data-glyph="wizard">Merlin</button>
     </nav>
   </div>
-  <div id="camp2-hint">WASD · ANDAR &nbsp;|&nbsp; SHIFT · CORRER &nbsp;|&nbsp; E · INTERAGIR &nbsp;|&nbsp; Q · SEMENTE &nbsp;|&nbsp; I · MOCHILA &nbsp;|&nbsp; ESC · MENU</div>
+  <div id="camp2-hint">WASD OU CLIQUE · ANDAR &nbsp;|&nbsp; SHIFT · CORRER &nbsp;|&nbsp; E · INTERAGIR &nbsp;|&nbsp; F · CONVERSAR &nbsp;|&nbsp; R · RODA &nbsp;|&nbsp; M · MAPA &nbsp;|&nbsp; Q · SEMENTE &nbsp;|&nbsp; I · MOCHILA &nbsp;|&nbsp; ESC · VOLTAR</div>
 </div>
 <!-- [/CAMP-V2] -->
 
@@ -6735,6 +6735,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/ui/lunar.js" defer></script>
 <link rel="stylesheet" href="src/ui/reforged.css">
 <link rel="stylesheet" href="src/ui/camp.css">
+<link rel="stylesheet" href="src/camp/village.css">
 <link rel="stylesheet" href="src/ui/lunar.css">
 <script src="src/ui/camp.js" defer></script>
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
@@ -7841,6 +7842,7 @@ function startExpeditionFromMap(){
   window._biomeModDmg = biome.modDmg;
   window._biomeModReward = biome.modReward;
   closeExpeditionMap();
+  if(typeof CampV2!=='undefined')CampV2.S.voltarAoFechar=false;
   startNewRun();
 }
 
@@ -20790,6 +20792,11 @@ function closeFishing(){
   <script src="src/camp/environment-renderer.js"></script>
   <script src="src/camp/pet-system.js"></script>
   <script src="src/camp/archer-system.js"></script>
+  <script src="src/camp/residents.js"></script>
+  <script src="src/camp/paths.js"></script>
+  <script src="src/camp/village-art.js"></script>
+  <script src="src/camp/village-ui.js"></script>
+  <script src="src/camp/village.js"></script>
   <script src="src/camp/contracts-data.js?v=20260906-arqueiro1"></script>
   <script src="src/camp/contracts-system.js?v=20260906-arqueiro1"></script>
   <script src="src/camp/contract-board-renderer.js?v=20260906-arqueiro1"></script>
@@ -21577,19 +21584,13 @@ window.CampV2 = (function(){
     S,LUZES_ACAMPAMENTO:window.CampLayoutData.LUZES_ACAMPAMENTO
   });
 
-  // ── Tela: o canvas guarda pixels de MUNDO; o zoom e' so' ampliacao
-  //    inteira via CSS, entao o pixel-art sai nitido em qualquer monitor. ──
-  // Mesma medida da tela de combate: 960x720 (4:3), encolhendo junto se a
-  // janela for menor. O zoom continua inteiro para o pixel nao borrar.
-  const TELA_W = 960, TELA_H = 720;
+  // Janela maior em telas largas e espaço vertical para toque em retrato.
   function dimensionar(){
-    const cv=document.getElementById('camp2-canvas'); if(!cv) return;
-    let dw=Math.min(TELA_W, window.innerWidth-14);
-    let dh=Math.round(dw*TELA_H/TELA_W);
-    const maxH=Math.min(TELA_H, window.innerHeight-46);
-    if(dh>maxH){ dh=maxH; dw=Math.round(dh*TELA_W/TELA_H); }
-    const Z=Math.max(1, Math.min(4, Math.round(dh/380)));
-    const w=Math.min(Math.floor(dw/Z), MW), h=Math.min(Math.floor(dh/Z), MH);
+    const cv=document.getElementById('camp2-canvas'); if(!cv)return;
+    const dw=Math.max(260,Math.min(1240,innerWidth-24));
+    const dh=Math.max(190,Math.min(846,innerHeight-(innerWidth<=820||innerHeight<=540?22:54)));
+    const Z=Math.max(1,Math.min(1.5,Math.max(dw/920,dh/755)));
+    const w=Math.min(Math.floor(dw/Z),MW),h=Math.min(Math.floor(dh/Z),MH);
     if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
     cv.style.width=(w*Z)+'px'; cv.style.height=(h*Z)+'px';
     S.zoom=Z; S.dpr=Math.min(2, window.devicePixelRatio||1);
@@ -21608,7 +21609,7 @@ window.CampV2 = (function(){
   const {atualizarPet,desenharPet}=window.CampPetSystem.create({
     S,livre,
     getImageSets:()=>typeof PET_IMG_SETS==='undefined'?null:PET_IMG_SETS,
-    getCapturedPets:()=>typeof capturedPets==='undefined'?null:capturedPets,
+    getCapturedPets:()=>Object.fromEntries(Object.entries(capturedPets).filter(([id,ok])=>ok&&!petMissions[id])),
     getActivePetId:()=>typeof activePetId==='undefined'?null:activePetId,
     getFlyingPets:()=>typeof PET_FLIES==='undefined'?null:PET_FLIES,
     getFlyLift:()=>typeof PET_FLY_LIFT==='undefined'?11:PET_FLY_LIFT,
@@ -21657,74 +21658,9 @@ window.CampV2 = (function(){
     }
   }
 
-  function desenharHUD(c,t,W,H){
-    c.save();
-    // ── barra emoldurada, no estilo dos paineis do jogo ──
-    const prontas=(typeof farmCells!=='undefined')?farmCells.filter(x=>x.state==='ready').length:0;
-    const buffs=(typeof activeCookingBuffs!=='undefined')?activeCookingBuffs.length:0;
-    const sem=sementeAtual();
-    const seg=[
-      {ic:'coin', tx:String(typeof totalCoins!=='undefined'?totalCoins:0), cor:'#f0c040'},
-      {ic:'tree', tx:prontas+(prontas===1?' pronta':' prontas'), cor:prontas?'#8fe07a':'#afbeb3'},
-      {ic:'goblet', tx:buffs+' bônus',       cor:buffs?'#ffb347':'#afbeb3'},
-      {ic:'broto', tx:(sem?NOME_SEM[sem]+' x'+(globalInventory[sem]||0)+' [Q]':'sem semente'),
-                cor:sem?'#e8d070':'#afbeb3'},
-      {ic:'',   tx:'ACAMPAMENTO', cor:'#a0ddff'},
-    ];
-    let fs=11, larg=[];                       // escolhe a fonte que couber na largura
-    for(;;){
-      c.font='bold '+fs+'px Segoe UI';
-      larg=seg.map(x=>(x.ic?14:0)+c.measureText(x.tx).width);
-      if(larg.reduce((a,b)=>a+b,0)+seg.length*14 <= W-22 || fs<=7) break;
-      fs--;
-    }
-    const bx=7, bw=W-14, by=5, bh=fs+13;
-    c.fillStyle='#071427ed';
-    c.beginPath(); if(c.roundRect) c.roundRect(bx,by,bw,bh,5); else c.rect(bx,by,bw,bh); c.fill();
-    c.strokeStyle='#9bcde8'; c.lineWidth=1.4; c.stroke();
-    c.strokeStyle='#537392'; c.lineWidth=1;
-    c.beginPath();
-    if(c.roundRect) c.roundRect(bx+2.5,by+2.5,bw-5,bh-5,3.5); else c.rect(bx+2.5,by+2.5,bw-5,bh-5);
-    c.stroke();
-    c.textBaseline='middle'; c.textAlign='left';
-    const cy=by+bh/2, folga=(bw-22-larg.reduce((a,b)=>a+b,0))/(seg.length-1);
-    let sx=bx+11;
-    for(let i=0;i<seg.length;i++){
-      if(seg[i].ic){ LunarArt.paint(c,seg[i].ic,sx,cy-5,seg[i].cor); sx+=14; }
-      c.font='bold '+fs+'px Segoe UI'; c.fillStyle=seg[i].cor;
-      c.fillText(seg[i].tx,sx,cy); sx+=c.measureText(seg[i].tx).width;
-      if(i<seg.length-1){                       // divisoria entre os campos
-        const dx=Math.round(sx+folga/2);
-        c.strokeStyle='rgba(190,150,60,.34)'; c.lineWidth=1;
-        c.beginPath(); c.moveTo(dx,by+4); c.lineTo(dx,by+bh-4); c.stroke();
-        sx+=folga;
-      }
-    }
-
-    if(S.alvo){
-      const hx=Math.round(S.x-S.camX), hy=Math.round(S.y-S.camY)-46;
-      const txt='[E] '+S.alvo.rotulo;
-      c.font='bold 12px Segoe UI';
-      const w=c.measureText(txt).width+18;
-      c.fillStyle='rgba(6,14,9,.93)';
-      c.beginPath();
-      if(c.roundRect) c.roundRect(hx-w/2,hy-13,w,22,6); else c.rect(hx-w/2,hy-13,w,22);
-      c.fill(); c.strokeStyle=S.alvo.cor; c.lineWidth=1.5; c.stroke();
-      c.fillStyle=S.alvo.cor; c.textAlign='center'; c.fillText(txt,hx,hy-1); c.textAlign='left';
-    }
-    if(S.aviso && performance.now()<S.avisoAte){
-      const a=Math.min(1,(S.avisoAte-performance.now())/400);
-      c.globalAlpha=a; c.font='bold 12px Segoe UI'; c.textAlign='center';
-      const w=c.measureText(S.aviso).width+20;
-      c.fillStyle='rgba(6,14,9,.92)';
-      c.beginPath();
-      if(c.roundRect) c.roundRect(W/2-w/2,H-46,w,24,6); else c.rect(W/2-w/2,H-46,w,24);
-      c.fill(); c.strokeStyle='#a0ddff'; c.lineWidth=1.4; c.stroke();
-      c.fillStyle='#bff0cc'; c.fillText(S.aviso,W/2,H-30);
-      c.textAlign='left'; c.globalAlpha=1;
-    }
-    c.restore();
-  }
+  const village=CampVillage.create({S,points:PONTOS,free:livre,size:()=>[MW,MH],notify:aviso,
+    bedAt:canteiroEm,pause:pausar,resume:retomar,interact:interagirComAlvo});
+  function desenharHUD(c,t,W,H){ village.ui.hud(c,W,H,t,sementeAtual()); }
 
   function atualizar(dt,t){
     let dx=0,dy=0; const k=S.teclas;
@@ -21733,6 +21669,8 @@ window.CampV2 = (function(){
     if(typeof InputManager!=='undefined'&&InputManager.combinarMovimento)
       ({dx,dy}=InputManager.combinarMovimento(dx,dy));
     else { const t=Math.hypot(dx,dy); if(t>1){dx/=t;dy/=t;} }
+    const automatic=village.step(dt,dx,dy);
+    if(automatic)({dx,dy}=automatic);
     S.andando=(Math.abs(dx)>1e-4||Math.abs(dy)>1e-4); S.correndo=!!(k['shift']&&S.andando);
     // Perto da horta e dos NPCs, magnitude baixa e' o que permite encostar
     // no ponto certo sem passar direto.
@@ -21740,16 +21678,14 @@ window.CampV2 = (function(){
       S.dir=InputManager.direcaoVisual(dx,dy,S.dir);
     else if(dy<0)S.dir='up'; else if(dy>0)S.dir='down';
     else if(dx<0)S.dir='left'; else if(dx>0)S.dir='right';
-    const vel=(S.correndo?188:118)*dt;
-    // Eixos resolvidos separadamente: empurrando na diagonal contra uma
-    // parede, o eixo livre continua andando em vez de travar tudo.
-    if(Math.abs(dx)>1e-4&&livre(S.x+dx*vel,S.y)) S.x+=dx*vel;
-    if(Math.abs(dy)>1e-4&&livre(S.x,S.y+dy*vel)) S.y+=dy*vel;
+    if(automatic){
+      S.x=automatic.x;S.y=automatic.y;S.correndo=true;
+    }else{
+      const vel=(S.correndo?218:145)*dt;
+      if(Math.abs(dx)>1e-4&&livre(S.x+dx*vel,S.y)) S.x+=dx*vel;
+      if(Math.abs(dy)>1e-4&&livre(S.x,S.y+dy*vel)) S.y+=dy*vel;
+    }
     atualizarPet(dt);
-    // o botao contextual do celular espelha o MESMO alvo do prompt [E]
-    if(typeof MobileTouchSensor!=='undefined'&&MobileTouchSensor.publicarContexto)
-      MobileTouchSensor.publicarContexto(S.alvo?{rotulo:S.alvo.rotulo,executar:interagirComAlvo}:null);
-
     const cant=canteiroEm(S.x,S.y);
     if(cant){
       const cel=celula(cant);
@@ -21771,8 +21707,9 @@ window.CampV2 = (function(){
 
   function desenhar(c,t){
     const W=c.canvas.width, H=c.canvas.height;
-    S.camX=Math.max(0,Math.min(MW-W, S.x-W/2));
-    S.camY=Math.max(0,Math.min(MH-H, S.y-H/2));
+    const bias=Math.min(.15,Math.max(0,(S.y-640)/1200));
+    S.camX=Math.round(Math.max(0,Math.min(MW-W,S.x-W/2)));
+    S.camY=Math.round(Math.max(0,Math.min(MH-H,S.y-H*(.5+bias))));
     c.imageSmoothingEnabled=false;
     c.fillStyle='#070d08'; c.fillRect(0,0,W,H);
     MXWorld.cfg.motion=GameSettings.getCombatFx().reduzirMovimento;
@@ -21788,6 +21725,7 @@ window.CampV2 = (function(){
     desenharHorta(c,t);
     desenharPlantas(c,t);
     CampProgressionSystem.drawArtifacts(c,.835*MW,.590*MH,t,S.camX,S.camY);
+    if(!MXWorld.cfg.classicCamp)village.art.ground(c);
 
     if(S.depurar){                                          // [F2] confere colisao
       c.globalAlpha=.35;
@@ -21816,19 +21754,32 @@ window.CampV2 = (function(){
     const hx=Math.round(S.x-S.camX), hy=Math.round(S.y-S.camY);
     const cls=(typeof selectedClass!=='undefined'&&selectedClass.p1)||'mage';
     const dir=S.dir==='up'?'up':(S.dir==='down'?'down':'side');
-    if(ARQ.fy*MH <= S.y) desenharArqueiro(c,t);   // profundidade: quem esta atras sai antes
-    if(QUADRO.fy*MH <= S.y) desenharQuadro(c,t);
-    if(GUERREIRO.fy*MH <= S.y) desenharGuerreiro(c,t);
-    const petAtras = S.pet && S.pet.y <= S.y;      // quem esta mais ao norte sai antes
-    if(petAtras) desenharPet(c,t);
-    c.fillStyle='rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(hx,hy+7,11,4,0,0,Math.PI*2); c.fill();
-    desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t);
-    if(!petAtras) desenharPet(c,t);
-    if(ARQ.fy*MH > S.y) desenharArqueiro(c,t);
-    if(QUADRO.fy*MH > S.y) desenharQuadro(c,t);
-    if(GUERREIRO.fy*MH > S.y) desenharGuerreiro(c,t);
-
-    // HUD por cima, na camada de alta resolucao (texto nitido)
+    const petAtras = S.pet && S.pet.y <= S.y;
+    // A opção clássica mantém a ordem dos personagens da arte anterior.
+    if(MXWorld.cfg.classicCamp){
+      if(ARQ.fy*MH <= S.y) desenharArqueiro(c,t);
+      if(QUADRO.fy*MH <= S.y) desenharQuadro(c,t);
+      if(GUERREIRO.fy*MH <= S.y) desenharGuerreiro(c,t);
+      if(petAtras) desenharPet(c,t);
+    }
+    const hero=()=>{
+      c.fillStyle='rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(hx,hy+7,11,4,0,0,Math.PI*2); c.fill();
+      desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t);
+    };
+    const layers=[{y:S.y,draw:hero}];
+    if(!MXWorld.cfg.classicCamp){
+      layers.push({y:ARQ.fy*MH,draw:()=>desenharArqueiro(c,t)},
+        {y:QUADRO.fy*MH,draw:()=>desenharQuadro(c,t)},
+        {y:GUERREIRO.fy*MH,draw:()=>desenharGuerreiro(c,t)});
+      if(S.pet)layers.push({y:S.pet.y,draw:()=>desenharPet(c,t)});
+    }
+    village.art.actors(c,layers);
+    if(MXWorld.cfg.classicCamp){
+      if(!petAtras) desenharPet(c,t);
+      if(ARQ.fy*MH > S.y) desenharArqueiro(c,t);
+      if(QUADRO.fy*MH > S.y) desenharQuadro(c,t);
+      if(GUERREIRO.fy*MH > S.y) desenharGuerreiro(c,t);
+    }else village.art.light(c);
     const hud=document.getElementById('camp2-hud');
     if(hud && hud.width){
       const hc=hud.getContext('2d'), k=(S.zoom||1)*(S.dpr||1);
@@ -21844,7 +21795,11 @@ window.CampV2 = (function(){
     S.raf=requestAnimationFrame(loop);
     const cv=document.getElementById('camp2-canvas'); if(!cv) return;
     const dt=Math.min(.05,(ts-(S.ultimo||ts))/1000); S.ultimo=ts;
-    atualizar(dt,ts); desenhar(cv.getContext('2d'),ts);
+    atualizar(dt,ts);
+    village.focus();
+    if(typeof MobileTouchSensor!=='undefined'&&MobileTouchSensor.publicarContexto)
+      MobileTouchSensor.publicarContexto(S.ativo&&S.alvo?{rotulo:S.alvo.rotulo,executar:interagirComAlvo}:null);
+    desenhar(cv.getContext('2d'),ts);
   }
 
   /* A acao de interagir vive AQUI e e' chamada tanto pela tecla E quanto
@@ -21852,7 +21807,9 @@ window.CampV2 = (function(){
      era o jeito de um sair do outro com o tempo. */
   function interagirComAlvo(){
     const a=S.alvo; if(!a) return false;
-    if(a.id==='canteiro'){ a.abrir(); return true; }
+    if(!S.ativo)return false;
+    village.stop();
+    if(a.id==='canteiro'||a.id==='resident'){ a.abrir(); return true; }
     pausar(); S.voltarAoFechar=true; a.abrir();
     return true;
   }
@@ -21860,6 +21817,7 @@ window.CampV2 = (function(){
   function aoTeclar(e){
     if(!S.ativo) return;
     const k=e.key.toLowerCase();
+    if(!e.repeat&&village.keydown(k)){e.preventDefault();return}
     if(k==='shift'){ S.teclas['shift']=true; return; }
     S.teclas[k]=true;
     if(k==='e'&&S.alvo){ e.preventDefault(); interagirComAlvo(); }
@@ -21870,8 +21828,8 @@ window.CampV2 = (function(){
   }
   function aoSoltar(e){ S.teclas[e.key.toLowerCase()]=false; }
 
-  function pausar(){ S.ativo=false; if(S.raf){cancelAnimationFrame(S.raf);S.raf=null;} S.teclas={}; }
-  function retomar(){ if(S.ativo) return; S.ativo=true; S.ultimo=0; S.raf=requestAnimationFrame(loop); }
+  function pausar(){ village.stop(); village.ui.hide(); S.ativo=false; if(S.raf){cancelAnimationFrame(S.raf);S.raf=null;} S.teclas={}; }
+  function retomar(){ if(S.ativo||village.ui.active())return; dimensionar(); S.ativo=true; S.ultimo=0; S.raf=requestAnimationFrame(loop); }
   function abrir(novaVisita=true){
     if(typeof hideAllScreens==='function') hideAllScreens();
     if(typeof state!=='undefined') state='hub';
@@ -21879,6 +21837,7 @@ window.CampV2 = (function(){
     if(typeof Audio!=='undefined'){Audio.init();Audio.playCampMusic()}
     const el=document.getElementById('camp2-screen'); if(el) el.style.display='flex';
     if(novaVisita && typeof ContractsSystem!=='undefined') ContractsSystem.aoEntrarNoAcampamento();
+    if(novaVisita)village.enter();
     dimensionar();
     reposicionarSeBloqueado();
     retomar();
@@ -21890,6 +21849,7 @@ window.CampV2 = (function(){
   }
 
   function acampamentoNaFrente(){
+    if(village.ui.active()||document.querySelector('.rv-ledger.open,#contracts-overlay,#warrior-talk'))return false;
     const el=document.getElementById('camp2-screen');
     if(!el || getComputedStyle(el).display==='none') return false;
     for(const o of document.querySelectorAll('.screen')){
@@ -21898,16 +21858,17 @@ window.CampV2 = (function(){
     }
     for(const sel of ['#inventory-panel','#crafting-panel','#collection-screen','#pet-sanctuary',
                       '#farm-panel','#cooking-panel','#workshop-panel','#meta-shop',
-                      '#expmap-screen','#fishing-overlay','#fishing-screen','#cookmini','#camp-arq-overlay']){
+                      '#expedition-map-panel','#expmap-screen','#fishing-overlay','#fishing-screen','#cookmini','#camp-arq-overlay']){
       const o=document.querySelector(sel);
       if(o && getComputedStyle(o).display!=='none' && o.offsetHeight>0) return false;
     }
     return true;
   }
   function painelAberto(){
+    if(village.ui.active()||document.querySelector('.rv-ledger.open'))return true;
     for(const sel of ['#inventory-panel','#crafting-panel','#collection-screen','#pet-sanctuary',
                       '#farm-panel','#cooking-panel','#workshop-panel','#meta-shop',
-                      '#expmap-screen','#fishing-overlay','#fishing-screen','#char-select','#play-menu','#cookmini','#camp-arq-overlay',
+                      '#expedition-map-panel','#expmap-screen','#fishing-overlay','#fishing-screen','#char-select','#play-menu','#cookmini','#camp-arq-overlay',
                       '#contracts-overlay','#warrior-talk']){
       const o=document.querySelector(sel);
       if(o && getComputedStyle(o).display!=='none' && o.offsetHeight>0) return true;
@@ -21924,7 +21885,7 @@ window.CampV2 = (function(){
     else if(S.ativo && !acampamentoNaFrente()) pausar();
   }, 250);
 
-  return {abrir, sair, pausar, retomar, interagirComAlvo, PONTOS, BLOQUEIOS, BLOQUEIOS_CIRCULARES, PASSAGENS, CANTEIROS, S,
+  return {abrir, sair, pausar, retomar, interagirComAlvo, village, PONTOS, BLOQUEIOS, BLOQUEIOS_CIRCULARES, PASSAGENS, CANTEIROS, S,
           medidas:()=>({MW,MH})};
 })();
 // [/CAMP-V2]
@@ -22080,6 +22041,11 @@ window.CookMinigame = (function(){
   window.closeMealReplacement=fecharSubstituicao;
 })();
 // [/COOK-MINI]
+
+// Entrada direta na vila com o mesmo salvamento do menu principal.
+if(new URLSearchParams(location.search).get('acampamento')==='1'&&!new URLSearchParams(location.search).has('lab')){
+  window.addEventListener('load',()=>CampV2.abrir(),{once:true});
+}
 </script>
 </body>
 </html>

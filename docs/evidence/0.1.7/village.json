@@ -1,0 +1,40 @@
+{
+  "routesTested": 492,
+  "stations": 11,
+  "beds": 13,
+  "phases": 4,
+  "workers": [
+    "santuario",
+    "fazenda",
+    "lago",
+    "merlin",
+    "cozinha",
+    "oficina"
+  ],
+  "gathered": [
+    "cozinha",
+    "oficina",
+    "lago",
+    "santuario",
+    "fazenda",
+    "merlin"
+  ],
+  "gathering": {
+    "seated": true,
+    "speakers": [
+      "Iara",
+      "Merlin",
+      "Dália",
+      "Brina",
+      "Bento",
+      "Nara"
+    ],
+    "ended": true
+  },
+  "browser": "158.0.8127.108",
+  "pause": true,
+  "stories": true,
+  "expedition": true,
+  "touch": true,
+  "errors": []
+}

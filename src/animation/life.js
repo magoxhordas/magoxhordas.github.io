@@ -150,7 +150,18 @@
    if(cfg.motion)return;
    const t=ms*.001;
    c.save();c.translate(R(-x),R(-y));c.scale(2,2);
-   g.MXLandscape.fire(c,382,279,ms,2,['#fb551d','#ffae34','#fff7b9'],2.45);
+   // A base fica presa ao aro de pedras. Três línguas de fogo têm ritmos distintos.
+   for(let j=-1;j<=1;j++){
+     const x=382+9*j,h=Math.round(23+4*sin(t*6+j)+2*sin(t*13)-Math.abs(j)*8);
+     for(let i=0;i<h;i++){
+       const u=i/h,dx=Math.round(u*(4*sin(t*4+j*6-u*7)+4*j));
+       const w=Math.round(8*(1-u)+sin(u*8+t*7)*1.25);
+       if(w<0)continue;
+       px(c,x+dx-w,280-i,2*w+1,1,u>.45?'#fc5323':'#ff9125');
+       if(w>=2)px(c,x+dx-w+2,280-i,2*w-3,1,'#ffc73d');
+       if(w>=4)px(c,x+dx-w+4,280-i,2*w-7,1,'#fff4a1');
+     }
+   }
    for(let i=0;i<3;i++){
      const f=t*.68+i*2.1,u=579+cos(f)*(40-i*9),v=100+18*sin(f)+i*8,s=sin(f)>0?1:-1;
      px(c,u-4,v-1,9,3,'#102e4f');px(c,u-2,v-2,5,2,'#357693');

@@ -192,10 +192,10 @@
  window.addEventListener('keydown',e=>{
    if(!mode){
      if(e.key==='Escape'&&state==='hub'&&!document.querySelector('#cookmini.open,#meal-replace-overlay')){
-       const panel=document.querySelector('#farm-panel.open,#pet-sanctuary.open,#cooking-panel.open,#fishing-overlay.open');
+       const panel=document.querySelector('#farm-panel.open,#pet-sanctuary.open,#cooking-panel.open,#fishing-overlay.open,#expedition-map-panel.open');
        if(panel){
          e.preventDefault();e.stopPropagation();
-         ({'farm-panel':closeFarm,'pet-sanctuary':closePetSanctuary,'cooking-panel':closeCookingPanel,'fishing-overlay':closeFishing})[panel.id]();
+         ({'farm-panel':closeFarm,'pet-sanctuary':closePetSanctuary,'cooking-panel':closeCookingPanel,'fishing-overlay':closeFishing,'expedition-map-panel':closeExpeditionMap})[panel.id]();
        }
      }
      return;

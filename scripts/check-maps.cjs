@@ -1,6 +1,6 @@
 // Run in a clean profile. Capture the five terrain caches and their in-game views.
 const {open,root}=require('./browser.cjs'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const out=path.join(root,'docs/evidence');
+const out=path.join(root,'docs/evidence',process.env.MXH_EVIDENCE||'');
 const save=(file,data)=>fs.writeFileSync(path.join(out,file+'.png'),Buffer.from(data.split(',')[1],'base64'));
 const old=process.argv.includes('--previous');
 (async()=>{

@@ -1,5 +1,14 @@
 # Alterações
 
+## 0.1.7 · Vila da Fogueira · 15 de dezembro de 2026
+
+[Ver a vila em movimento](evidence/0.1.7/vila.gif) · [Mapa](evidence/0.1.7/mapa.jpg) · [Conversa](evidence/0.1.7/conversa.jpg) · [Píer à noite](evidence/0.1.7/lago.jpg)
+
+- Seis moradores com sprites próprios, gestos de trabalho, respostas e vínculos salvos. Três histórias em grupo na fogueira.
+- Caminhada por clique e toque com desvio de obstáculos, mapa dos serviços e acesso aos moradores durante a rotina.
+- Iluminação por período, novas chamas, vegetação, bandeirolas, sons de conversa e pets no santuário. Companheiros em missão ficam ausentes.
+- Correções na pausa do portal, no retorno ao acampamento e nos atalhos em telas estreitas.
+
 ## 0.1.6 · Companheiros · 14 de dezembro de 2026
 
 [Escolher um duelo](../Treinar-Pets.html) · [Dez formas em movimento](evidence/0.1.6/pets.gif) · [Zéfiro contra o Cérbero](evidence/0.1.6/cerbero.gif)

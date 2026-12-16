@@ -58,6 +58,7 @@ for(const [pet,walkFrames] of Object.entries(pets)){
 }
 
 required('assets/camp/camp_bg.png');
+for(const id of ['cozinha','fazenda','lago','oficina','merlin','santuario'])required('assets/camp/residents/'+id+'.png');
 required('assets/pets/pet-bosses-sheet.png');
 
 assert(html.includes("BG.src = 'assets/camp/camp_bg.png'"),'Acampamento não usa sua arte oficial');
