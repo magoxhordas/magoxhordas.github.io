@@ -1,4 +1,4 @@
-process.env.MXH_EVIDENCE ||= '0.1.7';
+process.env.MXH_EVIDENCE ||= '0.1.8';
 const {open,out}=require('./browser.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict'),{once}=require('node:events');
 const capture=process.argv.includes('--capture');
@@ -39,6 +39,13 @@ const capture=process.argv.includes('--capture');
        check(dest&&v.paths.distance(dest,b)<.1,'Trajeto '+a.id+' → '+b.id);
        let here={...a};
        for(const p of way){check(v.paths.clear(here,p),'Colisão '+b.id);here=p}
+       const walker={...a},trip=way.slice();
+       let frame=0;
+       while(trip.length&&frame<1200){
+         const move=v.paths.follow(walker,trip,2.6+(frame++%9));
+         if(move)Object.assign(walker,{x:move.x,y:move.y});
+       }
+       check(v.paths.distance(walker,b)<.25,'Deslocamento '+a.id+' → '+b.id+' parou em '+walker.x+', '+walker.y);
        routesTested++;
      }
      for(const d of routes){
@@ -61,7 +68,7 @@ const capture=process.argv.includes('--capture');
    await press('m');await wait("document.querySelector('#village-dialog').open");
    const stamp=await ev('CampV2.village.m.time');
    await page.waitForTimeout(440);assert.equal(await ev('CampV2.village.m.time'),stamp);
-   assert.equal(await page.locator('[data-visit]').count(),6);assert.equal(await page.locator('[data-waypoint]').count(),11);
+   assert.equal(await page.locator('[data-visit]').count(),8);assert.equal(await page.locator('[data-waypoint]').count(),12);
    await photos('mapa');
    await click('.vill-circle');
    await wait("!!CampV2.village.m.round");

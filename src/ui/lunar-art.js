@@ -2,6 +2,7 @@
 (function(global){
  'use strict';
  const masks={
+ diario:'1fe 302 2fa 202 6aa 202 6fa 202 7fe 402 3fc',
  chama:'020 030 038 11c 19c 3de 7ce 7ae 736 312 184',
  cranio:'0f8 1fc 3fe 7ff 71d 71d 3de 1ac 1fc 154 154',
  tenda:'020 050 050 088 108 124 254 252 452 48a 78f',

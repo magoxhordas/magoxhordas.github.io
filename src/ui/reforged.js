@@ -3,7 +3,7 @@
   const logo=$('.mp-logo'),brand=document.createElement('div');
   brand.className='rv-brand';logo.before(brand);brand.append(logo);
   brand.insertAdjacentHTML('beforeend','<div class="rv-subtitle">REFORGED</div>');
-  $('.mp-versao').textContent='REFORGED   /   0.1.7   ·     EDIÇÃO LOCAL';
+  $('.mp-versao').textContent='REFORGED   /   0.1.8   ·     EDIÇÃO LOCAL';
   $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   const ribbon='<div class="l-frame"></div>';
@@ -69,7 +69,7 @@
   const panel=$('[data-settings-panel="video"]'),controls=document.createElement('div');
   controls.className='rv-options';
   $('[data-settings-tab="video"]').textContent='Vídeo';
-  const fields={profile:['Qualidade',Object.keys(w.profiles)],fps:['Limite de FPS',[0,30,60,90,120]],zoom:['Zoom',[.85,1,1.15,1.3]],lights:['Iluminação'],shadows:['Sombras'],bloom:['Brilho mágico'],particles:['Partículas'],pixel:['Pixels nítidos'],classicCamp:['Acampamento clássico']};
+  const fields={profile:['Qualidade',Object.keys(w.profiles)],fps:['Limite de FPS',[0,30,60,90,120]],zoom:['Zoom',[.85,1,1.15,1.3]],lights:['Iluminação'],shadows:['Sombras'],bloom:['Brilho mágico'],particles:['Partículas'],pixel:['Pixels nítidos'],classicCamp:['Vila com menos efeitos']};
   for(const [key,[label,values]] of Object.entries(fields)){
     const row=document.createElement('label');row.textContent=label;
     const input=document.createElement(values?'select':'input');input.id='rv-'+key;

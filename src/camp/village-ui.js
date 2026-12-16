@@ -11,7 +11,9 @@
  function btn(label,click,cls=''){
    const b=el('button',cls,label);b.type='button';b.onclick=click;return b;
  }
- function create({S,m,points,people,paths,size,station,request,round,finish,chat,pause,resume,stop,interact}){
+ function create(data){
+   const {S,m,points,people,neighbors,paths,size,station,request,round,finish,chat,pause,resume,stop,interact,go}=data;
+   const B=CampBonds;
    const modal=el('dialog','village-modal'),quick=document.getElementById('camp-shortcuts');
    modal.id='village-dialog';modal.setAttribute('aria-labelledby','village-title');
    document.body.append(modal);
@@ -19,6 +21,8 @@
    const meet=btn('Reunir a vila',round,'vill-meet');
    const action=btn('Interagir',()=>{if(S.ativo)interact()},'vill-act');
    document.getElementById('camp2-palco').append(pitch,action,meet);
+   const {journal,training,fieldGuide}=CampJournal.create(data,{show,close,modal,btn,el,portrait});
+   const book=btn('Missões',()=>journal(),'vale-book');book.dataset.glyph='diario';quick.prepend(book);
    const guide=btn('Mapa',map,'vill-guide');
    guide.dataset.glyph='map';quick.prepend(guide);
    let closing=false;
@@ -29,7 +33,7 @@
      title.id='village-title';
      const x=btn('×',()=>close(),'vill-close');x.setAttribute('aria-label','Voltar ao acampamento');
      head.append(title,x);
-     modal.replaceChildren(head);
+     modal.replaceChildren(head);modal.scrollTop=0;
      if(!modal.open)modal.showModal();
      Audio.reforged('select');
    }
@@ -46,7 +50,7 @@
    });
    window.addEventListener('keydown',e=>{
      if(!modal.open)return;
-     if(e.key==='Escape'||e.key.toLowerCase()==='m'&&modal.classList.contains('vill-map')){
+     if(e.key==='Escape'||e.key.toLowerCase()==='j'&&modal.classList.contains('vale-journal')||e.key.toLowerCase()==='m'&&modal.classList.contains('vill-map')){
        e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)close();return;
      }
      if(e.key!=='Tab')e.stopPropagation();
@@ -56,7 +60,7 @@
      const captured=Object.values(capturedPets).filter(Boolean).length;
      const count=Object.values(workshopUpgrades).reduce((a,b)=>a+Number(b),0);
      const echoes=META_UPGRADE_DEFS.reduce((a,d)=>a+Number(metaUpgrades[d.id]||0),0);
-     return {fazenda:ready?ready+' para colher':farmCells.filter(v=>v.state!=='empty').length+' canteiros em uso',
+     return {treino:'Atributos',fazenda:ready?ready+' para colher':farmCells.filter(v=>v.state!=='empty').length+' canteiros em uso',
        cozinha:activeCookingBuffs.length+' bônus ativos',merlin:echoes+' melhorias',oficina:count+' melhorias',
        santuario:captured+' de 5 pets',portal:'Escolher expedição',lago:'Pescar',fogueira:'Consultar o Códex',
        arqueiro:'Dicas de viagem',contratos:n.concluidos.length?n.concluidos.length+' para resgatar':n.ativos.length+' ativos',guerreiro:'Relato da guarda'};
@@ -64,12 +68,14 @@
    function map(){
      if(!S.ativo)return;
      show('vill-map','Mapa do acampamento');
+     const field=btn('Coleta e pesca',fieldGuide,'vale-guide-btn');
+     modal.querySelector('header').insertBefore(field,modal.querySelector('.vill-close'));
      const circle=btn(m.round?'Encerrar a roda':'Roda na fogueira',()=>close(round),'vill-circle');
      circle.title='Caminhar até a fogueira e chamar os moradores';
      modal.querySelector('header').insertBefore(circle,modal.querySelector('.vill-close'));
      const wrap=el('div','vill-spread'),left=el('div','vill-chart'),board=el('div','vill-terrain');
-     const cv=el('canvas','');cv.width=724;cv.height=544;
-     const c=cv.getContext('2d');c.drawImage(MXCampArt.build(),0,0,724,544);board.append(cv);
+     const cv=el('canvas','');cv.width=CampValley.width/2;cv.height=CampValley.height/2;
+     const c=cv.getContext('2d');c.drawImage(MXCampArt.build(),0,0);board.append(cv);
      const status=details(),list=el('div','vill-stops');
      const [W,H]=size();
      for(const [i,p] of points.entries()){
@@ -85,11 +91,16 @@
        link.append(el('i','',String(i+1)),el('strong','',names[id]),el('small','',status[id]));
        board.append(pin);list.append(link);
      }
+     for(const [id,[name,x,y]] of Object.entries(B.zones)){
+       if(!['bosque','campina','pedreira'].includes(id))continue;
+       const k=btn(name,()=>close(()=>go({x,y})),'vale-place');
+       k.style.left=x/W*100+'%';k.style.top=y/H*100+'%';k.dataset.zone=id;board.append(k);
+     }
      const mark=el('b','vill-here');mark.title='Você está aqui';mark.style.pointerEvents='none';
      mark.style.left=S.x/W*100+'%';mark.style.top=S.y/H*100+'%';board.append(mark);
      left.append(board,el('p','vill-tip','Escolha um destino para caminhar até ele. Mover o herói cancela a rota.'));
      const row=el('div','vill-faces');
-     for(const p of people){
+     for(const p of neighbors){
        const icon=btn('',()=>close(()=>chat(p)));
        icon.title=p.task;icon.dataset.visit=p.id;icon.style.setProperty('--tint',p.color);
        icon.append(portrait(p),el('span','',p.name));row.append(icon);
@@ -98,6 +109,10 @@
    }
    function portrait(p){
      const im=el('span','vill-portrait');
+     if(p.hero){
+       im.classList.add('vale-guard');
+       im.style.backgroundImage='url("assets/heroes/'+p.hero+'/idle_south.png")';return im;
+     }
      im.style.backgroundImage='url("assets/camp/residents/'+p.id+'.png")';
      return im;
    }
@@ -122,9 +137,9 @@
      const aside=el('aside',''),body=el('div','vill-words'),wrap=el('div','vill-scene');
      const hearts=el('div','vill-bond'),message=el('p',''),actions=el('div','vill-choices');
      const update=()=>{
-       const n=Number(m.visits[p.id]?.level)||0;
-       hearts.textContent='◆ '.repeat(n)+'◇ '.repeat(3-n);
-       hearts.setAttribute('aria-label','Vínculo '+n+' de 3');
+       const n=B.level(p.id);
+       hearts.textContent=CampJournal.hearts(p.id);
+       hearts.setAttribute('aria-label','Vínculo '+n+' de 5');
        hearts.title='Uma nova conversa após cada expedição.';
      };
      update();
@@ -132,6 +147,7 @@
      const intro=el('small','',p.trade+'  ·  '+p.task);
      body.append(intro,message,actions);wrap.append(aside,body);modal.append(wrap);
      const leave=()=>btn('Até logo',()=>close());
+     const quest=()=>btn(B.ready(p.id)?'Receber prêmio':'Missões e amizade',()=>journal(p.id,p),'vale-quest-btn');
      const service=()=>btn(p.id==='merlin'?'Ver melhorias':station(p.id).rotulo,()=>close(()=>{
        S.alvo=station(p.id);interact();
      }),'vill-service');
@@ -141,7 +157,7 @@
        finish(p,way);update();
        message.textContent=topic[way===0?2:4];
        intro.textContent=p.trade+'  ·  '+(old?.level>=3?'Amizade':'Vínculo fortalecido');
-       actions.replaceChildren(service(),leave());
+       actions.replaceChildren(quest(),service(),leave());
        actions.firstChild.focus();
      }
      function question(){
@@ -152,7 +168,7 @@
      message.textContent=greeting(p);
      if(old?.run!==m.returnId)actions.append(btn('Conversar',question,'vill-story-next'));
      else intro.textContent=p.trade+'  ·  Nova conversa após a próxima expedição';
-     actions.append(service(),leave());
+     actions.append(quest(),service(),leave());
      actions.firstChild.focus();
    }
    function hud(c,W,H,t,seed){
@@ -199,6 +215,12 @@
      if(night){c.fillStyle='#111020';c.beginPath();c.arc(cx+3,22,6,0,Math.PI*2);c.fill()}
      text(phases[m.phase],W-span/2-2,25,night?frost:coin,tiny?11:14,true);
      if(!tiny&&m.trip)label(m.trip.person?'Encontrar '+m.trip.person.name:m.trip.id?names[m.trip.id]:'A caminho',W/2,25,coin);
+     const pinned=B.data.pin;
+     if(pinned&&!m.round&&!m.trip&&!S.canteiro){
+       const a=B.task(pinned),v=B.data.friends[pinned];
+       if(a&&v.active)label(B.ready(pinned)?'✓ Voltar a '+B.friends.find(p=>p.id===pinned).name:
+         a[0]+'  ·  '+v.progress+'/'+a[3],W/2,60,B.ready(pinned)?'#a1ef9e':coin);
+     }
      if(m.round&&m.pop){
        const {p,text:line}=m.pop;
        const w=Math.min(W-24,370),x=(W-w)/2,y=H<350?50:H-132;
@@ -223,9 +245,9 @@
        if(x<16||x>W-16||y<52||y>H-8)continue;
        if(m.pop?.p===p&&!tiny&&H>=450)label(m.pop.text,x,y,p.color);
        else if(p===m.near||paths.distance(p,S)<150)label(p.name,x,y,p.color);
-       else if(!m.round&&m.visits[p.id]?.run!==m.returnId){
+       else if(!m.round&&(B.ready(p.id)||m.visits[p.id]?.run!==m.returnId)){
          const v=y+Math.round(1.8*Math.sin(now*3+p.index));
-         c.fillStyle='#100e24';c.fillRect(x-7,v-9,15,17);text('!',x+1,v,coin,14,true);
+         c.fillStyle='#100e24';c.fillRect(x-7,v-9,15,17);text(B.ready(p.id)?'✓':'!',x+1,v,B.ready(p.id)?'#a1ef9e':coin,14,true);
        }
      }
      if(!m.round&&m.pop&&(tiny||H<450))label(m.pop.p.name+' · '+m.pop.text,W/2,69,m.pop.p.color);
@@ -251,7 +273,7 @@
      if(!(m.round&&m.pop)&&S.aviso&&performance.now()<S.avisoAte)label(S.aviso,W/2,H-98,milk);
      c.restore();
    }
-   return {active:()=>modal.open,close,talk,map,hud,hide:()=>{pitch.hidden=action.hidden=meet.hidden=true}};
+   return {active:()=>modal.open,close,talk,map,journal,training,fieldGuide,hud,hide:()=>{pitch.hidden=action.hidden=meet.hidden=true}};
  }
  g.CampVillageUI={create};
 })(globalThis);

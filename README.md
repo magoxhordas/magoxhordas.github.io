@@ -1,5 +1,30 @@
 # Mago X Hordas — Reforged
 
+## 0.1.8 · Vale da Fogueira · 16 de dezembro de 2026
+
+[Travessia com Umbra](docs/evidence/0.1.8/vale.gif) · [Mapa](docs/evidence/0.1.8/mapa.jpg) · [Diário](docs/evidence/0.1.8/amizade.jpg) · [Pesca](docs/evidence/0.1.8/fisgada.jpg) · [Treino](docs/evidence/0.1.8/atributos.jpg)
+
+Extraia a pasta inteira e abra **index.html**. Entre em **Acampamento** ou use `?acampamento=1` no servidor local. O portal continua disponível desde a chegada. As atividades do vale são opcionais.
+
+| Controle | Ação |
+| --- | --- |
+| J ou Missões | Consultar os oito moradores, escolher um pedido e encontrar quem o oferece |
+| F | Conversar com o morador próximo e abrir **Missões e amizade** |
+| M | Visitar 12 destinos, três áreas de coleta ou consultar o caderno em **Coleta e pesca** |
+| E | Interagir, cuidar de canteiros ou coletar materiais |
+| Clique ou toque | Escolher um destino ou caminhar até um recurso e coletá-lo |
+| WASD, setas ou Shift | Assumir a caminhada, cancelar uma rota ou correr |
+| R | Reunir os seis moradores da roda na fogueira ou encerrar o encontro |
+| Q ou I | Trocar a semente ou abrir a mochila |
+
+Cada morador oferece três missões em sequência. O progresso começa quando você aceita o pedido. Os itens coletados continuam na mochila. A conversa, o presente favorito e o favor se renovam depois de uma campanha encerrada em vitória ou derrota. Com dois corações você conhece uma história pessoal. Com três recebe favores, com quatro pode resolver pedidos por carta e com cinco ganha um benefício permanente.
+
+**Coleta.** Há 47 pontos de sete tipos. Os recursos voltam em 50 a 75 segundos. A cada oito coletas você ganha um nível até o quinto. Ervas ao amanhecer e cogumelos à noite dão uma coleta de qualidade.
+
+**Pesca.** No píer, escolha uma região e pressione Espaço ou toque em Lançar quando a força estiver na faixa dourada. Espere a mordida e fisgue. Segure para subir a faixa verde e solte para descer. Acompanhe o peixe para ganhar prata ou ouro, moedas extras e recordes de tamanho.
+
+**Casa de Treino.** Cruze a ponte leste ou selecione o destino 12. Use moedas da vila, madeira e pedra para treinar saúde, força, velocidade, resistência e sabedoria. Cada atributo tem cinco níveis. Os efeitos se aplicam aos dois jogadores na próxima expedição.
+
 ## 0.1.7 · Vila da Fogueira · 15 de dezembro de 2026
 
 [Ver a vila em movimento](docs/evidence/0.1.7/vila.gif) · [Mapa](docs/evidence/0.1.7/mapa.jpg) · [Conversa](docs/evidence/0.1.7/conversa.jpg) · [Píer à noite](docs/evidence/0.1.7/lago.jpg)

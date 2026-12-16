@@ -71,13 +71,6 @@ assert(html.includes('0%{opacity:0;transform:scale(1.05)'),'o fade nao esta rest
 assert(collisionSource.includes('const BLOQUEIOS_CIRCULARES = ['),'objetos redondos do acampamento sem colisao propria');
 assert(collisionSource.includes('Object.freeze([-8,-3])')&&collisionSource.includes('Object.freeze([0,5])')&&
   html.includes('const sola=window.CampCollisionMap.FOOTPRINT;'),'colisao do heroi nao usa a mesma area dos pes');
-for(const obstacle of [
-  'F(.040, .200, .252, .322)',
-  'F(.765, .248, .230, .326)',
-  'F(.058, .595, .255, .286)',
-  'F(.705, .620, .285, .285)',
-  'F(.375, .775, .275, .202)',
-]) assert(collisionSource.includes(obstacle),`silhueta completa sem colisao: ${obstacle}`);
 assert(html.includes('function reposicionarSeBloqueado()')&&html.includes('dimensionar();\n    reposicionarSeBloqueado();\n    retomar();'),'jogador salvo dentro de objeto nao e resgatado');
 
 // Reconstroi as formas diretamente do codigo e testa os pontos vistos nas
@@ -99,16 +92,14 @@ assert(environmentSource.includes('function desenharAgua(c,t)')&&environmentSour
 assert(html.includes('window.CampEnvironmentRenderer.create({')&&
   html.includes('LUZES_ACAMPAMENTO:window.CampLayoutData.LUZES_ACAMPAMENTO'),
   'CampV2 nao injeta estado/luzes no renderer ambiental');
-const rectSource=collisionSource.slice(collisionSource.indexOf('const BLOQUEIOS = ['),collisionSource.indexOf('const BLOQUEIOS_CIRCULARES'));
-const ellipseSource=collisionSource.slice(collisionSource.indexOf('const BLOQUEIOS_CIRCULARES = ['),collisionSource.indexOf('const PASSAGENS'));
-const passageSource=collisionSource.slice(collisionSource.indexOf('const PASSAGENS = ['),collisionSource.indexOf('return {BLOQUEIOS,BLOQUEIOS_CIRCULARES,PASSAGENS}'));
-const parseShapes=(source,kind)=>[...source.matchAll(new RegExp(`${kind}\\(([^)]*)\\)`,'g'))]
-  .map(m=>m[1].split(',').map(Number));
-const rects=parseShapes(rectSource,'F'), ellipses=parseShapes(ellipseSource,'E'), passages=parseShapes(passageSource,'F');
+const world={};
+Function('window',collisionSource)(world);
+const geom=world.CampCollisionMap.create((...r)=>r,(...r)=>r);
+const {BLOQUEIOS:rects,BLOQUEIOS_CIRCULARES:ellipses,PASSAGENS:passages}=geom;
 const bloqueado=(x,y)=>rects.some(([rx,ry,rw,rh])=>x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh) ||
   ellipses.some(([cx,cy,ex,ey=ex])=>((x-cx)/ex)**2+((y-cy)/ey)**2<=1);
 for(const [nome,x,y] of [
-  ['telhado da cabana',.17,.27], ['tenda do Merlin',.85,.32],
+  ['telhado da cabana',.17,.27], ['torre do Merlin',.85,.34], ['Casa de Treino',1788/1447,300/1087],
   ['tenda da oficina',.18,.64], ['santuario',.83,.70],
   ['portal sul',.50,.80], ['toco da cabana',.321,.470],
   ['toco do lago',.605,.386],

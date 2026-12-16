@@ -6123,7 +6123,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
       <button onclick="openMetaShop()" data-glyph="wizard">Merlin</button>
     </nav>
   </div>
-  <div id="camp2-hint">WASD OU CLIQUE · ANDAR &nbsp;|&nbsp; SHIFT · CORRER &nbsp;|&nbsp; E · INTERAGIR &nbsp;|&nbsp; F · CONVERSAR &nbsp;|&nbsp; R · RODA &nbsp;|&nbsp; M · MAPA &nbsp;|&nbsp; Q · SEMENTE &nbsp;|&nbsp; I · MOCHILA &nbsp;|&nbsp; ESC · VOLTAR</div>
+  <div id="camp2-hint">WASD OU CLIQUE · ANDAR &nbsp;|&nbsp; SHIFT · CORRER &nbsp;|&nbsp; E · INTERAGIR &nbsp;|&nbsp; F · CONVERSAR &nbsp;|&nbsp; R · RODA &nbsp;|&nbsp; M · MAPA &nbsp;|&nbsp; J · MISSÕES &nbsp;|&nbsp; Q · SEMENTE &nbsp;|&nbsp; I · MOCHILA &nbsp;|&nbsp; ESC · VOLTAR</div>
 </div>
 <!-- [/CAMP-V2] -->
 
@@ -6736,6 +6736,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <link rel="stylesheet" href="src/ui/reforged.css">
 <link rel="stylesheet" href="src/ui/camp.css">
 <link rel="stylesheet" href="src/camp/village.css">
+<link rel="stylesheet" href="src/camp/valley.css">
 <link rel="stylesheet" href="src/ui/lunar.css">
 <script src="src/ui/camp.js" defer></script>
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
@@ -6877,6 +6878,7 @@ let globalInventory = {
   semente_cogumelo_lua:0, semente_raiz_sangue:0,
 };
 
+let villageSave=null;
 let totalWavesSurvived = 0;
 
 // Meta-progressão
@@ -6931,6 +6933,7 @@ function loadPersistentData(){
     });
     if(d){
       if(Number.isSafeInteger(d.campCoins))campCoins=Math.max(0,d.campCoins);
+      villageSave=d.valley||null;
       if(d.inventory) globalInventory = {...globalInventory, ...d.inventory};
       if(d.totalWaves) totalWavesSurvived = d.totalWaves;
       if(d.metaUpgrades) metaUpgrades = {...metaUpgrades, ...d.metaUpgrades};
@@ -6951,7 +6954,7 @@ function savePersistentData(immediate=false){
   const doSave=()=>{
     try {
       const payload={
-        inventory: globalInventory, campCoins, totalWaves: totalWavesSurvived,
+        inventory: globalInventory, campCoins, valley:villageSave, totalWaves: totalWavesSurvived,
         metaUpgrades, farmCells: farmCells.map(c=>({...c})), workshopUpgrades,
       };
       SaveSystem.writeJSON('mago_hordas_v4',payload);
@@ -8043,6 +8046,7 @@ function farmAction(idx){
       const dblChance = 0.10 + 0.05*(workshopUpgrades.regador_ferro||0);
       const dupla = Math.random() < dblChance;
       if(dupla) qty *= 2;
+      window.CampBonds?.event('colheita');
       globalInventory[cropKey] = (globalInventory[cropKey]||0) + qty;
       cell.state = 'empty'; cell.tilled = false; cell.seed = null; cell.wavesWatered = 0; cell.wavesToGrow = 0;
       if(typeof AchievementSystem!=='undefined')AchievementSystem.notify('cropHarvested',{quantity:1,cropId:cropKey});
@@ -8842,6 +8846,7 @@ function resetCardBlessings(){
 }
 
 function applyMetaUpgrades(pl){
+  window.CampBonds?.applyTraining(pl);
   if(metaUpgrades.vida_base)  { pl.maxHp += metaUpgrades.vida_base*20; pl.hp = pl.maxHp; }
   if(metaUpgrades.dano_base)  pl.dmg *= (1 + metaUpgrades.dano_base*0.10);
   if(metaUpgrades.velocidade) pl.speed *= (1 + metaUpgrades.velocidade*0.05);
@@ -20022,7 +20027,7 @@ let fishingState = null;
   @media (min-width:901px) {
     #fishing-overlay { align-items:flex-end;justify-content:flex-end;padding-right:0; }
     #fish-panel-wrap {
-      --fish-panel-scale:.44;
+      --fish-panel-scale:1;
       transform-origin:bottom right;
       margin:0 2vw 2vh 0;
     }
@@ -20097,7 +20102,7 @@ function _buildFishOverlay(){
     <div id="fish-panel-wrap">
       <div style="text-align:center;margin-bottom:8px;">
         <div style="font-size:22px;font-weight:bold;color:#88ccff;letter-spacing:5px;display:flex;align-items:center;justify-content:center;gap:10px;">${gamePixelIconHtml('fishing',30,{B:'#88ccff'})} PESCARIA</div>
-        <div style="font-size:12px;color:#7fb0e0;letter-spacing:3px;margin-top:2px;">— Lance sua linha e aguarde —</div>
+        <div style="font-size:12px;color:#7fb0e0;letter-spacing:3px;margin-top:2px;">Escolha a água e acerte a faixa dourada</div>
       </div>
       <div id="fish-inv-row"></div>
       <div id="fish-loc-grid"></div>
@@ -20128,75 +20133,13 @@ function _animFishScene(){
   _fishSceneRaf = requestAnimationFrame(_animFishScene);
   const cv = document.getElementById('fish-scene-canvas');
   if(!cv) return;
-  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
   const c = cv.getContext('2d');
   const W2 = cv.width, H2 = cv.height;
   const now = Date.now();
   const fss = _fishSceneState;
 
-  // ── Sky / water backdrop ──
-  const sky = c.createLinearGradient(0,0,0,H2*0.55);
-  sky.addColorStop(0,'#020814'); sky.addColorStop(0.5,'#04101e'); sky.addColorStop(1,'#060d1a');
-  c.fillStyle=sky; c.fillRect(0,0,W2,H2*0.55);
-
-  // Stars
-  for(let i=0;i<50;i++){
-    const sx=(i*173+71)%W2, sy=(i*97+13)%(H2*0.38);
-    const blink=0.2+0.8*((Math.sin(now*0.0007+i*0.7)*0.5+0.5));
-    c.globalAlpha=blink*0.7; c.fillStyle='#ffffff';
-    c.fillRect(Math.round(sx),Math.round(sy),i%7===0?2:1,i%7===0?2:1);
-  }
-  c.globalAlpha=1;
-
-  // Moon
-  const moonX=W2*0.8, moonY=H2*0.08;
-  const mg=c.createRadialGradient(moonX,moonY,8,moonX,moonY,28);
-  mg.addColorStop(0,'rgba(220,240,200,0.12)'); mg.addColorStop(1,'rgba(0,0,0,0)');
-  c.fillStyle=mg; c.fillRect(moonX-30,moonY-30,60,60);
-  c.fillStyle='rgba(220,240,190,0.92)'; c.beginPath(); c.arc(moonX,moonY,14,0,Math.PI*2); c.fill();
-  c.fillStyle='#04101e'; c.beginPath(); c.arc(moonX-4,moonY-1,11,0,Math.PI*2); c.fill();
-
-  // Water surface — animated waves
-  const waterY = H2*0.54;
-  const waterG = c.createLinearGradient(0,waterY,0,H2);
-  waterG.addColorStop(0,'#091828'); waterG.addColorStop(0.3,'#060f1e'); waterG.addColorStop(1,'#020810');
-  c.fillStyle=waterG; c.fillRect(0,waterY,W2,H2-waterY);
-
-  // Wave lines
-  c.strokeStyle='rgba(30,80,160,0.25)'; c.lineWidth=1.5;
-  for(let wi=0;wi<6;wi++){
-    const wy=waterY+wi*28+Math.sin(now*0.0004+wi)*4;
-    c.beginPath(); c.moveTo(0,wy);
-    for(let x=0;x<=W2;x+=18) c.lineTo(x, wy+Math.sin(now*0.0006+x*0.012+wi*0.8)*4+Math.sin(now*0.0009+x*0.007)*3);
-    c.stroke();
-  }
-
-  // Moon reflection
-  const refG=c.createLinearGradient(0,waterY,0,waterY+120);
-  refG.addColorStop(0,'rgba(200,230,180,0.12)'); refG.addColorStop(1,'rgba(0,0,0,0)');
-  c.fillStyle=refG; c.fillRect(moonX-40,waterY,80,120);
-
-  // ── Ground / bank ──
-  const bankY = H2*0.62;
-  const bankG = c.createLinearGradient(0,bankY,0,H2);
-  bankG.addColorStop(0,'#182808'); bankG.addColorStop(0.3,'#0e1c06'); bankG.addColorStop(1,'#080e04');
-  c.fillStyle=bankG; c.fillRect(0,bankY,W2*0.5,H2-bankY);
-  // borda direita do barranco esmaece na água (sem corte duro)
-  const bankFade=c.createLinearGradient(W2*0.38,0,W2*0.5,0);
-  bankFade.addColorStop(0,'rgba(6,15,30,0)'); bankFade.addColorStop(1,'rgba(6,15,30,0.9)');
-  c.fillStyle=bankFade; c.fillRect(W2*0.38,bankY,W2*0.12,H2-bankY);
-  // Bank edge — slight curve
-  c.strokeStyle='#2a4a14'; c.lineWidth=2;
-  c.beginPath(); c.moveTo(0,bankY); c.quadraticCurveTo(W2*0.2,bankY-10,W2*0.5,bankY+6); c.stroke();
-
-  // Grass tufts
-  for(let g=0;g<22;g++){
-    const gx=g*W2*0.025, gy=bankY+((g*19)%12)-4;
-    const sw=Math.sin(now*0.0015+g*0.4)*2;
-    c.strokeStyle=g%3===0?'#2a5c14':'#1e4010'; c.lineWidth=1.5;
-    c.beginPath(); c.moveTo(gx,gy+6); c.quadraticCurveTo(gx+sw,gy+2,gx+sw*1.8,gy-5); c.stroke();
-    c.beginPath(); c.moveTo(gx+5,gy+5); c.quadraticCurveTo(gx+5+sw,gy+2,gx+5+sw*1.5,gy-3); c.stroke();
-  }
+  const bankY=ValleyFishing.scene(c,W2,H2,now,fss.region);
 
   // Fireflies
   for(let f=0;f<10;f++){
@@ -20420,7 +20363,7 @@ function _renderFishLocGrid(){
     btn.className='fish-loc-btn';
     btn.style.cssText=`color:${info.col};`;
     btn.innerHTML=`<span class="flb-icon">${gamePixelIconHtml(info.pixelIcon,38,{B:info.col,P:info.col})}</span><span class="flb-label" style="color:${info.col}">${info.label}</span><span class="flb-fish" style="color:#a8ccec">${info.fish}</span>`;
-    btn.onclick=()=>{ if(fishingState?.phase!=='idle')return;document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); _startFishCast(loc); };
+    btn.onclick=()=>{ if(fishingState?.phase!=='idle')return;document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');ValleyFishing.aim(loc); };
     grid.appendChild(btn);
   });
 }
@@ -20481,8 +20424,9 @@ function _doCast(location, info){
   _setFishStatus(`<span class="pixel-inline" style="color:${info.col};letter-spacing:2px;">${gamePixelIconHtml('fishing',20,{B:info.col})} Lançando a linha...</span>`);
 
   // Animate cast
-  const waterX = window.innerWidth*0.65;
-  const waterY = window.innerHeight*0.58;
+  const power=fishingState.power||.5;
+  const waterX = innerWidth*(innerWidth<901?.55+power*.32:.39+power*.115);
+  const waterY = innerHeight*(innerWidth<901?.33:.67);
   _fishSceneState.rodAngle = -1.0;
 
   const castStart=Date.now();
@@ -20506,12 +20450,12 @@ function _doCast(location, info){
 }
 
 function _waitForBite(location, info){
-  fishingState={phase:'waiting', location};
+  fishingState={phase:'waiting',location,power:fishingState.power};
   _fishSceneState.phase='waiting';
   // Vara de pesca nível 3 reduz espera 30%
   const varaLv = workshopUpgrades.vara_pesca||0;
   const waitReduction = varaLv>=3 ? 0.7 : 1.0;
-  const waitTime = (2500+Math.random()*3500) * waitReduction; // BALANCE: espera 2.5–6s (era 4–10s)
+  const waitTime = (1900+Math.random()*2200) * waitReduction*(1-.35*(fishingState.power||0));
   _setFishStatus(`<span class="pixel-inline" style="color:#3a6080;letter-spacing:2px;">${gamePixelIconHtml('fishing',20,{B:'#4f82b8'})} Aguardando... <span style="font-size:14px;">(${info.label}${varaLv>=3?' · Vara Máx.':''}</span>)</span>`);
 
   const biteTimeout = setTimeout(()=>{
@@ -20522,11 +20466,12 @@ function _waitForBite(location, info){
 }
 
 function _triggerBite(location){
-  fishingState={phase:'bite',location};
+  fishingState={phase:'bite',location,power:fishingState.power};
+  Audio.reforged('level');
   _fishSceneState.phase='bite';
   _fishSceneState.camShake=0.3;
 
-  _setFishStatus(`<div style="font-size:18px;color:#ffdd22;font-weight:bold;text-shadow:0 0 20px rgba(255,220,0,0.7);animation:fishReelIn .4s ease-in-out infinite;">⚡ PEIXE MORDEU! Pressione ESPAÇO!</div>`);
+  _setFishStatus(`<div style="font-size:18px;color:#ffdd22;font-weight:bold;text-shadow:0 0 20px rgba(255,220,0,0.7);animation:fishReelIn .4s ease-in-out infinite;">Mordeu! Fisgue agora</div>`);
 
   const spaceH=e=>{ if(e.code==='Space'){e.preventDefault();document.removeEventListener('keydown',spaceH);clearTimeout(missTimeout);_startMinigame(location);} };
   document.addEventListener('keydown',spaceH);
@@ -20534,7 +20479,7 @@ function _triggerBite(location){
 
   // Touch button
   const tb=document.getElementById('fish-touch-btn');
-  if(tb){ tb.textContent='⚡ FERRAR! (toque aqui)'; tb.style.display='block'; tb.style.background='rgba(180,140,0,0.9)'; tb.onclick=()=>{ clearTimeout(missTimeout);document.removeEventListener('keydown',spaceH);tb.style.display='none';_startMinigame(location); }; }
+  if(tb){ tb.textContent='Fisgar · Espaço'; tb.style.display='block'; tb.style.background='rgba(180,140,0,0.9)'; tb.onclick=()=>{ clearTimeout(missTimeout);document.removeEventListener('keydown',spaceH);tb.style.display='none';_startMinigame(location); }; }
 
   const missTimeout=setTimeout(()=>{
     document.removeEventListener('keydown',spaceH);
@@ -20542,7 +20487,7 @@ function _triggerBite(location){
     if(!fishingState||fishingState.phase!=='bite') return;
     fishingState={phase:'idle'};
     _fishSceneState.phase='idle'; _fishSceneState.bobberActive=false;
-    _setFishStatus('<span style="color:#884422;">⚡ Rápido demais! O peixe escapou...</span>');
+    _setFishStatus('<span style="color:#884422;">A fisgada demorou. O peixe escapou.</span>');
     const trip=fishingState;setTimeout(()=>{ if(fishingState!==trip||trip.phase!=='idle')return; _setFishStatus('Escolha um local para pescar'); document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); }, 2000);
   }, 6500); // Janela de 6,5 segundos para fisgar no teclado e no toque.
   fishingState.missTimeout=missTimeout;
@@ -20559,16 +20504,18 @@ function _startMinigame(location){
   // Pick fish
   const pool=FISH_DEFS.filter(f=>f.loc===location||f.loc==='qualquer');
   const weights={comum:50,incomum:25,raro:12,épico:4,lendário:1};
-  const fishWeight=f=>CampProgressionSystem?CampProgressionSystem.fishWeight(f.rarity,weights[f.rarity]||1):(weights[f.rarity]||1);
+  const power=fishingState.power||.5;
+  const fishWeight=f=>CampProgressionSystem.fishWeight(f.rarity,weights[f.rarity]||1)*
+    (f.rarity!=='comum'&&power>=.8?1.5:1);
   let total=pool.reduce((a,f)=>a+fishWeight(f),0);
   let r=Math.random()*total; let fish=pool[0];
   for(const f of pool){ r-=fishWeight(f); if(r<=0){fish=f;break;} }
   const fishDifficulty=FISH_DIFFICULTY[fish.rarity]||FISH_DIFFICULTY.raro;
   // A barra começa pequena; cada melhoria da oficina a aproxima da antiga barra ampla.
-  const zoneMult=fishDifficulty.zone*(1+varaLv*0.22);
+  const zoneMult=fishDifficulty.zone*(1+varaLv*0.22)*(CampBonds.level('lago')===5?1.12:1);
   const spdMult=fishDifficulty.speed*(1-varaLv*0.08);
 
-  fishingState={phase:'minigame',location,fish,dblChance};
+  fishingState={phase:'minigame',location,fish,dblChance,power};
   _fishSceneState.phase='minigame';
 
   const fishCol=FISH_RARITY_COL[fish.rarity];
@@ -20602,9 +20549,9 @@ function _startMinigame(location){
 
   const mg={
     fishY:MG_H*0.5, fishVY:0,
-    barY:MG_H*0.45,
+    barY:MG_H*0.5,velocity:0,elapsed:0,inside:0,
     barH:Math.max(34, Math.floor(MG_H*fish.sz*zoneMult)),
-    progress:0, pressing:false, active:true,
+    progress:.32, pressing:false, active:true,
     fishSpd:fish.spd*spdMult, fishTarget:MG_H*0.5, targetTimer:fishDifficulty.targetMin,
     difficulty:fishDifficulty,
     raf:null,
@@ -20615,12 +20562,13 @@ function _startMinigame(location){
   const ku=e=>{ if(e.code==='Space') mg.pressing=false; };
   document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
 
-  // Touch via canvas tap
-  cv.addEventListener('pointerdown',()=>{ mg.pressing=true; });
-  cv.addEventListener('pointerup',()=>{ mg.pressing=false; });
-
+  fishingState.meter=mg;
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);mg.pressing=true};
+  cv.onpointerup=cv.onpointercancel=()=>mg.pressing=false;
+  const blur=()=>mg.pressing=false;
+  window.addEventListener('blur',blur);
   const tb2=document.getElementById('fish-touch-btn');
-  if(tb2){ tb2.innerHTML=`<span class="pixel-btn-content">${gamePixelIconHtml('target',20,{B:'#88ddff'})} SEGURE para capturar</span>`; tb2.style.display='block'; tb2.style.background='rgba(20,70,150,0.9)';
+  if(tb2){ tb2.innerHTML=`<span class="pixel-btn-content">${gamePixelIconHtml('target',20,{B:'#88ddff'})} Segure para subir · Solte para descer</span>`; tb2.style.display='block'; tb2.style.background='rgba(20,70,150,0.9)';
     tb2.onpointerdown=e=>{tb2.setPointerCapture(e.pointerId);mg.pressing=true};
     tb2.onpointerup=tb2.onpointercancel=()=>mg.pressing=false;
     tb2.onclick=null;
@@ -20628,6 +20576,8 @@ function _startMinigame(location){
 
   fishingState.off=()=>{
     mg.active=false;cancelAnimationFrame(mg.raf);
+    window.removeEventListener('blur',blur);
+    cv.onpointerdown=cv.onpointerup=cv.onpointercancel=null;
     document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);
     if(tb2)tb2.onpointerdown=tb2.onpointerup=tb2.onpointercancel=null;
   };
@@ -20637,27 +20587,8 @@ function _startMinigame(location){
     mg.raf=requestAnimationFrame(tick);
     const dt=Math.min(now2-last2,50); last2=now2;
 
-    // Movimento graduado pela raridade: peixes comuns são estáveis; raros mudam mais.
-    mg.targetTimer-=dt;
-    if(mg.targetTimer<=0){
-      mg.targetTimer=mg.difficulty.targetMin+Math.random()*(mg.difficulty.targetMax-mg.difficulty.targetMin);
-      mg.fishTarget=4+Math.random()*(MG_H-8);
-    }
-    const diff=mg.fishTarget-mg.fishY;
-    mg.fishVY+=diff*0.010*mg.fishSpd*(dt/16.67);
-    mg.fishVY*=0.84;
-    mg.fishY=Math.max(6,Math.min(MG_H-6,mg.fishY+mg.fishVY*(dt/16.67)));
-
-    const rodControl=1+varaLv*0.05;
-    const barSpd=mg.pressing?3.35:-3.05;
-    mg.barY=Math.max(mg.barH/2+2,Math.min(MG_H-mg.barH/2-2,mg.barY+barSpd*(dt/16.67)*rodControl));
-
-    // Catching
-    const barTop=mg.barY-mg.barH/2, barBot=mg.barY+mg.barH/2;
-    const catching=mg.fishY>=barTop&&mg.fishY<=barBot;
-    if(catching) mg.progress=Math.min(1,mg.progress+mg.difficulty.gain*dt);
-    else         mg.progress=Math.max(0,mg.progress-mg.difficulty.loss*dt);
-
+    const catching=ValleyFishing.move(mg,fish,Math.max(0,dt),MG_H,varaLv);
+    if(!mg.progress){ValleyFishing.escape();return}
     const pb=document.getElementById('fish-prog-bar');
     if(pb){ pb.style.width=(mg.progress*100)+'%'; pb.style.background=mg.progress>0.66?'linear-gradient(90deg,#11aa33,#44ffaa)':mg.progress>0.33?'linear-gradient(90deg,#1a8830,#33dd66)':'linear-gradient(90deg,#aa4411,#dd6633)'; }
 
@@ -20718,10 +20649,12 @@ function _startMinigame(location){
     }
   }
   mg.raf=requestAnimationFrame(tick);
-  _setFishStatus(`<span class="pixel-inline" style="color:${fishCol}88;font-size:15px;">${gamePixelIconHtml('fish',20,_fishPixelPal(fish))} Mantenha o peixe na zona verde!</span>`);
+  _setFishStatus(`<span class="pixel-inline" style="color:${fishCol}88;font-size:15px;">${gamePixelIconHtml('fish',20,_fishPixelPal(fish))} Mantenha o peixe na faixa verde</span>`);
 }
 
 function _onFishCaught(fish){
+  if(fishingState?.phase==='success'||!fishingState)return;
+  const {meter,location,power}=fishingState;
   const dblChance = fishingState?.dblChance||0;
   fishingState={phase:'success',fish};
   _fishSceneState.phase='success';
@@ -20742,7 +20675,9 @@ function _onFishCaught(fish){
 
   CampProgressionSystem.recordFishCatch(fish.id,qty);
   if(typeof AchievementSystem!=='undefined')AchievementSystem.notify('fishCaught',{quantity:qty,fishId:fish.id});
-  const earned = fish.value * qty;
+  const trophy=CampBonds.catchFish(fish,qty,location,meter?meter.inside/Math.max(1,meter.elapsed):0,power||0);
+  const earned=fish.value*qty+trophy.extra;
+  Audio.reforged(trophy.quality?'bless':'select');
   campCoins+=earned;totalCoins=campCoins;savePersistentData(true);
   const cd=document.getElementById('coin-display'); if(cd) cd.innerHTML=`<span class="pixel-inline">${gamePixelIconHtml('coin',18)} ${totalCoins}</span>`;
 
@@ -20753,6 +20688,7 @@ function _onFishCaught(fish){
       <div class="pixel-inline" style="margin-bottom:4px;justify-content:center;">${_fishPixelHtml(fish,40)}${isDouble?_fishPixelHtml(fish,40):''}</div>
       <div class="pixel-inline" style="font-size:24px;font-weight:bold;color:${fishCol};text-shadow:0 0 20px ${fishCol}88;letter-spacing:2px;justify-content:center;">${isDouble?gamePixelIconHtml('fishing',24,{B:fishCol}):''}${isDouble?'CAPTURA DUPLA!':'CAPTURADO!'}</div>
       <div class="pixel-inline" style="font-size:17px;color:#f0d080;margin-top:3px;justify-content:center;">${fish.name}${isDouble?' ×2':''} · ${gamePixelIconHtml('coin',17)} ${earned}</div>
+      <div class="fish-quality">${['Comum','★ Prata','★★ Ouro'][trophy.quality]} · ${trophy.cm} cm ${trophy.record?' · Novo recorde!':''}</div>
       <div class="pixel-inline" style="font-size:14px;color:#44cc88;margin-top:2px;justify-content:center;">${gamePixelIconHtml('spark',15,{Y:'#44cc88'})} Guardado para: ${fish.use}</div>
     </div>`);
   _renderFishInventory();
@@ -20794,6 +20730,9 @@ function closeFishing(){
   <script src="src/camp/archer-system.js"></script>
   <script src="src/camp/residents.js"></script>
   <script src="src/camp/paths.js"></script>
+  <script src="src/camp/valley.js"></script>
+  <script src="src/camp/fishing.js"></script>
+  <script src="src/camp/journal.js"></script>
   <script src="src/camp/village-art.js"></script>
   <script src="src/camp/village-ui.js"></script>
   <script src="src/camp/village.js"></script>
@@ -21489,11 +21428,9 @@ window.ArqueiroNPC = (function(){
 // O hub antigo continua inteiro em #hub-screen / goToHub().
 // ══════════════════════════════════════════════════════════════════
 window.CampV2 = (function(){
-  // ── Cenario: a arte E o mapa. Tudo abaixo em FRACAO da imagem (0..1),
-  //    entao trocar a arte por outra resolucao nao quebra nada. ──
-  const BG = new Image(); BG.src = 'assets/camp/camp_bg.png';
-  let MW = 1447, MH = 1087;                      // ajustado quando a arte carrega
-  BG.addEventListener('load', ()=>{ MW = BG.naturalWidth; MH = BG.naturalHeight; });
+  // Escala fixa da vila histórica e extensão real do vale.
+  const MW=1447,MH=1087;
+  const {width:worldW,height:worldH}=CampValley;
 
   const F = (fx,fy,fw,fh) => ({fx,fy,fw,fh});    // retangulo em fracao
   const E = (fx,fy,frx,fry=frx) => ({fx,fy,frx,fry}); // elipse em fracao
@@ -21521,6 +21458,7 @@ window.CampV2 = (function(){
     arqueiro:()=>window.ArqueiroNPC.abrir(),
     contratos:()=>window.ContractsUI.abrir(),
     guerreiro:()=>window.ContractsUI.falar(),
+    treino:()=>village.ui.training(),
   });
 
   const SEMENTES=window.CampFarmingData.SEMENTES;
@@ -21536,21 +21474,10 @@ window.CampV2 = (function(){
 
   const px = r => ({x:r.fx*MW, y:r.fy*MH, w:r.fw*MW, h:r.fh*MH});
   const dentro = (x,y,r) => { const b=px(r); return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h; };
-  const dentroElipse = (x,y,e) => {
-    const rx=e.frx*MW, ry=e.fry*MH;
-    if(rx<=0||ry<=0) return false;
-    const dx=(x-e.fx*MW)/rx, dy=(y-e.fy*MH)/ry;
-    return dx*dx+dy*dy<=1;
-  };
-  const pontoBloqueado = (x,y) => {
-    for(const p of PASSAGENS) if(dentro(x,y,p)) return false;
-    for(const b of BLOQUEIOS) if(dentro(x,y,b)) return true;
-    for(const e of BLOQUEIOS_CIRCULARES) if(dentroElipse(x,y,e)) return true;
-    return false;
-  };
+  const pontoBloqueado=CampCollisionMap.index(BLOQUEIOS,BLOQUEIOS_CIRCULARES,PASSAGENS);
   const livre = (x,y) => {
     const pesY=y+8;
-    if(x<10||pesY<5||x>MW-10||pesY>MH-5) return false;
+    if(x<10||pesY<5||x>worldW-10||pesY>worldH-5) return false;
     // Uma sola de 16x10 px substitui o antigo ponto unico de colisao.
     const sola=window.CampCollisionMap.FOOTPRINT;
     for(const [ox,oy] of sola) if(pontoBloqueado(x+ox,pesY+oy)) return false;
@@ -21658,7 +21585,7 @@ window.CampV2 = (function(){
     }
   }
 
-  const village=CampVillage.create({S,points:PONTOS,free:livre,size:()=>[MW,MH],notify:aviso,
+  const village=CampVillage.create({S,points:PONTOS,free:livre,size:()=>[worldW,worldH],notify:aviso,
     bedAt:canteiroEm,pause:pausar,resume:retomar,interact:interagirComAlvo});
   function desenharHUD(c,t,W,H){ village.ui.hud(c,W,H,t,sementeAtual()); }
 
@@ -21681,9 +21608,12 @@ window.CampV2 = (function(){
     if(automatic){
       S.x=automatic.x;S.y=automatic.y;S.correndo=true;
     }else{
-      const vel=(S.correndo?218:145)*dt;
-      if(Math.abs(dx)>1e-4&&livre(S.x+dx*vel,S.y)) S.x+=dx*vel;
-      if(Math.abs(dy)>1e-4&&livre(S.x,S.y+dy*vel)) S.y+=dy*vel;
+      const distancia=(S.correndo?218:145)*dt;
+      const n=Math.max(1,Math.ceil(distancia/3)),vel=distancia/n;
+      for(let i=0;i<n;i++){
+        if(Math.abs(dx)>1e-4&&livre(S.x+dx*vel,S.y))S.x+=dx*vel;
+        if(Math.abs(dy)>1e-4&&livre(S.x,S.y+dy*vel))S.y+=dy*vel;
+      }
     }
     atualizarPet(dt);
     const cant=canteiroEm(S.x,S.y);
@@ -21708,24 +21638,20 @@ window.CampV2 = (function(){
   function desenhar(c,t){
     const W=c.canvas.width, H=c.canvas.height;
     const bias=Math.min(.15,Math.max(0,(S.y-640)/1200));
-    S.camX=Math.round(Math.max(0,Math.min(MW-W,S.x-W/2)));
-    S.camY=Math.round(Math.max(0,Math.min(MH-H,S.y-H*(.5+bias))));
+    S.camX=Math.round(Math.max(0,Math.min(worldW-W,S.x-W/2)));
+    S.camY=Math.round(Math.max(0,Math.min(worldH-H,S.y-H*(.5+bias))));
     c.imageSmoothingEnabled=false;
     c.fillStyle='#070d08'; c.fillRect(0,0,W,H);
     MXWorld.cfg.motion=GameSettings.getCombatFx().reduzirMovimento;
-    if(!MXWorld.cfg.classicCamp){
-      MXCampArt.paint(c,S.camX,S.camY);
-      MXLife.camp(c,t,S.camX,S.camY);
-    }
-    else if(BG.complete && BG.naturalWidth)
-      c.drawImage(BG, S.camX, S.camY, W, H, 0, 0, W, H);   // recorte do cenario
+    MXCampArt.paint(c,S.camX,S.camY);
+    if(!MXWorld.cfg.classicCamp)MXLife.camp(c,t,S.camX,S.camY);
 
     if(!MXWorld.cfg.classicCamp)window.MXCampUI?.insignia(c,S.camX,S.camY,t);
     desenharAmbiente(c,t);
     desenharHorta(c,t);
     desenharPlantas(c,t);
     CampProgressionSystem.drawArtifacts(c,.835*MW,.590*MH,t,S.camX,S.camY);
-    if(!MXWorld.cfg.classicCamp)village.art.ground(c);
+    village.art.ground(c);
 
     if(S.depurar){                                          // [F2] confere colisao
       c.globalAlpha=.35;
@@ -21809,7 +21735,7 @@ window.CampV2 = (function(){
     const a=S.alvo; if(!a) return false;
     if(!S.ativo)return false;
     village.stop();
-    if(a.id==='canteiro'||a.id==='resident'){ a.abrir(); return true; }
+    if(a.id==='canteiro'||a.id==='resident'||a.id==='coleta'||a.id==='treino'){ a.abrir(); return true; }
     pausar(); S.voltarAoFechar=true; a.abrir();
     return true;
   }
@@ -21820,6 +21746,7 @@ window.CampV2 = (function(){
     if(!e.repeat&&village.keydown(k)){e.preventDefault();return}
     if(k==='shift'){ S.teclas['shift']=true; return; }
     S.teclas[k]=true;
+    if(k==='e'&&e.repeat)return;
     if(k==='e'&&S.alvo){ e.preventDefault(); interagirComAlvo(); }
     else if(k==='q'){ e.preventDefault(); trocarSemente(); }
     else if(k==='f2'){ e.preventDefault(); S.depurar=!S.depurar; }
@@ -21886,7 +21813,7 @@ window.CampV2 = (function(){
   }, 250);
 
   return {abrir, sair, pausar, retomar, interagirComAlvo, village, PONTOS, BLOQUEIOS, BLOQUEIOS_CIRCULARES, PASSAGENS, CANTEIROS, S,
-          medidas:()=>({MW,MH})};
+          livre,medidas:()=>({MW:worldW,MH:worldH})};
 })();
 // [/CAMP-V2]
 

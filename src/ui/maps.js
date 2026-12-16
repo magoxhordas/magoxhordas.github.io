@@ -37,7 +37,7 @@
    const play=find('#ma-enter');play.textContent=base?'Visitar acampamento  →':'Explorar bioma  →';play.href='?lab=1&bioma='+key;
    if(base){
      camp??=MXCampArt.build();
-     canvas.width=1447;canvas.height=1087;
+     canvas.width=CampValley.width;canvas.height=CampValley.height;
    }else{
      MXWorld.configure(key,CAMPAIGN_ARENA_BOUNDS[key],4,761);
      canvas.width=MXWorld.w;canvas.height=MXWorld.h+56;

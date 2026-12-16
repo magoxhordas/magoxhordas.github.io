@@ -195,10 +195,10 @@ assert(html.includes("cell.state='plowed'; cell.tilled=true;"),
 assert(html.includes("cell.state = 'empty'; cell.tilled = false;"),
   'colheita nao restaura o estado visual nao arado');
 
-const ids=['fazenda','cozinha','merlin','oficina','santuario','fogueira','portal','lago','arqueiro','contratos','guerreiro'];
+const ids=['fazenda','cozinha','merlin','oficina','santuario','fogueira','portal','lago','arqueiro','contratos','guerreiro','treino'];
 const actions=Object.fromEntries(ids.map(id=>[id,()=>id]));
 const pontos=sandbox.CampInteractionData.create(actions);
-assert(pontos.length===11,'quantidade de pontos de interacao foi alterada');
+assert(pontos.length===12,'quantidade de pontos de interacao foi alterada');
 for(const id of ids){
   const ponto=pontos.find(item=>item.id===id);
   assert(ponto,`ponto de interacao ausente: ${id}`);

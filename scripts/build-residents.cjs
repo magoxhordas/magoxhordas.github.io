@@ -7,7 +7,7 @@ const roles={
   fazenda:'143644 236254 41a75a acdf61 722c37 c44a32 f08831 ffd871 fdf7bb',
   lago:'182653 214983 2686bb 64dcf2 202244 354573 5484ac e6f9ff 9bffe6',
   oficina:'30223f 654052 a45638 e08a4d 6e2a2a cb4328 ff9335 fff2ac ffd65d',
-  merlin:'2b1a52 4d309a 8750cf e99eff 443872 9c8dcc d4d7f9 ffffff 70ffee',
+  merlin:'211944 443285 855bcc d5a9ff 3c3762 9188bb d0daf6 ffffff 72ffea',
   santuario:'163746 1c655f 38a989 9df8a0 482044 9b3763 ed6490 ffb79a fff09b'
 };
 const ink='100d20',brown='582943',gold='d98b36',sun='ffe079',snow='fff3df',iron='494066',steel='9eacc6';
@@ -63,6 +63,21 @@ function sprite(id,row,q){
    box(x-2,y-5,4,1,smith?snow:light);box(handX-2,handY-3,5,2,gold);
    oval(handX,handY,2,2,brown);box(handX-1,handY-1,3,2,'f2a65e');
  }
+ if(sage){
+   // O manto abre na passada. Filetes de ouro emolduram a faixa central.
+   for(let i=0;i<10;i++){
+     const w=7+R(i*.47),a=R(i*sway*.08),v=y+4+i;
+     box(a-w,v,2*w+1,1,i===9?gold:dark);
+     box(a-w+2,v,w-3,1,i===8?sun:mid);box(a+2,v,w-3,1,i===8?sun:mid);
+     box(a-2,v,5,1,i===9?sun:base);
+     for(const s of [-1,1])dot(a+3*s,v,i<8?gold:sun);
+   }
+   for(const s of [-1,1]){
+     box(8*s-2,y-7,5,3,gold);box(8*s-2,y-7,4,1,sun);dot(8*s,y-5,gem);
+     dot(7*s,y+9,sun);dot(7*s,y+10,light);
+   }
+   jewel(0,y+6,gem);
+ }
  // A máscara de sombra e os olhos luminosos seguem a escala dos heróis.
  const h=20+head;
  oval(0,h,11+D,10,h0);oval(0,h-1,10+D,9,h1);
@@ -83,8 +98,9 @@ function sprite(id,row,q){
    for(let i=-1;i<=1;i++)stroke(j+i*4-3,h-5,j+i*4-2,h-2-abs(i),3,h2);
    if(sage||smith){
      for(let i=-6;i<=6;i++){
-       const H=(sage?12:8)-abs(i);
+       const H=(sage?14:8)-abs(i)-(sage&&abs(i)===2?2:0);
        box(j+i,h+6,1,H,h1);box(j+i,h+6,1,H-(i%3===0?1:3),h2);
+       if(sage&&i%3===0)box(j+i,h+8,1,H-6,h3);
      }
      for(const s of [-1,1])stroke(j+s*2,h+5,j+s*7,h+7,2,h3);
    }else{
@@ -123,10 +139,12 @@ function sprite(id,row,q){
    box(-9,h-6,18,2,gold);jewel(j,h-5,light);
  }else{
    for(let i=0;i<15;i++){
-     const w=R(i*.78)+1,x=R((1-i/15)*(-9+sway));
-     box(x-w,h-18+i,w*2,1,mid);box(x-w+1,h-18+i,w,1,base);dot(x-w+1,h-18+i,light);
+     const w=R(i*.76)+1;
+     box(-w,h-18+i,2*w+1,1,dark);box(-w+1,h-18+i,Math.max(1,w),1,base);
+     if(w>3)box(-w+2,h-18+i,2,1,light);
+     if(i===6||i===8)dot(2,h-18+i,sun);
    }
-   box(-11,h-7,23,3,gold);oval(0,h-4,15,2,dark);box(-15,h-5,29,1,base);jewel(j,h-6,gem);
+      box(-11,h-7,23,3,gold);oval(0,h-4,15,2,dark);box(-15,h-5,31,1,base);box(-12,h-4,25,1,light);jewel(side?5:0,h-6,gem);
  }
  // Ferramentas com arcos independentes do movimento do tronco.
  if(!back&&!hi){
@@ -135,6 +153,15 @@ function sprite(id,row,q){
      const k=job?R(-a*4):sway;
      stroke(14,47+k,16,19+k,2,gold);oval(16,18+k,4,4,gold);jewel(16,17+k,gem);
      dot(16,10+k,gem);box(14,13+k,2,2,snow);
+     if(job){
+       const b=34+R(cos(t)*2);
+       for(const s of [-1,1]){
+         stroke(-12,b,-12+s*6,b-2,6,brown);
+         stroke(-12,b-1,-12+s*6,b-3,4,'f5dfa5');
+         stroke(-12+s,b-1,-12+s*5,b-2,1,'955d61');
+       }
+       for(let j=0;j<3;j++)dot(-12+R(sin(t+j*2)*5),b-6-((q+j*3)%8),gem);
+     }
    }else if(baker){
      oval(1,y+5,9,4,ink);box(-7,y+4,16,3,iron);box(-6,y+4,13,1,sun);
      stroke(5,y+4,11+R(5*a),y-5,2,gold);oval(11+R(5*a),y-6,2,2,sun);

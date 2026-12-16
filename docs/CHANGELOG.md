@@ -1,5 +1,14 @@
 # Alterações
 
+## 0.1.8 · Vale da Fogueira · 16 de dezembro de 2026
+
+[Travessia com Umbra](evidence/0.1.8/vale.gif) · [Mapa](evidence/0.1.8/mapa.jpg) · [Diário](evidence/0.1.8/amizade.jpg) · [Pesca](evidence/0.1.8/fisgada.jpg) · [Treino](evidence/0.1.8/atributos.jpg)
+
+- Mapa de 2.080 × 1.512, cinco edifícios redesenhados ou novos, rio, pontes, prado, pedreira e bosque. Ajustes nos obstáculos e nas rotas dos heróis, moradores e pets.
+- Diário com 24 missões para oito moradores, presentes, histórias, favores, cartas e especialidades.
+- Coleta renovável, pescaria com controle da força, qualidade e recordes, além de cinco atributos permanentes na Casa de Treino.
+- Novo chapéu de Merlin e três caudas animadas para Umbra e sua forma selvagem. O modo de menos efeitos usa a mesma geometria e arte da vila expandida.
+
 ## 0.1.7 · Vila da Fogueira · 15 de dezembro de 2026
 
 [Ver a vila em movimento](evidence/0.1.7/vila.gif) · [Mapa](evidence/0.1.7/mapa.jpg) · [Conversa](evidence/0.1.7/conversa.jpg) · [Píer à noite](evidence/0.1.7/lago.jpg)

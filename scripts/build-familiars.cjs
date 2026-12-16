@@ -186,17 +186,41 @@ function paint(id,wild,row,f,view='side'){
     oval(ink,toeX+1,toeY,7,3);oval(far?dark:mid,toeX+1,toeY-1,6,2);
     for(let i=0;i<3;i++)box(far?mid:light,toeX+1+i*2,toeY,1,2);
   }
+  // Três curvas com bases próximas e pontas independentes. A cauda do centro
+  // passa por cima das outras duas quando a gata vira de costas.
+  function lunarTails(x,y){
+    for(const i of [-1,1,0]){
+      const pulse=t+.93*i,spread=1+.11*strike;
+      const tipX=vertical?i*36*spread+(i?3:6)*sin(pulse):[-46,-34,-15][i+1]+cos(pulse)*3;
+      const tipY=y-(vertical?(i?26:51):[3,29,49][i+1])-4*sin(pulse)-strike*3;
+      const curve=[];
+      for(let j=0;j<=20;j++){
+        const u=j/20,arch=sin(PI*u);
+        const a=x+(tipX-x)*u+(vertical?i*14:-7+8*i)*arch+sin(pulse-u*4)*arch*3;
+        const b=y+(tipY-y)*u+(vertical?7:10+i*3)*arch;
+        curve.push([a,b,2.8+1.55*sin(PI*u*.91)]);
+      }
+      for(const [a,b,w] of curve)oval(ink,a,b,w+1.3);
+      curve.forEach(([a,b,w],j)=>{
+        oval(j>=16?edge:dark,a,b,w);oval(j>=16?glow:mid,a,b-1,w*.75);
+        if(j>12)oval(j===14?hot:light,a,b-2,1.2);
+      });
+      oval(ink,tipX,tipY,6);oval(glow,tipX,tipY,5);
+      oval(hot,tipX-1,tipY-1,3);oval(white,tipX-1,tipY-2,1.5);
+    }
+  }
   function tail(x,y,i){
-    const flameTail=id==='ignis',ice=id==='aurora',cat=id==='umbra';
+    if(id==='umbra'){lunarTails(x,y);return}
+    const flameTail=id==='ignis',ice=id==='aurora';
     const wag=sin(t+i*.64)*5;
     const endX=vertical?x-22:x-20+3*cos(t+i)+i*2;
-    const endY=y-(cat?29:ice?26-14*i:16)-wag-strike*6;
+    const endY=y-(ice?26-14*i:16)-wag-strike*6;
     const nodes=[];
     for(let j=0;j<=12;j++){
       const u=j/12,v=1-u;
       const a=x*v+endX*u-9*sin(PI*u)+i*3*u;
       const b=y*v+endY*u+(ice?-3:7)*sin(PI*u*1.4)+sin(t-u*4)*2.6;
-      const w=ice?2+7*sin(PI*u):cat?2.4:3.2;
+      const w=ice?2+7*sin(PI*u):3.2;
       nodes.push([a,b,w]);
     }
     if(ice)nodes.reverse();
@@ -205,10 +229,7 @@ function paint(id,wild,row,f,view='side'){
       oval(ice?mid:dark,a,b,w);oval(ice?light:base,a,b-w*.37,w*.71);
       if(ice)oval(w<5?glow:white,a,b-w*.44,w*.46);
     }
-    if(cat){
-      oval(glow,endX,endY,7);oval(ink,endX+2,endY-3,6);
-      oval(hot,endX-2,endY+3,2);jewel(endX+2,endY-5,3);
-    }else if(flameTail)flame(endX,endY+4,22+open*8,8);
+    if(flameTail)flame(endX,endY+4,22+open*8,8);
     else if(ice)crystal(endX,endY+3,-5,-11,4);
     else{oval(ink,endX,endY,6,8);oval(mid,endX,endY,5,7);poly(hot,endX-4,endY,endX,endY-9,endX+2,endY+5)}
   }

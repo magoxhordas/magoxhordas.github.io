@@ -61,7 +61,12 @@ required('assets/camp/camp_bg.png');
 for(const id of ['cozinha','fazenda','lago','oficina','merlin','santuario'])required('assets/camp/residents/'+id+'.png');
 required('assets/pets/pet-bosses-sheet.png');
 
-assert(html.includes("BG.src = 'assets/camp/camp_bg.png'"),'Acampamento não usa sua arte oficial');
+for(const asset of ['assets/source/camp.js','src/camp/valley.js','src/camp/journal.js','src/camp/fishing.js','src/camp/valley.css']){
+  required(asset);
+  assert(html.includes(asset),'Módulo do vale não carregado '+asset);
+}
+assert(html.includes('MXCampArt.paint(c,S.camX,S.camY)'),'Acampamento sem a arte do vale');
+assert(fs.readFileSync(path.join(root,'assets/source/camp.js'),'utf8').includes('CampValley.homes'),'Edifícios sem ligação com o mapa de colisão');
 assert(packageSource.includes('const HERO_IMG_SETS ='),'Sistema de sprites dos heróis ausente');
 assert(packageSource.includes('const PET_IMG_SETS ='),'Sistema de sprites dos pets ausente');
 assert(html.includes('window.CampV2 ='),'Acampamento jogável ausente');

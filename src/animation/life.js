@@ -181,7 +181,7 @@
    if(cfg.particles){
      for(let i=0;i<10;i++){
        const k=(t*.31+i*.14)%1;
-       c.globalAlpha=(1-k)*.34;px(c,77+k*16+sin(t*2+i)*3,124-42*k,6+R(9*k),5+R(4*k),'#c2b7d0');
+       c.globalAlpha=(1-k)*.34;for(const [u,v] of [[73,132],[93,337]])px(c,u+k*16+sin(t*2+i)*3,v-42*k,6+R(9*k),5+R(4*k),'#c2b7d0');
        c.globalAlpha=1;
        px(c,382+sin(i*8+t)*(3+k*8),269-35*k,1,2,'#ffcd5f');
      }

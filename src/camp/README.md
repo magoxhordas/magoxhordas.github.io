@@ -1,5 +1,12 @@
 # Acampamento
 
+## Vale da Fogueira
+
+- `collision-map.js` define o mundo em unidades de simulação. A horta e os serviços antigos continuam referenciados na escala de 1.447 × 1.087. A câmera e o mapa usam a extensão de 2.080 × 1.512. O índice espacial e a grade de caminhos usam a mesma geometria.
+- `valley.js` guarda os pedidos, favores, recordes e o treino em `valley` no salvamento `mago_hordas_v4`. A carga mantém os vínculos de conversa anteriores. Os prêmios e custos usam o inventário global e o saldo da vila.
+- `journal.js` renderiza as telas do diário, do caderno de campo e da casa. `fishing.js` calcula a mira, o movimento do peixe e a física da faixa.
+- Execute `node scripts/check-village.cjs` para a simulação de trajetos e `node scripts/check-valley.cjs --capture` para o fluxo completo no navegador. `node scripts/check-valley-return.cjs` testa a migração, as campanhas, o correio e os guardas. `node scripts/record-valley.cjs` grava a caminhada da Umbra.
+
 ## Vila da Fogueira
 
 - `paths.js` consulta a função de colisão do CampV2 para calcular rotas. O controle manual interrompe a caminhada automática.

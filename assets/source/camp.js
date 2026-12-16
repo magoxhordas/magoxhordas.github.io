@@ -1,10 +1,10 @@
-// Painted on the original camp's 1447 x 1087 coordinate system.
+// Vale da Fogueira. As coordenadas de construção vêm da colisão.
 // All positions below are on a half-size pixel grid, including the crop beds.
 (function(g){
  'use strict';
  const {round:R,sin,cos,PI,abs:A}=Math;
  function build(){
-   const p=g.MXPixel.make({w:1447,h:1087,arena:'camp',seed:731,bounds:{t:14,b:1074,l:0},random:g.MXWorld.random,names:{camp:1}},0,0);
+   const p=g.MXPixel.make({w:CampValley.width,h:CampValley.height,arena:'camp',seed:731,bounds:{t:14,b:1074,l:0},random:g.MXWorld.random,names:{camp:1}},0,0);
    const {W,H,X,c,int,rand,pick,box,line,stroke,poly,oval,ring,grad,halo,block,gem,crystal}=p;
    const wood=['#160f21','#3b2530','#6f4234','#b37749'];
    const rock=['#0b1222','#202639','#404859','#737881'];
@@ -14,16 +14,29 @@
    const violet=['#271446','#553394','#bc68ff','#fff0ff'];
    const green=['#0c2531','#19745c','#59eaa2','#dcffa4'];
    box(0,0,W,H,'#163237');
-   for(let i=0;i<4200;i++){
+   for(let i=0;i<9000;i++){
      const x=int(0,W),y=int(0,H);
      oval(x,y,int(2,16),int(2,8),pick(['#122c33','#1b3b37','#1d403d','#1b3939','#214338']));
    }
-   for(let i=0;i<12000;i++){
+   for(let i=0;i<24000;i++){
      const x=int(0,W),y=int(0,H);
      box(x,y,int(1,4),1,pick(['#2f5643','#122a30','#264b3b','#214138']));
      if(i%7===0){
        line(x-1,y-2,x,y,'#477053');line(x+2,y-2,x+1,y,'#325943');
        if(i%63===0)box(x,y-2,1,1,pick(['#84b575','#f4bb74','#aa9ade']));
+     }
+   }
+   // Três clareiras, com solo e vegetação próprios.
+   for(const [u,v,rx,ry,pal] of [[210,630,185,87,['#4e3d33','#473632','#624138','#41382d']],
+     [880,110,130,78,['#36364a','#383849','#454053','#2c3445']],
+     [692,620,254,88,['#224a3f','#265545','#225045','#32583c']]]){
+     for(let i=0;i<1150;i++){
+       const a=rand()*PI*2,r=Math.sqrt(rand()),x=u+rx*r*cos(a),y=v+ry*r*sin(a);
+       oval(x,y,int(4,20),int(2,9),pick(pal));
+     }
+     for(let i=0;i<1600;i++){
+       const a=rand()*PI*2,r=Math.sqrt(rand()),x=u+rx*r*cos(a),y=v+ry*r*sin(a);
+       box(x,y,int(1,4),1,pick([pal[0],pal[2],pal[3],'#d7995359']));
      }
    }
    function path(points,r=14){
@@ -47,6 +60,12 @@
    path([126,242,124,304,207,309,377,309,488,303,626,314,628,268],15);
    path([135,427,152,479,213,478,353,439,451,447,515,461,608,468,622,433],12);
    path([370,169,431,196,491,168],10);path([240,202,231,219,272,241,358,270],10);
+   path([615,311,681,308,773,308,892,309,896,246],13);
+   path([817,318,804,221,852,146,920,149,975,225,959,305],9);
+   path([894,307,902,392,853,489,859,601,930,654],12);
+   path([207,478,242,535,177,585,235,615,314,607,395,577,483,564,555,536,581,473],12);
+   path([453,446,492,503,555,533,639,531,697,482,703,311],10);
+   path([480,565,519,619,591,644,692,606,860,605],11);
    // Blend road junctions, then put flowering shrubs along their sides.
    for(const [x,y] of [[356,441],[378,308],[378,170],[123,302],[626,305]]){
      oval(x,y,13,12,'#564034');
@@ -92,9 +111,9 @@
      pine(int(0,28),y,int(46,84));pine(int(W-20,W+2),y,int(39,68));
    }
    for(let x=13;x<W;x+=15){
-     block(x,518,17,5,wood);block(x,525,17,4,wood);block(x-1,514,5,19,wood);
+     block(x,724,17,5,wood);block(x,731,17,4,wood);block(x-1,720,5,19,wood);
    }
-   for(let x=0;x<W+15;x+=int(17,28))pine(x,int(553,570),int(32,55));
+   for(let x=0;x<W+15;x+=int(17,28))pine(x,int(762,775),int(32,55));
    function boulder(x,y,r){
      oval(x+1,y+2,r+2,5,rock[0]);oval(x,y-2,r,Math.max(3,R(r*.6)),rock[0]);
      oval(x-1,y-3,r-2,R(r*.5),rock[1]);oval(x-2,y-5,r-4,R(r*.3),rock[2]);
@@ -106,7 +125,60 @@
      oval(x,y-10,13,7,wood[0]);oval(x,y-10,11,5,wood[3]);ring(x,y-10,8,3,wood[2]);box(x-2,y-10,4,1,wood[2]);
      for(let i=0;i<3;i++){const u=x+int(-15,-7),v=y-int(1,5);box(u,v,1,6,'#917771');box(u-2,v-1,6,3,'#348263');box(u,v-2,2,1,'#aaf287')}
    }
-   for(const [x,y,r] of [[59,315,15],[297,371,11],[472,345,12],[488,459,12]])boulder(x,y,r);
+   for(const [x,y,r] of CampValley.rocks)boulder(x/2,y/2,R(r/2));
+   // Vereda de flores do prado e veios expostos da pedreira.
+   for(let i=0;i<220;i++){
+     const x=int(508,689),y=int(574,710);
+     if(A(y-645+(x-592)*.24)<17)continue;
+     const col=pick(['#f4ae48','#fc8788','#fbc9a2','#c89cf5']);
+     line(x,y,x+1,y-5,'#52934c');box(x-1,y-6,4,2,col);box(x,y-7,2,4,col);box(x,y-6,1,1,gold[3]);
+   }
+   for(const [u,v] of [[834,64],[923,51],[970,150],[883,67]]){
+     crystal(u,v,26,blue,false);halo(u,v-8,27,27,blue[2],.24);
+   }
+   // Leito com margens irregulares e dois tabuleiros de madeira.
+   for(let y=0;y<H;y+=4){
+     const x=CampValley.river(2*y)/2;
+     for(const [r,k] of [[34,'#172831'],[31,'#476763'],[28,'#449097'],[26,'#246783'],[20,'#164467'],[13,'#19395a']])box(x-r,y,2*r,4,k);
+     for(let n=0;n<6;n++)box(x+int(-25,21),y+int(0,3),int(1,5),1,pick(['#7edccc55','#114565','#387397']));
+     for(const s of [-1,1]){
+       if(rand()<.35)boulder(x+s*31,y,int(4,7));
+       if(rand()<.52)for(let j=0;j<5;j++)line(x+s*30+j-2,y,x+s*30+j-4,y-int(3,9),pick(['#7ca35e','#2c6350']));
+     }
+   }
+   for(const v of CampValley.bridges){
+     const x=CampValley.river(v)/2,y=v/2;
+     box(x-45,y-20,91,48,wood[0]);
+     for(let j=-6;j<=6;j++){
+       const u=x+j*7;
+       block(u-3,y-22,8,45,wood);box(u-1,y-20,1,39,'#aa6944');
+       for(let z=0;z<6;z++)box(u+int(-1,2),y+int(-20,19),1,3,'#5b3532');
+     }
+     for(const s of [-1,1]){
+       block(x-46,y+s*23-2,92,5,wood);
+       for(const k of [-1,1])lantern(x+41*k,y+s*24-4,gold);
+     }
+   }
+   for(const [u,v] of CampValley.pines){
+     const x=R(u/2),y=R(v/2);
+     if(u>980&&v<1150){pine(x,y,56);continue}
+     oval(x,y,26,7,'#141b29');block(x-6,y-46,12,48,wood);
+     for(const s of [-1,1]){
+       line(x-2,y-10,x+s*16,y-31,wood[0],5);line(x,y-12,x+s*17,y-31,wood[2],3);
+     }
+     const colors=u>980?['#13263a','#135152','#308267','#69a556','#b2cf66']:['#331f32','#722c34','#b84532','#ed8138','#ffc84c'];
+     for(let j=0;j<18;j++){
+       const a=x+int(-19,19),b=y-24-j*2;
+       for(let k=0;k<4;k++)oval(a-k,b-k*2,16-k,10-k,colors[k]);
+       for(let k=0;k<14;k++){
+         const i=a+int(-15,6),v=b+int(-13,-5);
+         oval(i,v,int(2,6),int(1,4),pick(colors.slice(2,4)));
+         box(i-1,v-2,3,1,colors[4]);
+       }
+       for(let k=0;k<13;k++)box(a+int(-14,8),b+int(-12,-5),int(2,5),2,pick(colors.slice(2)));
+     }
+     for(let j=0;j<26;j++)box(x+int(-27,28),y+int(-5,9),int(1,3),1,pick(colors.slice(1,4)));
+   }
    stump(232,256);stump(438,210);
    // Pond, reed fringe and pier. Shoreline follows the collisions in src/camp.
    oval(559,106,143,76,'#12232e');oval(559,106,139,72,'#294554');
@@ -149,84 +221,128 @@
      box(x-8,y-7,16,11,gold[3]);box(x-1,y-8,2,18,wood[1]);box(x-9,y-2,18,2,wood[1]);
      block(x-14,y+10,28,5,wood);halo(x,y,39,36,'#ff9c28',.36);
    }
-   // A wooden kitchen with an offset chimney and illuminated stove windows.
-   oval(119,263,86,12,'#0d1b25');
-   for(let i=0;i<11;i++)block(55,167+i*8,120,9,wood);
-   for(let j=0;j<6;j++)block(54+j*20,249,21,13,rock);
-   for(const x of [56,99,133,165])block(x,169,9,84,wood);
-   block(101,219,36,39,wood);oval(118,221,16,14,wood[0]);
-   for(let j=0;j<5;j++)block(105+6*j,218+(j===0||j===4?4:0),7,33,wood);
-   for(let i=0;i<3;i++)block(97-i*3,250+i*6,43+6*i,8,rock);
-   box(128,239,3,3,gold[3]);
-   windows(85,233);windows(152,233);
-   for(let j=0;j<6;j++)block(71,126+j*7,17,8,rock);
-   block(69,124,22,7,rock);
-   for(let j=0;j<9;j++){
-     const y=120+j*9,l=R(12+j*7);
-     for(let i=-l;i<l;i+=11)block(117+i,y,12,12,j<6?jade:['#0a1421','#122a32','#214548','#3f6b60']);
-   }
-   for(const s of [-1,1]){
-     stroke([117,117,117+s*70,199,117+s*70,213,117,137],wood[0],5);
-     line(117,119,117+70*s,200,wood[3],2);
-     line(117,126,117+69*s,207,wood[2],4);
-   }
-   block(111,120,13,83,wood);block(106,193,23,11,wood);
-   poly([104,198,132,198,132,213,118,220,104,213],jade[1]);
-   for(let i=0;i<3;i++)poly([118,199+i*3,112-i,206+i*3,125+i,206+i*3],'#e7ad53');
-   lantern(70,234,gold);chest(176,236);chest(181,220);
-   // Store firewood between the east slope of the roof and the furrows.
-   for(let j=0;j<4;j++)for(let i=j;i<5;i++){
-     const x=173+i*3,y=140-j*5;
-     block(x,y,10,7,wood);oval(x+7,y+3,3,2,wood[3]);box(x+7,y+3,1,1,wood[2]);
-   }
-   function tent(x,y,width,cloth,accent,magic){
-     oval(x,y,width+9,12,'#0d1c25');
-     const peak=y-116;
-     poly([x-width,y,x-width+20,peak+41,x,peak,x+width-20,peak+41,x+width,y],cloth[0]);
-     box(x-width+14,y-53,width*2-28,53,'#201628');
+   // Cada edifício tem uma cobertura, um ofício e um emblema distintos.
+   const styles={
+     cozinha:['#2e1728','#772539','#bb4244','#ff9253'],
+     oficina:['#131528','#302640','#504467','#9580a3'],
+     merlin:['#1b1335','#402363','#7845ab','#ce88ee'],
+     santuario:['#0e1b28','#11423c','#16796a','#65d59b'],
+     treino:['#1a122b','#222e63','#32588b','#68bec4']
+   };
+   for(const [id,U,V,B,H] of CampValley.homes){
+     const x=U/2,y=V/2,w=B/2,top=y-H/2,roof=styles[id];
+     const forge=id==='oficina',kitchen=id==='cozinha',mage=id==='merlin',pets=id==='santuario',hall=id==='treino';
+     const walls=forge?rock:mage?['#191531','#352747','#614663','#987589']:pets?jade:wood;
+     const accent=mage?violet:pets?green:hall?blue:gold;
+     oval(x,y,w+6,10,'#101a26');oval(x,y-1,w-4,7,'#080f20');
+     for(let j=0;j<8;j++){
+       const yy=y-65+j*8;
+       block(x-w+6,yy,2*w-12,10,walls);
+       for(let i=0;i<14;i++)box(x+int(-w+10,w-16),yy+int(2,6),int(1,6),1,walls[1]);
+       if(!kitchen)for(let k=-2;k<3;k++)box(x+k*20+j%2*10,yy,1,8,walls[0]);
+     }
+     for(let i=-w+5;i<w-10;i+=14)block(x+i,y-9,15,11,rock);
      for(const s of [-1,1]){
-       const q=(arr)=>arr.map((n,i)=>i%2?n+peak:x+s*n);
-       poly(q([0,0,18,18,width-17,38,width,116,width-19,106,22,59,0,53]),cloth[1]);
-       poly(q([0,2,12,22,width-17,38,width-14,61,24,53,0,40]),cloth[2]);
-       poly(q([2,9,23,35,width-17,38,18,39]),cloth[3]);
-       poly(q([width-18,41,width-3,110,width-15,102,20,48]),cloth[2]);
-       stroke(q([0,1,16,17,width-17,38,width-3,111]),cloth[0],3);
-       stroke(q([0,5,16,20,width-18,39,width-1,114]),cloth[3]);
-       stroke(q([0,40,24,54,width-15,61]),'#d69554',2);
-       stroke(q([0,52,24,62,width-12,106]),'#dfa556',1);
-       for(let j=0;j<4;j++){
-         const u=24+j*6;
-         box(x+s*u,peak+54+j*2,1,6,'#f5be64');
+       for(const a of [22,w-11]){
+         block(x+s*a-4,y-67,9,64,wood);
+         for(const j of [9,48])block(x+s*a-5,y-j,11,6,rock);
        }
-       block(x+s*(width-4)-3,y-11,6,15,wood);lantern(x+s*(width-9),y-12,accent);
+       windows(x+s*40,y-30);
+       if(forge){
+         const q=x+s*40;
+         block(q-14,y-45,29,33,rock);
+         oval(q,y-30,10,11,wood[0]);box(q-10,y-31,21,13,'#b02a29');
+         for(let j=-8;j<10;j+=4)poly([q+j-3,y-20,q+j,y-int(26,37),q+j+4,y-20],pick(['#ff883b','#ffd76b']));
+         for(let j=-7;j<10;j+=5)box(q+j,y-39,2,20,rock[0]);
+         halo(q,y-26,27,23,'#ff6e22',.55);
+       }
+       if(kitchen||pets)shrub(x+s*41,y-12,8,true);
      }
-     block(x-2,peak-11,5,14,wood);gem(x,peak-11,3,6,accent);
-     if(magic){
-       oval(x,peak+42,8,8,gold[3]);oval(x+3,peak+39,7,7,cloth[1]);box(x+6,peak+45,2,2,gold[2]);
+     // Porta arqueada, escadas, ferragens e iluminação da soleira.
+     oval(x,y-36,20,20,walls[0]);box(x-20,y-36,41,35,walls[0]);
+     oval(x,y-35,16,16,accent[2]);box(x-16,y-35,33,30,accent[1]);
+     if(!mage&&!pets){
+       for(let j=-2;j<=2;j++)block(x-3+j*6,y-43+2*A(j),7,39-2*A(j),wood);
+       for(const j of [10,29])block(x-15,y-j,31,4,rock);
+       gem(x+9,y-18,2,3,gold);
      }else{
-       line(x-9,peak+48,x+7,peak+32,wood[0],4);line(x-9,peak+48,x+7,peak+32,gold[2],2);
-       line(x+3,peak+29,x+11,peak+37,rock[0],6);line(x+4,peak+30,x+11,peak+37,rock[3],3);
+       for(let j=-2;j<=2;j++)box(x+j*6-1,y-37,2,32,accent[0]);
+       gem(x,y-25,9,15,accent);halo(x,y-24,33,40,accent[2],.51);
      }
-     block(x-28,y-22,7,21,wood);block(x+21,y-22,7,21,wood);block(x-32,y-24,65,12,wood);
-     if(magic){
+     for(let i=0;i<3;i++)block(x-17-i*3,y-6+i*5,35+i*6,6,rock);
+     if(kitchen||forge){
+       for(let i=0;i<9;i++)block(x-w+17,top+7+7*i,18,8,rock);
+       block(x-w+14,top+5,24,7,rock);box(x-w+16,top+6,19,2,'#d89561');
+     }
+     // Fiadas de telha desencontradas, beiral dourado e frontão.
+     function shingles(cx,cy,b,h,flare){
+       poly([cx-b,cy+h+5,cx,cy-2,cx+b+2,cy+h+5],roof[0]);
+       for(let j=0;j<h;j+=5){
+         const k=j/h,r=R(b*(.23+.77*(flare?k*.8+k*k*.2:k)));
+         box(cx-r-2,cy+j,2*r+5,9,roof[0]);
+         for(let i=-r;i<r;i+=8){
+           const X=cx+i,Y=cy+j+R((1-A(i)/r)*(flare?6:2));
+           const l=Math.min(8,r-i);
+           box(X,Y,l,7,roof[1]);box(X,Y,l-1,5,roof[2]);box(X,Y,l-1,1,roof[3]);
+           if(rand()<.6)box(X+1,Y+2,Math.min(3,l),1,roof[3]);
+         }
+       }
        for(const s of [-1,1]){
-         block(x+s*7-7,y-30,15,10,wood);box(x+s*7-6,y-29,11,7,'#efd59d');
-         for(let j=0;j<3;j++)box(x+s*7-5,y-28+j*2,8-j,1,'#8a6147');
+         const dy=cy+h+3;
+         stroke([cx,cy-2,cx+s*b,dy,cx+s*(b+2),dy-5],wood[0],4);
+         line(cx,cy-1,cx+s*b,dy,'#bd7144',2);
+         line(cx,cy-2,cx+s*b,dy-1,'#ffcb77');
+         if(flare)gem(cx+s*b,dy-6,3,8,accent);
        }
-       for(let i=0;i<3;i++)gem(x+(i===2?-22:18+6*i),y-27,3,5,i?violet:blue);
-     }else{
-       block(x-15,y-32,27,9,rock);block(x-7,y-26,13,6,rock);
-       line(x+8,y-25,x+23,y-38,wood[3],3);line(x+16,y-40,x+25,y-32,rock[2],6);
-       line(x+16,y-40,x+21,y-36,rock[3],2);
+       block(cx-b,cy+h+3,2*b+3,6,wood);
+       box(cx-b,cy+h+4,2*b+2,1,'#efb465');
      }
+     shingles(x,top,w-3,H/2-64,pets||hall);
+     if(mage||hall||pets){
+       for(const s of [-1,1]){
+         const a=x+s*(w-16);
+         block(a-12,y-63,25,59,walls);block(a-14,y-65,29,6,rock);
+         shingles(a,y-101,18,32,true);
+         gem(a,y-39,5,12,accent);halo(a,y-39,20,24,accent[2],.32);
+       }
+     }
+     if(mage){
+       for(let j=0;j<3;j++)ring(x,top+8,15+j*2,15+j*2,j===1?gold[2]:violet[1]);
+       oval(x,top+8,12,12,gold[3]);oval(x+5,top+4,11,11,roof[1]);
+       gem(x+6,top+6,3,5,violet);halo(x,top+8,34,37,violet[2],.48);
+       block(518,222,14,15,rock);gem(525,220,6,11,violet);halo(525,221,23,26,violet[2],.46);
+     }else if(forge){
+       block(x-27,y-66,55,12,wood);for(let j=-22;j<24;j+=6)box(x+j,y-63,3,5,gold[1]);
+     }else if(hall||pets){
+       for(const s of [-1,1]){
+         const a=x+s*37;
+         poly([a-8,y-57,a+8,y-57,a+8,y-20,a,y-12,a-8,y-20],roof[1]);
+         for(const z of [-7,6])box(a+z,y-57,2,36,gold[2]);
+         gem(a,y-35,4,8,accent);
+       }
+       gem(x,top-1,5,11,gold);
+     }
+     const cy=y-65;
+     poly([x-31,cy+7,x,cy-26,x+31,cy+7],wood[0]);
+     poly([x-24,cy+4,x,cy-20,x+24,cy+4],roof[1]);
+     for(const s of [-1,1]){
+       line(x,cy-25,x+s*30,cy+5,gold[2],2);lantern(x+s*23,y-38,accent);
+     }
+     oval(x,cy,15,15,wood[0]);ring(x,cy,13,13,gold[2]);ring(x,cy,12,12,wood[2]);
+     if(pets){
+       oval(x,cy+3,6,4,green[2]);
+       for(let j=0;j<4;j++)oval(x-7+j*5,cy-4+(j===0||j===3?2:0),2,2,green[3]);
+     }else if(kitchen){
+       oval(x,cy+1,8,6,gold[2]);box(x-9,cy-2,19,2,gold[3]);
+       for(const i of [-4,0,4])line(x+i,cy-4,x+i+1,cy-8,gold[3]);
+     }else if(forge){
+       line(x-6,cy+7,x+5,cy-6,gold[2],3);line(x-3,cy-9,x+7,cy,rock[3],5);
+     }else if(hall){
+       poly([x-8,cy-5,x-4,cy-8,x,cy-4,x+4,cy-8,x+8,cy-5,x+8,cy,x,cy+8,x-8,cy],'#ff5267');
+       box(x-5,cy-5,3,2,'#fff0cc');
+     }else gem(x,cy,7,10,violet);
    }
-   tent(142,447,78,['#121f29','#204032','#386040','#678454'],gold,false);
-   chest(198,424);chest(203,408);lantern(65,415,gold);
-   for(let j=0;j<3;j++)for(let i=0;i<7;i++)block(556+i*21,263+j*10,22,11,rock);
-   tent(626,275,66,['#180e32','#3e204c','#63356d','#97548b'],violet,true);
-   block(518,222,14,15,rock);gem(525,220,6,11,violet);halo(525,221,23,26,violet[2],.46);
-   for(let i=0;i<7;i++)gem(651+int(0,28),310+int(-7,4),3,6,violet);
-   // Stone shrine and the ring at the expedition threshold.
+   // Arco de expedição.
    function gateway(x,y,color,pet){
      const stone=pet?jade:rock;
      const w=pet?55:42,h=pet?90:48;
@@ -273,7 +389,7 @@
      }
      halo(x,v,55,67,color[2],.32);
    }
-   gateway(608,463,green,true);gateway(374,512,blue,false);
+   gateway(374,512,blue,false);
    // Campfire and glowing stones match the existing animated ember positions.
    oval(382,280,32,18,'#1f1820');oval(382,280,26,14,'#582534');
    for(let i=0;i<15;i++){
@@ -290,7 +406,7 @@
    return p.surface;
  }
  let cache;
- g.MXCampArt={build,paint(c,x,y){
+ g.MXCampArt={build:()=>cache??=build(),paint(c,x,y){
    cache??=build();
    c.drawImage(cache,Math.round(-x),Math.round(-y),cache.width*2,cache.height*2);
  }};
