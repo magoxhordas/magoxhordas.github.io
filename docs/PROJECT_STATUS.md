@@ -1,4 +1,19 @@
-# Mago X Hordas — Reforged · 0.1.12
+# Mago X Hordas — Reforged · 0.1.13
+
+## 0.1.13 · Memórias dos Chefes · 17 de dezembro de 2026
+
+[Entradas em movimento](evidence/0.1.13/encontros.gif) · [Conversa em dupla](evidence/0.1.13/dupla.jpg) · [Provocação em combate](evidence/0.1.13/provocacao.jpg) · [Mapas I e II](evidence/0.1.12/vigias.gif)
+
+Extraia a pasta completa e abra **index.html** para jogar. Em **Modo Chefão → Encontros** ou no arquivo **Ver-Chefes.html**, use as setas para escolher um adversário, troque a classe pelo botão com o nome do herói e use **Revanche** para simular uma volta. A galeria não altera as lembranças nem desbloqueia lutas.
+
+O Rei Cadáver emerge entre espadas, Aracne desce por fios e as sombras de Umbra se juntam diante do eclipse. Cada adversário tem uma entrada própria. A galeria reúne os seis chefes principais, cinco formas selvagens e três chefes antigos. Os três antigos conservam as regras de aparição da campanha.
+
+- Use **Espaço**, **Enter** ou toque para completar a fala e avançar. **Esc** ou **Pular** leva à luta. Enquanto a conversa está aberta, o relógio da onda e os ataques ficam parados.
+- As cinco classes têm saudações próprias. O segundo jogador pode responder. O adversário lembra se venceu ou perdeu no último encontro e reage a ferimentos, ao tempo da luta e à própria vida.
+- As lembranças são locais. Para mantê-las, use o mesmo navegador e endereço. Os treinos do laboratório começam direto na luta.
+- As falas são escritas. A entrada de cada chefe tem um efeito sonoro. A opção de movimento reduzido exibe a cena completa sem animação de entrada.
+
+O [teste de encontros](evidence/0.1.13/encontros.json) conta 266 falas e reações nos 14 conjuntos de diálogos. Confere os cumprimentos das cinco classes, os seis encontros da campanha, a dupla, uma forma selvagem e a sucessão de dois adversários no Modo Chefão. Exercita a ressurreição do rei, a vitória, a derrota e o recarregamento do jogo no Chrome. Os formatos de celular foram emulados. Para repetir o teste do pacote, use `node scripts/check-encounters.cjs --quick` com Playwright, Chrome e Sharp.
 
 ## 0.1.12 · Vigias do Véu · 17 de dezembro de 2026
 

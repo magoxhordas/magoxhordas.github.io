@@ -4710,6 +4710,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   @media(max-width:700px){.meta-tabs-row .ws-tab{font-size:10px;padding:7px 8px}.echo-summary{font-size:12px}.meta-grid{grid-template-columns:1fr!important}.cook-grid{grid-template-columns:1fr!important}}
 </style>
 <link rel="stylesheet" href="src/campaign/chapter-stage.css">
+<link rel="stylesheet" href="src/campaign/boss-talk.css">
 </head>
 <body>
 
@@ -5553,6 +5554,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
     </div>
 
     <footer class="mn-rodape">
+      <button class="mn-btn" onclick="MXEncounters.show()">ENCONTROS</button>
       <button class="mn-btn mn-btn-principal" id="br-start-btn" onclick="startBossRush()">INICIAR</button>
       <button class="mn-btn" onclick="showScreen('main-menu')">VOLTAR</button>
     </footer>
@@ -6660,7 +6662,7 @@ function openPetEncounter(){
   document.getElementById('pet-enc-hp-bar').style.width = '100%';
   document.getElementById('pet-enc-hp-text').textContent = `${def.bossName.toUpperCase()}: 100%`;
   document.getElementById('pet-enc-taming').style.display = 'none';
-  showPetBossSplash(petEncounterPetId,def);
+  if(!window.MXEncounters||window.MXLab)showPetBossSplash(petEncounterPetId,def);
 
   // Spawn wild pet boss IN THE MAIN GAME — state stays 'playing'
   state = 'playing';
@@ -9155,6 +9157,7 @@ function goMainMenu(){
 }
 function closeGame(){ window.close(); window.location.href='about:blank'; }
 function setCampaignOverlaySuspended(suspended){
+  if(suspended)document.getElementById('meet-aside').hidden=true;
   window.campaignObjectiveUI?.setSuspended?.(!!suspended);
 }
 function pauseGame(){
@@ -17349,6 +17352,9 @@ function templeChoose(choice){
   <script src="src/campaign/campaign-runtime.js?v=20260906-tesouro"></script>
   <script src="src/campaign/chapter-data.js"></script>
   <script src="src/campaign/chapter-stage.js"></script>
+  <script src="src/campaign/boss-voices.js"></script>
+  <script src="src/animation/boss-entrance.js"></script>
+  <script src="src/campaign/boss-talk.js"></script>
   <script src="src/campaign/campaign-system.js"></script>
   <script src="src/campaign/boss-modifier-data.js?v=20260904-threat1"></script>
   <script src="src/campaign/boss-modifiers.js?v=20260904-threat1"></script>
@@ -17812,7 +17818,9 @@ function drawAbilityHUD(t){
 function loop(ts){
   raf=requestAnimationFrame(loop); // always requeue first
 
+  if(state==='boss-talk'){campaignClock.reset(ts);return}
   if(state==='playing'&&maybeStartCampaignChapter(wave)) return;
+  if(state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
 
   if(state==='dead'||state==='shop'||state==='menu'||state==='endwave'||state==='paused'||state==='temple'||state==='hub'||state==='chapter'||state==='campaign-choice'){
     campaignClock.reset(ts);
@@ -17834,6 +17842,7 @@ function loop(ts){
     campaignEvents.update(dt);
     if(typeof ComboSystem!=='undefined')ComboSystem.atualizar(dt);
     if(state!=='playing'){campaignClock.reset(ts);return;}
+    if((bossMajor||petBoss)&&MXEncounters.check())return;
     MXRun.tick(dt);
     if(state!=='playing')return;
     player.update(dt,enemies);
@@ -17918,6 +17927,7 @@ function loop(ts){
       spawnTimer=spawnInt*campaignObjectives.spawnIntervalMultiplier()*MXDirector.cadence();
     }
     if(!campaignEventActive)updateCampaignBiomeAndBoss(wildPetFight);
+    if((bossMajor||petBoss)&&MXEncounters.check())return;
     // Update bossMajor
     const bossThreatHidden=bossMajor&&typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor);
     if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){
@@ -17931,6 +17941,8 @@ function loop(ts){
     MXCamera.tether(player,player2);
     separarDosCorpos();
     if(bossMajor&&bossMajor.dead){
+      // A onda pode terminar aqui, antes da atualização final das falas.
+      MXEncounters.tick();
       const defeatedBossWave=wave;
       bossMajor=null;
       if(typeof Audio!=='undefined'){
@@ -17968,6 +17980,7 @@ function loop(ts){
     }
     // Pet projectile collisions
     checkPetProjCollisions();
+    MXEncounters.tick();
     MXRun.after(dt);
     } catch(err){ console.error('[GameLoop]', err); }
   }
@@ -18185,6 +18198,7 @@ function drawForestAmbient(t){
 // START / END
 // ═══════════════════════════════════════════════════════
 function beginGame(){
+  MXEncounters.reset('new-run');
   gameMode=_selMode; difficulty=_selDiff;
   // O Modo Chefão permanece idêntico; ameaça só existe na campanha.
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.iniciarRun(bossRushMode?0:_selThreat,difficulty);

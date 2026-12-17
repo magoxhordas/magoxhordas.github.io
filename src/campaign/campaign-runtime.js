@@ -165,6 +165,7 @@ function campaignModifyOutgoingDamage(owner,target,amount){
   return campaignObjectives.modifyOutgoingDamage(owner,target,amount);
 }
 function cleanupCampaignRuntime(reason='cleanup'){
+  globalThis.MXEncounters?.reset(reason);
   campaignEvents.cleanup(reason);
   campaignObjectives.cleanup(reason);
   campaignObjectiveUI.reset();

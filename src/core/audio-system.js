@@ -805,6 +805,21 @@ const Audio = (function(){
       }
       return;
     }
+    if(kind==='entry'){
+      // A queda, o timbre e a terça final distinguem o chamado de cada guardião.
+      const [root,span,type]=({
+        boss_skel_king:[98,1.5,'triangle'],boss_aracne:[247,.53,'sine'],boss_frost:[147,2,'sine'],
+        boss_sandworm:[58,.71,'triangle'],boss_balrog:[73,.5,'sawtooth'],boss_brute:[82,.72,'triangle'],
+        ignis:[110,.62,'sawtooth'],zefiro:[293,1.68,'sine'],aurora:[220,1.5,'triangle'],
+        umbra:[165,.63,'sine'],aegis:[196,1.33,'triangle'],boss_orc:[87,.75,'triangle'],
+        boss_skel:[131,1.2,'triangle'],spider:[311,.68,'sine']
+      })[arena]||[130,1,'sine'];
+      noise(.072,sfxGain,t,.24,root*5,1.4);
+      cue(root*2,root,0,.49,type==='sawtooth'?.045:.12,type);
+      cue(root*span,root*span*1.01,.14,.72,.082,'sine');
+      cue(root*3,root*span*2,.27,.55,.043,'triangle');
+      return;
+    }
     if(kind==='step'){noise(.072,sfxGain,t,.075,pitch,1.25);cue(168*waver,87,0,.09,.076);return}
     if(kind==='dash'){noise(.17,sfxGain,t,.18,1420*waver,.65);cue(420,113,0,.25,.071,'triangle');cue(930,370,.04,.23,.041);return}
     if(kind==='hit'){noise(.21,sfxGain,t,.073,1150*waver,.88);cue(310*waver,86,0,.14,.16);return}

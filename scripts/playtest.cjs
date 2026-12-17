@@ -61,6 +61,10 @@ async function suite(){
  check(await ev("MXCombat.summary.path==='Brasas'&&weaponSlots[0].type==='mage_fire_staff'&&state==='playing'"),'Juramento dá cajado e ramo persistente');
  for(let n=1;n<=25;n++){
    await ev(`resetCampaignMapObjects();wave=${n};campaignChaptersShown.add(wave);buildBG(campaignArenaForWave(wave));campaignObjectives.startWave(wave);waveTimer=28000;spawnTimer=170;bossSpawnedThisWave=false;state='playing';player.inv=true;player.invT=1e6;true`);
+   if(n%5===0||n===4){
+     await page.waitForFunction("state==='boss-talk'");
+     await page.keyboard.press('Escape');
+   }
    await wait(n%5===0?2080:280);
    const sample=await ev(`[wave,currentArena,MXWorld.w,MXWorld.h,state,campaignObjectives.getTodosAlvos().map(o=>[o.kind,Math.round(o.x),Math.round(o.y)]),bossMajor?.constructor.name||null,MXCamera.visible(player)]`);
    report.waves.push(sample);
