@@ -1,5 +1,24 @@
 # Mago X Hordas — Reforged
 
+## 0.1.11 · Atlas do Véu · 17 de dezembro de 2026
+
+[Capítulo IV em movimento](docs/evidence/0.1.11/cemiterio.gif) · [Onda 16](docs/evidence/0.1.11/deserto.jpg) · [As cinco arenas](docs/evidence/0.1.11/regioes.gif) · [Vale da Fogueira](docs/evidence/0.1.11/atlas-camp.jpg)
+
+Extraia a pasta inteira. Abra **Ver-Mapas.html** para navegar pelas regiões. Use as setas ou toque em uma região. **Explorar bioma** abre o mapa em modo de teste com progresso separado. Para jogar a campanha, abra **index.html**. **Ver-Capitulos.html** mostra as aberturas.
+
+O Cemitério dos Dragões ganhou uma nova ossada de frente, presas lascadas e chifres com aros de bronze. Na abertura e nas ondas 16 a 20, o sol se põe à esquerda das costelas. Os olhos se acendem e rajadas de areia passam pelas ruínas.
+
+| Região | O que procurar |
+| --- | --- |
+| [Castelo dos Mortos](docs/evidence/0.1.11/atlas-crypt.jpg) | Um barqueiro no rio, almas entre os túmulos e reflexos nos passos |
+| [Teia Ancestral](docs/evidence/0.1.11/atlas-forest.jpg) | Casulos suspensos, lanternas, raízes e aranhas descendo dos fios |
+| [Reino Congelado](docs/evidence/0.1.11/atlas-snow.jpg) | Neve, aurora, cristais flutuantes e pegadas no gelo |
+| [Cemitério dos Dragões](docs/evidence/0.1.11/atlas-desert.jpg) | Colunas aos pares, placas de arenito, inscrições, ventos e uma sombra sobre as dunas |
+| [Coração da Montanha](docs/evidence/0.1.11/atlas-volcano.jpg) | Caldeira em erupção, colunas de basalto e veios de lava |
+| [Vale da Fogueira](docs/evidence/0.1.11/atlas-camp.jpg) | Caminhos de pedra, cascata na cabeceira do rio, borboletas e luar no lago |
+
+Os obstáculos quebram com duas esquivas. As armadilhas têm desenhos regionais e mantêm o contorno de aviso na distância real de perigo. As opções de partículas e de movimento reduzido continuam disponíveis.
+
 ## 0.1.10 · Travessias do Véu · 16 de dezembro de 2026
 
 [Cinco cenas em movimento](docs/evidence/0.1.10/travessias.gif) · [Campanha em dupla](docs/evidence/0.1.10/dupla.jpg) · [Celular em pé](docs/evidence/0.1.10/vertical.jpg) · [Celular deitado](docs/evidence/0.1.10/horizontal.jpg)

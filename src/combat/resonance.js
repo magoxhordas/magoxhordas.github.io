@@ -46,7 +46,7 @@
      for(const o of w.props){
        if(o.type!=='ruin'||o.dead||w.dist(o,p)>o.radius+23||o.lastDash?.[p.idx]===p._rvDash)continue;
        (o.lastDash??={})[p.idx]=p._rvDash;o.hp--;
-       if(!o.hp){o.dead=true;spawnCoin(o.x,o.y,3)}
+       if(!o.hp){o.dead=true;g.MXFootfalls.split(o);spawnCoin(o.x,o.y,3)}
        spawnParts(o.x,o.y,'#d1b283',8,47);
      }
    },

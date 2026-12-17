@@ -98,18 +98,31 @@ function weather(ch,t){
   }
   c.globalAlpha=1;
  }else if(n===4){
-  const awaken=clamp((t-1.7)*1.4);
-  c.globalAlpha=awaken;
-  glow(525,140,32,'#ff5d1fdc');
-  for(let s=-8;s<=8;s++){
-   const h=(8-abs(s))*.55*(1+sin(t*4)*.19);
-   rect(525+s,140-h-s*.28,1,h*2,'#ff9b2f');
+  const awaken=clamp((t-1.5)*1.25),breath=.5+.5*sin(2.75*t);
+  for(const dir of [-1,1]){
+   const x=504+dir*32;
+   c.globalAlpha=awaken;
+   glow(x,163,26+breath*7,'#ff3214ef');
+   for(let j=-6;j<=6;j++){
+    const h=(1-abs(j)/7)*(7+3*breath);
+    rect(x+j,163-h-dir*j*.25,1,2*h,'#ff8626');
+   }
+   rect(x-1,156,3,14,'#fff9c4');
+   sparkle(x,163,2,'#ffeb92');
   }
-  rect(524,136,2,9,'#fff6b0');c.globalAlpha=1;
-  for(let j=0;j<9;j++){
-   const x=411+((t*44+j*93)%178),y=230+j*4+sin(j+t)*6;
-   glow(x,y,20+j,'#ffc37355');
+  glow(504,152,10+4*breath,'#fff9adac');
+  c.globalAlpha=1;
+  for(let j=0;j<15;j++){
+   const x=311+((t*32+j*93)%358),y=254+j*2+sin(j+t)*5;
+   glow(x,y,18+j,'#ffbd595a');
   }
+  for(let j=0;j<22;j++){
+   const age=(t*.52+j*.173)%1;
+   const x=504+sin(j*2.54)*(13+age*76)+age*26;
+   c.globalAlpha=breath*(1-age)*awaken;
+   rect(x,237+age*40,2,1+j%3,'#ffca58');
+  }
+  c.globalAlpha=1;
  }else{
   glow(504,88,67+11*sin(t*3),'#ff8124ac');
   // Projeções da caldeira em trajetórias balísticas.
@@ -127,7 +140,8 @@ function weather(ch,t){
  for(let i=0;i<82;i++){
   const phase=(i*.817+t*.29)%1,x=320+i*53%345,y=254+(i*7)%48;
   const v=sin(phase*PI);
-  rect(x+phase*9,y,round(1+v*11),1,n===5?'#ffad426e':k+'4f');
+  if(n===4)rect(x+phase*28,y,round(1+v*7),1,'#ffb95666');
+  else rect(x+phase*9,y,round(1+v*11),1,n===5?'#ffad426e':k+'4f');
  }
 }
 function particles(ch,t){

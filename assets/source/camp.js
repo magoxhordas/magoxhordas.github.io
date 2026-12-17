@@ -71,6 +71,46 @@
      oval(x,y,13,12,'#564034');
      for(let i=0;i<67;i++)box(x+int(-12,11),y+int(-11,11),int(1,4),1,pick(['#453532','#654832','#755139','#4f3a32']));
    }
+   // Pedras de rio e filetes de bronze na rota entre o acampamento e o portal.
+   // A vegetação e os mosaicos usam seu próprio sorteio e não deslocam os recursos.
+   const garden=g.MXWorld.random(7651);
+   function walk(points){
+     for(let j=2;j<points.length;j+=2){
+       const x=points[j-2],y=points[j-1],dx=points[j]-x,dy=points[j+1]-y;
+       const d=Math.hypot(dx,dy);
+       for(let k=0;k<d;k+=5+R(garden()*3)){
+         const a=x+dx*k/d,b=y+dy*k/d;
+         for(const s of [-1,0,1]){
+           if(garden()<.15)continue;
+           const u=a+dy/d*7*s+garden()*3,v=b-dx/d*7*s+garden()*2;
+           const w=3+R(garden()*2);
+           oval(u,v+1,w,2,'#271b2bc4');oval(u,v,w,2,garden()<.6?'#66514a':'#543f43');
+           box(u-w+1,v-2,w+2,1,'#967257');box(u-w+1,v-1,1,2,'#876653');
+         }
+       }
+     }
+   }
+   walk([126,283,127,304,207,309,377,309,488,303,626,314,628,275]);
+   walk([615,311,682,308,773,308,892,309,896,256]);
+   walk([380,42,373,116,391,199,381,266,374,315,386,357,356,442,374,490]);
+   walk([136,450,152,479,213,478,353,439,451,447,515,461,608,468]);
+   for(let i=0;i<8;i++){
+     const a=i*PI/4;
+     const x=382+46*cos(a),y=280+32*sin(a);
+     poly([x-5,y,x,y-4,x+5,y,x,y+4],wood[0]);
+     poly([x-3,y,x,y-2,x+3,y,x,y+2],gold[2]);box(x,y,1,1,gold[3]);
+   }
+   for(let n=0;n<2;n++)ring(382,280,43+n*6,30+n*4,'#e0aa6499');
+   for(const [x,y] of [[259,179],[320,267],[438,245],[405,372],[156,365],[292,478],[908,349],[495,491],[610,549],[711,648],[62,203],[386,608],[947,398],[812,373],[821,209],[885,80]]){
+     halo(x,y,29,20,y>500?'#ff8260':'#964aff',.12);
+     for(let j=0;j<25;j++){
+       const a=x+R(36*garden()-18),b=y+R(18*garden()-9),r=R(5*garden())+2;
+       oval(a,b,r,3,'#0f1c2c');oval(a,b-2,r-1,3,'#24534b');box(a-1,b-5,3,1,'#76a262');
+       if(j%4===0){
+        box(a,b-8,1,7,'#809e66');box(a-2,b-8,5,2,j%3?'#f89395':'#b680f5');box(a-1,b-9,3,2,'#ffe29e');
+       }
+     }
+   }
    function shrub(x,y,s,wild){
      for(let i=0;i<s;i++){
        const a=x+int(-13,13),v=y+int(-6,6);
@@ -197,6 +237,27 @@
      const x=int(534,644),y=int(68,139);
      oval(x,y,6,3,'#0f2a40');oval(x,y-1,5,2,'#297b63');box(x-2,y-3,4,1,'#6caa6b');
      if(i%5===0)box(x-1,y-4,2,2,'#f2a0cd');
+   }
+   // A cachoeira da cabeceira e a lua refletida no lago.
+   const fall=R(CampValley.river(48)/2);
+   for(let s=-1;s<=1;s+=2)for(let j=0;j<12;j++){
+     const x=fall+s*(22+R(garden()*4)),y=j*5;
+     block(x-5,y-5,13,8,rock);box(x-3,y-4,9,1,'#589e94');
+   }
+   for(let i=-18;i<=18;i++){
+     const h=R(32+7*garden());
+     box(fall+i,0,1,h,['#296788','#74bdcb','#4c95b7','#417ca5'][(i+20)%4]);
+     box(fall+i,h,2,3,'#beffe4');
+   }
+   halo(fall,35,37,20,'#a3ffe6',.33);
+   halo(567,94,66,47,'#54dabb',.29);
+   for(let j=-21;j<=21;j++){
+     const w=R(Math.sqrt(441-j*j)),x=567+R(3*sin(j*.8));
+     box(x-w,92+j,2*w+1,1,j%4?'#9dffe459':'#b9ffffa3');
+     if(j>-16&&j<14){
+       const n=R(Math.sqrt(225-(j+1)*(j+1)));
+       box(x+5-n,92+j,2*n,1,'#16486893');
+     }
    }
    box(468,111,50,66,wood[0]);
    for(let j=0;j<9;j++)block(468+int(-1,1),112+7*j,48,8,wood);

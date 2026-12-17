@@ -13,6 +13,13 @@
  linear-gradient(180deg,#01021573,transparent 14%,transparent 77%,#030519d9 101%),
  linear-gradient(90deg,#040718ee 0%,#05091adc 22%,#05081bc4 34%,#05081b78 45%,#05081b09 61%,transparent 85%,#03061a45);
 }
+@media(min-aspect-ratio:11/10){
+ #campaign-chapter-screen[data-chapter="4"] .cross-ink{
+  mask-image:radial-gradient(ellipse 10% 14% at 47% 23%,#0001 12%,#000 100%);
+  background:linear-gradient(90deg,#060718fa,#0e0719d9 29%,#14081b98 44%,transparent 57%),
+   linear-gradient(180deg,#240b2857,transparent 17%,transparent 80%,#070518d4)
+ }
+}
 .cross-scene:after{
  content:"";pointer-events:none;position:absolute;inset:0;
  background:radial-gradient(ellipse 87% 82% at 59% 49%,transparent 53%,#030317a8);

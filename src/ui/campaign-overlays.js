@@ -9,6 +9,8 @@ function drawWaveAnnounce(t){
   if(bossWarning>0)return;
   ctx.save();ctx.globalAlpha=a;
   if(bossMajor&&innerHeight<=540)ctx.translate(0,22);
+  // A breve faixa de entrada fica entre a HUD e o horizonte do capítulo.
+  if(wave%5===1&&wave>1&&innerHeight>540)ctx.translate(0,-30);
   const span=wave%5===1&&wave>1||wave%5===0?147:69;
   ctx.translate(W/2,88);
   if(!MXWorld.cfg.motion)ctx.translate(0,-7*(1-a));
@@ -19,8 +21,8 @@ function drawWaveAnnounce(t){
   const bossColors={5:'#aabbff',10:'#888840',15:'#88ddff',20:'#c8a840',25:'#ff4400'};
   const isBossWave=wave%5===0&&wave>=5;
   const label=isBossWave?(bossLabels[wave]||`⚠ ONDA ${wave} — BOSS!`):
-    wave===6?`🌲 ONDA ${wave} — FLORESTA ASSOMBRADA!`:wave===11?`❄ ONDA ${wave} — FORTALEZA CONGELADA!`:wave===16?`🏜 ONDA ${wave} — RUÍNAS FÓSSEIS!`:wave===21?`🌋 ONDA ${wave} — PROFUNDEZAS VULCÂNICAS!`:`⚔ ONDA ${wave} ⚔`;
-  ctx.fillStyle=isBossWave?(bossColors[wave]||'#ff4400'):wave===6?'#88cc44':wave===11?'#a8d4f0':wave===16?'#c8a050':wave===21?'#ff6622':'#ddefff';
+    wave>1&&wave%5===1&&wave<=21?`ONDA ${wave} — ${MXWorld.names[campaignArenaForWave(wave)].toUpperCase()}`:`⚔ ONDA ${wave} ⚔`;
+  ctx.fillStyle=isBossWave?(bossColors[wave]||'#ff4400'):wave===6?'#ff98b3':wave===11?'#a8e9ff':wave===16?'#ffcf7b':wave===21?'#ff8858':'#ddefff';
   ctx.fillText(label.replace(/^[^A-Z]+/,'').replace(/ ⚔$/,''),W/2,92,span*2-18);
   if(typeof LunarArt!=='undefined'){
     for(const px of [W/2-span+1,W/2+span-12])LunarArt.paint(ctx,isBossWave?'cranio':'wave',px,82,ctx.fillStyle);

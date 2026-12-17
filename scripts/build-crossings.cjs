@@ -1,9 +1,11 @@
 // As travessias. Matrizes de pixels inteiros e ruído determinístico, sem fontes ou texturas externas.
-// node scripts/build-crossings.cjs
+// node scripts/build-crossings.cjs [--panoramas] [--desert]
 const sharp=require('sharp'),fs=require('node:fs'),path=require('node:path');
 const dest=path.join(__dirname,'../assets/crossings');
 fs.mkdirSync(dest,{recursive:true});
-const W=704,H=396,{sin,cos,floor,abs,round,min,max,sqrt,PI}=Math;
+const wide=process.argv.includes('--panoramas'),headroom=wide?126:0;
+let offset=0;
+const W=wide?2688:704,H=wide?320:396,{sin,cos,floor,abs,round,min,max,sqrt,PI}=Math;
 let data,seed,chapter;
 const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const r=(a,b)=>floor(a+random()*(b+1-a)),choose=arr=>arr[floor(random()*arr.length)];
@@ -29,8 +31,8 @@ function fb(x,y){
  return n;
 }
 function put(x,y,c,a=1){
- x=round(x);y=round(y);
- if(x<0||x>=W||y<0||y>=H||a<=0)return;
+ x=round(x+offset);y=round(y+headroom);
+ if(x<0||x>=W||y<0||y>=H+headroom||a<=0)return;
  const i=(x+y*W)*4;
  if(a<1){
   const prev=data[i+3]/255,f=a+(1-a)*prev;
@@ -93,13 +95,14 @@ const palettes=[
  ['090e2b','244678','52bfb8','f6d68b','153050','08132a','04081b','82ffdc'],
  ['100e2c','55304e','be5a79','ffc575','45204a','200f31','0c0b21','ff8094'],
  ['071237','225387','93dff6','e8fcff','244985','131f55','080e2c','8bfff4'],
- ['2a123e','c94c45','ffb55c','fff3a0','8d3946','4c203b','1a112b','ffe596'],
+ ['2b153e','c75756','ffb757','fff7ab','933b4e','51203d','1c1026','ffe596'],
  ['210e31','a22045','ff6d37','ffd26a','81223a','351331','100d26','ff9c4b']
 ].map(p=>p.map(color));
 let night,sky,haze,sun,far,stone,ink,magic;
 function skyLayer(){
- const [cx,cy,size]=[[472,123,81],[484,126,96],[496,107,60],[536,112,71],[498,124,98]][chapter];
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ const [sourceX,cy,size]=[[472,123,81],[484,126,96],[496,107,60],[wide?307:333,97,wide?40:35],[498,124,98]][chapter];
+ const cx=sourceX+(wide?W/2-504:0);
+ for(let y=-headroom;y<H;y++)for(let x=0;x<W;x++){
   const t=clamp(y/217),v=mix(night,sky,t*1.6),b=mix(v,haze,t*t);
   const bright=clamp(1-Math.hypot(x-cx,y-cy)/290);
   put(x,y,mix(b,mix(sun,haze,.63),bright*bright*.76));
@@ -113,37 +116,44 @@ function skyLayer(){
    }
   }
  }
- for(let i=0;i<480;i++){
-  const x=r(0,W),y=r(0,178);
+ for(let i=0;i<(wide?2250:480);i++){
+  const x=r(0,W),y=r(-headroom,178);
   if(i%41===0)star(x,y,magic,1);else put(x,y,0xffebc3,.18+random()*.56);
  }
  glow(cx,cy,size*2.5,size*2.5,chapter===0?magic:sun,.92);
  // Lua, eclipses e mares de basalto.
- if(chapter!==1&&chapter!==4){
+ if(chapter===3){
+  glow(cx,cy,171,143,0xffb942,.95);
+  const sy=wide?1.24:1;
+  for(let y=-round(size*sy);y<=round(size*sy);y++){
+   const w=round(size*sqrt(max(0,1-(y/size/sy)**2)));
+   rect(cx-w,cy+y,2*w+1,1,mix(0xfffee0,0xffcf65,.5+y/size/sy*.5));
+  }
+  for(let i=0;i<24;i++){
+   const y=r(22,139),x=cx+r(-163,87);
+   rect(x,y,r(14,109),r(1,3),y>100?0xff9c4b:0xffda89,.43);
+  }
+ }else if(chapter!==1&&chapter!==4){
   oval(cx,cy,size+1,size+1,sun,.5);
   for(let j=-size;j<=size;j++)for(let i=-size;i<=size;i++)if(i*i+j*j<=size*size){
    const n=fb(i*.043+15,j*.041);
-   let col=mix(0xfffde1,chapter===3?0xffac34:magic,.45+j/size*.4);
-   if(chapter!==3)col=mix(col,sky,(n>.64?.23:n>.57?.14:n>.49?.06:0));
+   let col=mix(0xfffde1,magic,.45+j/size*.4);
+   col=mix(col,sky,(n>.64?.23:n>.57?.14:n>.49?.06:0));
    put(cx+i,cy+j,col);
-  }
-  if(chapter===3){
-   oval(cx-19,cy-23,size-4,size-4,0x952f44);
-   glow(cx-18,cy-35,85,91,0x391538,.93);
-   star(cx+34,cy-65,sun,5);
   }
  }else if(chapter===4){
   oval(cx,cy,size,size,0xff7640,.74);oval(cx,cy,size-4,size-4,0x67173c);
   glow(cx,cy,133,116,0xff4d1b,.76);
  }
  if(chapter!==1){
-  for(let y=0;y<200;y++)for(let x=0;x<W;x++){
+  for(let y=-headroom;y<200;y++)for(let x=0;x<W;x++){
    const v=fb(x/96+chapter*5,y/21+sin(x*.008)*.89);
    const base=mix(night,sky,.05+y/220);
    if(v>.545){
     let col=v>.635?base:mix(base,far,.52);
     if(v<.58&&fb(x/96+chapter*5,(y+1)/21+sin(x*.008)*.89)<v)col=mix(col,sun,.4);
-    put(x,y,col,clamp(.34+(v-.54)*4)*(.87-y*.001));
+    const mask=chapter===3?.44*clamp((Math.hypot(x-cx,y-cy)-41)/70):1;
+    put(x,y,col,clamp(.34+(v-.54)*4)*(.87-y*.001)*mask);
    }
   }
  }
@@ -420,74 +430,187 @@ function ice(){
  star(505,135,sun,6);
  for(let i=0;i<30;i++)glow(r(325,638),r(231,258),r(27,84),14,haze,.51);
 }
+// O vale das presas. A luz vem do entardecer à esquerda.
+// A ossada e o relevo usam as mesmas coordenadas na abertura e na arena.
+function dunes(){
+ const L=-offset,R=W-offset,X=504;
+ for(let j=0;j<3;j++){
+  for(let x=L-r(8,27);x<R;x+=r(22,53)){
+   const y=124+j*25+r(-12,24),w=r(6,19);
+   const col=mix(0xf39b5c,0x542348,.21+.17*j+random()*.12);
+   poly(col,[x-w*3,232,x-w,y+28,x-w*.76,y,x+w,y-2,x+w*.92,y+21,x+w*3,232]);
+   rect(x-w*.76,y,w+4,2,0xffbe71,.68);
+   poly(mix(col,far,.36),[x+3,y+1,x+w,y,x+w,y+22,x+w*2,225,x+5,221]);
+   for(let k=0;k<8;k++)rect(x+r(-w,w),y+r(3,39),r(1,4),r(3,14),haze,random()*.25);
+  }
+  glow(wide?307:333,145,145,117,0xffc95d,.46);
+ }
+ for(let j=0;j<6;j++){
+  for(let x=L;x<R;x++){
+   const y=round(191+j*20+11*sin(j*3+x*.018)+13*noise(x/89,j));
+   const col=[0xffb467,0xe48142,0xc75939,0x99403a,0x773139,0x4a2038][j];
+   rect(x,y,1,H-y,col);
+   rect(x,y,1,2,0xffcf76,.59);
+   if(noise(x/11,j)>.48)rect(x,y+2,1,3,0xe5723c,.58);
+  }
+ }
+ for(let j=0;j<W*3;j++){
+  const x=r(L,R),y=r(214,318);
+  rect(x,y,r(2,19),1,choose([0xffad50,0x62203a,sun,stone]),random()*.43);
+ }
+ // Pórticos desgastados pelo vento no caminho das caravanas.
+ function gate(x,y,h,w){
+  const top=y-h;
+  rect(x-w-2,top,w*2+4,h,0x401930);
+  rect(x-w,top,w*2,h,0x813137);
+  rect(x-w,top,3,h,0xffba64);
+  rect(x-w+3,top,w*.44,h,0xc4613c);
+  for(let i=0;i<h;i+=15){
+   rect(x-w,top+i,2*w,2,0x39182f);rect(x-w,top+i+2,w*1.35,1,0xf3874b);
+  }
+  for(const v of [top-3,top+8,y-15]){
+   rect(x-w-5,v,2*w+10,8,stone);rect(x-w-3,v,2*w+6,4,0xd86b41);rect(x-w-3,v,2*w+4,1,0xffde88);
+  }
+  rect(x-w*.57,top+18,w*1.14,h-35,stone);
+  poly(0xffc15a,[x-4,top+28,x,top+22,x+4,top+28,x,top+34]);
+  rect(x,top+37,1,max(h-56,2),0xf39a54);
+ }
+ for(let s of [-1,1]){
+  for(let d=wide?245:143;d<1700;d+=r(190,288)){
+   const u=X+s*d;
+   if(u<L-42||u>R+42)continue;
+   const h=r(65,98);
+   gate(u,240,h,9);gate(u+s*42,239,h+21,11);
+   const a=min(u,u+s*42);
+   rect(a,240-h,40,8,stone);rect(a,240-h,41,2,0xe58a49);
+   for(let j=0;j<3;j++)gate(u+s*(103+j*34),236,r(46,72),8);
+  }
+ }
+ for(let i=0;i<W/5;i++){
+  const x=r(L,R),y=r(228,260);oval(x,y,r(2,11),r(1,4),choose([far,stone,0xb74837]));
+ }
+ glow(X,237,264,60,0xffa650,.94);
+ for(let s of [-1,1])for(let j=0;j<7;j++){
+  const x=X+s*(63+j*18),y=258-j*1.2,h=75-j*6;
+  for(let b=0;b<10;b++){
+   const col=[ink,stone,0xb95636,0xfaab59,0xffd286,0xffca73,0xdb7946,0xb7503c,stone,stone][b];
+   for(let i=0;i<70;i++){
+    const t=i/70;
+    const a=x+s*(b*(1-t*.81)+9*sin(PI*t)-t*29);
+    rect(a,y-h*t,2,2,col);
+   }
+  }
+ }
+ for(let i=0;i<56;i++)glow(r(278,710),r(237,268),r(23,89),r(6,16),0xff9a48,.32);
+}
 function bones(){
- // Regiões desérticas em faixas de luz quente.
- for(let i=0;i<37;i++){
-  const x=r(225,709),y=r(132,210),w=r(4,18),c=mix(far,haze,random()*.61);
-  poly(c,[x-w*4,243,x-w,y+26,x-w*.85,y,x+w,y,x+w,y+20,x+w*4,243]);
-  rect(x+w-1,y,2,r(16,45),sun,.36);
- }
- glow(478,189,195,94,haze,.93);
- for(let i=0;i<4;i++){
-  for(let x=0;x<W;x++){
-   const y=round(184+i*24+10*sin(i*4+x*.026)+11*noise(x/63,i));
-   rect(x,y,1,H-y,mix(haze,stone,.2+i*.17));rect(x,y,1,2,sun,.41);
+ dunes();
+ const X=504;
+ const black=0x1d1026,deep=0x36142e,maroon=0x602338,umber=0x974035,
+       ochre=0xc76339,amber=0xe88b48,warm=0xffb960,bone=0xffda8a,light=0xfff3bf;
+ oval(X,258,115,13,deep,.84);glow(X,203,164,108,0xfa6335,.53);
+ // Cada chifre segue uma curva de Bézier com sulcos transversais.
+ for(const s of [-1,1]){
+  const coords=a=>a.map((v,i)=>i%2?v:X+s*v);
+  const p=(col,...a)=>poly(col,coords(a));
+  const q=(col,w,...a)=>trace(col,coords(a),w);
+  const rim=s<0?light:bone,face=s<0?bone:warm,shade=s<0?warm:amber;
+  function horn(t,d){
+   const a=1-t;
+   const x=50*a**3+3*90*a*a*t+3*122*a*t*t+132*t**3;
+   const y=146*a**3+3*105*a*a*t+3*149*a*t*t+48*t**3;
+   const u=40*a*a+64*a*t+10*t*t,v=-41*a*a+88*a*t-101*t*t;
+   const h=(22*(1-t)**.77+.6)*d/Math.hypot(u,v);
+   return [x-v*h,y+u*h];
   }
- }
- for(let j=0;j<7;j++){
-  const x=607+j*14,y=138+j*8,w=32-2*j;
-  for(let i=0;i<9;i++){
-   const c=i<3?0xffb45d:i<6?0x9c4437:stone;
-   pathCurve(x-27+i,y+88,x+7+i,y,-6,c);
-   pathCurve(x+7+i,y,x+w+i,y-13,-4,c);
+  for(let j=129;j>=0;j--){
+   const t=j/130;
+   const edge=(t% .113)/.113;
+   const bands=[[-1.16,1.16,black],[-1.05,.99,maroon],[-.98,.74,umber],[-.92,.5,ochre],[-.9,.16,shade],[-.84,-.22,face],[-.73,-.51,rim]];
+   for(const [a,b,c] of bands){
+    const d=1-.07*sin(edge*PI);
+    q(c,2,...horn(t,a*d),...horn(t,b*d));
+   }
   }
+  for(let j=1;j<9;j++){
+   const t=j*.112;
+   q(j%3?umber:maroon,1,...horn(t,-.95),...horn(t+.033,-.27),...horn(t+.017,.45),...horn(t+.01,.97));
+   q(bone,1,...horn(t-.012,-.89),...horn(t+.016,-.37));
+   q(ochre,1,...horn(t+.05,.54),...horn(t+.1,.42));
+  }
+  // Aros de bronze na base dos chifres.
+  for(const [t,c,w] of [[.17,deep,5],[.18,amber,3],[.19,light,1],[.255,deep,4],[.257,warm,2]]){
+   q(c,w,...horn(t,-1),...horn(t+.049,-.45),...horn(t+.053,.34),...horn(t,.98));
+  }
+  // Esporões nas têmporas e atrás dos ossos da face.
+  p(black,39,135,67,99,74,74,76,100,67,130,56,143);
+  p(umber,47,132,66,108,73,84,72,111,59,133);
+  p(face,48,126,65,105,72,86,68,109);
+  p(black,44,174,82,157,101,132,92,162,72,184,51,192);
+  p(umber,49,172,83,160,96,144,85,167,58,183);
+  p(face,55,171,83,159,94,147,84,164,62,175);
  }
- const X=547,Y=145;
- const p=(c,...points)=>poly(c,points.map((v,i)=>i%2?v+Y:v+X));
- const bone=0xffc879,lit=0xffe5a2,ochre=0xc87542,tan=0x873941;
- // Chifres, vértebras e mandíbula contra o sol.
- for(const [x,y] of [[65,-68],[93,-39],[78,-2],[39,-51]]){
-  p(stone,2,-6,34,-34,x-6,y+6,x,y,49,0,29,28);
-  p(ochre,7,-12,30,-32,x,y,32,-22);
-  p(bone,14,-20,31,-34,x,y,32,-30);
+ // Testa, arcadas e maxilar superior.
+ poly(black,[X-70,128,X-34,111,X,104,X+34,111,X+70,128,X+61,169,X+65,199,X+46,213,X+37,240,X-37,240,X-46,213,X-65,199,X-61,169]);
+ for(const s of [-1,1]){
+  const coords=a=>a.map((v,i)=>i%2?v:X+s*v);
+  const p=(col,...a)=>poly(col,coords(a));
+  const q=(col,w,...a)=>trace(col,coords(a),w);
+  const rim=s<0?light:bone,face=s<0?bone:warm,shade=s<0?warm:amber;
+  p(umber,0,108,27,111,64,130,58,165,62,191,50,204,40,203,41,218,30,228,0,227);
+  p(shade,0,109,26,113,58,128,42,158,27,176,22,210,0,219);
+  p(face,0,111,22,113,48,125,27,137,14,160,0,175);
+  p(rim,0,109,24,112,45,124,25,118,0,119);
+  // Órbitas profundas, bordas fraturadas e sobrancelhas inclinadas.
+  p(ochre,12,169,18,149,49,132,59,151,49,177,34,187,22,184);
+  p(deep,12,173,15,152,47,135,56,148,50,176,33,187,19,182);
+  p(black,15,169,20,153,47,141,51,152,44,176,27,180,19,176);
+  p(maroon,17,172,26,177,42,174,49,163,44,176,30,181,20,179);
+  p(rim,12,154,18,140,37,130,66,125,49,137,25,146);
+  p(amber,14,154,24,144,49,135,58,132,46,140,27,148);
+  p(face,48,143,68,127,57,157,53,149);
+  // Maçãs do rosto, pontas e focinho.
+  p(ochre,19,182,37,182,55,166,59,176,48,193,35,199,28,193);
+  p(face,21,185,38,180,55,164,51,179,35,191);
+  p(rim,40,182,54,167,51,175);
+  p(black,42,191,61,172,57,192,48,200,39,202);
+  p(amber,45,196,61,182,59,197,48,204);
+  p(shade,0,166,10,157,21,187,32,198,39,210,25,220,0,222);
+  p(face,0,167,9,163,14,183,28,207,14,203,0,212);
+  p(ochre,2,205,6,180,19,200,17,207,9,202);
+  p(deep,4,202,7,185,17,201,16,205,9,200);
+  p(black,5,200,8,190,15,202,9,198);
+  p(umber,0,214,15,208,38,215,33,224,7,221,0,222);
+  p(rim,0,213,12,208,31,211,39,215,16,213);
+  // Dentes irregulares e duas presas maiores, lascadas.
+  for(const [x,y,w,h] of [[42,202,6,27],[30,214,8,41],[18,216,5,22],[8,215,5,18]]){
+   p(black,x-w-2,y+1,x+w+2,y-2,x+w-1,y+h*.52,x-3,y+h+5,x-w-2,y+h*.49);
+   p(amber,x-w,y,x+w,y,x+w-2,y+h*.45,x-3,y+h,x-w,y+h*.4);
+   p(face,x-w+1,y+1,x+w-3,y,x-3,y+h-1,x-w+1,y+h*.45);
+   q(rim,1,x-w+1,y+1,x-w+2,y+h*.43,x-3,y+h-2);
+  }
+  q(umber,1,53,131,44,126,33,128,26,123);
+  q(ochre,1,30,128,24,127,18,132);
+  for(let j=0;j<39;j++){
+   const a=r(2,26),b=r(116,138);
+   if(b>128&&a>16)continue;
+   rect(X+s*a,b,r(1,3),1,j%3?umber:light,.32);
+  }
+  glow(X+s*32,163,22,24,0xc22221,.64);
+  oval(X+s*32,163,3,4,0xff6529);
  }
- p(stone,-93,85,-83,74,-39,69,8,55,12,26,59,24,25,72,-7,87);
- p(ochre,-88,77,-45,70,18,53,41,43,10,73,-57,85);
- p(bone,-89,78,-52,70,6,54,16,52,-23,70);
- for(let j=0;j<11;j++){
-  const x=-83+j*7,y=74-j*2;
-  p(j%2?ochre:bone,x,y,x+5,y,x+4,y-r(6,15));
+ trace(maroon,[X-9,108,X-4,120,X-7,126,X+1,135,X,144],2);
+ trace(umber,[X-6,125,X+4,121,X+8,118]);
+ poly(umber,[X-6,151,X,140,X+6,151,X,164]);
+ poly(light,[X-4,151,X,144,X+4,151,X,159]);
+ for(let i=0;i<65;i++){
+  const x=r(270,740),y=r(247,268);
+  if(abs(x-X)<40)continue;
+  oval(x,y,r(3,17),r(2,8),choose([deep,stone,umber]));
+  rect(x-3,y-4,r(2,8),1,amber,.73);
  }
- p(stone,-104,44,-95,26,-62,11,-33,-23,-4,-38,30,-34,56,-4,44,31,15,58,-12,46,-28,19,-74,47,-93,53);
- p(tan,-103,39,-90,25,-55,9,-32,-26,5,-37,42,-15,44,11,27,42,6,32,-6,11,-49,21,-81,42);
- p(ochre,-102,40,-89,23,-58,10,-40,-9,-24,-30,5,-38,35,-25,16,-11,24,16,6,24,-11,8,-45,19,-81,42);
- p(bone,-104,42,-91,24,-53,6,-33,-26,-2,-39,35,-26,2,-30,-20,-20,-36,5,-67,19);
- p(lit,-95,28,-88,22,-56,9,-32,-25,-52,8,-65,16);
- p(stone,-40,2,-27,-15,-6,-16,2,-8,-4,12,-23,12);
- p(ink,-38,3,-23,-12,-6,-12,-9,1,-21,7);
- p(tan,-42,4,-36,-11,-27,-16,0,-17,-23,-10);
- p(bone,-47,6,-37,-15,-22,-22,1,-22,-29,-14);
- p(ink,-90,34,-80,24,-72,24,-77,31);
- p(ink,11,-4,30,-15,30,4,15,15);
- p(tan,10,23,25,16,36,6,22,25,12,35);
- for(let j=0;j<11;j++){
-  const x=-94+j*7,y=49-j*3;
-  p(j%3?ochre:bone,x,y,x+6,y-4,x+2,y+r(7,16));
- }
- p(bone,-84,43,-77,40,-77,53,-72,65,-81,57);
- for(let i=0;i<220;i++){
-  const x=r(-35,32),y=r(-24,35);
-  if((x<-27||x>3)&&y<-14)rect(X+x,Y+y,r(1,2),1,stone,.37);
- }
- for(let j=0;j<1200;j++){
-  const x=r(320,681),y=r(233,343);
-  rect(x,y,r(1,7),1,choose([sun,stone,far]),random()*.33);
- }
- for(let i=0;i<32;i++){
-  const x=r(357,653),y=r(219,267);oval(x,y,r(6,23),r(2,6),choose([stone,tan,ochre]));
-  line(x-4,y-3,x+7,y-4,bone,1,.56);
- }
- for(let i=0;i<44;i++)glow(r(344,610),r(216,251),r(16,78),r(5,12),haze,.49);
+ for(let j=0;j<33;j++)glow(r(325,702),r(249,278),r(28,98),r(5,19),0xff9e48,.4);
+ for(let j=0;j<160;j++)rect(r(340,696),r(263,305),r(2,19),1,choose([warm,amber,stone]),random()*.4);
 }
 function caldera(){
  for(let j=0;j<4;j++){
@@ -535,7 +658,7 @@ function water(){
  const lava=chapter===4;
  for(let y=250;y<H;y++){
   const k=(y-250)/140;
-  for(let x=0;x<W;x++){
+  for(let x=-offset;x<W-offset;x++){
    const a=abs(x-493-13*sin(k*7)),n=fb(x*.032,y*.66);
    const ray=clamp(1-a/(92+k*145));
    let c=mix(stone,far,.33+n*.5);
@@ -625,7 +748,7 @@ function front(){
   }
   pine(681,309,280,ink,true);pine(633,291,127,stone,true);
  }else if(chapter===3){
-  for(let x=646;x<720;x+=42){
+  for(let x=670;x<720;x+=39){
    const y=r(84,181);
    rect(x,y,23,323-y,stone);rect(x,y,5,323-y,far);
    rect(x-2,y-6,27,8,ink);rect(x-5,y-9,33,6,stone);
@@ -649,6 +772,66 @@ function front(){
   else spire(x,329,r(6,17),r(28,123),ink,far);
  }
 }
+// Horizonte contínuo para a câmera das arenas. O eixo local 504 acompanha o centro do mundo.
+async function panorama(){
+ data=Buffer.alloc(W*(H+headroom)*4);
+ offset=0;skyLayer();offset=W/2-504;
+ const L=-offset,R=W-offset;
+ for(let x=L;x<R;x+=r(7,chapter===2?48:25)){
+  if(abs(x-504)<173)continue;
+  const y=r(199,259),h=r(48,128),w=r(12,38);
+  if(chapter===0){
+   if(random()<.78)pine(x,y,h*.63,mix(far,stone,random()*.7));
+   else spire(x,y,r(4,12),h,far,haze);
+  }else if(chapter===1){
+   const col=mix(far,haze,random()*.45);
+   poly(col,[x-w,259,x-8,195,x-12,-headroom,x+7,-headroom,x+5,190,x+w,263]);
+   if(x%2)branch(x,y,x+r(-46,55),-100,r(7,15),stone,1,true);
+   glow(x,y,79,59,0xe46788,.37);
+  }else if(chapter===2){
+   const v=y-h*1.57;
+   poly(far,[x-h,268,x,v,x+h,268]);
+   poly(mix(haze,far,.46),[x-h,268,x,v,x-8,v+67,x-6,268]);
+   poly(sun,[x-25,v+32,x,v,x+19,v+24,x+2,v+16,x-9,v+31,x-10,v+20]);
+  }else if(chapter===3){
+   poly(mix(far,haze,random()*.83),[x-w*2,261,x-w,y-h/2,x-w,y-h,x+w,y-h,x+w,y-h/3,x+w*2,260]);
+   rect(x-w,y-h,w*2,2,haze);
+  }else{
+   poly(mix(far,stone,random()),[x-h*.53,256,x,y-h,x+h,256]);spire(x,247,r(3,12),h,stone,sun);
+  }
+ }
+ [castle,forest,ice,bones,caldera][chapter]();
+ if(chapter===0){
+  for(let x=L;x<R;x+=216)if(x+216<400||x>662)bridge(x,188,6,36,90,stone,far);
+ }
+ for(let x=L;x<R;x+=r(22,60)){
+  if(abs(x-504)<165)continue;
+  if(chapter===1){
+   branch(x,259,x+r(-49,39),-115,18,stone,2,true);
+   web(x,112,75,103);
+   for(let j=0;j<2;j++){
+    const a=x+r(-31,31),y=r(37,184);
+    line(a,-50,a,y,haze);oval(a,y,4,8,0xf9c7de);
+   }
+  }else if(chapter===2){
+   for(let j=0;j<15;j++)pine(x+r(-36,36),r(218,258),r(37,89),stone,true);
+  }else if(chapter===3){
+   if(random()>.69)for(let j=0;j<5;j++){
+    const a=x+j*12,b=r(202,218);
+    for(let k=0;k<6;k++)pathCurve(a-16+k,b+29,a+k,b-41+j*5,-12,k<2?sun:far);
+   }
+  }else if(chapter===4){
+   cliff(x,175,r(30,59),90,ink,far,haze);
+   for(let j=0;j<3;j++)rect(x+j*3,185+r(-4,2),r(2,4),76,j===1?0xffdf6c:0xfa401a,.82);
+  }else if(random()<.48)spire(x,244,r(6,14),r(41,125),stone,magic);
+  glow(x,245,97,29,haze,.56);
+ }
+ if(chapter!==3)water();
+ const slug=['crypt','forest','snow','desert','volcano'][chapter];
+ const dest=path.join(__dirname,'../assets/horizons');fs.mkdirSync(dest,{recursive:true});
+ await sharp(data,{raw:{width:W,height:H+headroom,channels:4}})
+  .resize(1008,135,{fit:'fill'}).sharpen({sigma:.72,m1:1.1,m2:1.8}).png({palette:true,colours:256,dither:.13}).toFile(path.join(dest,slug+'.png'));
+}
 function save(label){
  const p=path.join(dest,(chapter+1)+'-'+label+'.png');
  return sharp(data,{raw:{width:W,height:H,channels:4}}).png({palette:true,colours:256,dither:.16}).toFile(p);
@@ -656,7 +839,9 @@ function save(label){
 (async()=>{
  for(chapter=0;chapter<5;chapter++){
   [night,sky,haze,sun,far,stone,ink,magic]=palettes[chapter];
+  if(process.argv.includes('--desert')&&chapter!==3)continue;
   seed=8721+chapter*539;
+  if(wide){await panorama();continue}
   data=Buffer.alloc(W*H*4);skyLayer();await save('sky');
   data=Buffer.alloc(W*H*4);[castle,forest,ice,bones,caldera][chapter]();
   if(chapter!==3)water();

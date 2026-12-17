@@ -3,12 +3,12 @@
 (function(g){
  'use strict';
  const {round:R,abs:A,max:M,min:m,sin,cos,PI}=Math;
- function make(world,layerSeed=0,extra=56){
+ function make(world,layerSeed=0,extra=56,alpha=false){
    const W=Math.ceil(world.w/2),H=Math.ceil((world.h+extra)/2);
    const T=Math.round(world.bounds.t/2)-7,B=Math.round(world.bounds.b/2)+7;
    const L=Math.round(world.bounds.l/2)-6,X=R(W/2);
    const surface=document.createElement('canvas');surface.width=W;surface.height=H;
-   const c=surface.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;
+   const c=surface.getContext('2d',{alpha});c.imageSmoothingEnabled=false;
    const arena=world.arena,seed=(world.seed+layerSeed+Object.keys(world.names).indexOf(arena)*911)>>>0;
    const rand=world.random(seed),int=(a,b)=>a+Math.floor(rand()*(b-a+1)),pick=a=>a[int(0,a.length-1)];
    const lights=[],sparks=[];

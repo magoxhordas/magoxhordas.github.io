@@ -39,7 +39,9 @@
         for(const pl of players)pos=clamp(pos,pl[key]-span+58,pl[key]-64);
         return clamp(Math.round(pos*2)/2,0,max-span);
       };
-      this.x=follow('x',x,640,w.w,24);this.y=follow('y',y-26,480,w.h+56,18);this.snap=false;
+      // Ao norte, a câmera revela o horizonte e mantém o herói acima da HUD.
+      const vista=!boss&&a===b?(w.arena==='crypt'?69:57)*clamp((w.origin.y+148-y)/145,0,1):0;
+      this.x=follow('x',x,640,w.w,24);this.y=follow('y',y-26-vista,480,w.h+56,18);this.snap=false;
     },
     apply(c){c.scale(this.z,this.z);c.translate(-this.x,-this.y)}
   };

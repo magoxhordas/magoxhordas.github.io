@@ -46,6 +46,163 @@
    }
    px(c,x,y-1,1,3,'#123631');
  }
+ // Cada evento acompanha as coordenadas do seu horizonte. As criaturas distantes
+ // e os reflexos vivem no plano do terreno, por baixo dos inimigos e dos avisos.
+ function horizon(c,t,map,pool,seen,X,T,W,B,q){
+   const {cfg,arena}=g.MXWorld,paint=map.theme.flame,glint=map.theme.sigil;
+   const dot=(x,y,w,h,col)=>px(c,x,y,w,h,col);
+   const beam=(x,y,u,v,col,width=1)=>{
+    const n=Math.max(1,Math.ceil(Math.max(A(x-u),A(y-v))));
+    for(let j=0;j<=n;j++)dot(x+(u-x)*j/n,y+(v-y)*j/n,width,width,col);
+   };
+   const glow=(x,y,r,col,a)=>{if(cfg.lights&&g.MXWorld.quality[0])pool(c,x,y,r,col,a)};
+   const active=!cfg.motion&&cfg.particles;
+   const f=t%120;
+   if(arena!=='desert'&&active){
+    // As ondas seguem o plano do rio em vez de acompanhar o movimento da câmera.
+    for(let j=0;j<115*q;j++){
+     const x=(X+(j%2?1:-1)*(j*43%W)*.54),y=T-12-(j*91.7%9);
+     if(!seen(x,y,10))continue;
+     const a=(f*.44+j*.61)%1;
+     c.globalAlpha=.64*sin(a*PI);dot(x+9*a,y,1+R(8*sin(a*PI)),1,paint[j%3]);
+    }
+    c.globalAlpha=1;
+   }
+   if(arena==='crypt'){
+    const v=(t*.079)%1,x=R(v*236)+X-118,y=T-20+R(1.1*sin(t*3));
+    if(seen(x,y,29)){
+     c.save();
+     c.beginPath();c.rect(X-93,T-47,186,36);c.clip();
+     const bark='#090d24';
+     for(let j=0;j<5;j++)dot(x-16+j*2,y+j,33-j*4,1,bark);
+     beam(x-14,y+2,x-19,y-5,bark,2);beam(x+11,y+2,x+18,y-6,bark,2);
+     beam(x+12,y,x+14,y-15,bark);dot(x+12,y-14,5,5,'#ffae66');dot(x+13,y-14,2,4,'#fffdc2');
+     glow(x+14,y-12,11,'#ffad5e',.39);
+     // O barqueiro se inclina sobre o remo.
+     const bend=R(2*sin(t*2));
+     dot(x-7+bend,y-18,7,7,bark);dot(x-6+bend,y-19,4,1,bark);
+     dot(x-2+bend,y-15,2,1,'#87ffe4');
+     for(let j=0;j<12;j++)dot(x-6+R(bend*(1-j/12))-F(j*.28),y-12+j,7+F(j*.32),1,bark);
+     beam(x-4,y-11,x+1+bend,y-8,bark,2);
+     beam(x-3+bend,y-20,x+6-bend*2,y+5,'#8b846c');
+     dot(x-19,y+4,29,1,'#74f7d49a');c.restore();
+    }
+    if(active){
+     for(let i=0;i<5;i++){
+      const k=(t*.21+i/5)%1,u=X+(i-2)*27+sin(t*1.4+i*13)*7,b=T-8-k*29;
+      c.globalAlpha=.76*sin(k*PI);
+      dot(u-2,b,5,4,'#59dcbb');dot(u-1,b-1,3,1,'#d2fff0');
+      for(let j=0;j<5;j++)dot(u+sin(j+t*4)-1,b+4+j,3-F(j/2),1,'#67ebcd');
+      dot(u-1,b+1,1,1,'#123149');dot(u+1,b+1,1,1,'#123149');
+     }
+     c.globalAlpha=1;
+    }
+   }
+   if(arena==='forest'){
+    for(const o of map.motion){
+     if(o.kind!=='lamp'||!seen(o.x,o.y,20))continue;
+     const a=sin(t*1.8+o.x)*3,u=o.x+a,v=o.y-A(a)*.18;
+     beam(o.x,o.y-o.h,u,v,'#b45b70');dot(u-5,v-5,11,12,'#240e26');
+     dot(u-4,v-4,9,9,'#d82649');dot(u-2,v-4,5,9,'#ff935b');dot(u-1,v-3,3,6,'#ffe7a4');
+     beam(u,v+7,u+a,v+12,'#e64567',2);
+    }
+    if(active){
+     for(let j=0;j<9;j++){
+      const x=X+(j%2?1:-1)*(48+67*j%189),u=x+sin(t*1.8+j)*4;
+      const v=T-47+sin(t*.9+j*2.53)*15;
+      if(!seen(x,v,30))continue;
+      beam(x,T-98,u,v,'#dcb8da9b');
+      for(const s of [-1,1])for(let k=0;k<3;k++){
+       const a=u+s*(4+k),b=v-5+k*3+sin(4*t+k);
+       beam(u,v,a,b,'#100920');beam(a,b,a+s*2,b+3,'#100920');
+      }
+      dot(u-3,v-4,7,7,'#0f091f');dot(u-2,v-5,5,2,'#281029');dot(u-1,v-3,3,1,'#ff454f');
+     }
+    }
+    for(const s of [-1,1]){
+     const x=X+3+s*3,y=T-59;
+     const h=(t%5)<.24?1:3;
+     dot(x-1,y-1,3,h,'#ff644c');dot(x,y-1,1,h,'#fff5af');
+     glow(x,y,10,'#ff3047',.46+.26*sin(t*2));
+    }
+   }else if(arena==='snow'){
+    if(cfg.lights&&q>.3){
+     for(let x=0;x<W;x+=3){
+      if(!seen(x,T-75,40))continue;
+      const h=8+sin(t+x*.06)*3+cos(x*.134-t)*2,y=T-74+sin(x*.035+t*.7)*6;
+      c.globalAlpha=.17+.11*sin(x*.08+t);
+      dot(x,y-h,3,R(h),'#72fbd6');dot(x,y,3,1,'#92ffe4');
+      c.globalAlpha=.13;dot(x,y+1,3,3,'#a999fe');
+     }
+     c.globalAlpha=1;
+     glow(X,T-56,18,'#60fdf9',.54+.2*sin(t*3));star(c,X,T-56,R(2+sin(t*4)),'#fffde8');
+    }
+    if(active)for(let j=0;j<12;j++){
+     const x=X+47*cos(j*1.8+t*.28),y=T-32+9*sin(j*3.8+t)+.15*(x-X);
+     const d=1.7+sin(t*1.5+j);
+     for(let i=-4;i<=4;i++){
+      const a=R(d*(1-A(i)/4));dot(x-a,y+i,1+a*2,1,i<0?'#c3ffff':'#50bcf2');
+     }
+    }
+   }else if(arena==='desert'){
+    const k=.5+.5*sin(t*2.75),y=T-39;
+    for(const s of [-1,1]){
+     const x=X+12*s;
+     dot(x-2,y-1,5,3,'#fe5516');dot(x-1,y-2,3,5,'#ff992c');
+     dot(x,y-2-R(k),1,5+R(2*k),'#fffcc3');
+     glow(x,y,8+k*6,'#ff5121',.39+.53*k);
+    }
+    glow(X,T-42,6,'#fff7ad',.22*k);
+    if(active)for(let j=0;j<33*q;j++){
+     const age=(t*.42+j*.193)%1,u=X+(j%2?-1:1)*age*68+age*22;
+     c.globalAlpha=(1-age)*(.35+.6*k);
+     dot(u,T-16+age*7+3*sin(t*1.2+j),1+j%4,1,j%2?'#ffde77':'#ffac49');
+    }
+    c.globalAlpha=1;
+    if(active){
+     // Rajadas varrem as bases dos pilares na direção dos ventos do desfiladeiro.
+     for(let j=0;j<16*q;j++){
+      const z=(t*.24+j*.271)%1,x=X-169+336*z,h=T-12+(j*23)%20;
+      c.globalAlpha=.26*sin(PI*z);
+      for(let i=0;i<17;i++)dot(x-i*3,h+3*sin(i*.18+t*2+j),3,1+i%2,'#ffd38d');
+     }
+     c.globalAlpha=1;
+     // A sombra da antiga criatura atravessa as dunas.
+     const k=t%16;
+     if(k<7){
+      const u=(W+194)*k/7-97,v=T+42+(B-T-81)*k/7;
+      if(seen(u,v,93)){
+       const wing=27+14*sin(k*3.5);
+       c.globalAlpha=.13;
+       for(let j=-42;j<=43;j++){
+        const z=A(j)/43;
+        const a=R(wing*(1-z)*(1+sin(z*16)*.21));
+        dot(u+j,v-j*.28-a,1,1+2*a,'#130e31');
+       }
+       for(let j=0;j<69;j++)dot(u-j-30,v+sin(j*.085)*7+9,1,Math.max(1,7-F(j*.1)),'#130e31');
+       c.globalAlpha=1;
+      }
+     }
+    }
+   }else if(arena==='volcano'){
+    const surge=Math.max(0,sin(t*.79))**6;
+    glow(X,T-70,22+surge*27,'#ff6e24',.36+surge*.53);
+    for(let i=0;i<38*q;i++){
+     const u=(t*(.63+i%5*.03)+i*.347)%1,k=i%2?1:-1;
+     const x=X+k*(2+u*(16+i%7*4)),y=T-70-4*u*(1-u)*(6+i%3*4+15*surge)+u*u*30;
+     if(active)dot(x,y,1+i%2,2,i%2?'#ff7021':'#ffef83');
+     const a=((t*26+i*7)%42);
+     dot(X+sin(i*1.75)*a*.45,T-68+a,1,2,i%2?'#ff9e2c':'#ee5523');
+    }
+   }
+   if(active&&(arena==='desert'||arena==='crypt')){
+    const bat=arena==='crypt';
+    for(let i=0;i<6;i++){
+     const x=(t*(bat?47:24)+i*17)%(W+82)-42,y=T-63+sin(x*.04+i)*6+i%3*5;
+     if(seen(x,y))wings(c,x,y,t*(bat?14:3)+i,bat);
+    }
+   }
+ }
  function land(c,ms,map,whole,pool){
    const w=g.MXWorld,{arena,cfg}=w,cam=g.MXCamera;
    const X=R(w.w/4),W=map.surface.width,T=R(w.bounds.t/2)-7,B=R(w.bounds.b/2);
@@ -68,52 +225,15 @@
        const k=sin(x*.22+y+2*t);
        if(k>.94)star(c,x+5,y,R((k-.94)*46),'#affaff');
      }
-     if(kind==='flow'){
-       const p=o.path;
-       for(let i=0;i<3;i++){
-         const u=(t*2.2+i*1.67+A(p[2])*.16)%5,j=F(u)*2;
-         const a=p[j]+(p[j+2]-p[j])*(u%1),b=p[j+1]+(p[j+3]-p[j+1])*(u%1);
-         if(b<T-18)px(c,a,b,2,2,i===1?'#ff7623':'#fff591');
+     if(kind==='vein'){
+       px(c,x,y,3,1,'#ffa238');
+       if(effects){
+        const k=(t*.7+x*.831)%1;
+        c.globalAlpha=1-k;px(c,x+sin(x+t)*k*4,y-10*k,1,2,'#ffc052');c.globalAlpha=1;
        }
      }
    }
-   if(!cfg.motion&&(whole||cam.y<2*T+40)){
-     if(arena==='crypt'){
-       // Souls rise behind the portcullis while bats cross between the torches.
-       for(let i=0;i<3;i++){
-         const z=(t*.28+i/3)%1,x=X+sin(t*1.4+i*13)*12,y=T-11-z*31;
-         c.globalAlpha=sin(z*PI)*.75;
-         px(c,x-2,y,5,4,'#b686f2');px(c,x-1,y-1,3,1,'#f9d8ff');
-         for(let j=0;j<4;j++)px(c,x+sin(j+t*4)-1,y+4+j,3-F(j/2),1,'#a477ee');
-         px(c,x-1,y+1,1,1,'#452468');px(c,x+1,y+1,1,1,'#452468');
-       }
-       c.globalAlpha=1;
-     }
-     if(arena==='desert'||arena==='crypt'){
-       const bat=arena==='crypt';
-       for(let i=0;i<5;i++){
-         const x=(t*(bat?47:24)+i*17)%(W+82)-42,y=T-(bat?59:61)+sin(x*.04+i)*7+i%3*5;
-         if(seen(x,y))wings(c,x,y,t*(bat?14:3)+i,bat);
-       }
-     }
-     if(arena==='snow'&&cfg.lights&&q>.3){
-       // Two undulating curtains of aurora above the tower spires.
-       for(let x=0;x<W;x+=3){
-         const h=6+sin(t+x*.06)*2+cos(x*.134-t)*2,y=10+sin(x*.035+t*.7)*4;
-         c.globalAlpha=.14+.07*sin(x*.08+t);
-         px(c,x,y-h,3,R(h),'#72fbd6');px(c,x,y,3,1,'#92ffe4');
-         c.globalAlpha=.13;px(c,x,y+1,3,3,'#a999fe');
-       }
-       c.globalAlpha=1;
-     }
-     if(arena==='volcano'){
-       for(let i=0;i<9;i++){
-         const u=(t*(.63+i*.03)+i*.34)%1,k=i%2?1:-1;
-         const x=X+k*(3+u*(16+(i%4)*7)),y=T-52-4*u*(1-u)*(17+i%3*5)+u*u*20;
-         px(c,x-1,y-1,3,3,'#f94215');px(c,x,y,2,1,'#ffe674');
-       }
-     }
-   }
+   if(whole||cam.y<2*T+40)horizon(c,t,map,pool,seen,X,T,W,B,q);
    if(effects){
      for(let i=0;i<q*16*w.area/4;i++){
        const f=i*7.81+t,x=(i*113+t*9)%W,y=T+13+(i*53.4)%(B-T-17);
@@ -121,10 +241,10 @@
          const u=x+9*sin(f),v=20+(t*(9+i%7)+i*34)%(B-21);
          if(seen(u,v)){
            const d=R(sin(f*4));
-           px(c,u,v,3,1,i%3?'#86ae4f':'#d4c665');px(c,u+d,v-1,2,1,'#538c49');
+           px(c,u,v,3,1,i%3?'#dd5865':'#ffab69');px(c,u+d,v-1,2,1,'#a1335e');
          }
          const a=X+sin(f*.44)*(i%2?126:56),b=T+cos(f)*13-2;
-         if(i<6&&seen(a,b))moth(c,a,b,12*t+i,i%2?'#71ffd3':'#ab9aff');
+         if(i<6&&seen(a,b))moth(c,a,b,12*t+i,i%2?'#ffbf86':'#ff87bc');
        }else if(arena==='desert'){
          const u=(i*119+t*(26+i%4))%(W+56)-28;
          if(!seen(u,y,45))continue;
@@ -139,7 +259,7 @@
          }
        }else if(arena==='crypt'&&seen(x,y)&&cfg.lights&&q>.3){
          const a=x+sin(f*2)*6,b=y+cos(f)*4;
-         pool(c,a,b,11,'#b892ff',.17+.10*sin(f));px(c,a,b,1,2,'#ce9cff');
+         pool(c,a,b,11,'#56dbcc',.17+.10*sin(f));px(c,a,b,1,2,'#98ffdf');
        }
      }
    }
@@ -150,6 +270,29 @@
    if(cfg.motion)return;
    const t=ms*.001;
    c.save();c.translate(R(-x),R(-y));c.scale(2,2);
+   const fall=R(CampValley.river(48)/2);
+   for(let i=0;i<32;i++){
+     const u=fall-18+i*13%36,b=(t*35+i*23)%35;
+     px(c,u,b,1,4+i%7,'#c0fff4ba');
+     px(c,u,36+3*sin(i+t*6),2+i%4,2,'#c8fff0ac');
+     const f=(t*.44+i*.351)%1;
+     px(c,548+i*23%34+9*f,74+i*11%41,3+R(8*sin(f*PI)),1,'#acffee90');
+   }
+   if(cfg.particles){
+     for(const [u,v,col] of [[211,635,'#ff9e4d'],[866,93,'#82f8ff'],[645,654,'#fff8ae'],[359,277,'#ffb378']]){
+       for(let i=0;i<14*g.MXWorld.quality[2];i++){
+         const a=t*.76+i*1.93,x=u+sin(a*.7)*(68+i*6),y=v+cos(a)*33;
+         if(v===654)moth(c,x,y,t*13+i,i%2?'#ffc573':'#ff9ebc');
+         else if(v===635){
+           const f=(i*.54+t*.21)%1;
+           px(c,x+f*21,y-59+f*84,4,1,col);px(c,x+f*21+1,y-58+f*84,2,1,'#e25049');
+         }else{
+           c.globalAlpha=.5+.47*sin(t*3+i);
+           star(c,x,y,1+(i%2),col);c.globalAlpha=1;
+         }
+       }
+     }
+   }
    // A base fica presa ao aro de pedras. Três línguas de fogo têm ritmos distintos.
    for(let j=-1;j<=1;j++){
      const x=382+9*j,h=Math.round(23+4*sin(t*6+j)+2*sin(t*13)-Math.abs(j)*8);

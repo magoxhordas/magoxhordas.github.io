@@ -3,7 +3,7 @@
 (function(g){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function random(seed){let n=seed>>>0;return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
-  const names={crypt:'Cripta',forest:'Floresta Assombrada',snow:'Castelo Congelado',desert:'Deserto Fóssil',volcano:'Abismo Vulcânico'};
+  const names={crypt:'Castelo dos Mortos',forest:'Teia Ancestral',snow:'Reino Congelado',desert:'Cemitério dos Dragões',volcano:'Coração da Montanha'};
   const profiles={
     Baixo:[0,0,.25,0,1],Médio:[6,1,.55,0,1],Alto:[14,2,.8,1,1.5],Ultra:[26,2,1,1,2]
   };

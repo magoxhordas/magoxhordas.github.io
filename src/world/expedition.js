@@ -92,6 +92,7 @@
          }
        }
      }
+     g.MXFootfalls.track(heroes);
      cam.update(dt,heroes,bossMajor||petBoss);
    }
  };

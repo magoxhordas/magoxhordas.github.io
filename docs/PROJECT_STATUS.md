@@ -1,4 +1,27 @@
-# Mago X Hordas — Reforged · 0.1.10
+# Mago X Hordas — Reforged · 0.1.11
+
+## 0.1.11 · Atlas do Véu · 17 de dezembro de 2026
+
+[Capítulo IV em movimento](evidence/0.1.11/cemiterio.gif) · [Onda 16](evidence/0.1.11/deserto.jpg) · [As cinco arenas](evidence/0.1.11/regioes.gif) · [Vale da Fogueira](evidence/0.1.11/atlas-camp.jpg)
+
+Extraia a pasta inteira. Abra **Ver-Mapas.html** para navegar pelas regiões. Use as setas ou toque em uma região. **Explorar bioma** abre o mapa em modo de teste com progresso separado. Para jogar a campanha, abra **index.html**. **Ver-Capitulos.html** mostra as aberturas.
+
+O Cemitério dos Dragões ganhou uma nova ossada de frente, presas lascadas e chifres com aros de bronze. Na abertura e nas ondas 16 a 20, o sol se põe à esquerda das costelas. Os olhos se acendem e rajadas de areia passam pelas ruínas.
+
+| Região | O que procurar |
+| --- | --- |
+| [Castelo dos Mortos](evidence/0.1.11/atlas-crypt.jpg) | Um barqueiro no rio, almas entre os túmulos e reflexos nos passos |
+| [Teia Ancestral](evidence/0.1.11/atlas-forest.jpg) | Casulos suspensos, lanternas, raízes e aranhas descendo dos fios |
+| [Reino Congelado](evidence/0.1.11/atlas-snow.jpg) | Neve, aurora, cristais flutuantes e pegadas no gelo |
+| [Cemitério dos Dragões](evidence/0.1.11/atlas-desert.jpg) | Colunas aos pares, placas de arenito, inscrições, ventos e uma sombra sobre as dunas |
+| [Coração da Montanha](evidence/0.1.11/atlas-volcano.jpg) | Caldeira em erupção, colunas de basalto e veios de lava |
+| [Vale da Fogueira](evidence/0.1.11/atlas-camp.jpg) | Caminhos de pedra, cascata na cabeceira do rio, borboletas e luar no lago |
+
+Os obstáculos quebram com duas esquivas. As armadilhas têm desenhos regionais e mantêm o contorno de aviso na distância real de perigo. As opções de partículas e de movimento reduzido continuam disponíveis.
+
+Os [testes de mapa](evidence/0.1.11/terrenos.json) cobrem as áreas 2, 4, 6 e 9 nas cinco arenas. O [teste de regiões](evidence/0.1.11/regioes.json) verifica rastros, armadilhas, objetos, duas esquivas por ruína e o caminho do atlas até a onda 16. Os testes usam perfis descartáveis do Chrome e avançam as ondas por código. As telas de celular são emuladas.
+
+Para gerar a arte em Node com Sharp, execute `node scripts/build-crossings.cjs` para as aberturas e `node scripts/build-crossings.cjs --panoramas` para os cinco horizontes. Adicione `--desert` a qualquer comando para atualizar apenas o capítulo IV. Os PNGs já estão incluídos na distribuição.
 
 ## 0.1.10 · Travessias do Véu · 16 de dezembro de 2026
 
