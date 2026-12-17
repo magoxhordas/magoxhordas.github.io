@@ -1,0 +1,187 @@
+{
+  "campaign": [
+    {
+      "wave": 1,
+      "arena": "crypt",
+      "track": "crypt",
+      "exit": "timer"
+    },
+    {
+      "wave": 6,
+      "arena": "forest",
+      "track": "haunted-forest",
+      "exit": "Space"
+    },
+    {
+      "wave": 11,
+      "arena": "snow",
+      "track": "frozen",
+      "exit": "Escape"
+    },
+    {
+      "wave": 16,
+      "arena": "desert",
+      "track": "fossil-desert",
+      "exit": "Enter"
+    },
+    {
+      "wave": 21,
+      "arena": "volcano",
+      "track": "ancient-volcano",
+      "exit": "touch"
+    }
+  ],
+  "gallery": [
+    [
+      "O Castelo dos Mortos",
+      "Nival"
+    ],
+    [
+      "A Teia Ancestral",
+      "Vélis"
+    ],
+    [
+      "O Reino Congelado",
+      "Sira"
+    ],
+    [
+      "O Cemitério dos Dragões",
+      "Zhara"
+    ],
+    [
+      "O Coração da Montanha",
+      "Kavra"
+    ]
+  ],
+  "layouts": [
+    [
+      1280,
+      720
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      568,
+      320
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "errors": []
+}

@@ -65,8 +65,9 @@ assert(begin.includes("document.body.classList.add('campaign-hud-active');"),
 const chapterAt=begin.indexOf('if(!bossRushMode) maybeStartCampaignChapter(wave);');
 const frameAt=begin.indexOf('raf=requestAnimationFrame(loop);');
 assert(chapterAt>=0&&frameAt>chapterAt,'capitulo nao abre antes do primeiro frame do combate');
-assert(html.includes('#campaign-chapter-screen.active {\n  display:block;\n  opacity:1;\n}'),'a abertura ainda deixa o canvas do combate aparecer por transparencia');
-assert(html.includes('0%{opacity:0;transform:scale(1.05)'),'o fade nao esta restrito a arte do capitulo');
+const chapterStage=fs.readFileSync(path.join(root,'src','campaign','chapter-stage.css'),'utf8');
+assert(/#campaign-chapter-screen\.active\{display:block;opacity:1;/.test(chapterStage)&&chapterStage.includes('background:var(--bg)')&&chapterStage.includes('--bg:#05091a;'),'a abertura ainda deixa o canvas do combate aparecer por transparencia');
+assert(chapterStage.includes('.active .cross-scene{animation:cross-fade')&&chapterStage.includes('@keyframes cross-fade{0%{opacity:0}'),'o fade nao esta restrito a arte do capitulo');
 
 assert(collisionSource.includes('const BLOQUEIOS_CIRCULARES = ['),'objetos redondos do acampamento sem colisao propria');
 assert(collisionSource.includes('Object.freeze([-8,-3])')&&collisionSource.includes('Object.freeze([0,5])')&&

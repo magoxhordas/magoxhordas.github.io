@@ -3,6 +3,13 @@
 const $=s=>document.querySelector(s),{trim,icon}=LunarArt;
 // Letras capitulares desenhadas para o título, com serifas de um pixel.
 const letters={
+ C:'1f2 39e 606 602 c00 c00 c00 c00 c00 c02 602 606 39c 1f0',
+ T:'fff c63 861 060 060 060 060 060 060 060 060 060 060 0f0',
+ E:'7fe 306 302 300 308 308 3f8 308 308 300 301 303 307 7ff',
+ L:'780 300 300 300 300 300 300 300 300 300 301 303 307 7ff',
+ I:'f 6 6 6 6 6 6 6 6 6 6 6 6 f',
+ N:'e07 602 702 382 3c2 362 332 31a 30e 306 306 302 302 702',
+ U:'f07 602 602 602 602 602 602 602 602 602 602 606 30c 1f8',
  M:'380e 180c 1c1c 1c1c 1634 1634 1364 1364 12c4 10c4 1084 1004 1004 380e',
  A:'030 030 078 078 09c 09c 10e 10e 1fe 207 207 403 403 e0f',
  G:'1f2 38e 606 c02 c00 c00 c00 c7f c0e c06 606 606 38e 1f4',
@@ -13,6 +20,7 @@ const letters={
  D:'fe0 638 60c 606 606 603 603 603 603 606 606 60c 638 fe0',
  S:'1f2 30e 602 602 700 3c0 1f8 03c 00e 006 406 406 71c 4f0'
 };
+window.MXLunarLetters=Object.freeze(letters);
 function type(){
  const title=document.createElement('canvas');
  title.width=112;title.height=40;title.className='l-title';

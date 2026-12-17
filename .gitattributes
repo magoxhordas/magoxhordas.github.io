@@ -7,5 +7,6 @@
 .gitattributes text eol=lf
 
 # Arte aposentada continua disponível no repositório local.
+assets/chapters export-ignore
 assets/deities export-ignore
 assets/codex/blessings export-ignore

@@ -1,5 +1,23 @@
 # Mago X Hordas — Reforged
 
+## 0.1.10 · Travessias do Véu · 16 de dezembro de 2026
+
+[Cinco cenas em movimento](docs/evidence/0.1.10/travessias.gif) · [Campanha em dupla](docs/evidence/0.1.10/dupla.jpg) · [Celular em pé](docs/evidence/0.1.10/vertical.jpg) · [Celular deitado](docs/evidence/0.1.10/horizontal.jpg)
+
+Extraia a pasta inteira. Abra **Ver-Capitulos.html** para passear pelas cinco regiões com o mago e Umbra. Use as setas ou os botões da tela. **Rever** repete a chegada com som. **Menu** ou Esc sai da galeria. Para começar uma partida, abra **index.html**.
+
+A campanha mostra a sua equipe e o pet equipado nas ondas 1, 6, 11, 16 e 21. As cenas duram seis segundos e mantêm a onda pausada. Para entrar logo na luta, use **Pular**, Espaço, Enter ou Esc. O modo de chefes continua direto para a arena.
+
+Cada paisagem tem céu, região e primeiro plano desenhados em pixel art. O letreiro usa o alfabeto do menu e os selos indicam o caminho percorrido. O enquadramento se adapta à orientação da tela e respeita a preferência por movimento reduzido.
+
+| Onda | Travessia | Voz da Corte | Detalhe da cena |
+| --- | --- | --- | --- |
+| 1 | [O Castelo dos Mortos](docs/evidence/0.1.10/apresentacao-1.jpg) | Nival | Fogos-fátuos nas lápides e bandeiras sob a lua |
+| 6 | [A Teia Ancestral](docs/evidence/0.1.10/apresentacao-2.jpg) | Vélis | Mariposas e lanternas entre os fios |
+| 11 | [O Reino Congelado](docs/evidence/0.1.10/apresentacao-3.jpg) | Sira | Estilhaços suspensos diante da fortaleza |
+| 16 | [O Cemitério dos Dragões](docs/evidence/0.1.10/apresentacao-4.jpg) | Zhara | O olho da ossada desperta na tempestade de areia |
+| 21 | [O Coração da Montanha](docs/evidence/0.1.10/apresentacao-5.jpg) | Kavra | A caldeira lança brasas sobre o rio de lava |
+
 ## 0.1.9 · Corte do Véu · 16 de dezembro de 2026
 
 [O barqueiro em movimento](docs/evidence/0.1.9/barqueiro.gif) · [Bênçãos](docs/evidence/0.1.9/escolha.jpg) · [Ascensão](docs/evidence/0.1.9/legado.jpg) · [Combate](docs/evidence/0.1.9/luta.jpg) · [Toque](docs/evidence/0.1.9/toque.jpg)

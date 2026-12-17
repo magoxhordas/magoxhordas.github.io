@@ -1,4 +1,26 @@
-# Mago X Hordas — Reforged · 0.1.9
+# Mago X Hordas — Reforged · 0.1.10
+
+## 0.1.10 · Travessias do Véu · 16 de dezembro de 2026
+
+[Cinco cenas em movimento](evidence/0.1.10/travessias.gif) · [Campanha em dupla](evidence/0.1.10/dupla.jpg) · [Celular em pé](evidence/0.1.10/vertical.jpg) · [Celular deitado](evidence/0.1.10/horizontal.jpg)
+
+Extraia a pasta inteira. Abra **Ver-Capitulos.html** para passear pelas cinco regiões com o mago e Umbra. Use as setas ou os botões da tela. **Rever** repete a chegada com som. **Menu** ou Esc sai da galeria. Para começar uma partida, abra **index.html**.
+
+A campanha mostra a sua equipe e o pet equipado nas ondas 1, 6, 11, 16 e 21. As cenas duram seis segundos e mantêm a onda pausada. Para entrar logo na luta, use **Pular**, Espaço, Enter ou Esc. O modo de chefes continua direto para a arena.
+
+Cada paisagem tem céu, região e primeiro plano desenhados em pixel art. O letreiro usa o alfabeto do menu e os selos indicam o caminho percorrido. O enquadramento se adapta à orientação da tela e respeita a preferência por movimento reduzido.
+
+| Onda | Travessia | Voz da Corte | Detalhe da cena |
+| --- | --- | --- | --- |
+| 1 | [O Castelo dos Mortos](evidence/0.1.10/apresentacao-1.jpg) | Nival | Fogos-fátuos nas lápides e bandeiras sob a lua |
+| 6 | [A Teia Ancestral](evidence/0.1.10/apresentacao-2.jpg) | Vélis | Mariposas e lanternas entre os fios |
+| 11 | [O Reino Congelado](evidence/0.1.10/apresentacao-3.jpg) | Sira | Estilhaços suspensos diante da fortaleza |
+| 16 | [O Cemitério dos Dragões](evidence/0.1.10/apresentacao-4.jpg) | Zhara | O olho da ossada desperta na tempestade de areia |
+| 21 | [O Coração da Montanha](evidence/0.1.10/apresentacao-5.jpg) | Kavra | A caldeira lança brasas sobre o rio de lava |
+
+Os 47 verificadores de `node scripts/verify-all.mjs` e 60 verificações de `node scripts/playtest.cjs` passaram. O [teste das travessias](evidence/0.1.10/travessias.json) exercita as cinco entradas no Chrome, a troca de música, o cronômetro, os atalhos, o toque simulado e a navegação na galeria. Os tamanhos móveis foram emulados. O teste avança para as ondas de capítulo por código.
+
+Para repetir o teste visual, use `node scripts/check-crossings.cjs` com Chrome, Playwright e Sharp. Para redesenhar as 15 camadas a partir das sementes, execute `node scripts/build-crossings.cjs` com Sharp. O jogo distribuído já inclui essas imagens.
 
 ## 0.1.9 · Corte do Véu · 16 de dezembro de 2026
 

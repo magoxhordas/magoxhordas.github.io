@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync, statSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
@@ -10,17 +11,18 @@ const chapterData=readFileSync(path.join(root,'src','campaign','chapter-data.js'
 const campaignSystem=readFileSync(path.join(root,'src','campaign','campaign-system.js'),'utf8');
 const campaignSource=[html,chapterData,campaignSystem].join('\n');
 
-const chapters=[
-  {wave:1,number:1,arena:'crypt',file:'chapter-1.jpg'},
-  {wave:6,number:2,arena:'forest',file:'chapter-2.jpg'},
-  {wave:11,number:3,arena:'snow',file:'chapter-3.jpg'},
-  {wave:16,number:4,arena:'desert',file:'chapter-4.jpg'},
-  {wave:21,number:5,arena:'volcano',file:'chapter-5.jpg'}
-];
-
+const css=readFileSync(path.join(root,'src/campaign/chapter-stage.css'),'utf8');
+const stage=readFileSync(path.join(root,'src/campaign/chapter-stage.js'),'utf8');
+const window={};
+runInNewContext(chapterData,{window});
+const {CAMPAIGN_CHAPTERS:chapters}=window.MagoCampaignChapterData;
+assert.deepEqual(Object.keys(chapters),['1','6','11','16','21']);
+assert.ok(html.includes('src/campaign/chapter-stage.css')&&html.includes('src/campaign/chapter-stage.js'));
+assert.match(css,/animation:cross-fade 6s linear both/);
+assert.match(css,/animation:cross-open 1\.8s ease-out both/);
 assert.match(campaignSource,/const CAMPAIGN_CHAPTER_DURATION=6000;/,'A abertura deve durar exatamente 6 segundos.');
-assert.match(html,/0%\{opacity:0\} 13\.333%\{opacity:1\} 86\.667%\{opacity:1\} 100%\{opacity:0\}/,'O fade deve usar 0,8s de entrada e 0,8s de saída.');
-assert.match(html,/0%,13\.333%\{opacity:1\} 30%,100%\{opacity:0\}/,'O título deve ser revelado entre 0,8s e 1,8s.');
+assert.match(css,/0%\{opacity:0\} 13\.333%\{opacity:1\} 86\.667%\{opacity:1\} 100%\{opacity:0\}/,'O fade deve usar 0,8s de entrada e 0,8s de saída.');
+assert.match(css,/cross-open\{0%,44\.44%\{opacity:0;[^}]+\}100%\{opacity:1;/,'O título deve ser revelado entre 0,8s e 1,8s.');
 assert.match(html,/state==='playing'&&maybeStartCampaignChapter\(wave\)/,'O loop deve interceptar o início do combate para exibir o capítulo.');
 assert.match(campaignSource,/state==='chapter'/,'O estado de capítulo deve pausar o loop da campanha.');
 assert.match(html,/body\.campaign-chapter-active #ui-top/,'A HUD superior deve ser ocultada durante o capítulo.');
@@ -30,16 +32,28 @@ assert.match(audio,/function playChapterIntro\(chapterNumber=1\)/,'A assinatura 
 assert.match(audio,/playDeityArrival, playChapterIntro/,'A assinatura sonora deve estar disponível no módulo de áudio.');
 assert.match(campaignSource,/finishCampaignChapter[\s\S]*Audio\.playCombatMusic\(chapter\.arena\)/,'A música do bioma deve começar após a abertura.');
 
-for(const chapter of chapters){
-  const asset=path.join(root,'assets','chapters',chapter.file);
-  assert.ok(existsSync(asset),`Imagem ausente: ${chapter.file}`);
-  assert.ok(statSync(asset).size>500_000,`Imagem parece incompleta: ${chapter.file}`);
-  const configPattern=new RegExp(`${chapter.wave}:\\{number:${chapter.number},arena:'${chapter.arena}',image:'assets/chapters/${chapter.file.replace('.','\\.')}'`);
-  assert.match(campaignSource,configPattern,`Configuração ausente para a onda ${chapter.wave}.`);
+const arenas=['crypt','forest','snow','desert','volcano'];
+const all=Object.values(chapters);
+for(const key of ['line','patron','glyph','tint'])assert.equal(new Set(all.map(c=>c[key])).size,5,key);
+for(const [index,ch] of all.entries()){
+  assert.equal(ch.number,index+1);
+  assert.equal(ch.arena,arenas[index]);
+  assert.ok(ch.line.length>15&&ch.title.length===2&&ch.title.every(Boolean));
+  for(const layer of ['sky','realm','cliff']){
+    const file=ch.number+'-'+layer+'.png';
+    const png=readFileSync(path.join(root,'assets','crossings',file));
+    assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a',file);
+    assert.equal(png.readUInt32BE(16),704,file);
+    assert.equal(png.readUInt32BE(20),396,file);
+    assert.ok(png.length>5000,file);
+  }
 }
-
-for(const effect of ['ash','green-spark','dark-dust','stone','web-thread','spore','red-dust','eye','snow','crystal','ice-fragment','sand','gold-dust','rolling-stone','ember','black-ash','orange-spark','smoke']){
-  assert.ok(campaignSource.includes(`'${effect}'`),`Efeito temático ausente: ${effect}`);
+for(const effect of ['weather','wind','moth','lantern','sparkle','particles','party','lettering']){
+  assert.ok(stage.includes('function '+effect+'('),effect);
 }
-
+assert.match(campaignSystem,/MXChapters\.open\(chapter/);
+assert.match(campaignSystem,/MXChapters\.close\(\)/);
+assert.match(stage,/cancelAnimationFrame\(raf\)/);
+assert.match(stage,/prefers-reduced-motion/);
+assert.doesNotMatch(campaignSource,/assets\/chapters\//);
 console.log('OK: 5 capítulos, imagens, transições, HUD oculta, partículas e áudio validados.');

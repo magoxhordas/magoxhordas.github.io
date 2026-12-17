@@ -1,5 +1,13 @@
 # Alterações
 
+## 0.1.10 · Travessias do Véu · 16 de dezembro de 2026
+
+[Cinco cenas em movimento](evidence/0.1.10/travessias.gif) · [Campanha em dupla](evidence/0.1.10/dupla.jpg) · [Celular em pé](evidence/0.1.10/vertical.jpg) · [Celular deitado](evidence/0.1.10/horizontal.jpg)
+
+Extraia a pasta inteira. Abra **Ver-Capitulos.html** para passear pelas cinco regiões com o mago e Umbra. Use as setas ou os botões da tela. **Rever** repete a chegada com som. **Menu** ou Esc sai da galeria. Para começar uma partida, abra **index.html**.
+
+A campanha mostra a sua equipe e o pet equipado nas ondas 1, 6, 11, 16 e 21. As cenas duram seis segundos e mantêm a onda pausada. Para entrar logo na luta, use **Pular**, Espaço, Enter ou Esc. O modo de chefes continua direto para a arena.
+
 ## 0.1.9 · Corte do Véu · 16 de dezembro de 2026
 
 [O barqueiro em movimento](evidence/0.1.9/barqueiro.gif) · [Bênçãos](evidence/0.1.9/escolha.jpg) · [Ascensão](evidence/0.1.9/legado.jpg) · [Combate](evidence/0.1.9/luta.jpg) · [Toque](evidence/0.1.9/toque.jpg)
