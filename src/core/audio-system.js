@@ -593,99 +593,19 @@ const Audio = (function(){
     const t=ctx.currentTime+.025;
     const id=String(deityId||'').toLowerCase();
 
-    // 0.00-0.35: whoosh profundo que atravessa a tela.
-    deityNoise(.25,dry,t,.32,180,1320,.9,'bandpass');
-    deitySweep(t+.015,82,185,.31,.085,temple,'triangle',.14);
-
-    // 0.35-0.80: impacto grave, curto e controlado.
-    deityImpact(dry,t+.34,{freq:112,vol:.25,dur:.34});
-    osc(82,'triangle',.105,temple,t+.37,.41,.004,.37);
-
-    // 0.80-1.50: coral masculino discreto, templo, metal e energia crescente.
-    [98,146.83,196].forEach((freq,index)=>{
-      osc(freq,index===0?'triangle':'sine',index===0?.062:.029,temple,t+.75,.68,.11,.48);
-    });
-    deityNoise(.045,temple,t+.79,.62,470,1700,.72,'bandpass');
-    deitySweep(t+.83,180,540,.52,.045,temple,'triangle',.2);
-    deityMetal(temple,t+1.02,560,.052,.4);
-
-    // Acento individual. Fornecedores sem perfil usam somente a assinatura universal.
-    switch(id){
-      case 'zeus':
-        deityNoise(.18,dry,t+.74,.2,3600,520,.7,'lowpass');
-        deitySweep(t+.755,178,66,.22,.15,dry,'triangle',.003);
-        deityNoise(.085,temple,t+.83,.14,4200,1550,3.4,'bandpass');
-        break;
-      case 'ares':
-        deityImpact(dry,t+.77,{freq:122,vol:.17,dur:.27,metal:true});
-        deityMetal(temple,t+.80,470,.085,.31);
-        break;
-      case 'hecate':
-        deitySweep(t+.71,1220,390,.46,.055,temple,'sine',.34);
-        deityNoise(.052,temple,t+.81,.45,570,2260,4.2,'bandpass');
-        deityPluck(temple,t+1.03,369.99,.045,.36);
-        break;
-      case 'poseidon':
-        deityNoise(.12,temple,t+.69,.58,150,610,.68,'bandpass');
-        deitySweep(t+.76,64,98,.48,.125,dry,'sine',.2);
-        break;
-      case 'artemis':
-        deitySweep(t+.70,225,870,.18,.052,dry,'triangle',.15);
-        deitySweep(t+.89,1040,310,.14,.085,dry,'triangle',.002);
-        deityNoise(.052,temple,t+.92,.20,3900,1950,1.9,'bandpass');
-        break;
-      case 'hefesto':
-        deityImpact(dry,t+.76,{freq:128,vol:.19,dur:.29,metal:true});
-        deityMetal(temple,t+.78,505,.12,.55);
-        break;
-      case 'hermes':
-        deityNoise(.12,dry,t+.59,.17,440,2700,1.3,'bandpass');
-        deityPluck(temple,t+.81,880,.06,.22);
-        deityPluck(temple,t+.96,1174.66,.052,.22);
-        break;
-      case 'dionisio':
-        deityMetal(temple,t+.82,1320,.044,.26);
-        deityPluck(dry,t+.91,440,.052,.23);
-        deityPluck(temple,t+1.04,659.25,.037,.29);
-        break;
-      case 'selene':
-        deityMetal(temple,t+.79,1046.5,.047,.5);
-        osc(1567.98,'sine',.041,temple,t+1.08,.52,.05,.46);
-        break;
-      case 'atena':
-        deityImpact(dry,t+.79,{freq:118,vol:.13,dur:.27,metal:true});
-        deityMetal(dry,t+.80,550,.075,.28);
-        deityPluck(temple,t+1.03,523.25,.045,.33);
-        break;
-      case 'moros':
-        deityImpact(dry,t+.73,{freq:106,vol:.11,dur:.10});
-        osc(110,'sine',.078,temple,t+.91,.69,.02,.61);
-        deityMetal(temple,t+1.0,330,.032,.46);
-        break;
-      case 'hercules':
-        deityImpact(dry,t+.70,{freq:96,vol:.20,dur:.37});
-        deityImpact(dry,t+.94,{freq:88,vol:.14,dur:.25});
-        deityNoise(.038,temple,t+1.02,.35,420,1080,1.8,'bandpass');
-        deitySweep(t+1.05,132,80,.31,.032,temple,'sawtooth',.08);
-        break;
-      case 'ents':
-        deityNoise(.075,temple,t+.77,.55,180,760,.82,'bandpass');
-        deitySweep(t+.84,92,126,.48,.07,dry,'triangle',.18);
-        break;
-      case 'nazgul':
-        deitySweep(t+.72,760,170,.46,.065,temple,'sine',.31);
-        deityNoise(.052,temple,t+.77,.48,420,1680,3.2,'bandpass');
-        break;
-      case 'sauron':
-        deityImpact(dry,t+.74,{freq:92,vol:.16,dur:.34,metal:true});
-        osc(123.47,'triangle',.06,temple,t+.91,.55,.03,.48);
-        break;
+    // Cada habitante do Véu carrega uma frase de quatro notas.
+    const d=globalThis.MagoBlessingData?.DEITIES.find(p=>p.id===id);
+    const root=d?.root||110,notes=d?.notes||[0,7,3,14];
+    deityNoise(.14,dry,t,.69,125,1350,.8,'bandpass');
+    deitySweep(t,root*1.8,root*.5,.68,.095,temple,'triangle',.25);
+    deityImpact(dry,t+.18,{freq:root*.8,vol:.18,dur:.4});
+    for(const [i,n] of notes.entries()){
+      const f=root*2**(n/12),at=t+.21+[0,.24,.42,.78][i];
+      osc(f,'triangle',.077,temple,at,.8,.04,.66);
+      osc(f*2.005,'sine',.054,temple,at+.025,1.05,.08,.8);
+      deityMetal(temple,at,f*4,.031,.38);
     }
-
-    // 1.50-2.00: ting brilhante da bencao, com cauda curta de templo.
-    osc(1760,'sine',.085,dry,t+1.5,.31,.002,.28);
-    osc(2637.02,'sine',.048,temple,t+1.515,.48,.002,.44);
-    osc(3520,'sine',.02,temple,t+1.54,.38,.002,.35);
+    deityNoise(.038,temple,t+.87,.64,2350,300,.7,'bandpass');
     return true;
   }
 
@@ -824,6 +744,20 @@ const Audio = (function(){
     if(!admit(kind,({step:.14,hover:.092,critical:.09,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
     const t=ctx.currentTime,waver=1+.047*Math.sin(t*13);
     const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235}[arena]||525)*waver;
+    if(kind==='veil'||kind==='pact'||kind==='ascend'||kind==='seal'){
+      const d=globalThis.MagoBlessingData?.DEITIES.find(p=>p.id===arena);
+      const f=(d?.root||123)*2;
+      if(kind==='veil'){
+        if(!attackEnabled||!admit('veilPulse',.38))return;
+        cue(f,f*1.5,0,.14,.033,'triangle',attackGain);
+        cue(f*3,f*2,.03,.2,.019,'sine',attackGain);
+      }else{
+        const seq=kind==='seal'?[2,3]:kind==='ascend'?[.5,1,1.5,2,3,4]:[1,1.5,2];
+        seq.forEach((m,i)=>cue(f*m*.97,f*m,i*.063,.32,.039,'sine',sfxGain));
+        if(kind!=='seal')deityImpact(sfxGain,t,{freq:f*.46,vol:.12,dur:.39});
+      }
+      return;
+    }
     if(kind==='neighbor'){
       const f=({cozinha:370,fazenda:440,lago:494,oficina:196,merlin:277,santuario:554})[arena]||330;
       cue(f*.75,f,0,.14,.043,'triangle',sfxGain);

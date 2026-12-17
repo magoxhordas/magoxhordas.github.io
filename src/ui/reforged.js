@@ -3,7 +3,7 @@
   const logo=$('.mp-logo'),brand=document.createElement('div');
   brand.className='rv-brand';logo.before(brand);brand.append(logo);
   brand.insertAdjacentHTML('beforeend','<div class="rv-subtitle">REFORGED</div>');
-  $('.mp-versao').textContent='REFORGED   /   0.1.8   ·     EDIÇÃO LOCAL';
+  $('.mp-versao').textContent='REFORGED   /   0.1.9   ·     EDIÇÃO LOCAL';
   $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   const ribbon='<div class="l-frame"></div>';

@@ -9,7 +9,7 @@
   const CHAPTER_WAVES=new Set([1,6,11,16,21]);
   const EVENT_DEFS=Object.freeze([
     Object.freeze({id:'lost_merchant',title:'Mercador Perdido',kind:'merchant',weight:18,positive:true}),
-    Object.freeze({id:'god_altar',title:'Altar dos Deuses',kind:'god_altar',weight:15,positive:true}),
+    Object.freeze({id:'god_altar',title:'Altar do Véu',kind:'god_altar',weight:15,positive:true}),
     Object.freeze({id:'mysterious_fountain',title:'Fonte Misteriosa',kind:'fountain',weight:19,positive:false}),
     Object.freeze({id:'cursed_chest',title:'Baú Amaldiçoado',kind:'cursed_chest',weight:15,positive:false}),
     Object.freeze({id:'wandering_spirit',title:'Espírito Errante',kind:'spirit',weight:17,positive:true}),
@@ -139,8 +139,8 @@
       const offers=(deps.getBlessingOffers(2)||[]).slice(0,2);
       if(offers.length<2){finish('O ALTAR PERMANECE SILENCIOSO');return;}
       active.phase='choice';
-      deps.showChoice({kicker:'BÊNÇÃO REAL · ESCOLHA 1 DE 2',title:'Altar dos Deuses',body:'A bênção escolhida entra no sistema normal da expedição.',options:[
-        ...offers.map(card=>({id:card.id,title:`${card.icon||'✦'} ${card.name}`,detail:`${card.god||''} · ${card.valueText||card.desc||''}`,onChoose:()=>{deps.applyBlessing(card);finish('BÊNÇÃO CONCEDIDA');}})),
+      deps.showChoice({kicker:'BÊNÇÃO REAL · ESCOLHA 1 DE 2',title:'Altar do Véu',body:'A bênção escolhida entra no sistema normal da expedição.',options:[
+        ...offers.map(card=>({id:card.id,title:`${card.icon||'✦'} ${card.name}`,detail:`${card.god||''} · ${card.desc||''} ${card.valueText||''}`,onChoose:()=>{deps.applyBlessing(card);finish('BÊNÇÃO CONCEDIDA');}})),
         {id:'ignore',title:'Ignorar',detail:'Deixar o altar intacto.',onChoose:ignore},
       ]});
     }
@@ -251,7 +251,7 @@
       const x=node.x,y=node.y,pulse=.5+.5*Math.sin(time*.006+node.phase),color=eventColor(active.id);ctx.save();
       ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+17,30,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
       if(node.kind==='merchant'){
-        // Mesma linguagem do Altar dos Deuses: arte dedicada quando ela ja'
+        // Mesma linguagem do Altar do Véu: arte dedicada quando ela ja'
         // carregou, blocos a mao enquanto nao.
         const arteMercador=deps.drawObject?.(ctx,'mercador_perdido',x,y+19,44);
         if(arteMercador){

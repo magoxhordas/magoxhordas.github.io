@@ -2,7 +2,7 @@
 const {open,out,root}=require('./browser.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const rate=24000;
-const themes={menu:'playMenuMusic()',camp:'playCampMusic()',crypt:'playCryptMusic()',forest:'playHauntedForestMusic()',snow:'playFrozenMusic()',desert:'playFossilDesertMusic()',volcano:'playAncientVolcanoMusic()',forge:"reforged('forge')",temple:"playDeityArrival('zeus')",boss:"playBossMusic('aracne')"};
+const themes={menu:'playMenuMusic()',camp:'playCampMusic()',crypt:'playCryptMusic()',forest:'playHauntedForestMusic()',snow:'playFrozenMusic()',desert:'playFossilDesertMusic()',volcano:'playAncientVolcanoMusic()',forge:"reforged('forge')",temple:"playDeityArrival('nival')",boss:"playBossMusic('aracne')"};
 function wav(pcm,name){
  const h=Buffer.alloc(44);
  h.write('RIFF');h.writeUInt32LE(36+pcm.length,4);h.write('WAVEfmt ',8);

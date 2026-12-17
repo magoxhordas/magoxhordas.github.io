@@ -201,116 +201,6 @@ body #shop{overflow-y:auto!important;scrollbar-width:thin}
  body .coll-tabs{flex-wrap:wrap;overflow:visible}
  body .coll-tab{padding:7px 5px}
 }
-/* Audiência e eleição. A divindade empresta a cor à sala, a raridade à pedra. */
-#deity-intro-screen,#card-screen{--divine:var(--ice);--deity-green-bright:var(--divine);--deity-gold-pale:var(--paper);--deity-green:var(--divine);--boon-green:var(--ice);--boon-gold:var(--paper);--boon-green-soft:var(--quiet)}
-#deity-intro-screen .deity-intro-backdrop{
- background:radial-gradient(ellipse at 24% 37%,color-mix(in srgb,var(--divine) 32%,transparent),transparent 44%),var(--l-sky);image-rendering:pixelated
-}
-#deity-intro-screen .deity-intro-backdrop:before{inset:0;opacity:.55;background:repeating-radial-gradient(circle at 24% 38%,transparent 0 46px,color-mix(in srgb,var(--divine) 23%,transparent) 47px,transparent 49px 54px);animation:none}
-#deity-intro-screen .deity-intro-backdrop:after{display:none}
-#deity-intro-screen .deity-intro-stars i{background:var(--divine);border:none;box-shadow:0 0 8px var(--divine)}
-#deity-intro-screen .deity-intro-art{mask-image:linear-gradient(90deg,#000 0 36%,transparent 60%);object-position:0 100%;image-rendering:pixelated;filter:drop-shadow(1px 0 12px #070c19)}
-#deity-intro-screen .deity-intro-vignette{background:linear-gradient(90deg,transparent 25%,#060c1ce0 55%,#0a1325cb),linear-gradient(0deg,#060b19,transparent 23%)}
-#deity-intro-screen .deity-dialog-shell{left:47%;right:5%;inset-block:0;justify-content:center;pointer-events:auto;gap:0}
-#deity-intro-screen .deity-nameplate,#deity-intro-screen .deity-dialog-box{
- width:100%;min-width:0;min-height:0;margin:0;padding:0;background:none;border:0;box-shadow:none;filter:none;text-align:center
-}
-#deity-intro-screen :is(.deity-dialog-corner,.deity-dialog-bottom-gem,.deity-nameplate-gem),#deity-intro-screen .deity-dialog-box:before,#deity-intro-screen .deity-dialog-box:after{display:none}
-.l-emblem{display:block;line-height:1;color:var(--divine);margin:0 auto 1.7vh;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--divine) 55%,transparent))}
-#deity-intro-screen .l-trim{color:var(--divine);margin:2.5vh auto;width:min(54%,270px)}
-#deity-intro-screen #deity-intro-name{font:400 clamp(34px,4.25vw,84px)/1.1 var(--l-face);letter-spacing:.09em;text-indent:.09em;color:var(--paper);text-shadow:0 0 20px #93c4fd47;overflow-wrap:anywhere}
-#deity-intro-screen #deity-intro-title{font:600 clamp(12px,1.22vw,19px)/1.3 var(--l-body);letter-spacing:.18em;color:var(--divine);text-shadow:none}
-#deity-intro-screen #deity-intro-dialogue{font:italic 400 clamp(19px,1.9vw,30px)/1.5 var(--l-face);color:var(--paper);text-align:center;letter-spacing:.01em;text-shadow:0 1px #000;min-height:0;max-width:25em;margin:0 auto;text-wrap:balance}
-#deity-intro-screen .deity-dialogue-continue{display:inline-flex;align-items:center;gap:14px;position:relative;inset:auto;margin:5vh auto 0;padding:14px 34px;min-height:44px;transform:none}
-#deity-intro-screen .deity-dialogue-continue:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
-body #card-screen{
- background:radial-gradient(ellipse at 50% -5%,color-mix(in srgb,var(--divine) 19%,transparent),transparent 47%),var(--l-sky)!important;
- justify-content:safe center;align-items:center;gap:clamp(12px,3.4vh,40px);scrollbar-color:#557590 var(--deep);image-rendering:pixelated
-}
-#card-screen:before,#card-screen #card-bg-particles{display:none}
-#card-screen>.deity-offer-header,#card-screen #cards-row,#card-screen .card-screen-footer{flex-shrink:0;max-width:min(1060px,100%);width:100%;margin:0 auto}
-#card-screen .deity-offer-line{margin-top:12px;gap:8px}
-#card-screen .deity-offer-line b{font:600 14px/1.25 var(--l-body);letter-spacing:.12em;color:var(--divine)}
-#card-screen .deity-offer-line b:before,#card-screen .deity-offer-line b:after{color:var(--divine);margin:0 8px}
-#card-screen .deity-offer-line span{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--divine) 58%,transparent))}
-#card-screen #cards-row.ascension-offer{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(760px,100%)}
-#card-screen .deity-offer-subtitle:empty{display:none}
-#card-screen .deity-offer-subtitle{font:italic 17px var(--l-face)}
-#card-screen .bless-card.r-comum{--rarity:#bdd3e4}
-#card-screen .bless-card.r-incomum{--rarity:#82e6b7}
-#card-screen .bless-card.r-rara{--rarity:#75caff}
-#card-screen .bless-card.r-epica{--rarity:#dc9aff}
-#card-screen .bless-card.r-lendaria,#card-screen .bless-card.ascension-card{--rarity:#ffcf7e}
-#card-screen #cards-row .bless-card{
- display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:clamp(312px,43vh,410px);height:auto;max-height:none;justify-content:flex-start;
- padding:clamp(18px,2vw,33px);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rarity) 16%,transparent),transparent 65%),#081123f7;
- border:1px solid #5a7792;box-shadow:inset 0 0 0 5px #0a1429,inset 0 0 0 6px #334762;clip-path:var(--l-bevel);
- border-radius:0;text-align:center;font-family:var(--l-body);transition:transform .2s,border-color .2s
-}
-#card-screen #cards-row .bless-card:before,#card-screen #cards-row .bless-card:after{display:none}
-#card-screen #cards-row .bless-card:is(:hover,:focus-visible,.selected){transform:translateY(-4px);border-color:var(--rarity);box-shadow:inset 0 0 0 4px #081024,inset 0 0 0 6px var(--rarity),inset 0 0 64px color-mix(in srgb,var(--rarity) 18%,transparent)}
-#card-screen #cards-row .bless-card.selected:after{display:block;content:"✓";inset:8px 8px auto auto;position:absolute;width:26px;height:26px;font:700 18px/26px var(--l-body);background:var(--rarity);color:var(--deep);transform:none;opacity:1}
-#card-screen .bless-card-header{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0;margin:0}
-#card-screen .bless-card-icon{display:grid;place-items:center;width:60px;height:60px;clip-path:var(--l-bevel);border:1px solid currentColor;background:#091327;box-shadow:none;color:var(--rarity);border-radius:0}
-#card-screen .bless-card-name{color:var(--paper);text-align:center;font:500 clamp(20px,1.75vw,30px)/1.13 var(--l-face);text-transform:none;letter-spacing:.02em;overflow-wrap:anywhere}
-#card-screen .bless-card-rarity{font:700 12px var(--l-body);text-align:center;letter-spacing:.17em;color:var(--rarity);margin:7px 0 0}
-#card-screen .bless-card-body{display:flex;flex-direction:column;flex:1;gap:0;align-items:center;text-align:center}
-#card-screen .bless-card-role{color:var(--quiet);background:none;border:none;padding:0;margin:0 0 6px;font:600 11px var(--l-body);letter-spacing:.13em}
-#card-screen .bless-card-desc{font:400 clamp(14px,1.18vw,19px)/1.38 var(--l-body);text-align:center;margin:0 auto auto;color:#e1ecf5;letter-spacing:0;min-height:0}
-#card-screen .bless-card-divider{margin:14px 0;width:80%}
-#card-screen .bless-card-divider span{border-color:var(--rarity)}
-#card-screen .bless-card-divider:before,#card-screen .bless-card-divider:after{background:#526785}
-#card-screen .bless-card-value{color:var(--rarity);font:650 clamp(14px,1.2vw,19px)/1.27 var(--l-body);letter-spacing:0;text-align:center;min-height:0;margin:0;padding:0}
-#card-screen .card-screen-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#card-screen .card-active-blessings{flex:1;order:2;display:flex;flex-wrap:wrap;justify-content:center;color:var(--ice)}
-#card-screen .card-active-blessings:empty{display:none}
-#card-screen .card-confirm-btn{order:3}
-#card-screen .card-active-pip{filter:none}
-#card-screen .card-skip-btn:disabled{cursor:default;background:none!important;box-shadow:none!important;border:none!important;color:var(--quiet)!important}
-@media(max-aspect-ratio:1/1){
- #deity-intro-screen .deity-intro-art{width:100%;height:55%;object-fit:cover;object-position:left top;mask-image:linear-gradient(#000 60%,transparent)}
- #deity-intro-screen .deity-intro-vignette{background:linear-gradient(transparent 15%,#07102166 35%,#061020 53%)}
- #deity-intro-screen .deity-dialog-shell{inset:39% 6% 2%;overflow-y:auto;justify-content:safe center}
- #deity-intro-screen .l-trim{margin:1.6vh auto}
- #deity-intro-screen #deity-intro-name{font-size:clamp(24px,7vw,44px)}
- #deity-intro-screen .deity-dialogue-continue{margin-top:3vh}
-}
-@media(max-width:760px),(max-height:580px){
- #card-screen .l-emblem,#card-screen .deity-offer-subtitle,#deity-intro-screen .l-emblem{display:none}
- #card-screen .deity-offer-line b{font-size:11px;letter-spacing:.06em}
- #card-screen .deity-offer-line{margin-top:6px}
- #card-screen .bless-card-name{font-size:17px}
- #card-screen .bless-card-rarity,#card-screen .bless-card-role{font-size:10px;margin:2px 0}
- #card-screen .bless-card-desc,#card-screen .bless-card-value{font-size:13px}
- #card-screen .bless-card-divider{margin:6px}
- #card-screen #cards-row .bless-card{min-height:0;gap:7px;padding:15px 13px}
- #card-screen .bless-card-icon{width:38px;height:38px}
- #card-screen .bless-card-icon svg{width:22px;height:22px}
- #card-screen .bless-card-header{gap:6px}
- #card-screen :is(.card-confirm-btn,.card-skip-btn){min-width:0;max-width:100%;padding:10px 14px;font-size:12px!important;letter-spacing:.03em!important}
- #card-screen .card-screen-footer{justify-content:space-around;gap:7px}
- #card-screen .card-active-blessings{display:none}
- #card-screen .deity-offer-title{font-size:20px!important}
-}
-@media(max-width:760px) and (orientation:portrait){
- body #card-screen{padding:16px 10px;gap:12px}
- #card-screen #cards-row,#card-screen #cards-row.ascension-offer{display:grid;grid-template-columns:1fr;gap:8px}
- #card-screen .bless-card-header{flex-direction:row;text-align:left}
- #card-screen :is(.bless-card-name,.bless-card-rarity){text-align:left}
- #card-screen .bless-card-role,#card-screen .bless-card-divider{display:none}
- #card-screen .bless-card-body{display:block;text-align:left}
- #card-screen .bless-card-desc,#card-screen .bless-card-value{text-align:left;margin:2px 0}
- #card-screen .card-screen-footer{position:sticky;bottom:0;background:#0b1529fa;padding:5px;z-index:4}
-}
-@media(max-height:580px) and (orientation:landscape){
- #deity-intro-screen .deity-dialog-shell{left:42%;overflow-y:auto;justify-content:safe center}
- #deity-intro-screen #deity-intro-name{font-size:27px}
- #deity-intro-screen #deity-intro-dialogue{font-size:17px}
- #deity-intro-screen .deity-dialogue-continue{margin-top:12px;padding:10px 22px}
- body #card-screen{padding:9px 14px;gap:10px}
- #card-screen .bless-card-header{flex-direction:row;justify-content:center}
- #card-screen .bless-card-role{display:none}
-}
 /* Acampamento, menus secundários e controles táteis */
 body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
  --gold:#d3eeff;--accent:#8bd7ef;--metal:#769fb7;--dim:#a4bed1;color:var(--paper);background:#050c1ac9!important
@@ -354,9 +244,6 @@ body :is(.mn-rodape,.cs-rodape){background:none!important}
 body #shop :is(.shop-inventory-panel,.shop-inv-slot,.shop-wave-badge,.s-card){background:linear-gradient(135deg,#132542f5,#081021f9)!important;border-color:#52758e!important}
 body #shop :is(.advance-btn,.reroll-btn){background:#1a3651!important;border-color:#81adc7!important;color:#d2ebfb!important;font-family:var(--l-body)!important;min-height:46px}
 body #shop .advance-btn{background:#305679!important}
-#card-screen #cards-row .bless-card-role{align-self:center;text-align:center}
-#card-screen .card-screen-footer{flex-direction:row}
-#card-screen .card-screen-footer :is(.card-skip-btn,.card-confirm-btn){width:auto;max-width:100%}
 @media(min-width:1024px) and (min-height:610px){
  body #shop{padding-block:18px!important;justify-content:safe center!important;gap:8px!important}
  body #shop :is(.shop-brotato-layout,.shop-grid-new,.shop-inventory-panel,.shop-items-panel){flex:none!important;margin:0!important}
@@ -368,7 +255,6 @@ body #shop .advance-btn{background:#305679!important}
  body #shop .s-card-icon :is(.campaign-weapon-medallion,.codex-art-medallion,.game-pixel-icon){max-width:100%;max-height:100%}
 }
 @media(max-width:760px),(max-height:580px){
- #card-screen .card-screen-footer :is(.card-skip-btn,.card-confirm-btn){flex:1 1 auto}
 }
 body.rv-still :is(.screen,#card-screen,#deity-intro-screen,.rv-ledger) *,body.rv-still :is(#card-screen,#deity-intro-screen){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -413,17 +299,6 @@ body #main-menu #mp-menu .mp-rotulo{background:none}
  body .mn-cartao-linha{line-height:1.13!important}
  body :is(.cs-rodape,.mn-rodape){padding:3px}
  body .mn-rolavel{gap:6px}
-}
-@media(max-height:780px) and (min-width:761px){
- #card-screen .l-emblem svg{width:24px;height:24px}
- body #card-screen{gap:14px;padding-block:14px}
- #card-screen .deity-offer-title{font-size:30px!important}
- #card-screen #cards-row .bless-card{padding:20px}
- body #card-screen .bless-card-icon{width:48px;height:48px}
- body #card-screen .bless-card-icon svg{width:30px;height:30px}
-}
-@media(max-width:760px) and (orientation:portrait){
- #card-screen #cards-row .bless-card-heading{flex:1;padding-right:23px}
 }
 body #mobile-controls .mobile-action-btn .l-glyph{display:block;margin:auto;color:#c3f1ff}
 body #mobile-controls .mobile-action-btn span{font-family:var(--l-body)!important}

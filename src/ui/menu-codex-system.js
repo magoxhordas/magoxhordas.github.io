@@ -1369,23 +1369,6 @@ function collItemIcon(it,classId){
   return collGameIcon(({mage:'orb',warrior:'sword',archer:'bow',viking:'axe'})[classId]||'ring');
 }
 function collBlessingIcon(card){
-  const id=card.id||'';
-  if(id.startsWith('zeus_')) return collGameIcon('lightning');
-  if(id.startsWith('ares_')) return collGameIcon('sword',{W:'#ef6b50',S:'#9b281f'});
-  if(id.startsWith('hecate_')) return collGameIcon('shadow',{P:'#ba68e8',p:'#582a78'});
-  if(id.startsWith('selene_')) return collGameIcon('moon',{W:'#eaf5ff',B:'#76aee8'});
-  if(id.startsWith('moros_')) return collGameIcon('clock',{W:'#c9b7d8',S:'#5b426f'});
-  if(id.startsWith('atena_')) return collGameIcon('shield');
-  if(id.startsWith('hermes_')) return collGameIcon('boots',{G:'#e6d05e',g:'#a98522'});
-  if(id.startsWith('dioni_')) return collGameIcon('potion',{P:'#9d4fc3',G:'#d68af0'});
-  if(id.startsWith('hefesto_')) return collGameIcon('hammer',{S:'#ef8a45',W:'#f1b55e'});
-  if(id.startsWith('artemis_')) return collGameIcon('bow');
-  if(id.startsWith('poseidon_')) return collGameIcon('wave');
-  if(id.startsWith('hercules_')) return collGameIcon('axe',{W:'#f2d07a',S:'#9d642a'});
-  if(id.startsWith('sauron_')) return collGameIcon('eye');
-  if(id.startsWith('nazgul_')) return collGameIcon('shadow');
-  if(id.startsWith('ents_')) return collGameIcon('tree');
-  if(id.startsWith('mordor_')) return collGameIcon('fire');
   return collGameIcon('orb');
 }
 function collGodName(god){
@@ -1744,26 +1727,9 @@ function renderCollPets(grid){
 }
 
 // ── BÊNÇÃOS ──
-const CODEX_DEITY_ART=Object.freeze({
-  zeus:{path:'assets/codex/blessings/zeus.png',color:'#ffd83d'},
-  ares:{path:'assets/codex/blessings/ares.png',color:'#ff4c3d'},
-  hecate:{path:'assets/codex/blessings/hecate.png',color:'#b866ff'},
-  selene:{path:'assets/codex/blessings/selene.png',color:'#ffd765'},
-  moros:{path:'assets/codex/blessings/moros.png',color:'#a866ff'},
-  atena:{path:'assets/codex/blessings/atena.png',color:'#70d36d'},
-  hermes:{path:'assets/codex/blessings/hermes.png',color:'#f0b34d'},
-  dionisio:{path:'assets/codex/blessings/dionisio.png',color:'#9b54e8'},
-  hefesto:{path:'assets/codex/blessings/hefesto.png',color:'#e0992a'},
-  artemis:{path:'assets/codex/blessings/artemis.png',color:'#6bd65c'},
-  poseidon:{path:'assets/codex/blessings/poseidon.png',color:'#45a9ff'},
-  hercules:{path:'assets/codex/blessings/hercules.png',color:'#c28a52'},
-  sauron:{path:'assets/codex/blessings/sauron.png',color:'#ff3b30'},
-  nazgul:{path:'assets/codex/blessings/nazgul.png',color:'#9b58e6'},
-  ents:{path:'assets/codex/blessings/ents.png',color:'#70c55b'}
-});
 function collDeityArtIcon(id){
-  const art=CODEX_DEITY_ART[id];
-  return art?{artPath:art.path,color:art.color}:collBlessingIcon({id:`${id}_codex`});
+  const patron=window.DEITY_BLESSINGS_V4.find(d=>d.id===id);
+  return patron?{artPath:patron.image,color:patron.color}:collBlessingIcon();
 }
 function renderCollBlessings(grid){
   const deities=Array.isArray(window.DEITY_BLESSINGS_V4)?window.DEITY_BLESSINGS_V4:
@@ -1806,11 +1772,11 @@ function renderCollBlessings(grid){
         </div>`;
       }).join('');
       const progressionHtml=ascensions.length?`<div class="coll-det-divider"></div>
-        <div class="coll-det-section-title">ASCENSÃO DE BUILD · DESBLOQUEIA EM 3/3</div>
+        <div class="coll-det-section-title">ASCENSÃO · DESBLOQUEIA EM 3/3</div>
         <div class="coll-affinity-ascensions">${ascensions.map(ascension=>`<div class="coll-boon-card coll-affinity-card" style="--boon-color:${godIcon.color||'#c8a84b'}">
           <div class="coll-boon-role">3/3 · ${ascension.role||'ASCENSÃO'}</div>
           <div class="coll-boon-name">${typeof LunarArt!=='undefined'?LunarArt.blessing(ascension,21):ascension.icon||'★'} ${ascension.name}</div>
-          <div class="coll-boon-desc">${ascension.desc}</div>
+          <div class="coll-boon-desc">${ascension.desc} <b>${valueText(ascension)}</b></div>
         </div>`).join('')}</div>`:'';
       det.innerHTML=`<div class="coll-det-header">
         <div class="coll-det-icon">${collIconHtml(godIcon,48)}</div>

@@ -1,286 +1,194 @@
+// Corte do Véu. Os mesmos parâmetros alimentam o Códice, as ofertas e o combate.
 (function(global){
 'use strict';
 const RARITY_ORDER=['comum','incomum','rara','epica','lendaria'];
 const RARITY_META={
-comum:{label:'COMUM',color:'#79e89a'},
-incomum:{label:'INCOMUM',color:'#43d477'},
-rara:{label:'RARA',color:'#58a8ff'},
-epica:{label:'ÉPICA',color:'#c86cff'},
-lendaria:{label:'LENDÁRIA',color:'#ffd35a'}
+ comum:{label:'COMUM',color:'#cfcedc'},incomum:{label:'INCOMUM',color:'#74e099'},
+ rara:{label:'RARA',color:'#73beff'},epica:{label:'ÉPICA',color:'#d399ff'},lendaria:{label:'LENDÁRIA',color:'#ffd375'}
 };
-const V=(common,rare,epic,legendary,digits=4)=>[
-common,Number(((common+rare)/2).toFixed(digits)),rare,epic,legendary
-];
-const D=(id,name,title,image,icon,dialogues,boons)=>({id,name,title,image,icon,dialogues,boons});
-const B=(id,name,icon,type,values,desc,role='DANO',extra={})=>({id,name,icon,type,values,desc,role,...extra});
-const A=(id,name,icon,desc,role='ASCENSÃO',extra={})=>({id,name,icon,desc,role,isAscension:true,standalone:true,...extra});
-const DEITIES=[
-D('zeus','ZEUS','DEUS DO TROVÃO','assets/deities/zeus.png','⚡',[
-'Erga sua arma. Quero ver se há algo de divino em você.',
-'Os céus observam sua batalha. Não os decepcione.',
-'Uma tempestade não pede licença. Você também não deveria.',
-'Faça cada golpe anunciar o próximo trovão.',
-'Se vai carregar meu poder, faça o campo inteiro ouvi-lo.'
-],[
-B('zeus_chain_lightning','Corrente Celeste','⚡','chain',V(.35,.50,.65,.80),'Uma sequência de acertos descarrega um raio que salta para inimigos próximos.','TEMPESTADE',{hits:[5,5,4,4,3],chains:[1,1,2,2,3],radius:[145,155,165,180,195]}),
-B('zeus_static_charge','Carga Estática','ϟ','static',V(.45,.60,.80,1.05),'Acertar o mesmo alvo acumula eletricidade; no limite, a carga explode ao redor dele.','TEMPESTADE',{hits:[5,5,4,4,3],radius:[80,90,100,115,130]}),
-B('zeus_thunder_dash','Passo Trovejante','➟','dashProc',V(.45,.60,.80,1.05),'Depois do dash, seu próximo golpe chama um trovão no ponto de impacto.','RITMO',{radius:[70,80,90,105,120]}),
-B('zeus_storm_mark','Marca da Tempestade','✦','critMark',V(.40,.55,.75,1.00),'Concede uma pequena chance de crítico. Críticos marcam o alvo; o próximo golpe consome a marca em uma descarga brutal.','CRÍTICO',{critChance:V(.02,.03,.04,.055),radius:[60,70,80,95,110]}),
-B('zeus_last_storm','Última Tempestade','☈','lowHpProc',V(.40,.55,.75,1.00),'Abaixo de 35% de vida, golpes carregam um trovão automático com muito mais frequência.','RISCO',{hits:[5,5,4,4,3],threshold:.35,radius:[75,85,95,110,125]})
-]),
-D('ares','ARES','DEUS DA GUERRA','assets/deities/ares.png','⚔',[
-'Finalmente. Alguém disposto a sujar as mãos.',
-'Pare de contar golpes. Faça cada um deixar uma cicatriz.',
-'Toda batalha termina quando alguém decide que já sangrou o bastante.',
-'Eles ainda respiram? Então você ainda não terminou.',
-'A guerra recompensa quem transforma dor em impulso.'
-],[
-B('ares_blood_mark','Marca de Sangue','🩸','blood',V(.025,.035,.045,.06),'Acertos no mesmo alvo abrem feridas. Cada marca aumenta o dano e, no limite, causa uma explosão de sangue.','SANGRAMENTO',{max:[5,5,5,5,5],burst:V(.55,.70,.90,1.15),radius:[65,75,85,100,115]}),
-B('ares_doom','Condenação','☠','doom',V(.75,1.00,1.30,1.70),'O alvo acumula presságios de morte. Ao completar a sequência, a Condenação detona de uma vez.','EXECUÇÃO',{hits:[6,6,5,5,4]}),
-B('ares_rampage','Frenesi de Guerra','🔥','rampage',V(.10,.14,.18,.24),'Eliminações acumulam Fúria. No limite, você entra em Frenesi e precisa continuar matando para mantê-lo.','COMBO',{stacks:[5,5,5,4,4],duration:[5000,5200,5500,6000,6500],attack:V(.10,.14,.20,.28)}),
-B('ares_execution','Sem Misericórdia','🗡','execution',V(.18,.24,.32,.42),'O golpe que cruza o limiar executa inimigos comuns. Elites e chefes recebem dano adicional quando estão feridos.','EXECUÇÃO',{threshold:[.12,.14,.16,.18,.20],eliteBonus:V(.28,.38,.52,.70),bossBonus:V(.10,.14,.20,.28)}),
-B('ares_retaliation','Dor Alimenta Dor','⚔','retaliation',V(.20,.28,.38,.52),'Sofrer dano carrega três golpes de Retaliação. Cada golpe devolve a dor com força aumentada.','RISCO',{charges:[3,3,3,3,4]})
-]),
-D('hecate','HÉCATE','DEUSA DA MAGIA','assets/deities/hecate.png','🔮',[
-'Magia não é força. É entender qual regra merece ser quebrada.',
-'Troque o caminho, altere o padrão e verá o impossível responder.',
-'Uma maldição bem colocada vale mais que dez golpes apressados.',
-'A noite guarda ecos de tudo que foi lançado nela.',
-'Há poder em repetir aquilo que o mundo jurou que aconteceria apenas uma vez.'
-],[
-B('hecate_hex','Selo da Encruzilhada','☾','hex',V(.55,.75,1.00,1.35),'Alternar entre ataque básico, arsenal, golpe após dash ou invocação detona a maldição do alvo.','MAGIA',{marks:[2,2,2,1,1],radius:[70,80,90,105,120]}),
-B('hecate_arcane_echo','Eco Arcano','🔮','echo',V(.35,.50,.70,.95),'Uma sequência de ataques faz o último golpe acontecer novamente como um eco mágico.','MAGIA',{hits:[6,6,5,5,4]}),
-B('hecate_triple_path','Caminhos Cruzados','△','triple',V(.18,.24,.32,.42),'Combinar um golpe após dash ou uma invocação com outra fonte desperta Tríplice Poder; uma terceira fonte prolonga o efeito.','COMBO',{sources:[2,2,2,2,2],duration:[3500,4000,4500,5000,5500]}),
-B('hecate_witchfire','Fogo das Bruxas','✧','critSplash',V(.35,.50,.70,.95),'Concede uma pequena chance de crítico. Críticos abrem uma chama violeta que atinge inimigos ao redor do alvo.','CRÍTICO',{critChance:V(.02,.03,.04,.055),radius:[85,95,105,120,135],targets:[2,2,3,3,4]}),
-B('hecate_forbidden','Conhecimento Proibido','◈','forbidden',V(.55,.75,1.00,1.35),'Sacrifica vida máxima. Em troca, ataques periódicos são repetidos por uma sombra arcana.','RISCO',{hpPenalty:V(.05,.07,.10,.12),hits:[7,7,6,5,4]})
-]),
-D('selene','SELENE','DEUSA DA LUA','assets/deities/selene.png','☾',[
-'A lua não fica mais forte. Ela apenas revela forças diferentes.',
-'Aprenda a lutar com o ciclo, não contra ele.',
-'Há momentos de correr, de atacar e de resistir.',
-'A noite sempre encontra uma maneira de voltar.',
-'Quando a luz desaparecer, descubra o que o eclipse desperta em você.'
-],[
-B('selene_lunar_cycle','Ciclo Lunar','◐','phases',V(.10,.14,.19,.25),'Crescente concede movimento, Cheia concede dano e Minguante concede defesa. As fases mudam sozinhas.','FASES',{duration:[8500,8200,7800,7400,7000]}),
-B('selene_moonbeam','Raio de Luar','☾','periodic',V(.55,.75,1.00,1.35),'Periodicamente, a lua atinge automaticamente o inimigo mais próximo.','LUAR',{cooldown:[6500,6000,5500,5000,4400],range:[220,240,260,285,310]}),
-B('selene_lunar_step','Passo Lunar','☽','dashPulse',V(.40,.55,.75,1.00),'O dash libera uma onda de luar ao redor do herói.','MOVIMENTO',{radius:[80,90,100,115,130]}),
-B('selene_eclipse','Eclipse','◒','eclipse',V(.16,.22,.30,.40),'Abaixo de 35% de vida, ativa Eclipse: dano e defesa aumentam e pulsos lunares passam a ferir inimigos próximos.','RISCO',{defense:V(.10,.14,.19,.25),pulse:V(.25,.35,.50,.70),cooldown:[4500,4200,3900,3500,3000],threshold:.35}),
-B('selene_moon_harvest','Colheita da Lua','🌙','moonHarvest',V(.012,.017,.024,.032),'Grupos de abates curam e aceleram o próximo Raio de Luar. Abates durante Lua Cheia contam em dobro.','SUSTENTAÇÃO',{kills:[3,3,3,2,2],cooldownCut:[700,850,1000,1200,1450]})
-]),
-D('moros','MOROS','DEUS DO DESTINO','assets/deities/moros.png','⌛',[
-'Seu próximo golpe já aconteceu. Você apenas ainda não chegou até ele.',
-'O acaso é confortável para quem não consegue enxergar o padrão.',
-'Alguns fins podem ser adiados. Outros apenas ficam mais caros.',
-'Cada erro escreve uma linha. Cada acerto fecha um capítulo.',
-'Vamos descobrir quanto tempo consegue lutar contra a última página.'
-],[
-B('moros_fated_crit','Golpe Predestinado','◇','fatedCrit',V(.30,.40,.55,.75),'Um ataque periódico é crítico garantido e recebe dano crítico adicional.','DESTINO',{hits:[8,8,7,6,5]}),
-B('moros_inevitable','Inevitável','✴','critPity',V(.025,.035,.05,.07),'Cada ataque que não é crítico aumenta a chance do próximo. Um crítico zera a sequência.','CRÍTICO',{cap:[.20,.24,.27,.30,.35]}),
-B('moros_delayed_fate','Destino Adiado','⌛','revive',V(.08,.10,.12,.16),'Uma vez por onda, dano fatal deixa você vivo e invulnerável por um instante.','SOBREVIVÊNCIA',{invuln:[500,650,850,1100,1500]}),
-B('moros_thread','Fio do Destino','⌁','fateThread',V(.55,.75,1.00,1.35),'Acertar repetidamente o mesmo alvo estica o fio do destino até ele se romper em dano adicional.','DESTINO',{hits:[6,6,5,5,4]}),
-B('moros_omen','Presságio','▣','rarity',V(.03,.05,.08,.12),'As ofertas futuras inclinam o destino para raridades maiores; no Lendário, a próxima oferta garante ao menos uma Rara.','PROGRESSÃO')
-]),
-D('atena','ATENA','DEUSA DA SABEDORIA','assets/deities/atena.png','🛡',[
-'Vencer não significa atacar mais. Significa escolher melhor o instante.',
-'O golpe evitado também faz parte do seu ataque.',
-'Defesa sem resposta é apenas atraso.',
-'Observe, desvie e devolva.',
-'Uma batalha perfeita é construída em pequenas decisões corretas.'
-],[
-B('atena_counter_dash','Contra-Ataque','🛡','dashCounter',V(.45,.60,.85,1.15),'Depois do dash, o próximo ataque fica carregado. Se o dash realmente evitou dano, o contra-ataque fica ainda mais forte.','TÉCNICA',{perfect:V(.25,.35,.50,.70)}),
-B('atena_aegis','Égide Viva','◩','aegis',V(.25,.35,.48,.65),'Após alguns segundos sem sofrer dano, o próximo golpe recebido é reduzido e libera uma resposta ao redor do herói.','DEFESA',{ready:[6500,6200,5800,5400,5000],pulse:V(.35,.50,.70,.95),radius:[85,95,105,120,135]}),
-B('atena_perfect_stance','Postura Perfeita','♜','stance',V(.025,.035,.05,.07),'Ficar ileso acumula Postura. As cargas aumentam defesa e dano; sofrer dano remove parte delas.','TÉCNICA',{max:[4,4,5,5,5],damage:V(.01,.015,.02,.03)}),
-B('atena_tactical_mark','Brecha Tática','⌖','tactical',V(.55,.75,1.00,1.35),'Acertos repetidos revelam uma brecha. O primeiro ataque após dash consome a marca em um golpe calculado.','TÉCNICA',{hits:[6,6,5,5,4]}),
-B('atena_last_parry','Última Defesa','⚖','parry',V(.45,.60,.85,1.15),'Receber um golpe pesado prepara uma Retaliação imediata e concede uma janela curta de invulnerabilidade.','RISCO',{threshold:[.20,.18,.16,.14,.12],invuln:[200,250,300,350,450]})
-]),
-D('hermes','HERMES','DEUS DOS VIAJANTES','assets/deities/hermes.png','🪽',[
-'Tudo fica mais simples quando o inimigo ainda está procurando onde você estava.',
-'Ataque, mova, ataque de novo. Parece fácil quando se faz direito.',
-'O segredo não é correr. É nunca perder o ritmo.',
-'Um dash parado é desperdício de velocidade.',
-'Vamos transformar movimento em arma.'
-],[
-B('hermes_momentum','Momentum','🪽','momentum',V(.12,.16,.22,.30),'Mover-se continuamente acumula velocidade. Parar faz o Momentum desaparecer.','MOVIMENTO',{build:[.035,.04,.045,.05,.06]}),
-B('hermes_dash_strike','Ataque Relâmpago','➟','dashStrike',V(.45,.60,.85,1.15),'Depois do dash, o próximo ataque recebe um grande impulso de dano.','RITMO',{window:[1400,1500,1600,1800,2000]}),
-B('hermes_quicksilver','Mercúrio Vivo','≋','dashReduce',V(.035,.05,.07,.10),'Acertos cortam a recarga atual do dash. O efeito possui limite por segundo para não travar o tempo.','UTILIDADE',{perSecond:[180,210,240,280,340]}),
-B('hermes_afterimage','Pós-Imagem','»','afterimage',V(.35,.50,.70,.95),'O dash cria uma pós-imagem. Seu próximo ataque é repetido por ela com parte do dano.','MOVIMENTO',{charges:[1,1,1,2,2]}),
-B('hermes_flow','Fluxo Divino','➶','flow',V(.08,.11,.15,.20),'Alternar ataque e dash acumula Fluxo. No máximo, movimento e ataque aceleram até o ritmo ser quebrado.','COMBO',{max:[5,5,5,5,4],duration:[3000,3300,3600,4000,4500],attack:V(.10,.14,.20,.28)})
-]),
-D('dionisio','DIONÍSIO','DEUS DO VINHO','assets/deities/dionisio.png','🍷',[
-'Se vai entrar numa confusão, pelo menos faça a confusão trabalhar por você.',
-'Cinco doses no mesmo inimigo e até ele começa a enxergar dobrado.',
-'Os outros chamam de falta de controle. Eu chamo de variedade.',
-'Uma festa boa melhora quando ninguém sabe exatamente o que vem depois.',
-'Relaxe. O caos também sabe lutar.'
-],[
-B('dionisio_hangover','Ressaca','🍷','hangover',V(.45,.60,.80,1.05),'Acertos acumulam Ressaca no alvo. No limite, a bebida cobra a conta em uma explosão.','RESSACA',{stacks:[5,5,5,4,4],radius:[70,80,90,105,120]}),
-B('dionisio_party','Euforia','🎉','randomBuff',V(.16,.22,.30,.40),'Abates podem conceder aleatoriamente dano, ataque ou movimento por alguns segundos.','CAOS',{power:V(.08,.10,.13,.17),duration:[3500,3800,4200,4600,5200]}),
-B('dionisio_double_toast','Brinde Duplo','🥂','buffDuration',V(.20,.30,.45,.65),'No início de cada onda, concede um bônus aleatório. Todos os bônus temporários de Dionísio duram mais e podem se sobrepor.','CAOS',{toastPower:V(.05,.07,.10,.14),toastDuration:[3500,3800,4200,4700,5300]}),
-B('dionisio_blackout','Apagão','♬','buffBurst',V(.55,.75,1.00,1.35),'Três efeitos temporários armam uma explosão no próximo abate. Sem bônus, uma sequência de eliminações também apaga as luzes.','CAOS',{needed:[3,3,3,3,2],fallbackKills:[9,8,7,6,5],radius:[100,115,130,150,170]}),
-B('dionisio_last_call','Última Rodada','♨','lastCall',V(.015,.022,.032,.045),'Abaixo de 40% de vida, uma pequena sequência de abates cura e concede uma rodada extra de Euforia.','SUSTENTAÇÃO',{kills:[6,6,5,5,4],threshold:.40})
-]),
-D('hefesto','HEFESTO','DEUS DA FORJA','assets/deities/hefesto.png','🔨',[
-'Uma arma boa deixa marcas até quando erra o alvo principal.',
-'Se o metal está quente, use o calor.',
-'Não troque de ferramenta sem saber o que está perdendo.',
-'Cada arma conta uma história diferente quando chega ao limite.',
-'Obra-prima não é um número maior. É uma arma que começa a fazer coisas novas.'
-],[
-B('hefesto_anvil','Golpe da Bigorna','🔨','anvil',V(.55,.75,1.00,1.35),'Uma sequência de golpes faz uma bigorna espectral cair sobre o alvo e atingir a área.','FORJA',{hits:[7,7,6,5,4],radius:[85,95,105,120,135]}),
-B('hefesto_overheat','Superaquecimento','🔥','overheat',V(.65,.85,1.10,1.45),'Usar a mesma arma acumula Calor. No limite, a arma descarrega uma explosão e esfria.','FORJA',{hits:[9,9,8,7,6],radius:[95,105,120,135,155]}),
-B('hefesto_temper','Têmpera de Combate','⚒','reinforce',V(.12,.16,.22,.30),'A arma que mais matou na onda anterior começa a próxima temperada, causando mais dano.','ARMA',{attack:V(.06,.08,.11,.15)}),
-B('hefesto_shrapnel','Estilhaços da Forja','✦','shrapnel',V(.35,.50,.70,.95),'Concede uma pequena chance de crítico. Abates críticos lançam estilhaços contra inimigos próximos.','CRÍTICO',{critChance:V(.02,.03,.04,.055),targets:[2,2,3,3,4],radius:[150,160,175,190,210]}),
-B('hefesto_masterpiece','Obra-Prima','◆','masterpiece',V(.50,.70,.95,1.25),'A arma de maior raridade ganha um golpe especial periódico.','ARMA',{hits:[6,6,5,5,4],radius:[65,75,85,100,115]})
-]),
-D('artemis','ARTEMIS','DEUSA DA CAÇA','assets/deities/artemis.png','🏹',[
-'Escolha uma presa. O resto do campo vira ruído.',
-'Um crítico bem colocado pode encontrar um segundo alvo sozinho.',
-'Distância não é covardia. É vantagem.',
-'Todo monstro revela um ponto fraco quando apanha do mesmo jeito vezes suficientes.',
-'A caçada termina quando a flecha para de precisar de ajuda.'
-],[
-B('artemis_mark_prey','Marca da Caçada','◉','markPrey',V(.04,.055,.075,.10),'O primeiro inimigo atingido vira sua Presa. Acertos consecutivos nele acumulam Precisão e o limite garante crítico.','CAÇA',{hits:[6,6,5,5,4],cap:V(.12,.16,.22,.30)}),
-B('artemis_ricochet','Flecha Ricochete','➶','critRicochet',V(.40,.55,.75,1.00),'Concede uma pequena chance de crítico. Críticos ricocheteiam para outro inimigo próximo.','CRÍTICO',{critChance:V(.02,.03,.04,.055),targets:[1,1,1,2,2],radius:[180,195,210,230,250]}),
-B('artemis_predator','Distância Mortal','♞','distance',V(.18,.24,.32,.42),'Quanto mais longe estiver a presa, maior o dano do golpe.','PRECISÃO',{ideal:[180,180,175,170,165]}),
-B('artemis_weakpoint','Ponto Fraco','⌖','weakpoint',V(.045,.06,.08,.11),'Acertos repetidos no mesmo alvo acumulam vulnerabilidade. No limite, a marca estoura e reinicia.','CHEFE',{hits:[7,7,6,6,5],burst:V(.45,.60,.80,1.05)}),
-B('artemis_volley','Chuva de Flechas','✧','critVolley',V(.35,.50,.70,.95),'Concede uma pequena chance de crítico. Depois de alguns críticos, dispara automaticamente uma saraivada contra outros inimigos.','CRÍTICO',{critChance:V(.02,.03,.04,.055),crits:[4,4,3,3,2],targets:[2,2,3,3,4],radius:[230,245,260,280,310]})
-]),
-D('poseidon','POSEIDON','DEUS DOS MARES','assets/deities/poseidon.png','🌊',[
-'Não empurre um inimigo. Mova o campo inteiro.',
-'A maré não pede que saiam do caminho.',
-'Quanto mais você insiste, maior fica a onda.',
-'Pressão suficiente transforma qualquer armadura em problema.',
-'Se estiver cercado, melhor ainda. O oceano gosta de espaço cheio.'
-],[
-B('poseidon_wave','Onda de Impacto','🌊','wave',V(.45,.60,.80,1.05),'Uma sequência de acertos cria uma onda que causa dano e empurra inimigos ao redor.','MARÉ',{hits:[6,6,5,5,4],radius:[95,105,120,135,155],push:[35,40,45,55,65]}),
-B('poseidon_riptide','Correnteza de Combate','↕','dashWave',V(.35,.50,.70,.95),'O dash libera uma corrente que afasta os inimigos próximos e os deixa preparados para serem esmagados.','MOVIMENTO',{radius:[100,115,130,150,170],push:[40,50,60,70,85]}),
-B('poseidon_tide','Maré Crescente','↑','tide',V(.12,.17,.23,.30),'Acertos em sequência fazem a Maré subir. Manter o ritmo aumenta o dano até o limite.','COMBO',{gain:[.010,.012,.014,.017,.020],decay:[2200,2400,2600,2900,3300]}),
-B('poseidon_crush','Pressão Abissal','◉','crush',V(.55,.75,1.00,1.35),'Acertos acumulam Pressão. Empurrões das ondas de Poseidon contam novamente e aceleram o esmagamento.','MARÉ',{hits:[4,4,4,3,3]}),
-B('poseidon_surge','Mar Revolto','≈','surrounded',V(.45,.60,.80,1.05),'Quando três ou mais inimigos estão próximos, seus ataques podem liberar uma maré circular com recarga própria.','MARÉ',{near:[4,4,3,3,3],cooldown:[5200,4800,4400,3900,3300],radius:[125,140,155,175,195]})
-]),
-D('hercules','HÉRCULES','HERÓI DO OLIMPO','assets/deities/hercules.png','💪',[
-'Força fica mais interessante quando você precisa conquistá-la no meio da luta.',
-'Conte os trabalhos, não os números.',
-'Um golpe forte demais para um alvo serve para vários.',
-'Monstros grandes rendem troféus melhores.',
-'Se estiver quase caindo, talvez seja a hora de descobrir quanto ainda consegue levantar.'
-],[
-B('hercules_labors','Trabalhos de Hércules','★','labors',V(.025,.035,.05,.07),'A cada grupo de eliminações na onda você conclui um Trabalho e fica mais forte até o fim dela.','PROVAÇÃO',{kills:[18,17,16,15,14],max:[4,4,4,5,5]}),
-B('hercules_slam','Golpe Titânico','💪','slam',V(.55,.75,1.00,1.35),'Ataques periódicos viram golpes titânicos que atingem todos os inimigos próximos do alvo.','FORÇA',{hits:[8,8,7,6,5],radius:[90,100,115,130,150]}),
-B('hercules_trophy','Troféu de Monstro','♜','trophy',V(.14,.19,.26,.35),'Derrotar elite ou chefe concede Força Heroica temporária. Chefes renovam e ampliam o efeito.','PROVAÇÃO',{duration:[6000,6500,7000,8000,9000],defense:V(.06,.08,.11,.15)}),
-B('hercules_berserk','Pele do Leão','♌','berserk',V(.18,.24,.32,.42),'Abaixo de 30% de vida, ganha dano e redução de dano enquanto permanecer em perigo.','RISCO',{defense:V(.12,.16,.22,.30),threshold:.30}),
-B('hercules_kill_chain','Força Crescente','✊','killChain',V(.025,.035,.05,.07),'Abates rápidos acumulam força. No limite, o próximo abate causa uma onda de choque.','COMBO',{stacks:[5,5,5,5,4],window:[2200,2300,2400,2600,2800],burst:V(.60,.80,1.05,1.40),radius:[100,115,130,150,175]})
-]),
-D('sauron','SAURON','SENHOR SOMBRIO','assets/deities/sauron.png','👁',[
-'Poder verdadeiro sempre cobra alguma coisa.',
-'Escolha um alvo e deixe o Olho terminar de entendê-lo.',
-'Dominação começa com uma morte e termina quando o campo inteiro aceita sua presença.',
-'Amplificar poder também amplifica preço.',
-'Quanto menos esperança restar, mais fácil será transformá-la em medo.'
-],[
-B('sauron_corruption','Poder Corruptor','👁','corruption',V(.18,.24,.32,.42),'Sacrifica vida máxima para obter dano. Eliminações alimentam lentamente a Corrupção até um limite.','CORRUPÇÃO',{hpPenalty:V(.06,.08,.10,.13),growth:V(.005,.007,.01,.014),kills:[12,11,10,9,8],cap:V(.06,.09,.13,.18)}),
-B('sauron_eye','Olho Vigilante','◉','eye',V(.05,.065,.085,.115),'Acertar repetidamente o mesmo alvo faz o Olho fixá-lo. No limite, uma explosão sombria pune a presa.','DOMINAÇÃO',{hits:[7,7,6,5,4],burst:V(.50,.70,.95,1.25)}),
-B('sauron_domination','Dominação','♛','domination',V(.035,.05,.07,.095),'Abates em sequência acumulam Dominação. No máximo, cada novo abate libera uma onda sombria.','COMBO',{max:[5,5,5,4,4],window:[4500,4800,5200,5600,6200],burst:V(.40,.55,.75,1.00),radius:[90,105,120,140,160]}),
-B('sauron_ring','O Anel','◉','ring',V(.12,.16,.22,.30),'Amplifica dano, defesa, movimento e crescimento das outras bênçãos, mas cobra vida máxima imediatamente. A ordem das escolhas não altera o preço.','RISCO',{hpPenalty:V(.04,.055,.075,.10)}),
-B('sauron_dread','Terror de Mordor','◼','dread',V(.45,.60,.80,1.05),'Abaixo de 50% de vida, ataques periódicos liberam uma onda de terror que causa dano e afasta inimigos.','RISCO',{hits:[7,7,6,5,4],threshold:.50,radius:[100,115,130,150,170],push:[30,35,45,55,70]})
-]),
-D('nazgul','NAZGÛL','ESPECTRO DO ANEL','assets/deities/nazgul.png','🗡',[
-'Desapareça antes do golpe. Volte antes que percebam.',
-'Medo é velocidade que o inimigo oferece de graça.',
-'Uma lâmina espectral prefere o instante depois do dash.',
-'Cada esquiva pode ser uma promessa de violência.',
-'A caça acaba quando correr deixa de ajudar sua presa.'
-],[
-B('nazgul_spectral','Forma Espectral','♟','dodge',V(.04,.06,.085,.12),'Concede chance de ignorar completamente o dano. Esquivar libera um corte sombrio ao redor.','ESQUIVA',{pulse:V(.30,.42,.58,.80),radius:[70,80,90,105,120]}),
-B('nazgul_shadow_dash','Golpe Fantasma','🗡','shadowDash',V(.55,.75,1.00,1.35),'Depois do dash, o próximo ataque recebe dano sombrio e causa um pequeno corte em área.','ASSASSINATO',{radius:[60,70,80,95,110]}),
-B('nazgul_terror','Terror Crescente','☠','terror',V(.05,.07,.095,.13),'Cada cinco abates sem sofrer dano concede uma carga de Terror que aumenta movimento. Sofrer dano remove uma carga.','COMBO',{max:[3,3,3,4,4]}),
-B('nazgul_phantom_blade','Lâmina Fantasma','✦','phantom',V(.035,.05,.07,.10),'Concede uma pequena chance de crítico. Críticos abrem uma janela de esquiva e reduzem a recarga do dash.','CRÍTICO',{critChance:V(.02,.03,.04,.055),duration:[1800,2000,2200,2500,3000],dashCut:[120,150,190,240,320]}),
-B('nazgul_hunt','Caçada Implacável','➟','hunt',V(.20,.28,.38,.52),'Alvos abaixo de 35% de vida recebem dano sombrio adicional. Abates nessas condições cortam a recarga do dash.','ASSASSINATO',{threshold:.35,dashCut:[300,400,550,750,1000]})
-]),
-D('ents','ENTS','GUARDIÕES DA FLORESTA','assets/deities/ents.png','🌳',[
-'Cresça durante a batalha. Essa é a parte que os apressados nunca entendem.',
-'Raízes fortes transformam tempo em defesa.',
-'Uma semente parece pequena até sobreviver à onda inteira.',
-'A floresta não evita toda ferida. Ela aprende a suportá-las.',
-'Fique de pé por tempo suficiente e o campo começa a lutar ao seu lado.'
-],[
-B('ents_bark','Casca Crescente','🌳','bark',V(.012,.018,.025,.035),'Cada onda concluída engrossa sua Casca e aumenta a defesa durante a run, até um limite.','CRESCIMENTO',{cap:V(.07,.10,.14,.20)}),
-B('ents_roots','Raízes Profundas','♣','roots',V(.12,.17,.23,.31),'Ficar alguns segundos sem usar dash cria Raízes: você recebe defesa e ataques periódicos chicoteiam inimigos próximos.','DEFESA',{ready:[3500,3300,3100,2800,2500],lash:V(.30,.42,.58,.80),hits:[7,7,6,5,4],radius:[85,95,105,120,135]}),
-B('ents_seed','Semente Ancestral','🌱','seed',V(.025,.035,.05,.07),'Cada grupo de abates faz uma semente crescer e aumenta temporariamente a vida máxima durante a onda.','CRESCIMENTO',{kills:[22,21,20,18,16],max:[4,4,5,5,5]}),
-B('ents_resilience','Resiliência','❧','resilience',V(.18,.24,.32,.42),'Perder muita vida em pouco tempo faz a Casca reagir, concedendo defesa temporária.','DEFESA',{threshold:[.24,.23,.22,.21,.20],duration:[3000,3300,3600,4000,4500],cooldown:[11000,10500,10000,9500,9000]}),
-B('ents_grove','Coração da Floresta','♚','grove',V(.025,.035,.05,.07),'Após alguns segundos sem sofrer dano, o bosque pulsa e restaura uma parcela da vida.','SUSTENTAÇÃO',{ready:[8500,8000,7500,7000,6200],cooldown:[8500,8000,7500,7000,6200]})
-])
-];
-const ASCENSIONS={
-zeus:[
-A('zeus_asc_storm_avatar','Avatar da Tempestade','⚡','A cada seis acertos, uma descarga própria salta entre inimigos. Bênçãos de tempestade ganham salto, área, dano e preservam parte da carga.','ASCENSÃO · TEMPESTADE',{hits:6,targets:2,mult:.35,radius:170,synergies:['zeus_chain_lightning','zeus_static_charge','zeus_thunder_dash','zeus_storm_mark','zeus_last_storm']}),
-A('zeus_asc_olympian_judgment','Julgamento do Olimpo','☈','A cada 20 eliminações, Zeus atinge vários inimigos ao mesmo tempo com uma tempestade baseada no último golpe causado.','ASCENSÃO · EXECUÇÃO',{kills:20,targets:8,mult:1.8})
-],
-ares:[
-A('ares_asc_god_of_war','Deus da Guerra','⚔','Quatro eliminações despertam um Frenesi próprio. Frenesi de Guerra exige menos Fúria, dura mais e Retaliação recebe uma carga extra.','ASCENSÃO · FRENESI',{kills:4,duration:5000,damage:.12,attack:.12,synergies:['ares_rampage','ares_retaliation']}),
-A('ares_asc_blood_banquet','Banquete de Sangue','🩸','Cinco acertos abrem uma ferida explosiva e recuperam vida. Marca de Sangue e Condenação também espalham feridas ao detonar.','ASCENSÃO · SANGRAMENTO',{hits:5,mult:.50,radius:90,heal:.01,synergies:['ares_blood_mark','ares_doom']})
-],
-hecate:[
-A('hecate_asc_triple_goddess','Deusa Tríplice','△','Combinar um golpe após dash ou uma invocação com outra fonte desperta poder arcano. Ecos e Fogo das Bruxas recebem uma repetição adicional.','ASCENSÃO · MAGIA',{sources:2,duration:4500,damage:.20,synergies:['hecate_triple_path','hecate_arcane_echo','hecate_witchfire']}),
-A('hecate_asc_endless_night','Noite Sem Fim','☾','A cada sete acertos, a sombra repete o golpe. Selo da Encruzilhada espalha maldições e Conhecimento Proibido ecoa novamente.','ASCENSÃO · MALDIÇÃO',{hits:7,mult:.65,synergies:['hecate_hex','hecate_forbidden']})
-],
-selene:[
-A('selene_asc_blood_moon','Lua de Sangue','🌕','A lua atinge automaticamente um inimigo a cada cinco segundos. Durante Lua Cheia, ataques causam dano em área e o Raio recarrega mais rápido.','ASCENSÃO · LUA CHEIA',{cooldown:5000,range:300,mult:.65,synergies:['selene_lunar_cycle','selene_moonbeam','selene_moon_harvest']}),
-A('selene_asc_eternal_eclipse','Eclipse Eterno','◒','Abaixo de 50% de vida, concede dano e defesa próprios. Com Ciclo Lunar, o bônus da fase anterior permanece; Eclipse desperta mais cedo.','ASCENSÃO · FASES',{threshold:.50,damage:.15,defense:.12,synergies:['selene_lunar_cycle','selene_eclipse']})
-],
-moros:[
-A('moros_asc_sealed_fate','Destino Selado','✴','A cada sete ataques, o destino garante um crítico que causa uma ruptura adicional. Golpe Predestinado também ativa essa ruptura.','ASCENSÃO · DESTINO',{hits:7,critBonus:.50,rupture:1,synergies:['moros_fated_crit','moros_inevitable']}),
-A('moros_asc_rewrite_fate','Reescrever o Destino','⌛','Uma vez por onda, reescreve uma morte mesmo sem Destino Adiado. Os três ataques seguintes são críticos e chefes restauram a salvação.','ASCENSÃO · SOBREVIVÊNCIA',{heal:.12,critHits:3,damage:.50,synergies:['moros_delayed_fate']})
-],
-atena:[
-A('atena_asc_absolute_aegis','Égide Absoluta','🛡','Todo dash prepara um contra-ataque próprio. Esquivas perfeitas dão invulnerabilidade; Contra-Ataque e Égide liberam ondas maiores.','ASCENSÃO · DEFESA',{counter:.40,window:2200,invul:500,synergies:['atena_counter_dash','atena_aegis']}),
-A('atena_asc_strategos','Estrategista','♜','A cada 10 eliminações sem sofrer dano, ganha uma Medalha que concede dano e defesa e libera uma resposta tática.','ASCENSÃO · TÉCNICA',{kills:10,max:3,damage:.03,defense:.025,synergies:['atena_perfect_stance','atena_tactical_mark']})
-],
-hermes:[
-A('hermes_asc_divine_speed','Velocidade Divina','🪽','Alternar quatro vezes entre ataque e dash ativa Fluxo próprio. No máximo, acertos cortam a recarga do dash e dashes prolongam o estado.','ASCENSÃO · FLUXO',{max:4,duration:4000,damage:.10,attack:.15,move:.12,dashCut:180,synergies:['hermes_flow','hermes_quicksilver']}),
-A('hermes_asc_afterimage_army','Exército de Pós-Imagens','»','Cada dash cria duas pós-imagens mesmo sem outra bênção. Pós-Imagem ganha cópias adicionais, mais dano e um segundo alvo.','ASCENSÃO · MOVIMENTO',{charges:2,mult:.30,synergies:['hermes_afterimage']})
-],
-dionisio:[
-A('dionisio_asc_endless_party','Festa Sem Fim','🎉','A cada cinco eliminações recebe um bônus aleatório próprio. Bônus renovam uma vez e completar o trio concede poder geral.','ASCENSÃO · CAOS',{kills:5,power:.10,duration:4000,synergies:['dionisio_party','dionisio_double_toast','dionisio_blackout']}),
-A('dionisio_asc_delirium','Delírio Coletivo','🍷','Cinco acertos intoxicam e explodem o alvo. Ressaca espalha cargas para três inimigos e Apagão ganha área e dano.','ASCENSÃO · RESSACA',{hits:5,mult:.55,radius:100,synergies:['dionisio_hangover','dionisio_blackout']})
-],
-hefesto:[
-A('hefesto_asc_living_forge','Forja Viva','◆','Cada fonte de ataque forja seu próprio golpe especial. Obra-Prima vale para todo o arsenal e a arma temperada conserva metade do bônus.','ASCENSÃO · ARSENAL',{hits:7,mult:.55,radius:85,synergies:['hefesto_masterpiece','hefesto_temper']}),
-A('hefesto_asc_vulcan_hammer','Martelo de Vulcano','🔨','Acumular dano equivalente a sete golpes básicos faz o Martelo cair em área. Bigorna e Superaquecimento atingem novamente.','ASCENSÃO · IMPACTO',{heat:7,mult:.70,radius:110,synergies:['hefesto_anvil','hefesto_overheat']})
-],
-artemis:[
-A('artemis_asc_wild_hunt','Caçada Selvagem','🏹','Marca automaticamente a primeira Presa e garante um crítico após seis acertos. Ricochetes ganham alvos e a Marca salta após a morte.','ASCENSÃO · CAÇA',{hits:6,synergies:['artemis_mark_prey','artemis_ricochet']}),
-A('artemis_asc_moon_arrow','Flecha da Lua','✧','Marca automaticamente uma Presa. A cada quarto acerto nela, uma flecha espectral atravessa vários inimigos.','ASCENSÃO · PRECISÃO',{hits:4,targets:4,mult:.65,synergies:['artemis_mark_prey','artemis_predator','artemis_weakpoint']})
-],
-poseidon:[
-A('poseidon_asc_tsunami','Tsunami','🌊','A cada sete acertos, cria uma onda própria. Ondas de Poseidon ganham área, empurrão e acumulam Pressão mais rápido.','ASCENSÃO · MARÉ',{hits:7,mult:.55,radius:130,push:55,synergies:['poseidon_wave','poseidon_riptide','poseidon_crush','poseidon_surge']}),
-A('poseidon_asc_raging_seas','Mares Revoltos','≈','Acertos erguem uma Maré própria. Quando cheia, ela não decai e todo dash libera uma Onda de Impacto.','ASCENSÃO · COMBO',{gain:.015,max:.15,mult:.50,synergies:['poseidon_tide','poseidon_wave']})
-],
-hercules:[
-A('hercules_asc_demigod','Semideus','💪','A cada sete ataques, desfere um golpe titânico próprio. Golpe Titânico ativa mais rápido e Troféu recebe força e duração.','ASCENSÃO · FORÇA',{hits:7,mult:.65,radius:100,synergies:['hercules_slam','hercules_trophy']}),
-A('hercules_asc_thirteenth_labor','Décimo Terceiro Trabalho','★','Elites, chefes e ondas perfeitas concedem Marcas Heroicas permanentes na run. Ao chegar a 12, golpes titânicos passam a surgir com frequência brutal.','ASCENSÃO · PROVAÇÃO',{max:12,damage:.03,hp:.01})
-],
-sauron:[
-A('sauron_asc_one_ring','Um Anel para Todos','👁','Amplifica todas as bênçãos mesmo sem O Anel, mas sacrifica 15% da vida máxima. O Anel amplia ainda mais o pacto.','ASCENSÃO · CORRUPÇÃO',{hpPenalty:.15,amp:.18,synergies:['sauron_ring']}),
-A('sauron_asc_dark_lord','Senhor Sombrio','♛','A cada cinco eliminações, libera uma Nova Sombria e acumula poder. Dominação máxima cria ondas e Corrupção cresce mais rápido.','ASCENSÃO · DOMINAÇÃO',{kills:5,mult:.65,radius:120,growth:.01,cap:.10,synergies:['sauron_domination','sauron_corruption']})
-],
-nazgul:[
-A('nazgul_asc_nine','Os Nove','☠','A cada 9 eliminações, sombras dos Nazgûl atacam vários inimigos espalhados pelo campo.','ASCENSÃO · TERROR',{kills:9,targets:9,mult:.70}),
-A('nazgul_asc_witch_king','Rei Bruxo','🗡','Todo dash prepara um crítico; críticos cortam a recarga do dash. Esquivas também garantem crítico e Golpe Fantasma ganha área.','ASCENSÃO · ASSASSINATO',{dashCut:250,synergies:['nazgul_spectral','nazgul_shadow_dash','nazgul_phantom_blade']})
-],
-ents:[
-A('ents_asc_awakened_forest','Floresta Desperta','🌳','A floresta pulsa, cura e fere inimigos a cada oito segundos. Coração da Floresta acelera e fortalece o pulso.','ASCENSÃO · BOSQUE',{cooldown:8000,heal:.02,mult:.50,radius:140,synergies:['ents_grove','ents_roots']}),
-A('ents_asc_last_shepherd','Último Pastor','♚','Cada onda concede crescimento permanente de vida e defesa. Casca cresce em dobro e metade da vida das Sementes é preservada.','ASCENSÃO · CRESCIMENTO',{waveHp:.02,defense:.02,cap:.12,synergies:['ents_bark','ents_seed']})
-]
+const triggers={
+ hit:'A cada 5 acertos', focus:'Ao acertar o mesmo alvo 3 vezes', dash:'Ao usar o dash',
+ wound:'Ao sofrer dano', veil:'Ao desviar de um golpe com o dash', step:'A cada 320 px percorridos',
+ far:'A cada 3 acertos além de 130 px', close:'A cada 3 acertos em até 130 px',
+ crit:'Ao causar um crítico', cycle:'A cada 6 s em combate', turn:'Ao trocar de alvo ou acertar um chefe 4 vezes',
+ hunt:'A cada 3 abates ou 6 acertos em chefes', low:'Ao atingir um inimigo com até 40% de vida',
+ high:'Ao atingir um inimigo com pelo menos 80% de vida', risk:'Ao acertar com até metade da vida',
+ calm:'Após 5 s sem sofrer dano', wave:'Ao terminar uma onda', death:'Ao receber um golpe fatal'
 };
-for(const deity of DEITIES){
-deity.boons.forEach(boon=>{boon.deityId=deity.id;});
-(ASCENSIONS[deity.id]||[]).forEach(asc=>{asc.deityId=deity.id;});
+// Nome de exibição, glifo, descrição, unidade e intervalo mínimo em segundos.
+const actions={
+ nova:['Explosão','chama','explode num raio de 104 px','% de dano'],
+ echo:['Eco','wave','projeta dois ecos no alvo ou no inimigo mais próximo','% por eco'],
+ well:['Vórtice','orb','abre um poço que atrai a horda e pulsa 3 vezes','% por pulso'],
+ thorn:['Espinhos','broto','raízes ferem e prendem a horda por 1,2 s','% de dano'],
+ arc:['Corrente','bolt','lança um arco que atravessa até 4 inimigos','% por alvo'],
+ ray:['Perfuração','arrow','perfura a fileira com um raio de 380 px','% de dano'],
+ fang:['Caçada','paw','envia uma fera ao inimigo mais ferido da região','% de dano'],
+ drain:['Sifão','drop','drena um inimigo e recupera 2% da vida máxima','% de dano',3],
+ seal:['Marca','eye','marca os alvos próximos, aumentando o dano por 4 s','% de dano'],
+ power:['Potência','espada','fortalece seus golpes por 3 s','% de dano'],
+ rhythm:['Ritmo','wind','acelera seus ataques por 3 s','% de cadência'],
+ guard:['Proteção','shield','reduz o dano recebido por 3 s','% de redução'],
+ heart:['Cura','heart','restaura uma parte da vida máxima','% de vida',4],
+ luck:['Precisão','target','eleva a chance de crítico por 3 s',' p.p. de crítico'],
+ spring:['Passo','time','antecipa a recarga atual do dash',' ms de recarga'],
+ spur:['Impulso','star','acelera o movimento por 3 s','% de velocidade'],
+ ward:['Refúgio','castle','bloqueia o próximo golpe em até 4 s e retalia em área','% de dano',6],
+ life:['Retorno','crown','renasce uma vez por onda com parte da vida máxima','% de vida']
+};
+const DEITIES=[],ASCENSIONS={};
+const lastWords={
+ nival:['Esta é a terceira travessia. Agora já conheces o caminho sem mim.','Fica com o remo ou com a moeda. Um arrasta os vivos. A outra traz de volta os mortos.'],
+ velis:['Aquela asa no teu ombro é minha. Não te mexas. Ela está lendo o que vem depois.','Podes soltar o enxame ou abrir teu casulo. Nos dois futuros, sobrevives a esta noite.'],
+ orun:['Acendeste dois ramos da minha galhada. Falta uma chama para amanhecer.','Leva o bosque aonde pisares ou chama o sol depois de cada batalha.'],
+ kavra:['O metal já cantou duas vezes. Mais uma pancada e sai a lâmina.','Queres o calor que guardo no peito ou o que escapa pelos punhos?'],
+ sovel:['Tuas pegadas já soam como chuva nas telhas. Ouve o trovão que vem atrás.','Divido contigo o raio. Escolhe o clarão ou a velocidade.'],
+ mirea:['A torre está subindo. Até os peixes se calaram para ouvir.','O sino chama pela maré. O coro chama pelos feridos. Qual dos dois vais atender?'],
+ tulmo:['Olha. Teus mortos já estão brotando.','A primavera é tua. Podes fazer o vale florescer ou colher os últimos frutos.'],
+ sira:['Meu rastro acaba aqui. O teu continua dos dois lados do espelho.','Liberta tua outra metade ou quebra o espelho sobre teus inimigos.'],
+ zhara:['Ainda há areia para um último pacto. Estende a mão.','Posso te dar mais um minuto ou uma pele capaz de resistir à passagem das horas.'],
+ corim:['Este risco no mapa era uma montanha. Agora é a estrada que abriste.','Traça uma linha até o horizonte ou deixa que os caminhos se cruzem aos teus pés.'],
+ yss:['A cicatriz está firme. Ainda me resta um fio.','Posso guardá-lo para a hora da tua morte ou passá-lo pelo coração da horda.'],
+ brum:['Duas voltas na chave. Consegues ouvir o que se move atrás da pedra?','Uma porta protege quem está dentro. A outra prende quem tenta sair. Escolhe.'],
+ laume:['Já temos a melodia. Escuto a tua parte até quando paras de tocar.','Toca comigo até o fim ou leva o ritmo nos pés.'],
+ oth:['Desta vez teu coração bate mais alto que o meu.','Um sol basta para apagar o dia. Mas por que parar se há tantas estrelas?'],
+ ereme:['A página já não está em branco. Lê comigo a última linha.','Queres escrever uma história sem fim ou descobrir o nome que a encerra?']
+};
+function patron(id,name,title,color,glyph,root,notes,dialogues,entries){
+ const deity={id,name,title,color,glyph,root,notes,dialogues:[...dialogues,...lastWords[id]],icon:'✧',image:'assets/veil/'+id+'.png',boons:[]};
+ DEITIES.push(deity);ASCENSIONS[id]=[];
+ entries.forEach(([name,trigger,action,base,extra,add],i)=>{
+  const asc=i>=5,[role,sign,desc,unit,minimum=0]=actions[action];
+  const cd=Math.max(minimum,actions[extra]?.[4]||0,({high:2,low:2,turn:1.5,crit:1.2,risk:2,veil:1,hit:.5,focus:.65,far:.8,close:.8})[trigger]||0);
+  const detail=extra?' e '+actions[extra][2]+' ('+add+actions[extra][3]+')':'';
+  const text=triggers[trigger]+', '+desc+detail+'.';
+  const values=asc?[base]:[1,1.2,1.45,1.75,2.15].map(k=>Math.round(base*k*10)/10);
+  (asc?ASCENSIONS[id]:deity.boons).push({
+   id:id+(asc?'_asc_'+(i-4):'_'+(i+1)),deityId:id,name,trigger,action,extra,add,cd,
+   desc:(text+(cd>=1?' Recarga de '+String(cd).replace('.',',')+' s.':'')).replace(/(\d) (s|px)\b/g,'$1\u00a0$2'),unit,
+   values,role:role.toUpperCase(),sign,icon:asc?'✦':'✧',type:action,isAscension:asc,standalone:asc
+  });
+ });
 }
-global.MagoBlessingData=Object.freeze({
-DEITIES:Object.freeze(DEITIES),
-ASCENSIONS:Object.freeze(ASCENSIONS),
-RARITY_ORDER:Object.freeze([...RARITY_ORDER]),
-RARITY_META:Object.freeze({...RARITY_META})
-});
+patron('nival','Nival','O barqueiro sem rosto','#70f1de','moon',110,[0,7,3,14],[
+ 'Uma moeda para cruzar o rio. Para voltar, traga o nome de quem te mandou para lá.',
+ 'O rio levou meu rosto. Desde então, vejo com os olhos de quem atravessa.'
+],[
+ ['Remo de osso','dash','well',32],['Segunda margem','focus','echo',31],['Óbolo frio','hunt','drain',104],
+ ['Vau dos perdidos','turn','seal',14],['Manto de bruma','step','guard',13],
+ ['Travessia final','dash','echo',95,'well',42],['Passagem de volta','death','life',38,'nova',310]
+]);
+patron('velis','Vélis','A mariposa dos presságios','#e0a4ff','eye',164.81,[12,8,7,0],[
+ 'Basta uma asa para apagar uma vela. Imagine o que duas fazem a uma profecia.',
+ 'Vi teu fim em mil casulos. Em um deles, a noite terminava primeiro.'
+],[
+ ['Pó de sonho','cycle','seal',18],['Asa falsa','dash','luck',9],['Luz oblíqua','crit','ray',68],
+ ['Casulo de seda','calm','ward',88],['Olhos de vidro','turn','echo',26],
+ ['Enxame de luas','crit','arc',105,'seal',25],['Metamorfose','calm','power',35,'luck',23]
+]);
+patron('orun','Orun','O cervo das vigílias','#f8d77e','tree',146.83,[0,4,7,11],[
+ 'Apaguei uma estrela para cada fogueira perdida. Ainda há tempo de salvar a tua.',
+ 'As raízes ouvem tua marcha. Hoje elas andam contigo.'
+],[
+ ['Coroa de raízes','step','thorn',72],['Lume manso','wave','heart',7],['Semente de sol','focus','drain',97],
+ ['Galhada de âmbar','wound','guard',18],['Voto do bosque','close','seal',15],
+ ['Bosque errante','step','drain',182,'thorn',125],['Solstício','wave','heart',20,'ward',260]
+]);
+patron('kavra','Kavra','A sentinela de escória','#ff825a','hammer',82.41,[0,1,7,12],[
+ 'Meu coração foi a primeira forja do vale. Encosta tua arma aqui. Ainda está quente.',
+ 'Deixa a horda bater. Cada pancada dá outra forma ao metal.'
+],[
+ ['Forja viva','wound','nova',126],['Crosta rubra','close','guard',14],['Martelo oco','hit','power',13],
+ ['Marca de brasa','high','seal',16],['Vulcão surdo','cycle','well',48],
+ ['Câmara de pressão','wound','well',102,'ward',220],['Sol de ferro','close','nova',127,'power',25]
+]);
+patron('sovel','Sovel','O corvo que rouba trovões','#83caff','bolt',196,[7,0,2,10],[
+ 'Guardei um temporal debaixo da língua. Ao meu sinal, corre.',
+ 'As torres da cripta têm bons sinos. Prefiro o som de um céu rachando.'
+],[
+ ['Bico de prata','far','ray',75],['Salto de faísca','turn','arc',48],['Ninho de chuva','step','rhythm',15],
+ ['Pena condutora','crit','spring',335],['Céu partido','veil','nova',152],
+ ['Canto da tempestade','turn','ray',153,'arc',92],['Bando azul','hit','spring',470,'rhythm',33]
+]);
+patron('mirea','Mírea','A dama do sino afogado','#69e1ff','sound',123.47,[0,12,10,5],[
+ 'Enterraram a torre no lago. Quando o sino tocar, saberás quem ainda me escuta.',
+ 'Um dia a água irá embora. As vozes vão ficar.'
+],[
+ ['Badalada funda','cycle','nova',136],['Maré baixa','low','well',39],['Voz de nácar','dash','echo',37],
+ ['Canção submersa','wave','ward',160],['Onda reversa','wound','spring',785],
+ ['Catedral inundada','cycle','echo',165,'well',82],['Coro das fossas','low','arc',112,'drain',190]
+]);
+patron('tulmo','Tulmo','O jardineiro de ossos','#adf388','broto',130.81,[0,3,2,7],[
+ 'Que belo cemitério tu me deixaste. Amanhã dará flores.',
+ 'Há um fio de vida sob cada lápide. Posso puxá-lo, se quiseres.'
+],[
+ ['Jardim noturno','hunt','thorn',90],['Esporo azul','high','well',31],['Caldo de musgo','calm','heart',2],
+ ['Raiz parasita','risk','drain',123],['Safra tardia','low','power',12],
+ ['Primavera pálida','hunt','heart',4,'thorn',178],['Colheita voraz','risk','fang',230,'guard',30]
+]);
+patron('sira','Sira','A raposa do espelho','#9bb6ff','paw',220,[12,7,8,3],[
+ 'No gelo, teu reflexo chega um passo antes. Deixa que ele ataque primeiro.',
+ 'Se vires duas de mim, segue a que não projeta sombra.'
+],[
+ ['Finta boreal','veil','echo',78],['Dente de gelo','turn','fang',109],['Pista de cristal','dash','spur',14],
+ ['Reflexo intacto','calm','luck',11],['Estilhaço duplo','far','arc',44],
+ ['Duas caçadoras','dash','fang',168,'echo',77],['Palácio de geada','far','thorn',126,'luck',18]
+]);
+patron('zhara','Zhara','A serpente da ampulheta','#ffba71','time',138.59,[7,3,0,-2],[
+ 'Cada grão é um instante que alguém desperdiçou. Usa os meus.',
+ 'O deserto não enterra o tempo. Guarda tudo para a próxima volta.'
+],[
+ ['Areia veloz','hit','spring',312],['Presa do meio-dia','high','fang',128],['Poente lento','low','thorn',73],
+ ['Pele trocada','veil','heart',3],['Espiral de cobre','focus','rhythm',12],
+ ['Minuto roubado','focus','spring',580,'power',21],['Relógio de escamas','cycle','ward',250,'spur',35]
+]);
+patron('corim','Corim','O cartógrafo cego','#8cf3b6','target',174.61,[0,2,9,14],[
+ 'Tracei estes caminhos no escuro. Só faltava alguém para percorrê-los.',
+ 'Nem toda estrada quer ser encontrada. Esta aqui pediu teu nome.'
+],[
+ ['Norte oculto','far','luck',8],['Linha do horizonte','step','ray',101],['Escala perdida','high','arc',49],
+ ['Mapa de pele','wound','seal',21],['Atalho verde','hunt','spur',18],
+ ['Rota impossível','far','echo',80,'ray',120],['Meridiano','step','arc',87,'seal',22]
+]);
+patron('yss','Yss','A costureira de feridas','#ff82aa','heart',155.56,[0,7,8,15],[
+ 'Fica quieto. É difícil costurar uma sombra que não para de lutar.',
+ 'Um ponto para fechar a pele. Outro para prender a dor do lado de fora.'
+],[
+ ['Fio de pulso','risk','rhythm',19],['Agulha curva','close','drain',85],['Bainha de aço','dash','guard',13],
+ ['Sutura viva','hunt','heart',2.5],['Retalho carmim','wound','echo',71],
+ ['Último ponto','death','life',45,'guard',48],['Bordado de veias','close','echo',69,'drain',115]
+]);
+patron('brum','Brum','O guardião das portas ocas','#d7c3a5','key',73.42,[0,5,6,12],[
+ 'Ouves as batidas por dentro da porta? Eu também. Há trezentos anos.',
+ 'Empresto uma chave. O que sair de lá fica por tua conta.'
+],[
+ ['Ferrolho','cycle','guard',21],['Pedra angular','wound','ward',120],['Dobradiça','turn','power',12],
+ ['Umbral estreito','close','ray',62],['Peso do portão','focus','thorn',55],
+ ['Bastião ambulante','step','ward',240,'nova',141],['Chave da cela','focus','well',54,'guard',27]
+]);
+patron('laume','Laume','A harpista das ausências','#feb9e7','note',246.94,[0,3,7,10],[
+ 'Cada corda tem a voz de alguém que não voltou ao vale. Conheces esta?',
+ 'Dá três passos. Ouviste? A terra já sabe o refrão.'
+],[
+ ['Corda solta','hit','echo',44],['Compasso leve','dash','rhythm',13],['Nota aguda','crit','arc',46],
+ ['Pausa breve','calm','power',16],['Acorde partido','hunt','seal',18],
+ ['Dueto impossível','hit','echo',95,'luck',21],['Ritmo da marcha','step','rhythm',32,'spring',595]
+]);
+patron('oth','Oth','O lince que devora sóis','#ff796f','cranio',98,[3,0,6,7],[
+ 'Até o sol corre quando me vê chegar. Quero ver o que a horda faz.',
+ 'O cheiro do medo mudou. Agora vem do outro lado.'
+],[
+ ['Rastro quente','low','fang',145],['Garra solar','crit','nova',68],['Salto faminto','dash','arc',44],
+ ['Olho do predador','hunt','luck',10],['Dorso em chamas','risk','power',20],
+ ['Eclipse voraz','low','nova',159,'fang',190],['Fome de estrelas','crit','drain',150,'rhythm',33]
+]);
+patron('ereme','Ereme','A arquivista do vazio','#b39aff','livro',116.54,[0,8,11,15],[
+ 'Tua história termina numa página arrancada. Trouxe tinta para outra.',
+ 'Encontrei teu nome num livro que ainda não escrevi.'
+],[
+ ['Tinta de abismo','hit','well',29],['Página rasgada','turn','ray',83],['Glosa proibida','focus','seal',14],
+ ['Memória longa','cycle','luck',14],['Letra morta','high','echo',40],
+ ['Livro sem fim','hit','nova',127,'well',51],['Nome verdadeiro','high','seal',30,'echo',98]
+]);
+global.MagoBlessingData={DEITIES,ASCENSIONS,RARITY_ORDER,RARITY_META};
 })(window);

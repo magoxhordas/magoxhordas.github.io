@@ -38,7 +38,8 @@ includesAll(menu,[
   'function renderCollDungeon(grid)',
   'function renderShopInventory()',
   'const CODEX_RELIC_ART=Object.freeze({',
-  'const CODEX_DEITY_ART=Object.freeze({',
+  'function collDeityArtIcon(id)',
+  'artPath:patron.image,color:patron.color',
 ], 'menu, selecao, Códex e paineis');
 
 includesAll(html,[

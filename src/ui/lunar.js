@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const $=s=>document.querySelector(s),{trim,icon,gods}=LunarArt;
+const $=s=>document.querySelector(s),{trim,icon}=LunarArt;
 // Letras capitulares desenhadas para o título, com serifas de um pixel.
 const letters={
  M:'380e 180c 1c1c 1c1c 1634 1634 1364 1364 12c4 10c4 1084 1004 1004 380e',
@@ -86,8 +86,8 @@ new MutationObserver(musicButton).observe($('#main-menu'),{attributes:true,attri
 musicButton();
 const intro=$('#deity-intro-screen'),cards=$('#card-screen');
 function visit(el,id){
- const [glyph,tint]=gods[id]||['star','bceaff'];
- el.style.setProperty('--divine','#'+tint);
+ const patron=window.MagoBlessingData?.DEITIES.find(d=>d.id===id);
+ const glyph=patron?.glyph||'star';
  el.querySelector('.l-emblem').innerHTML=icon(glyph,34);
 }
 new MutationObserver(()=>{
@@ -112,8 +112,9 @@ function sound(e){
  if(!control||control.closest('#mobile-controls')||control.disabled||typeof Audio==='undefined')return;
  if(e.type==='click'){
   Audio.init();GameSettings.applyAudio();
+  if(control.matches('#card-confirm-btn,.bless-card'))return;
   const back=control.matches('.card-skip-btn,.settings-close,.coll-back-btn')||/^(voltar|fechar|sair)/i.test(control.textContent.trim());
-  Audio.reforged(back?'back':control.matches('#card-confirm-btn')?'bless':control.matches('.bless-card')?'choose':'select');
+  Audio.reforged(back?'back':'select');
  }else if(!control.contains(e.relatedTarget))Audio.reforged('hover');
 }
 for(const name of ['pointerover','focusin','click'])document.addEventListener(name,sound,true);

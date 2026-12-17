@@ -27,6 +27,8 @@ function applyCampaignEventBlessing(card){
   if(!card||activeCardBlessings.some(owned=>owned.id===card.id))return false;
   campaignSharedPlayers().forEach(pl=>applyDeityBoon(pl,card));
   activeCardBlessings.push(card);
+  window.RunStats?.recordBlessing({id:card.id,name:card.name,description:card.desc+' · '+card.valueText,deity:card.deityId,rarity:card.rarity,ascension:false,playerIndex:0});
+  window.VeilStage?.confirm(card);
   updateBlessingsHUD();
   spawnLevelUpNotice(W/2,H/2-50,`${card.icon||'✦'} ${card.name}!`,0);
   spawnParts(W/2,H/2,'#79e89a',22,95);

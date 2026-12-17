@@ -34,10 +34,10 @@ Os valores, cooldowns, elementos, efeitos e wrappers globais foram preservados. 
 
 ### Bênçãos
 
-- `blessings/blessing-data.js`: catálogo canônico de 15 divindades, 75 bênçãos e cinco raridades.
+- `blessings/blessing-data.js`: catálogo canônico de 15 patronos do Véu, 75 bênçãos, cinco raridades e 30 Ascensões.
 - `blessings/blessing-system.js`: aplicação e ganchos de runtime das bênçãos, incluindo ofertas sem repetição.
 
-Dados e execução agora possuem fronteira explícita, mantendo os contratos globais existentes. O fluxo visual continua no orquestrador. Consulte [`blessings/README.md`](blessings/README.md).
+Dados e execução agora possuem fronteira explícita, mantendo os contratos globais existentes. O palco e os efeitos de combate ficam em `blessings/veil-stage.js`. Consulte [`blessings/README.md`](blessings/README.md).
 
 ### Loja
 

@@ -1,5 +1,15 @@
 # Alterações
 
+## 0.1.9 · Corte do Véu · 16 de dezembro de 2026
+
+[O barqueiro em movimento](evidence/0.1.9/barqueiro.gif) · [Bênçãos](evidence/0.1.9/escolha.jpg) · [Ascensão](evidence/0.1.9/legado.jpg) · [Combate](evidence/0.1.9/luta.jpg) · [Toque](evidence/0.1.9/toque.jpg)
+
+**Para testar**, extraia a pasta inteira e abra **Treinar-Veu.html**. Use as setas para visitar os 15 patronos. Escolha três bênçãos do mesmo patrono, aceite um dos dois legados e entre na cripta. **Lutar agora** encerra a escolha antecipadamente. O treino grava em espaço próprio. Para a campanha com sorteios normais, abra **index.html**.
+
+A Corte do Véu substitui o elenco anterior com 75 bênçãos e 30 Ascensões. As cinco raridades foram mantidas. Cada patrono tem quatro falas, uma frase musical, um retrato e 12 poses em pixel art. Os efeitos de combate identificam a origem do poder. O contador acima do herói acompanha a duração dos bônus durante a luta.
+
+O Códex apresenta todos os valores por raridade. A seleção aceita toque, mouse, setas, números de 1 a 3 e Enter. A oferta mantém três opções distintas mesmo ao atingir dois pontos de afinidade. No cooperativo, as escolhas valem para a dupla e as recargas são individuais.
+
 ## 0.1.8 · Vale da Fogueira · 16 de dezembro de 2026
 
 [Travessia com Umbra](evidence/0.1.8/vale.gif) · [Mapa](evidence/0.1.8/mapa.jpg) · [Diário](evidence/0.1.8/amizade.jpg) · [Pesca](evidence/0.1.8/fisgada.jpg) · [Treino](evidence/0.1.8/atributos.jpg)

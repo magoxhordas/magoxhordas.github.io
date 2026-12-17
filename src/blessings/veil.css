@@ -1,0 +1,160 @@
+/* Corte do Véu */
+.veil {
+ --divine:#7aeddb;--pale:#ffdf9f;
+ --dim:color-mix(in srgb,var(--divine) 17%,#090e20);
+ position:fixed;inset:0;isolation:isolate;z-index:1000001;display:none;
+ padding:3vh 5vw;overflow:auto;align-items:safe center;justify-content:safe center;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ background:linear-gradient(90deg,#040b175c,#060a19d9 51%,#060918fa 80%),var(--lune-scene,none) center / cover,#080d1d;
+ color:var(--paper);font:400 16px/1.4 var(--l-body);
+}
+body:has(.veil.open) #mx-lab{visibility:hidden}
+body #blessings-hud{top:max(72px,10vh);right:10px;gap:6px}
+body #blessings-hud .blessing-pip{width:26px;height:26px;pointer-events:auto;filter:none}
+@media(max-width:760px){body #blessings-hud{max-width:95px;gap:5px}body #blessings-hud .blessing-pip{width:20px;height:20px}}
+.veil.open{display:grid;animation:v-open .38s ease both}
+.veil:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 44% 73% at 25% 47%,color-mix(in srgb,var(--divine) 34%,transparent),transparent),
+ repeating-linear-gradient(115deg,transparent 1px 77px,#a7dfff03 78px 79px),linear-gradient(0deg,#030718,transparent 23%,transparent 87%,#030718ab);
+}
+.veil:after{content:"";position:fixed;pointer-events:none;inset:12px;border-block:1px solid color-mix(in srgb,var(--divine) 35%,transparent);z-index:-1}
+.veil .v-art{margin:0;position:relative;pointer-events:none;align-self:stretch;min-width:0}
+.veil canvas{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(54vw,90vh);
+ aspect-ratio:16/19;height:auto;image-rendering:pixelated;
+ mask-image:linear-gradient(#000 0 73%,transparent 99%);
+ animation:v-summon .95s cubic-bezier(.18,.7,.24,1) both;
+}
+.veil .v-panel{z-index:1;text-align:center;position:relative;max-width:770px;width:100%;margin:auto;animation:v-rise .55s ease both}
+.v-voice{padding:2vh 3vw 4vh}
+.v-stamp,#card-wave-label,.v-meta,#card-deity-label,.v-tour{font:650 12px/1.4 var(--l-body);letter-spacing:.22em;text-transform:uppercase;color:var(--pale)}
+.v-stamp,#card-wave-label{display:flex;align-items:center;justify-content:center;gap:15px}
+.v-stamp:before,.v-stamp:after,#card-wave-label:before,#card-wave-label:after{
+ content:"";width:15%;height:1px;background:linear-gradient(90deg,transparent,#dbad73)
+}
+.v-stamp:after,#card-wave-label:after{transform:scaleX(-1)}
+.veil .v-thumbnail{display:none}
+.v-asc .v-stamp{color:#ffce70}
+.veil .l-emblem{display:block;margin:3vh auto 1.8vh;line-height:1;color:var(--divine);filter:drop-shadow(0 0 13px var(--divine))}
+.veil #deity-intro-name{margin:0;text-transform:uppercase;color:#fff3db;font:400 clamp(40px,6vw,106px)/1.05 var(--l-face);letter-spacing:.06em}
+.veil #deity-intro-title{margin:10px auto 0;color:var(--divine);font:600 clamp(13px,1.17vw,19px)/1.3 var(--l-body);text-transform:uppercase;letter-spacing:.18em}
+.veil .l-trim{margin:3vh auto;width:min(55%,290px);color:var(--divine)}
+#deity-intro-dialogue{max-width:23em;margin:0 auto 4vh;color:#f2f0e9;font:italic clamp(19px,1.9vw,33px)/1.48 var(--l-face);text-wrap:balance}
+.veil button{cursor:pointer}
+.veil button:focus-visible{outline:2px solid var(--pale);outline-offset:2px}
+body #deity-intro-screen.veil .deity-dialogue-continue,body #card-screen.veil .v-bottom button{
+ min-height:46px;padding:12px 24px;color:var(--divine)!important;
+ background:linear-gradient(10deg,#090e20,var(--dim))!important;
+ box-shadow:inset 0 0 0 3px #070a17!important;border-color:var(--divine)!important;
+}
+body #deity-intro-screen.veil .deity-dialogue-continue:is(:hover,:focus-visible),
+body #card-screen.veil .v-bottom button:is(:hover,:focus-visible):enabled{
+ color:#050f1c!important;text-shadow:none!important;background:var(--divine)!important;
+}
+.deity-dialogue-continue span{font-size:19px;margin-left:14px}
+.v-tour:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2vh;font-size:11px;color:var(--divine)}
+.v-tour button{font:25px var(--l-face);color:inherit;background:#102036;border:1px solid #628193;width:42px;height:36px;clip-path:var(--l-bevel)}
+.v-tour button:hover{background:#275477}
+#card-screen.veil{grid-template-columns:42% 58%}
+#card-screen.veil .v-art canvas{width:min(47vw,82vh);left:46%;animation:none}
+@media(min-width:1100px) and (min-height:680px){.veil #cards-row .v-detail{font-size:clamp(16px,1.15vw,20px)}.veil #cards-row .v-value{font-size:clamp(15px,1.13vw,19px)}}
+#card-screen.veil .v-choices{display:grid;gap:clamp(14px,2.6vh,34px)}
+#card-screen.veil .l-emblem{display:none}
+#card-screen.veil #v-title{font:400 clamp(27px,min(3.4vw,5.6vh),64px)/1.16 var(--l-face)!important;color:#fff3db!important;margin:5px auto;letter-spacing:.01em!important;text-transform:none!important}
+#card-deity-label{color:var(--divine);letter-spacing:.15em}
+#card-deity-label em,.v-meta i{margin-inline:10px;font:normal 8px var(--l-body);vertical-align:2px}
+#cards-row{display:grid;gap:clamp(9px,1.5vh,18px)}
+#card-screen #cards-row .bless-card{
+ margin:0;position:relative;isolation:isolate;display:grid;align-items:center;grid-template-columns:auto 1fr auto;
+ width:100%;gap:clamp(16px,2vw,30px);text-align:left;padding:clamp(14px,2vh,25px) clamp(18px,1.8vw,32px);
+ clip-path:var(--l-bevel);border:0;background:#33405a;color:var(--rare);border-radius:0;
+ transition:transform .16s,background .16s;animation:v-card .35s ease backwards;
+}
+.bless-card:before,.bless-card:after{content:"";z-index:-1;position:absolute;inset:1px;clip-path:var(--l-bevel);background:#090f21}
+.bless-card:after{inset:4px;border-left:3px solid var(--rare);
+ background:linear-gradient(115deg,color-mix(in srgb,var(--rare) 14%,#090f21),#10182cec 53%,#080f20);
+}
+#card-screen #cards-row .bless-card:is(:hover,:focus-visible,.selected){transform:translateX(-5px);background:var(--rare)}
+.bless-card:is(:hover,.selected):after{background:linear-gradient(95deg,color-mix(in srgb,var(--rare) 27%,#090f21),#111b32 65%,color-mix(in srgb,var(--rare) 12%,#090f21))}
+.bless-card.selected .v-index{color:#081020;background:var(--rare)}
+.v-seal{display:grid;place-items:center;width:clamp(44px,4.4vw,78px);aspect-ratio:1;border:1px solid currentColor;transform:rotate(45deg) scale(.85);background:#080e21;box-shadow:inset 0 0 0 3px #11172c,0 0 18px #01020b80}
+.v-seal .l-boon{transform:rotate(-45deg);filter:drop-shadow(0 0 8px currentColor);width:62%;height:62%}
+.v-copy{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:3px 8px;min-width:0}
+.v-meta{grid-column:1/-1;color:inherit;font-size:clamp(10px,.85vw,14px);letter-spacing:.15em}
+.v-copy strong{font:500 clamp(19px,min(1.93vw,3.15vh),32px)/1.14 var(--l-face);color:#fff6e9}
+.v-value{grid-column:2;grid-row:2;font:650 clamp(13px,1.1vw,19px)/1.35 var(--l-body)}
+.v-detail{grid-column:1/-1;color:#d8dfef;font:400 clamp(14px,1.1vw,19px)/1.36 var(--l-body)}
+.v-index{font:700 13px var(--l-body);line-height:22px;width:23px;text-align:center;border:1px solid currentColor;opacity:.93}
+.v-bottom{display:flex;align-items:center;gap:14px;justify-content:space-between}
+#card-active-preview{display:flex;gap:8px;color:var(--divine);max-width:30%;overflow:hidden}
+#card-screen.veil .v-bottom button:disabled{opacity:.54;cursor:default}
+#card-screen.veil .v-bottom .card-skip-btn{font-size:12px!important;border-color:transparent!important;color:#c2c8db!important;background:none!important;box-shadow:none!important}
+#card-screen.veil .card-skip-btn:disabled{visibility:hidden}
+.veil.leaving{animation:v-leave .39s ease both}
+#card-screen #cards-row .bless-card.confirmed{animation:v-chosen .32s both!important;animation-delay:0s!important}
+@keyframes v-summon{from{opacity:0;filter:brightness(3);transform:translate(-52%,-45%) scale(.92)}to{opacity:1;filter:none}}
+@keyframes v-rise{from{transform:translateY(15px);opacity:0}to{opacity:1}}
+@keyframes v-card{from{transform:translateX(22px);opacity:0}}
+@keyframes v-open{from{opacity:0}to{opacity:1}}
+@keyframes v-leave{to{opacity:0;transform:translateY(-8px)}}
+@keyframes v-chosen{50%{filter:brightness(1.85);transform:translateX(-12px)}}
+@media(max-width:970px),(max-height:640px){
+ .veil{padding:15px 3vw}
+ #card-screen.veil{grid-template-columns:34% 66%}
+ #card-screen.veil .v-choices{gap:10px}
+ #card-screen #cards-row .bless-card{padding:11px 16px;gap:13px}
+ .v-copy{gap:2px 5px}
+ .v-seal{width:40px}
+ .v-meta,#card-deity-label,#card-wave-label{font-size:10px}
+ .v-index{display:none}
+ .v-copy strong{font-size:19px}
+ .v-value,.v-detail{font-size:13px}
+ .v-tour:not([hidden]){margin-bottom:1vh}
+}
+@media(max-width:730px),(max-aspect-ratio:9/10){
+ .veil{grid-template-columns:100%;grid-template-rows:minmax(235px,44dvh) auto;padding:14px 4vw 3vh}
+ .veil:before{background:radial-gradient(ellipse 77% 40% at 50% 25%,var(--dim),transparent)}
+ .veil .v-art canvas{max-width:100vw;object-fit:contain;top:0;transform:translate(-50%,0);height:54dvh;width:auto;animation:none}
+ .v-voice{padding:0}
+ .v-voice .l-emblem,.v-index{display:none}
+ .veil #deity-intro-name{font-size:clamp(32px,9vw,60px);margin-top:7px}
+ .veil #deity-intro-title{font-size:12px;letter-spacing:.12em}
+ .veil .l-trim{margin:10px auto;width:130px}
+ .v-stamp{font-size:10px}
+ #deity-intro-dialogue{font-size:18px;margin-bottom:2vh}
+ #card-screen.veil{grid-template-columns:100%;grid-template-rows:auto}
+ #card-screen .v-art{display:none}
+ #card-screen .deity-offer-header{padding-top:3px}
+ @media(min-height:760px) and (max-width:520px){
+  #card-screen .deity-offer-header .v-thumbnail{display:block;width:78px;height:78px;border:1px solid var(--divine);margin:0 auto 10px;background:var(--dim);object-fit:cover;object-position:center 25%;clip-path:var(--l-bevel);image-rendering:pixelated}
+ }
+ #card-screen .v-copy .v-detail{font-size:14px}
+ #card-screen #cards-row .bless-card{padding:14px 14px;grid-template-columns:auto 1fr}
+ .v-copy{display:flex;flex-direction:column;gap:3px}
+ .v-value{font-size:13px}
+ .v-bottom{gap:4px;position:sticky;bottom:0;background:#070b1c}
+ #card-active-preview{display:none}
+ body #card-screen.veil .v-bottom button{padding:10px 13px;font-size:12px!important}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #deity-intro-screen.veil{grid-template-columns:43% 57%;grid-template-rows:auto}
+ .veil .v-voice{padding:0}
+ .veil .v-art canvas{top:50%;height:94dvh;width:auto;transform:translate(-50%,-50%)}
+ .veil .l-emblem,.v-stamp,#card-wave-label{display:none}
+ .veil #deity-intro-name{font-size:30px}
+ .veil .l-trim{margin:8px auto;width:115px}
+ #deity-intro-dialogue{font-size:16px;margin-bottom:10px}
+ #card-screen.veil{grid-template-columns:100%;grid-template-rows:auto;padding:7px 4vw}
+ #card-screen .v-art{display:none}
+ #card-screen.veil #v-title{font-size:20px!important;margin:0}
+ #card-screen.veil .v-choices,#cards-row{gap:4px}
+ #card-screen #cards-row .bless-card{padding:7px 14px}
+ .v-copy{display:grid;grid-template-columns:auto 1fr auto;gap:1px 12px}
+ .v-detail{font-size:12px}
+ .v-copy strong{font-size:16px;grid-column:1;grid-row:1}
+ .v-meta{grid-column:2;grid-row:1}
+ .v-value{grid-column:3;grid-row:1}
+ body #card-screen.veil .v-bottom button{padding:6px 14px;min-height:34px;font-size:12px!important}
+ .v-bottom{position:sticky;bottom:0;background:#070b1c}
+}

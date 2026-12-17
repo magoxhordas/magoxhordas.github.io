@@ -87,6 +87,8 @@
    const duel=new URLSearchParams(location.search).get('duelo');
    if(duel&&[...ui('duel').options].some(o=>o.value===duel)){
      ui('duel').value=duel;ui('practice').click();
+   }else if(new URLSearchParams(location.search).get('veu')==='1'){
+     lab.open=false;go(1);g.VeilStage.practice();
    }else if(arena==='camp'){
      lab.open=false;w.cfg.classicCamp=false;CampV2.abrir();
    }else if(Object.hasOwn(w.names,arena)){

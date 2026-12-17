@@ -5,3 +5,7 @@
 *.js   text eol=lf
 *.json text eol=lf
 .gitattributes text eol=lf
+
+# Arte aposentada continua disponível no repositório local.
+assets/deities export-ignore
+assets/codex/blessings export-ignore

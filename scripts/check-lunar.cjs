@@ -65,18 +65,18 @@ const {open,out}=require('./browser.cjs'),fs=require('node:fs'),assert=require('
     await start();await wait(350);await theme('crypt');if(width===1280)await shot('luar-hud');
     await ev("state='shop';hideAllScreens();cardOfferOpen=true;true");
     const ids=await ev('MagoBlessingData.DEITIES.map(deity=>deity.id)');
-    check(ids.length===15,'15 divindades');
+    check(ids.length===15,'15 patronos');
     for(const id of ids){
       await ev("window.deck=rollAscensionOffer('"+id+"');openDeityIntro('"+id+"',deck);true");
       await page.locator('#deity-intro-art').evaluate(img=>img.decode());
       await wait(40);
       check(await ev("document.querySelector('#deity-intro-art').naturalWidth>0&&!!document.querySelector('#deity-intro-screen .l-emblem svg')&&document.querySelector('#deity-intro-screen').dataset.deity==='"+id+"'"),'Retrato e selo '+id+' '+width);
-      if(id==='zeus'||(width===1280&&id==='artemis')){
+      if(id==='nival'||(width===1280&&id==='orun')){
         await wait(930);await frame('.deity-dialogue-continue',id);await shot('luar-'+id+'-'+width);
       }
       await ev("document.getElementById('deity-intro-screen').classList.remove('open');revealCardOffers(deck);true");
       check(await ev("document.querySelectorAll('.ascension-card .l-boon').length===2&&document.querySelector('.card-skip-btn').disabled"),'Ascensão '+id+' '+width);
-      if(id==='zeus'&&width===1280){await wait(490);await shot('luar-ascensao')}
+      if(id==='nival'&&width===1280){await wait(490);await shot('luar-ascensao')}
       await ev("document.getElementById('card-screen').classList.remove('open');true");
     }
     await theme('temple');

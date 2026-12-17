@@ -7,10 +7,10 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const uiSource=fs.readFileSync(path.join(root,'src','ui','menu-codex-system.js'),'utf8');
 const pageSource=`${html}\n${uiSource}`;
 
-const deityIds=[
-  'zeus','ares','hecate','selene','moros','atena','hermes','dionisio',
-  'hefesto','artemis','poseidon','hercules','sauron','nazgul','ents'
-];
+const catalog={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'src/blessings/blessing-data.js'),'utf8'),catalog);
+const deityIds=catalog.window.MagoBlessingData.DEITIES.map(d=>d.id);
+assert(deityIds.length===15,'Faltam patronos');
 const dungeonIds=[
   'dungeon_exploration','dungeon_enemies','dungeon_bosses',
   'dungeon_equipment','dungeon_shadows','dungeon_crafting',
@@ -22,20 +22,21 @@ function assert(condition,message){
   if(!condition)throw new Error(message);
 }
 
-function verifyPng(relativePath){
+function verifyPng(relativePath,w=320,h=320){
   const fullPath=path.join(root,relativePath);
   assert(fs.existsSync(fullPath),`Asset ausente: ${relativePath}`);
   const data=fs.readFileSync(fullPath);
-  assert(data.length>10_000,`Asset parece vazio: ${relativePath}`);
+  assert(data.length>(w===320?10_000:1500),`Asset parece vazio: ${relativePath}`);
   assert(data.toString('ascii',1,4)==='PNG',`Asset não é PNG: ${relativePath}`);
-  assert(data.readUInt32BE(16)===320&&data.readUInt32BE(20)===320,
-    `Asset precisa medir 320x320: ${relativePath}`);
+  assert(data.readUInt32BE(16)===w&&data.readUInt32BE(20)===h,
+    `Asset precisa medir ${w}x${h}: ${relativePath}`);
 }
 
 for(const id of deityIds){
-  const relativePath=`assets/codex/blessings/${id}.png`;
-  verifyPng(relativePath);
-  assert(uiSource.includes(`path:'${relativePath}'`),`Divindade não ligada ao Códex: ${id}`);
+  const p=catalog.window.MagoBlessingData.DEITIES.find(d=>d.id===id);
+  verifyPng(p.image,160,190);
+  verifyPng(p.image.replace('.png','-poses.png'),160,190*12);
+  assert(uiSource.includes('artPath:patron.image'),'Patrono sem retrato no Códex');
 }
 for(const id of dungeonIds){
   const relativePath=`assets/codex/dungeons/${id}.png`;
@@ -48,7 +49,7 @@ assert(html.includes('.codex-art-medallion {'),'Círculo manual do Códex ausent
 assert(html.includes('border-radius:50%;'),'Círculo manual não está perfeitamente redondo');
 assert(uiSource.includes('const godIcon=collDeityArtIcon(deity.id);'),
   'As divindades ainda não usam os novos ícones');
-assert(uiSource.includes("return art?{artPath:art.path,color:art.color}"),
+assert(uiSource.includes("return patron?{artPath:patron.image,color:patron.color}"),
   'Os assets das divindades não são convertidos para o formato visual do Códex');
 assert(uiSource.includes("d.classList.add('codex-art-card')"),
   'Cartões do Códex não reconhecem os novos ícones');

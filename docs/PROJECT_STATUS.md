@@ -1,4 +1,21 @@
-# Mago X Hordas — Reforged · 0.1.8
+# Mago X Hordas — Reforged · 0.1.9
+
+## 0.1.9 · Corte do Véu · 16 de dezembro de 2026
+
+[O barqueiro em movimento](evidence/0.1.9/barqueiro.gif) · [Bênçãos](evidence/0.1.9/escolha.jpg) · [Ascensão](evidence/0.1.9/legado.jpg) · [Combate](evidence/0.1.9/luta.jpg) · [Toque](evidence/0.1.9/toque.jpg)
+
+**Para testar**, extraia a pasta inteira e abra **Treinar-Veu.html**. Use as setas para visitar os 15 patronos. Escolha três bênçãos do mesmo patrono, aceite um dos dois legados e entre na cripta. **Lutar agora** encerra a escolha antecipadamente. O treino grava em espaço próprio. Para a campanha com sorteios normais, abra **index.html**.
+
+A Corte do Véu substitui o elenco anterior com 75 bênçãos e 30 Ascensões. As cinco raridades foram mantidas. Cada patrono tem quatro falas, uma frase musical, um retrato e 12 poses em pixel art. Os efeitos de combate identificam a origem do poder. O contador acima do herói acompanha a duração dos bônus durante a luta.
+
+O Códex apresenta todos os valores por raridade. A seleção aceita toque, mouse, setas, números de 1 a 3 e Enter. A oferta mantém três opções distintas mesmo ao atingir dois pontos de afinidade. No cooperativo, as escolhas valem para a dupla e as recargas são individuais.
+
+### Verificação local
+
+- `node scripts/verify-all.mjs` executa 47 verificadores. O de bênçãos percorre 375 variações e 30 Ascensões em simulação, além de testar chefe, invocações, reinício e dupla.
+- `node scripts/playtest.cjs` e `node scripts/check-lunar.cjs` verificam partida, telas, Códex, áudio e controles em Chrome. As resoluções de referência são 1280 × 720, 390 × 844 e 844 × 390.
+- `node scripts/check-veil.cjs` percorre o treino, confirma o dano de um dash em inimigos reais do jogo, verifica o fim de um bônus e renderiza 15 chegadas e quatro sinais de áudio. [Medições](evidence/0.1.9/sons-veu.json).
+- Celular emulado. O equilíbrio das combinações em campanhas completas ainda depende de partidas humanas. A arte retirada de circulação continua no repositório local. O pacote exclui as pastas dos retratos antigos.
 
 ## 0.1.8 · Vale da Fogueira · 16 de dezembro de 2026
 

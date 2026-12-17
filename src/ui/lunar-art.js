@@ -45,7 +45,6 @@
  bone:'000 060 1f0 3fc 3ff 27d 1fc 0f8 0f0 070 000',
  note:'000 00e 07e 042 042 042 04e 1ce 1c0 000 000'
  };
- const gods={zeus:['bolt','ffdb8b'],ares:['espada','ff9482'],hecate:['orb','c6a0ff'],selene:['moon','bfcef7'],moros:['time','93d2da'],atena:['shield','f6dcaa'],hermes:['wind','8ce9ca'],dionisio:['goblet','e5a4eb'],hefesto:['hammer','ffaf70'],artemis:['bow','b2ed98'],poseidon:['sea','72dafa'],hercules:['bone','eebe90'],sauron:['eye','fe8865'],nazgul:['cranio','93e3bb'],ents:['tree','abdb8f']};
  const aliases={book:'livro',skull:'cranio',play:'arrow',sword:'espada',backpack:'pouch',spark:'star',sprout:'broto',herb:'broto',water:'drop',shadow:'moon',chest:'pouch',training:'target',map:'livro',stew:'goblet'};
  const strokes={};
  function icon(id,size=24,extra=''){
@@ -60,18 +59,8 @@
   }
   return '<svg class="l-glyph '+extra+'" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges"><path d="'+strokes[key]+'"/></svg>';
  }
- const signs={};
  function blessing(card,size){
-  const god=card.deityId||card.god;
-  const {DEITIES,ASCENSIONS}=global.MagoBlessingData;
-  if(!signs[god]){
-   const entry=DEITIES.find(x=>x.id===god);
-   const found=[...(entry?.boons||[]),...(ASCENSIONS[god]||[])];
-   const types={zeus:'bolt wave wind star eye',ares:'drop cranio chama espada heart',hecate:'moon orb wave star eye',selene:'moon star wind eye heart',moros:'orb star time moon crown',atena:'shield target castle espada eye',hermes:'wind arrow sea wave bow',dionisio:'goblet star potion note heart',hefesto:'hammer chama espada star shield',artemis:'target bow wind eye star',poseidon:'sea wind arrow target wave',hercules:'star bone castle cranio shield',sauron:'eye orb crown wave heart',nazgul:'wind espada cranio star arrow',ents:'tree shield broto wind heart'};
-   const list=((types[god]||'star')+' crown '+(gods[god]?.[0]||'orb')).split(' ');
-   signs[god]=Object.fromEntries(found.map((v,i)=>[v.id,list[i]]));
-  }
-  return icon(signs[god][card.id]||gods[god]?.[0]||'star',size,'l-boon');
+  return icon(card.sign||'star',size,'l-boon');
  }
  // Parelha de arabescos em degraus, com estrela vazada.
  function trim(){
@@ -87,5 +76,5 @@
   const symbol={journey:'wind',classes:'solo',combat:'espada',bosses:'cranio',build:'hammer',modes:'crown',camp:'tenda'}[item.category];
   return icon(secret?'lock':symbol||'star',24);
  }
- global.LunarArt={award,paint,icon,blessing,trim,gods};
+ global.LunarArt={award,paint,icon,blessing,trim};
 })(globalThis);
