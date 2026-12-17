@@ -1,4 +1,15 @@
-# Mago X Hordas — Reforged · 0.1.11
+# Mago X Hordas — Reforged · 0.1.12
+
+## 0.1.12 · Vigias do Véu · 17 de dezembro de 2026
+
+[Capas e arenas em movimento](evidence/0.1.12/vigias.gif) · [Castelo em combate](evidence/0.1.12/combate-crypt.jpg) · [Bosque em combate](evidence/0.1.12/combate-forest.jpg)
+
+Extraia a pasta e abra **Ver-Mapas.html** para explorar as regiões. **Ver-Capitulos.html** exibe as capas e **index.html** inicia o jogo.
+
+- [O Castelo dos Mortos](evidence/0.1.12/capa-crypt.jpg) ganhou um portão em forma de caveira coroada. Três bandos de morcegos passam diante da lua, arcos de magia ligam as torres e espectros rondam as muralhas.
+- [A Teia Ancestral](evidence/0.1.12/capa-forest.jpg) tem trilhas de terra mais largas, clareiras verdes e raízes nas bordas. Os olhos de âmbar piscam nos troncos e acompanham o herói mais próximo.
+
+No Chrome, a média de cinza na mesma área de 735 × 215 pixels das capturas da floresta passou de 60,6 para 102,5 em uma escala de 0 a 255. O teste `scripts/check-watchers.cjs` registra o [resultado](evidence/0.1.12/vigias.json), confere a mudança de olhar e a piscada e captura as duas aberturas em 1366 × 768 e 390 × 844. Os testes de regiões cobriram os quatro tamanhos das cinco arenas e o modo de movimento reduzido. A posição e o tamanho das colisões foram preservados.
 
 ## 0.1.11 · Atlas do Véu · 17 de dezembro de 2026
 

@@ -140,8 +140,16 @@
      stroke([x-6,y-1,x-7,y-16,x-3,y-24,x+7,y-22],ink,4);
      stroke([x-5,y-1,x-6,y-16,x-2,y-23,x+7,y-21],e[3]);
      cocoon(x+4,y-10,12);fungus(x-5,y,6);
+    }else if(n===2){
+     // Uma sentinela menor brota nas ruínas quebráveis.
+     poly([x-13,y,x-8,y-7,x-9,y-21,x-12,y-28,x-2,y-25,x+7,y-29,x+10,y-26,x+8,y-8,x+13,y],ink);
+     for(let j=-6;j<=6;j+=3)stroke([x+j,y-24,x+j-1,y-9,x+j*1.6,y-3],j%2?'#734840':'#4c3a43',2);
+     oval(x,y-13,6,9,'#070d20');
+     for(const j of [-1,1])box(x+j*3-1,y-14,2,2,'#ffe078');
+     for(let j=0;j<12;j++){const u=x+int(-9,9),v=y-int(24,29);oval(u,v,4,3,e[1]);box(u-1,v-2,3,1,e[3]);}
+     fungus(x-8,y,6);
     }else{
-     fungus(x-2,y,n?16:12);fungus(x+7,y,7);fungus(x-8,y+1,5);
+     fungus(x-2,y,14);fungus(x+7,y,7);fungus(x-8,y+1,5);
     }
    }else if(ice){
     if(n===1){column(x,y,18,8);gem(x,y-18,5,9,hot)}
@@ -168,7 +176,7 @@
  }
 
  function frame(p){
-  const {W,H,T,X,B,arena,poly,gem,block,line,box,halo,light,spark,stroke,int,oval,chain,crystal}=p;
+  const {W,H,T,X,B,arena,poly,gem,block,line,box,halo,light,spark,stroke,int,pick,oval,chain,crystal}=p;
   const {edge:e,sigil,flame:f}=g.MXGround.themes[arena],ink=e[0];
   const {column,skull,ribs,cocoon,fungus,sandstone}=tools(p);
   const banner=(x,y,n)=>{
@@ -181,34 +189,94 @@
    p.motion.push({x,y,kind:'lamp',h});
    light(x,y,29,f[1],.35);
   }
+  // Velhos vigias do bosque. A base do tronco permanece acima da área de combate.
+  function watcher(x,y,n){
+   const bark=['#080f23','#202032','#393041','#593a42','#805147','#bc8057'];
+   const lean=x<X?1:-1;
+   const bend=n%2?lean*int(7,13):-lean*int(3,7);
+   const lift=n%2?int(7,14):int(-4,3);
+   const limb=(path,w)=>{
+    for(const [d,k] of [[0,0],[2,2],[4,4]]){
+     if(d>=w)break;
+     stroke(path.map((p,i)=>p+(i%2?0:d/2)),bark[k],w-d);
+    }
+    if(w>=6)stroke(path.map((p,i)=>p+(i%2?0:3)),bark[5]);
+   };
+   function leaves(u,v,n){
+    for(let i=0;i<n;i++){
+     const a=u+int(-17,17),b=v+int(-7,7),w=int(5,12);
+     oval(a,b,w,6,'#091b2b');oval(a,b-2,w-1,5,'#113e42');
+     oval(a-2,b-4,w-3,4,'#266258');
+     for(let k=0;k<10;k++){
+      const xx=a+int(-w,w),yy=b+int(-7,-2);
+      box(xx,yy,int(1,4),2,pick(['#17454a','#32765b','#68a963']));
+      if(k%4===0)box(xx,yy-1,2,1,'#a2c465');
+     }
+    }
+   }
+   for(const s of [-1,1]){
+    const reach=int(27,37);
+    limb([x-4,y-26,x+s*16-3,y-44,x+s*reach-3,y-51-lift,x+s*44,y-71-lift],7);
+    limb([x+s*20,y-46,x+s*21,y-64,x+s*32,y-72],4);
+    for(let j=0;j<4;j++){
+     const a=x+s*int(22,39);
+     limb([x-3,y-27,x+s*9-3,y-11,a-s*8,y-6,a,y-2],6-j);
+    }
+   }
+   const u=x+bend;
+   poly([x-18,y,x-12,y-16,x-14,y-36,u-10,y-53,u-15,y-79,u+12,y-76,u+9,y-53,x+14,y-40,x+11,y-16,x+17,y],bark[0]);
+   for(let j=-10;j<=10;j+=2){
+    const dx=int(-3,3);
+    stroke([u+j-2,y-70,u+j+dx,y-51,x+j,y-37,x+j+dx,y-24,x+j,y-12,x+j*1.6,y-5],pick(bark.slice(1,5)),2);
+   }
+   for(const s of [-1,1]){
+    stroke([x+s*16,y-4,x+s*10,y-16,x+s*12,y-34,x+s*7,y-45],bark[5]);
+    leaves(x+s*int(27,37),y-62-lift+int(-4,4),15);
+    if(n%2&&s===lean)leaves(x+25*s,y-43,8);
+    for(let k=0;k<4;k++){
+     const v=x+s*int(17,43),h=int(11,27);
+     line(v,y-60,v,y-60+h,'#669354');
+     for(let j=0;j<h;j+=4)box(v+(j%8?-2:0),y-60+j,3,2,'#84bd5e');
+    }
+    if(s===lean&&!(n%2))lantern(x+26*s,y-28,20);
+    else if(s!==lean||n%3===2)cocoon(x+int(23,31)*s,y-int(18,31),25);
+   }
+   leaves(u,y-73-lift*.5,24);
+   const cy=y-26-int(-3,4);
+   oval(x,cy,10,17,bark[0]);oval(x,cy,9,16,bark[4]);oval(x,cy,8,14,bark[1]);oval(x,cy+1,7,12,'#040c1c');
+   for(const s of [-1,1]){
+    stroke([x+s*11,cy-11,x+s*5,cy-7,x,cy-4],bark[0],2);
+    stroke([x+s*11,cy-12,x+s*5,cy-8,x,cy-5],bark[5]);
+    box(x+s*4-1,cy,3,2,'#ffb55a');
+   }
+   p.motion.push({kind:'eyes',x,y:cy});
+   light(x,cy,14,'#ff8930',.29);
+   for(let j=0;j<7;j++)fungus(x+int(-25,25),y+int(-3,2),int(4,9));
+  }
   function post(x,y,n,main=false){
    const h=main?int(50,64):int(22,38);
    if(arena==='forest'){
-    const s=x<X?-1:1,u=x+s*11;
-    poly([x-22,y,x-9,y-8,u-12,y-h,u+9,y-h,x+7,y-14,x+21,y],ink);
-    for(let j=0;j<9;j++){
-     const i=int(-7,7);
-     stroke([x+i*2,y,x+i,y-10,u+i,y-h+8],j%3?e[1]:e[2],int(1,3));
-    }
-    for(const a of [-1,1]){
-     const v=u+a*24;
-     stroke([x-2,y-17,u,y-h*.68,v,y-h+10,v+a*7,y-h-2],ink,5);
-     stroke([x-1,y-17,u,y-h*.68,v,y-h+10],e[2]);
-     for(let j=0;j<19;j++){
-      const dx=v+int(-22,20),dy=y-h+int(-9,9);
-      oval(dx,dy,10,5,ink);oval(dx,dy-2,8,4,e[1]);box(dx-2,dy-5,4,1,e[2]);
-     }
-     if(a===s)lantern(v,y-h+23,19);
-     else cocoon(v,y-h+22,21);
-    }
-    for(let j=0;j<5;j++)fungus(x+int(-15,15),y+int(-3,2),int(5,12));
+    watcher(x,y,n);
    }else if(arena==='crypt'){
     column(x,y,h,9,true);
-    poly([x-12,y-h,x,y-h-22,x+13,y-h],ink);
-    stroke([x-10,y-h-2,x,y-h-21,x+9,y-h-4],e[2]);
-    skull(x,y-h+10,1);
-    if(main)banner(x,y-h+16,27);
-    else{gem(x,y-h-5,2,5,[ink,e[2],sigil,'#edffff']);light(x,y-h-6,15,sigil)}
+    const top=y-h,peak=top-(main?23:16);
+    // Arco ogival e agulhas de ferro sobre o brasão do barão.
+    poly([x-13,top,x,peak,x+14,top],ink);
+    for(const s of [-1,1]){
+     stroke([x+s*12,top-1,x+s*5,top-10,x,peak],e[2]);
+     stroke([x+s*8,top,x+s*8,top-11,x+s*10,top-6],ink,2);
+     for(let j=0;j<3;j++){
+      const a=x+s*(8-j*2);
+      box(a-1,top-j*4-4,3,1,e[2]);box(a,top-j*4-4,1,1,e[3]);
+     }
+     stroke([x+s*7,top+14,x+s*7,top+8,x,top+3],gold[1]);
+     box(x+s*7,top+11,1,3,gold[2]);
+    }
+    for(let i=0;i<3;i++)box(x-11+i,top+i,23-2*i,1,i===1?gold[2]:e[2]);
+    skull(x,top+10,1);
+    gem(x,top-6,3,6,[ink,'#522484','#b285ff','#f7e3ff']);
+    p.motion.push({kind:'spire',x,y:top-6});
+    if(main)banner(x,top+16,27);
    }else if(arena==='snow'){
     if(main){
      column(x,y,h,10,true);
@@ -235,7 +303,7 @@
   // Balizas, pequenos grupos entre colunas e um vão central para o horizonte.
   for(const s of [-1,1]){
    let prev=null;
-   for(let d=111,n=0;d<X+24;d+=int(72,97),n++){
+   for(let d=arena==='forest'?99:111,n=0;d<X+24;d+=arena==='forest'?int(78,101):int(72,97),n++){
     const x=X+s*d,y=T+int(-3,1),h=n%2===0;
     if(prev&&['crypt','volcano'].includes(arena))chain(prev,T-28,x,T-28,16,ink,e[3]);
     if(prev&&arena==='forest')for(let i=0;i<3;i++){

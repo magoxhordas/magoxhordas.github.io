@@ -2,8 +2,8 @@
 (function(){
  'use strict';
  const entries=[
-   ['crypt','Castelo dos Mortos','O barco de Nival corta o rio. As almas deixam uma trilha de luz entre os túmulos.'],
-   ['forest','Teia Ancestral','Sob o olhar da aranha, lanternas balançam entre os fios e as raízes cobrem a trilha.'],
+   ['crypt','Castelo dos Mortos','Morcegos cruzam a lua. Uma faísca salta das torres e a coroa do rei volta a brilhar.'],
+   ['forest','Teia Ancestral','Raios de sol atravessam a teia. Os olhos de âmbar nas árvores seguem seus passos.'],
    ['snow','Reino Congelado','Cristais flutuam sob a aurora. O gelo guarda as pegadas de quem passa.'],
    ['desert','Cemitério dos Dragões','Uma sombra atravessa as dunas. Os olhos do dragão se acendem sobre a entrada do cemitério.'],
    ['volcano','Coração da Montanha','A caldeira lança brasas sobre o lago de lava. O chão se abre em veios de fogo.'],

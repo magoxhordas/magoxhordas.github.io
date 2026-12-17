@@ -60,18 +60,12 @@ function lantern(x,y,t,scale){
 function weather(ch,t){
  const n=ch.number,k=ch.tint;
  // Os pontos de luz acompanham as coordenadas do plano intermediário.
+ const light=(x,y,r,col,a)=>{c.save();c.globalAlpha*=a;glow(x,y,r,col+'ed');c.restore()};
  if(n===1){
-  for(const [x,y] of [[504,28],[464,76],[544,78],[486,109],[525,109]])wind(x,y,17,6,t+x,'#a53152');
-  for(let j=0;j<7;j++)moth(635-54*t+j*11,72+sin(t+j)*9+j*4,t+j,4,'#05081a');
-  glow(505,185,31+6*sin(3*t),'#adfff699');
-  // Um sino, duas ondas atravessando as muralhas.
-  for(let i=0;i<2;i++){
-   const a=(t-1.28-i*1.84)/1.35;
-   if(a>0&&a<1){
-    c.globalAlpha=(1-a)*.6;c.strokeStyle=k;c.beginPath();c.arc(505,154,5+76*a,0,2*PI);c.stroke();c.globalAlpha=1;
-   }
-  }
+  for(const [x,y] of [[504,21],[421,42],[587,42],[448,70],[560,70]])wind(x,y,17,6,t+x,'#ad3358');
+  g.MXWilds.haunt(c,t,504,0,true,light,1);
  }else if(n===2){
+  g.MXWilds.grove(c,t,504,0,true,light,1);
   const a=clamp((t-1.4)/1.5);
   for(const s of [-1,1]){
    for(const [u,y,size] of [[7,126,6],[20,121,4],[25,112,2],[13,114,2]]){
@@ -80,7 +74,7 @@ function weather(ch,t){
     rect(x-1,y-size*.7,2,size*1.35,'#fff5ae');
    }
   }
-  lantern(405,82,t,1);lantern(611,114,t,1.35);lantern(380,123,t,.76);
+  lantern(364,83,t,.88);lantern(647,64,t,1);lantern(452,79,t,.74);
   for(let j=0;j<3;j++){
    const x=452+56*j+sin(t+j)*25,y=197+10*cos(t*2+3*j);
    glow(x,y,13,'#ff7990a2');moth(x,y,t+j,5,'#ffecbd');

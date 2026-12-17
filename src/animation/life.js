@@ -28,13 +28,13 @@
    }
  }
  // Jointed wings. A bat folds the tips under the elbow, a vulture glides.
- function wings(c,x,y,f,bat){
-   const col=bat?'#160f2a':'#542833',lift=R((bat?4:2)*sin(f))-(bat?0:2);
-   px(c,x-1,y,3,bat?4:2,col);px(c,x,y-1,1,2,col);
+ function wings(c,x,y,f){
+   const col='#542833',lift=R(2*sin(f))-2;
+   px(c,x-1,y,3,2,col);px(c,x,y-1,1,2,col);
    for(const s of [-1,1]){
      for(let j=1;j<=7;j++){
-       const a=j/7,v=j<4?lift*j/4:lift+cos(f-.7)*(j-4)*.87;
-       px(c,x+s*j,y+v,1,bat?R(4-a*3)+(j%3===0?1:0):j>4?1:2,col);
+       const v=j<4?lift*j/4:lift+cos(f-.7)*(j-4)*.87;
+       px(c,x+s*j,y+v,1,j>4?1:2,col);
      }
    }
  }
@@ -68,7 +68,10 @@
     }
     c.globalAlpha=1;
    }
+   // A origem acompanha o corte vertical do panorama no gerador.
+   const skyY=T-320*135/446;
    if(arena==='crypt'){
+    g.MXWilds.haunt(c,t,X,skyY,false,glow,Math.max(.62,q));
     const v=(t*.079)%1,x=R(v*236)+X-118,y=T-20+R(1.1*sin(t*3));
     if(seen(x,y,29)){
      c.save();
@@ -99,18 +102,21 @@
     }
    }
    if(arena==='forest'){
+    g.MXWilds.grove(c,t,X,skyY,false,glow,q);
     for(const o of map.motion){
      if(o.kind!=='lamp'||!seen(o.x,o.y,20))continue;
      const a=sin(t*1.8+o.x)*3,u=o.x+a,v=o.y-A(a)*.18;
-     beam(o.x,o.y-o.h,u,v,'#b45b70');dot(u-5,v-5,11,12,'#240e26');
-     dot(u-4,v-4,9,9,'#d82649');dot(u-2,v-4,5,9,'#ff935b');dot(u-1,v-3,3,6,'#ffe7a4');
-     beam(u,v+7,u+a,v+12,'#e64567',2);
+     beam(o.x,o.y-o.h,u,v,'#9b675a');dot(u-5,v-5,11,11,'#240e26');
+     dot(u-6,v-5,13,2,'#502035');dot(u-3,v-6,7,1,'#eead5b');
+     dot(u-4,v-3,9,7,'#cb2347');dot(u-2,v-3,5,7,'#ff935b');dot(u-1,v-2,3,5,'#fff2ac');
+     dot(u-4,v+5,9,1,'#df814c');dot(u-1,v+6,3,2,'#691534');
+     beam(u,v+8,u+a,v+12,'#e64567',2);
     }
     if(active){
      for(let j=0;j<9;j++){
       const x=X+(j%2?1:-1)*(48+67*j%189),u=x+sin(t*1.8+j)*4;
       const v=T-47+sin(t*.9+j*2.53)*15;
-      if(!seen(x,v,30))continue;
+      if(!seen(x,v,30)||map.motion.some(o=>o.kind==='eyes'&&A(o.x-x)<13))continue;
       beam(x,T-98,u,v,'#dcb8da9b');
       for(const s of [-1,1])for(let k=0;k<3;k++){
        const a=u+s*(4+k),b=v-5+k*3+sin(4*t+k);
@@ -195,11 +201,10 @@
      dot(X+sin(i*1.75)*a*.45,T-68+a,1,2,i%2?'#ff9e2c':'#ee5523');
     }
    }
-   if(active&&(arena==='desert'||arena==='crypt')){
-    const bat=arena==='crypt';
+   if(active&&arena==='desert'){
     for(let i=0;i<6;i++){
-     const x=(t*(bat?47:24)+i*17)%(W+82)-42,y=T-63+sin(x*.04+i)*6+i%3*5;
-     if(seen(x,y))wings(c,x,y,t*(bat?14:3)+i,bat);
+     const x=(t*24+i*17)%(W+82)-42,y=T-63+sin(x*.04+i)*6+i%3*5;
+     if(seen(x,y))wings(c,x,y,t*3+i);
     }
    }
  }
@@ -212,7 +217,20 @@
    for(const o of map.motion){
      const {x,y,kind}=o;if(!seen(x,y,kind==='flow'?92:44))continue;
      if(kind==='banner')cloth(c,o,t);
-     if(kind==='eyes'&&(t+x)%4.6<.22)px(c,x-3,y,6,2,'#080e19');
+     if(kind==='spire'){
+       const cycle=t*2.3+x;
+       if(cfg.lights&&w.quality[0])pool(c,x,y,17+3*sin(cycle),'#ab6fff',.45+.25*sin(cycle));
+       if(effects)for(let j=0;j<3;j++){
+         const phase=(.34*t+x*.13+j/3)%1;
+         const u=x+sin(phase*6.28+j*2)*7,v=y-18*phase;
+         c.globalAlpha=sin(PI*phase);star(c,u,v,j===0?1:0,'#cca8ff');
+       }
+       c.globalAlpha=1;
+     }
+     if(kind==='eyes'){
+       const look=g.MXWilds.gaze(2*x,2*y,t,whole);
+       g.MXWilds.eyes(c,x,y,t,1,look,x*.021,(u,v,r,col,a)=>pool(c,u,v,r,col,a));
+     }
      if(kind==='seal'&&cfg.lights){
        for(let j=0;j<4;j++)for(let i=0;i<10;i++){
          const a=t*.61+j*PI/2-i*.036;

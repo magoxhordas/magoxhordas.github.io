@@ -1,5 +1,5 @@
 // As travessias. Matrizes de pixels inteiros e ruído determinístico, sem fontes ou texturas externas.
-// node scripts/build-crossings.cjs [--panoramas] [--desert]
+// node scripts/build-crossings.cjs [--panoramas] [--desert|--twilight]
 const sharp=require('sharp'),fs=require('node:fs'),path=require('node:path');
 const dest=path.join(__dirname,'../assets/crossings');
 fs.mkdirSync(dest,{recursive:true});
@@ -92,15 +92,15 @@ function peaks(base,amp,period,shade,light,offset){
  }
 }
 const palettes=[
- ['090e2b','244678','52bfb8','f6d68b','153050','08132a','04081b','82ffdc'],
- ['100e2c','55304e','be5a79','ffc575','45204a','200f31','0c0b21','ff8094'],
+ ['080723','33245e','5796ac','c4e1ff','1b2956','101630','05081c','80ffe2'],
+ ['0e1936','1a716f','7ce6c2','fff4bb','17576a','122c40','080f25','b2ffe1'],
  ['071237','225387','93dff6','e8fcff','244985','131f55','080e2c','8bfff4'],
  ['2b153e','c75756','ffb757','fff7ab','933b4e','51203d','1c1026','ffe596'],
  ['210e31','a22045','ff6d37','ffd26a','81223a','351331','100d26','ff9c4b']
 ].map(p=>p.map(color));
 let night,sky,haze,sun,far,stone,ink,magic;
 function skyLayer(){
- const [sourceX,cy,size]=[[472,123,81],[484,126,96],[496,107,60],[wide?307:333,97,wide?40:35],[498,124,98]][chapter];
+ const [sourceX,cy,size]=[[421,100,69],[484,126,96],[496,107,60],[wide?307:333,97,wide?40:35],[498,124,98]][chapter];
  const cx=sourceX+(wide?W/2-504:0);
  for(let y=-headroom;y<H;y++)for(let x=0;x<W;x++){
   const t=clamp(y/217),v=mix(night,sky,t*1.6),b=mix(v,haze,t*t);
@@ -230,56 +230,133 @@ function bridge(x,y,arches,w,h,c,edge){
   rect(X-1,y-4,3,4,c);rect(X+w/2,y-2,2,2,c);
  }
 }
+// A cidadela afundada. Os olhos das duas torres e o círculo do portão
+// têm coordenadas comuns à cena de capítulo e ao panorama.
 function castle(){
- // Ilhas de pedra, aquedutos e torres em contraluz.
- for(let i=0;i<55;i++){
-  const x=r(28,700),y=r(199,249);
-  if(x>385&&x<610)spire(x,y,r(2,5),r(9,43),mix(far,haze,.23),haze,false);else pine(x,y,r(23,52),far);
+ const X=504,moon=0xb8fff3,violet=0xa992ff,teal=0x5afadc;
+ const slate=0x233656,edge=0x426985,iron=0x0c1431;
+ for(let i=0;i<91;i++){
+  const x=r(0,704),y=r(201,249);
+  if(x>336&&x<678)spire(x,y,r(2,5),r(18,76),mix(far,haze,.22),haze,false);
+  else pine(x,y,r(23,55),far);
  }
- glow(416,231,255,66,haze,.86);
- bridge(262,209,7,32,86,far,mix(haze,far,.6));
- bridge(544,185,6,33,113,stone,far);
-
- for(let i=0;i<36;i++){
-  const x=r(425,581),h=r(23,68)-floor(abs(503-x)*.2);
-  spire(x,189,r(3,7),h,mix(stone,far,.42),magic,false);
+ glow(492,212,284,88,haze,.92);
+ for(const s of [-1,1]){
+  for(let i=0;i<13;i++){
+   const x=X+s*r(31,131),h=r(26,92);
+   spire(x,192,r(3,6),h,mix(far,stone,.5),i%2?violet:magic,true);
+  }
  }
- for(const [x,w,h,tip] of [[441,7,54,22],[570,8,63,31],[464,10,83,28],[544,11,77,32],[485,8,109,29],[523,6,101,22],[504,12,125,32]]){
-  spire(x,193,w,h,stone,magic,true,tip);
+ bridge(209,175,8,33,93,iron,edge);bridge(550,175,7,34,91,iron,edge);
+ for(let i=0;i<9;i++){
+  const x=376+i*32;
+  cliff(x,185+abs(i-4)*6,24,94,stone,far,edge);
  }
- for(let i=0;i<30;i++){
-  const x=r(429,575);
-  spire(x,194,r(2,6),r(15,51),ink,i%3?magic:sun);
+ function turret(x,base,w,h,roof,bright){
+  const y=base-h,lo=x-w,hi=x+w;
+  spire(x,base,w,h,ink,bright,false,roof);
+  rect(lo+2,y+1,2*w-4,h-3,iron);
+  // Goteiras de cobre, pedra rachada e janelas ogivais.
+  for(let k=y+3;k<base-4;k+=6){
+   rect(lo+2,k,2*w-3,1,ink);
+   for(let i=lo+2+r(0,5);i<hi-1;i+=7){
+    rect(i,k,1,5,ink);rect(i-2,k+1,2,1,slate);
+   }
+  }
+  rect(lo,y,2,h,edge);rect(lo+2,y,2,h,slate);rect(hi-2,y,3,h,ink);
+  for(let u=lo+6;u<=hi-4;u+=6)for(let j=y+10;j<base-6;j+=19){
+   const v=r(3,11),col=random()<.47?bright:slate;
+   rect(u-1,j-3,5,v+6,ink);rect(u,j,3,v,col);rect(u+1,j-2,1,v+3,col);
+   if(v>7)rect(u-1,j+3,5,1,iron);
+   if(col===bright)glow(u,j+3,7,10,col,.56);
+  }
+  // Coruchéus em camadas com remates em forma de agulha.
+  for(let j=0;j<3;j++){
+   const b=y-j*8,v=y-roof-3,a=w+4-j*3;
+   poly(ink,[x-a,b,x-a*.42,b-(b-v)*.41,x,v,x+a*.42,b-(b-v)*.41,x+a,b]);
+   poly(slate,[x-a+2,b-2,x-a*.42,b-(b-v)*.43,x,v+4,x-1,b-3]);
+   trace(edge,[x-a,b-1,x-a*.43,b-(b-v)*.41,x,v]);
+   rect(x-a,b,2*a+1,3,ink);rect(x-a,b,round(a*1.3),1,edge);
+  }
+  for(const s of [-1,1])line(x+s*(w+2),y,x+s*(w+2),y-11,ink,2);
+  line(x,y-roof-2,x,y-roof-12,ink,2);
+  put(x,y-roof-13,moon);
  }
- rect(458,157,91,42,stone);
- for(let i=458;i<549;i+=5)rect(i,154,3,5,ink);
- for(let x=462;x<549;x+=6)rect(x,164,2,6,choose([ink,magic,far]));
- spire(486,203,10,62,ink,magic,true,28);spire(525,203,10,62,ink,magic,true,28);
- rect(496,164,19,35,ink);
- poly(magic,[498,202,498,177,505,167,512,177,512,202]);
- rect(500,178,10,24,haze);glow(505,185,25,35,magic,.8);star(505,154,magic,4);
- for(let i=0;i<4;i++)rect(500+i*3,178,1,23,stone,.7);
- for(let i=0;i<6;i++){
-  const x=426+i*31;
-  cliff(x,184+abs(i-2.5)*4,24,93,stone,far,far);
+ // Duas agulhas laterais emolduram a torre do sino.
+ for(const s of [-1,1]){
+  turret(X+s*109,214,10,68,39,teal);
+  turret(X+s*83,197,12,101,42,s<0?violet:teal);
+  turret(X+s*38,183,10,98,45,teal);
+  chain(X+(s<0?-82:0),69,X+(s<0?0:82),69,39);
  }
- for(let i=0;i<95;i++){
-  const x=r(371,642),y=r(212,271);
-  if(x>452&&x<555)continue;
-  pine(x,y,r(10,41),stone);
+ turret(X,197,17,127,36,teal);
+ for(let j=0;j<5;j++){
+  const x=X+(j-2)*46;
+  rect(x-23,161,46,48,stone);
+  for(let y=166;y<210;y+=6){
+   for(let u=x-23+r(0,4);u<x+18;u+=9){
+    rect(u,y,8,5,choose([slate,iron,stone]));rect(u,y,7,1,edge,.31);
+   }
+  }
+  for(let k=-22;k<21;k+=8){
+   rect(x+k,155,5,9,ink);rect(x+k,155,1,9,edge);
+   rect(x+k+2,176,2,8,k%3===0?violet:teal);
+  }
  }
- // Entre as torres, o caminho desce até o rio.
- for(let j=0;j<55;j++){
-  const x=505-j*.59,w=7+round(j*.24);
-  rect(x-w,192+j,w*2,1,j%3?far:mix(far,haze,.68));put(x-w,192+j,magic);
+ for(const s of [-1,1]){
+  turret(X+s*56,207,14,87,37,violet);
+  const x=X+s*57;
+  rect(x-6,166,13,35,0x451732);rect(x-5,167,10,27,0x8a244d);
+  rect(x,170,1,20,0xffc773);rect(x-3,175,7,1,0xffc773);
+  poly(ink,[x-6,204,x,196,x+6,204]);
+  for(let j=0;j<5;j++){
+   const a=X+s*(79+j*7);
+   pine(a,r(213,246),r(22,44),ink);
+  }
  }
- for(let i=0;i<5;i++){
-  const x=414+i*42;
-  if(i===2)continue;
-  for(let y=202;y<245;y++)rect(x+floor(y*.01),y,r(1,5),1,haze,.5);
-  glow(x,236,15,36,magic,.4);
+ // A boca da caveira é o arco de entrada da fortaleza.
+ const pewter=0x56728c,lip=0x94a8bb;
+ for(const s of [-1,1]){
+  const p=(col,...v)=>poly(col,v.map((a,j)=>j%2?a:X+s*a));
+  p(ink,0,92,23,102,35,128,37,166,22,181,23,206,0,206);
+  p(slate,0,98,24,109,32,137,29,161,21,169,17,198,0,194);
+  p(pewter,0,101,19,109,28,126,20,138,13,160,0,165);
+  p(lip,0,101,17,108,27,123,15,115,0,111);
+  // Coroa de três pontas.
+  p(ink,0,115,22,120,35,87,16,99,0,74);
+  p(edge,0,109,20,116,31,93,17,105,0,80);
+  p(iron,0,102,19,112,25,101,14,107,0,86);
+  p(lip,0,86,14,106,0,92);
+  p(ink,5,140,25,124,30,128,26,149,16,154,8,151);
+  p(iron,9,141,26,131,22,146,12,149);
+  p(lip,4,135,23,122,30,120,23,128,5,140);
+  p(magic,9,142,25,134,20,143,12,145);
+  rect(X+s*16-1,138,3,6,moon);
+  glow(X+s*16,142,18,14,teal,.71);
+  p(ink,0,146,4,149,9,162,0,158);
+  p(pewter,14,158,30,150,29,158,18,170,17,190,12,182);
+  p(lip,17,160,30,151,25,158,18,166);
+  p(ink,0,161,9,164,15,176,16,205,0,205);
+  p(teal,0,165,10,171,13,181,13,204,0,204);
+  p(0x317789,0,169,8,173,10,181,10,204,0,204);
+  p(iron,0,175,7,181,8,202,0,202);
+  for(let i=0;i<3;i++)p(ink,2+i*4,165+i*4,6+i*4,169+i*4,4+i*4,178+i*5);
  }
- for(let i=0;i<24;i++)glow(r(312,662),r(235,267),r(37,92),r(13,34),haze,.36);
+ poly(teal,[X,87,X+6,98,X,107,X-6,98]);star(X,98,moon,3);
+ trace(iron,[X-5,111,X,118,X-4,127,X+2,132,X,140],2);
+ glow(X,183,26,38,teal,.67);
+ for(let j=0;j<46;j++){
+  const w=13+round(j*.53);
+  rect(X-w,201+j,w*2,1,j%3?iron:edge);put(X-w,201+j,magic);
+  if(j%3===0)rect(X-8,201+j,16,1,teal,.54);
+ }
+ for(const s of [-1,1]){
+  for(const x of [X+s*38,X+s*80]){
+   rect(x,206,4,44,haze,.53);line(x+2,208,x+2,248,magic,1,.65);
+   glow(x,246,24,39,magic,.55);
+  }
+ }
+ for(let i=0;i<24;i++)glow(r(312,662),r(243,263),r(37,92),r(8,23),haze,.32);
 }
 function branch(x,y,u,v,width,col,level,leaf){
  const dx=u-x,dy=v-y;
@@ -318,65 +395,136 @@ function web(x,y,w,h){
   }
  }
 }
-function forest(){
- glow(480,172,186,190,0xf77492,.92);
- for(let i=0;i<43;i++){
-  const x=r(0,710),w=r(3,12),y=r(186,253),c=mix(far,haze,random()*.65);
-  poly(c,[x-w*2,y,x-w,y-23,x-w+9,0,x+w,0,x+w,y-23,x+w*2,y],.56);
-  if(i%5===0)branch(x,y-100,x+r(-83,82),r(30,84),5,c,2,true);
- }
- for(let j=0;j<12;j++)glow(r(377,597),r(156,242),r(45,119),r(33,98),0xf58788,.54);
- // Bosque de casulos. A árvore central abraça uma passagem.
- for(const [x,y,u,v,w] of [[365,206,319,-11,23],[635,221,678,-17,28],[542,157,594,-12,34],[388,206,407,-33,15],[523,114,478,-9,21]]){
-  branch(x,y,u,v,w,stone,2,true);
- }
- branch(509,120,435,68,14,stone,3,true);
- branch(537,113,645,64,19,stone,3,true);
- branch(383,126,477,86,9,stone,3,true);
- for(let j=0;j<6;j++){
-  const x=j<3?433+j*14:548+j*10;
-  branch(x,237,508,112+j*3,22,stone,0,false);
-  for(let i=0;i<10;i++){
-   const off=r(-16,18),v=choose([ink,far,0x713657,stone]);
-   trace(v,[x+off,230,x+off,210,x*.82+510*.18+off,185,508+off,148,512+off,122],1,.57);
+// Salgueiros da Teia. A luz atravessa a copa e se abre no caminho do lago.
+function bough(x,y,w,h){
+ for(let j=0;j<38;j++){
+  const a=x+r(-w,w),b=y+r(-h,h),rad=r(6,19);
+  oval(a,b,rad,rad*.57,ink);
+  oval(a,b-3,rad*.92,rad*.54,stone);
+  for(let k=0;k<17;k++){
+   const u=a+r(-rad,rad),v=b-r(2,10);
+   const col=choose([far,stone,0x185053,0x276257]);
+   rect(u,v,r(2,6),r(1,4),col);
+   if(k%6===0)rect(u,v-1,3,1,choose([0x59965f,0x8db46e,0x2b7861]));
   }
  }
- for(let i=0;i<65;i++){
-  const x=r(480,555),w=r(3,8),y=r(64,121);
-  oval(x,y,w,w*1.4,choose([stone,far,ink]));
-  if(i%3===0)line(x,y+2,x-3,y+r(11,38),ink);
+}
+function sentinel(x,y,s){
+ const bark=[0x070e24,0x142034,0x303142,0x593847,0x894958,0xbd7957];
+ const limb=(x,y,u,v,w,level=1)=>branch(x,y,u,v,w,bark[0],level,false);
+ for(const a of [-1,1]){
+  limb(x,y-68,x+a*53,y-168,14);
+  limb(x+a*38,y-137,x+a*62,y-154,7);
+  for(let j=0;j<4;j++){
+   const u=x+a*(23+j*8),v=y+r(-13,5);
+   limb(x+s*4,y-r(22,42),u,v,8);
+   trace(bark[3],[x,y-31,x+a*13,y-17,u,v-2],2);
+   trace(far,[u,v-1,u+a*11,v-5,u+a*13,v],1);
+  }
  }
- for(const [x,y,w,h] of [[416,96,67,64],[582,81,56,60],[624,168,50,78],[374,173,62,80]])web(x,y,w,h);
- // Oito rubis, gravados numa máscara de casca.
+ const neck=x-s*12;
+ poly(bark[0],[x-32,y,x-23,y-46,x-27,y-99,neck-35,-20,neck+27,-20,x+23,y-97,x+21,y-43,x+25,y]);
+ for(let j=-21;j<21;j+=2){
+  const u=x+j,v=neck+j;
+  const col=choose(bark.slice(0,5)),f=r(-5,5);
+  trace(col,[v,0,v+f,y-165,u,y-107,u+f,y-76,u+f*.5,y-30,u+s*6,y-8],r(1,4));
+ }
+ for(const a of [-1,1]){
+  trace(bark[5],[x+a*12,y-30,x+a*19,y-52,x+a*17,y-77,x+a*20,y-104],2);
+  trace(bark[0],[x+a*10,y-22,x+a*16,y-42,x+a*17,y-61,x+a*15,y-94,x+a*18,y-114],3);
+ }
+ // Um nó de madeira se abre como uma órbita. Os olhos são animados sobre a cavidade.
+ const v=y-68;
+ for(const [rx,ry,c] of [[19,36,bark[0]],[17,34,bark[4]],[16,31,bark[2]],[14,28,bark[0]]])oval(x,v,rx,ry,c);
+ for(const a of [-1,1]){
+  const p=[x+a*19,v-25,x+a*6,v-16,x,v-8,x+a*15,v-14];
+  poly(bark[2],p);trace(bark[5],p.slice(0,6));
+  trace(bark[1],[x+a*12,v+12,x+a*8,v+9,x+a*2,v+13],2);
+  oval(x+a*6,v,4,3,0xff7c24);rect(x+a*6-1,v-1,3,3,0xfff9a7);
+ }
+ for(let j=0;j<30;j++){
+  const u=x+r(-40,40),v=y+r(-10,7);
+  oval(u,v,r(4,18),r(2,6),choose([0x0a2435,0x153747,0x245348]));
+  rect(u-4,v-4,6,1,0x79b763);
+  if(j%4===0)mushroom(u,v,r(6,15));
+ }
+ bough(neck,43,50,25);
+ for(let j=0;j<13;j++){
+  const a=x+r(-61,59),b=r(31,55);
+  if(abs(a-x)<25)continue;
+  for(let k=0;k<r(23,68);k+=2){
+   const u=a+sin(k*.07)*5;
+   rect(u,k+b,1,2,0x297963);
+   if(k%6===0)oval(u+2,k+b,3,2,0x81b76c);
+  }
+ }
+}
+function forest(){
+ const L=-offset,R=W-offset;
+ // Fileiras de troncos, neblina azul e clareiras.
+ for(let j=0;j<3;j++){
+  for(let x=L+r(1,24);x<R;x+=r(16,43)){
+   const y=r(161,222)+j*8,w=r(2,5)+j*2,dx=r(-18,18);
+   const col=mix(far,haze,.64-j*.22);
+   poly(col,[x-w*2,y,x-w,y-20,x-w+dx,0,x+w+dx,0,x+w,y-26,x+w*2,y],.81);
+   trace(col,[x,y-29,x+dx*.6,96,x+dx+32,51],3);
+   for(let k=0;k<7;k++)oval(x+r(-16,16),r(26,62),r(7,27),r(7,18),col,.8);
+  }
+ }
+ glow(510,170,274,184,0x96ffe0,.91);
+ for(let j=0;j<24;j++){
+  const x=r(273,720),v=r(5,23);
+  poly(0xfffbc3,[x,0,x+v,0,x+v-89,236,x-127,239],random()*.14);
+ }
+ for(let j=0;j<22;j++)glow(r(317,660),r(171,229),r(25,105),r(9,43),0xaeffc3,.67);
+ // O tear central emoldura a passagem. Fios prateados recortam a silhueta.
+ for(let side of [-1,1]){
+  for(let j=0;j<4;j++){
+   const x=512+side*(54+j*8);
+   branch(x,238,512+side*(6+j*3),104+j*3,13,stone,0,false);
+   for(let i=0;i<7;i++){
+    const v=x+r(-12,12);
+    trace(choose([ink,far,stone,0x418875]),[v,230,v-side*9,200,512+side*30,151,512+side*15,115],1,.8);
+   }
+  }
+  branch(518,111,512+side*64,0,14,ink,2,true);
+  web(512+side*65,93,75,69);
+  for(let j=0;j<4;j++){
+   const u=512+side*(29+j*9);
+   trace(ink,[u,116,u+side*(14+j*4),85+j*16,u+side*(38+j*6),62+j*34,u+side*(52+j*5),109+j*33],4);
+   trace(0x488976,[u,116,u+side*(14+j*4),85+j*16,u+side*(38+j*6),62+j*34],1);
+  }
+ }
+ bough(509,19,127,18);
+ for(let j=0;j<30;j++){
+  const x=r(308,695),v=r(38,110);
+  if(abs(x-512)<36)continue;
+  line(x,14,x,v,0xb5f0cf,1,.62);oval(x,v,3,7,0xffffff,.68);rect(x-1,v-5,2,6,0x80bfc5);
+ }
  for(const s of [-1,1]){
   const mirror=p=>p.map((n,i)=>i%2?n:512+s*n);
-  poly(ink,mirror([0,91,31,104,44,90,34,135,11,153,0,165]));
-  poly(0x692b50,mirror([0,88,15,96,31,107,42,91,35,127,21,143,2,155]));
-  poly(stone,mirror([0,93,17,102,30,115,38,102,29,132,10,144,0,159]));
+  poly(ink,mirror([0,76,30,102,44,86,36,136,12,154,0,165]));
+  poly(0x543046,mirror([0,80,15,97,31,107,42,91,35,127,21,143,2,155]));
+  poly(stone,mirror([0,86,17,102,30,115,38,102,29,132,10,144,0,159]));
+  trace(0xefa76e,mirror([0,79,13,98,30,108,40,93]),2);
   for(let i=0;i<7;i++){
    const x=i*4;trace(i%3?far:ink,mirror([x,99+x*.53,x+3,120,x/2,149-x*.2]),1);
   }
   for(const [u,y,size] of [[7,126,6],[20,121,4],[25,112,2],[13,114,2]]){
    const x=512+s*u;
-   oval(x,y,size+2,size+3,ink);oval(x,y,size,size+1,0xff3768);
+   oval(x,y,size+2,size+3,ink);oval(x,y,size,size+1,0xe12769);
    oval(x,y,size*.51,size,0xffca7d);glow(x,y,19,18,0xff4263,.55);
    put(x,y-1,0xfff2bf);
   }
-  poly(0xffb488,mirror([14,143,20,140,15,154,4,166,10,150]));
+  poly(0xffe6a8,mirror([14,143,20,140,15,154,4,166,10,150]));
   poly(far,mirror([19,143,15,154,4,166,12,154]));
  }
- for(let i=0;i<110;i++){
-  const x=r(303,690),y=r(204,267);if(abs(x-510)<60)continue;
-  oval(x,y,17,7,choose([far,stone,ink]));
-  if(i%4===0)glow(x,y-2,19,13,0xff8ab7,.57);
+ for(let i=0;i<90;i++){
+  const x=r(283,723),y=r(214,259);if(abs(x-510)<57)continue;
+  oval(x,y,17,7,choose([far,stone,ink]));rect(x-9,y-6,14,1,0x79c978);
  }
- for(let i=0;i<30;i++){
-  const x=r(339,688),y=r(9,90),l=r(26,82);
-  if(abs(x-510)<40)continue;
-  line(x,y,x,y+l,0xead4f1,1,.55);
-  oval(x,y+l,3,7,0xa6759d);oval(x-1,y+l,2,6,0xead4f1);
- }
- for(let i=0;i<23;i++)glow(r(315,639),r(219,258),r(42,104),r(6,23),0xef75a1,.45);
+ for(const s of [-1,1])sentinel(512+104*s,235,s);
+ for(let j=0;j<36;j++)glow(r(315,656),r(236,258),r(42,104),r(7,26),0x62e4c2,.52);
 }
 function shard(x,y,w,h,c,a,tilt=0){
  const f=x+tilt,t=y-h;
@@ -727,10 +875,13 @@ function front(){
   for(let k=0;k<11;k++)rect(r(368-j*9,428+j*3),y+1,r(1,5),r(1,3),far,.7);
  }
  if(chapter===0||chapter===1){
-  branch(703,349,689,-45,31,ink,0,false);
-  branch(695,169,634,119,12,ink,0,true);
-  branch(688,189,651,66,13,ink,1,true);
-  branch(700,81,610,-8,14,ink,2,true);
+  if(chapter===1){
+   branch(711,349,689,-35,23,ink,0,false);
+   bough(682,25,28,12);
+  }else{
+   branch(707,349,697,26,19,ink,0,false);
+   branch(700,81,619,-8,10,ink,2,true);
+  }
   for(let j=0;j<9;j++){
    const x=r(567,669),y=r(304,326);
    if(chapter===0)tomb(x,y,r(17,61),ink);
@@ -739,7 +890,7 @@ function front(){
   if(chapter===0){tomb(324,304,60,ink);tomb(352,322,39,stone);}
   else{
    for(let i=0;i<32;i++)mushroom(r(267,357),r(289,326),r(6,25));
-   web(645,167,82,98);
+   web(679,116,46,87);
   }
  }else if(chapter===2){
   for(let i=0;i<15;i++){
@@ -778,16 +929,11 @@ async function panorama(){
  offset=0;skyLayer();offset=W/2-504;
  const L=-offset,R=W-offset;
  for(let x=L;x<R;x+=r(7,chapter===2?48:25)){
-  if(abs(x-504)<173)continue;
+  if(abs(x-504)<173||chapter===1)continue;
   const y=r(199,259),h=r(48,128),w=r(12,38);
   if(chapter===0){
    if(random()<.78)pine(x,y,h*.63,mix(far,stone,random()*.7));
    else spire(x,y,r(4,12),h,far,haze);
-  }else if(chapter===1){
-   const col=mix(far,haze,random()*.45);
-   poly(col,[x-w,259,x-8,195,x-12,-headroom,x+7,-headroom,x+5,190,x+w,263]);
-   if(x%2)branch(x,y,x+r(-46,55),-100,r(7,15),stone,1,true);
-   glow(x,y,79,59,0xe46788,.37);
   }else if(chapter===2){
    const v=y-h*1.57;
    poly(far,[x-h,268,x,v,x+h,268]);
@@ -805,14 +951,13 @@ async function panorama(){
   for(let x=L;x<R;x+=216)if(x+216<400||x>662)bridge(x,188,6,36,90,stone,far);
  }
  for(let x=L;x<R;x+=r(22,60)){
-  if(abs(x-504)<165)continue;
+  if(abs(x-504)<174)continue;
   if(chapter===1){
-   branch(x,259,x+r(-49,39),-115,18,stone,2,true);
-   web(x,112,75,103);
-   for(let j=0;j<2;j++){
-    const a=x+r(-31,31),y=r(37,184);
-    line(a,-50,a,y,haze);oval(a,y,4,8,0xf9c7de);
-   }
+   branch(x,249,x+r(-32,27),-115,r(8,16),stone,1,true);
+   if(x%3===0)web(x,127,58,93);
+   bough(x,r(15,77),r(17,54),24);
+   for(let n=0;n<6;n++)line(x+r(-26,26),r(24,59),x+24,r(72,161),0x83daa0,1,.26);
+   glow(x,206,47,54,0x67ffc5,.52);
   }else if(chapter===2){
    for(let j=0;j<15;j++)pine(x+r(-36,36),r(218,258),r(37,89),stone,true);
   }else if(chapter===3){
@@ -840,6 +985,7 @@ function save(label){
  for(chapter=0;chapter<5;chapter++){
   [night,sky,haze,sun,far,stone,ink,magic]=palettes[chapter];
   if(process.argv.includes('--desert')&&chapter!==3)continue;
+  if(process.argv.includes('--twilight')&&chapter>1)continue;
   seed=8721+chapter*539;
   if(wide){await panorama();continue}
   data=Buffer.alloc(W*H*4);skyLayer();await save('sky');

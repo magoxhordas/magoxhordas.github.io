@@ -25,7 +25,7 @@
    }
    c.restore();
  }
- function drawProp(c,o,t){
+ function drawProp(c,o,t,whole=false){
    if(cfg.motion)t=0;
    const {x,y,type}=o,f=Math.sin(t*.004+o.phase);
    const palette=g.MXGround.themes[w.arena].flame;
@@ -40,6 +40,25 @@
    const n=type==='ruin'?Math.floor(o.phase*3/6.29):0;
    const tile=g.MXRegionArt.tile(w.arena,type,n);
    c.drawImage(tile,x-36,y-78,72,88);
+   if(type==='ruin'&&w.arena==='forest'&&n===2){
+     const look=g.MXWilds.gaze(x,y,t*.001,whole);
+     g.MXWilds.eyes(c,x,y-26,t*.001,1.38,look,o.phase,(u,v,r,col,a)=>pool(c,u,v,r,col,a*c.globalAlpha));
+   }
+   if(type==='ruin'&&w.arena==='crypt'&&c.globalAlpha===1){
+     // A pedra das lápides solta fagulhas da mesma cor que as torres.
+     const tint=n===2?'#77ffdb':'#b993ff';
+     if(cfg.lights&&w.quality[0])pool(c,x,y-36,31+f*6,tint,.34+.09*f);
+     if(cfg.particles){
+       c.save();
+       for(let j=0;j<3;j++){
+         const a=(t*.00046+o.phase+j/3)%1,u=Math.round(x+Math.sin(a*6+o.phase+j)*10),v=Math.round(y-37-a*32);
+         c.globalAlpha=.77*Math.sin(Math.PI*a);
+         c.fillStyle=tint;c.fillRect(u-1,v-2,3,5);c.fillRect(u-2,v,5,1);
+         c.fillStyle='#f5edff';c.fillRect(u,v-1,1,2);
+       }
+       c.restore();
+     }
+   }
    if(type==='ruin'&&o.hp===1){
      c.strokeStyle='#100919';c.lineWidth=2;c.beginPath();
      c.moveTo(x-6,y-26);c.lineTo(x+3,y-19);c.lineTo(x-2,y-13);c.lineTo(x+4,y-7);c.stroke();
@@ -69,7 +88,7 @@
    panorama(c,t){
      g.MXLandscape.paint(c,t,pool,true);
      g.MXLandscape.weather(c,t,true);
-     for(const o of w.props)if(!o.dead)drawProp(c,o,t);
+     for(const o of w.props)if(!o.dead)drawProp(c,o,t,true);
    },
    objects(c,t){return w.props.filter(o=>!o.dead&&cam.visible(o,91)).map(o=>({y:o.y,fn:()=>drawProp(c,o,t)}))},
    under(c,t){
