@@ -1,0 +1,217 @@
+{
+  "moves": {
+    "BossSkeletonKing": [
+      "Corte dos espectros",
+      "Sentença real"
+    ],
+    "BossAracne": [
+      "Fio da caçadora",
+      "Ninhada explosiva"
+    ],
+    "BossFrostBehemoth": [
+      "Presas de gelo",
+      "Maré glacial"
+    ],
+    "BossSandworm": [
+      "Fenda faminta",
+      "Bile cruzada"
+    ],
+    "BossBalrog": [
+      "Sol partido",
+      "Eclipse de cinzas"
+    ],
+    "BossBrute": [
+      "Abalo sísmico",
+      "Investida brutal"
+    ],
+    "BossOrc": [
+      "Ruptura"
+    ],
+    "BossSkeleton": [
+      "Corte profano"
+    ],
+    "BossSpider": [
+      "Laço de seda"
+    ],
+    "ignis": [
+      "Tridente solar"
+    ],
+    "zefiro": [
+      "Olho do ciclone"
+    ],
+    "aurora": [
+      "Prisma"
+    ],
+    "umbra": [
+      "Crepúsculo"
+    ],
+    "aegis": [
+      "Bastião"
+    ]
+  },
+  "hits": {
+    "Corte dos espectros": [
+      1,
+      0
+    ],
+    "Sentença real": [
+      1,
+      0
+    ],
+    "Fio da caçadora": [
+      1,
+      0
+    ],
+    "Ninhada explosiva": [
+      1,
+      0
+    ],
+    "Presas de gelo": [
+      1,
+      0
+    ],
+    "Maré glacial": [
+      1,
+      0
+    ],
+    "Fenda faminta": [
+      1,
+      0
+    ],
+    "Bile cruzada": [
+      1,
+      0
+    ],
+    "Sol partido": [
+      1,
+      0
+    ],
+    "Eclipse de cinzas": [
+      1,
+      0
+    ],
+    "Abalo sísmico": [
+      1,
+      0
+    ],
+    "Investida brutal": [
+      1,
+      0
+    ],
+    "Ruptura": [
+      1,
+      0
+    ],
+    "Corte profano": [
+      1,
+      0
+    ],
+    "Laço de seda": [
+      1,
+      0
+    ],
+    "Tridente solar": [
+      1,
+      0
+    ],
+    "Olho do ciclone": [
+      1,
+      0
+    ],
+    "Prisma": [
+      1,
+      0
+    ],
+    "Crepúsculo": [
+      1,
+      0
+    ],
+    "Bastião": [
+      1,
+      0
+    ]
+  },
+  "normal": [
+    "BossSkeletonKing",
+    "BossAracne",
+    "BossFrostBehemoth",
+    "BossSandworm",
+    "BossBalrog",
+    "BossBrute"
+  ],
+  "rage": [
+    {
+      "boss": "BossSkeletonKing",
+      "hits": 4
+    },
+    {
+      "boss": "BossAracne",
+      "hits": 2
+    },
+    {
+      "boss": "BossFrostBehemoth",
+      "hits": 3
+    },
+    {
+      "boss": "BossSandworm",
+      "hits": 4
+    },
+    {
+      "boss": "BossBalrog",
+      "hits": 14
+    },
+    {
+      "boss": "BossBrute",
+      "hits": 6
+    }
+  ],
+  "interrupted": [
+    "BossSkeletonKing",
+    "BossAracne",
+    "BossFrostBehemoth",
+    "BossSandworm",
+    "BossBalrog",
+    "BossBrute"
+  ],
+  "perfectDodge": true,
+  "coop": true,
+  "counter": true,
+  "freeze": true,
+  "sounds": [
+    {
+      "id": "boss_skel_king",
+      "wind": 0.06483203917741776,
+      "hit": 0.1414221227169037
+    },
+    {
+      "id": "boss_aracne",
+      "wind": 0.09017081558704376,
+      "hit": 0.170962855219841
+    },
+    {
+      "id": "boss_frost",
+      "wind": 0.07772853970527649,
+      "hit": 0.19204163551330566
+    },
+    {
+      "id": "boss_sandworm",
+      "wind": 0.04550177976489067,
+      "hit": 0.13538864254951477
+    },
+    {
+      "id": "boss_balrog",
+      "wind": 0.04199798405170441,
+      "hit": 0.09075019508600235
+    },
+    {
+      "id": "boss_brute",
+      "wind": 0.04765686020255089,
+      "hit": 0.16896428167819977
+    },
+    {
+      "id": "muted",
+      "wind": 0,
+      "hit": 0
+    }
+  ]
+}

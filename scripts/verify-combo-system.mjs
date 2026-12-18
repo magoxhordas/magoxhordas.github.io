@@ -9,10 +9,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=arquivo=>fs.readFileSync(path.join(root,arquivo),'utf8').replace(/\r\n/g,'\n');
-const html=ler('index.html');
+const html=readGameHtml();
 const moduloCombo=ler('src/combat/combo-system.js');
 const hudCombo=ler('src/ui/combo-hud.js');
 const dungeon=ler('src/dungeon/dungeon-system.js');

@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
@@ -26,7 +27,7 @@ const objetivos=ler('src/campaign/campaign-objectives.js');
 const events=ler('src/campaign/campaign-events.js');
 const ui=ler('src/campaign/campaign-ui.js');
 const runtime=ler('src/campaign/campaign-runtime.js');
-const html=ler('index.html');
+const html=readGameHtml();
 
 let checagens=0;
 const exigir=(c,m)=>{ if(!c) throw new Error('FALHA: '+m); checagens++; };
@@ -44,6 +45,7 @@ let projeteis=[], avisos=[], particulas=[];
 const ctx={
   Math,
   distance:(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0)),
+  right:pad=>602-pad,top:pad=>205+pad,bottom:pad=>456-pad,
   clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
   enemies:()=>ctx.__inimigos,
   runtime:{parts:(...a)=>particulas.push(a)},

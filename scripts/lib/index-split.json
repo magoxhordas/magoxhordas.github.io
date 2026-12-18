@@ -1,0 +1,308 @@
+[
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/feature-flags.js"
+  ]
+ },
+ {
+  "tag": "style",
+  "attrs": "",
+  "files": [
+   "src/styles/01-base.css",
+   "src/styles/02-screens.css",
+   "src/styles/03-char-select.css",
+   "src/styles/04-run-screens.css",
+   "src/styles/05-camp.css",
+   "src/styles/06-codex.css",
+   "src/styles/07-boss-rush.css",
+   "src/styles/08-pets.css",
+   "src/styles/09-dungeon.css",
+   "src/styles/10-dash-bar.css",
+   "src/styles/11-theme-lotr.css",
+   "src/styles/12-theme-middle-earth.css",
+   "src/styles/13-main-menu-scene.css",
+   "src/styles/14-theme-hades.css",
+   "src/styles/15-zoom-fix.css",
+   "src/styles/16-journey-v39.css",
+   "src/styles/17-responsive.css",
+   "src/styles/18-campaign-shop.css",
+   "src/styles/19-wild-entrance.css",
+   "src/styles/20-settings.css",
+   "src/styles/21-campaign-hud.css"
+  ]
+ },
+ {
+  "tag": "style",
+  "attrs": "id=\"camp-progression-style\"",
+  "files": [
+   "src/styles/22-camp-progression.css"
+  ]
+ },
+ {
+  "tag": "style",
+  "attrs": "",
+  "files": [
+   "src/camp/camp-v2.css"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/event-bus.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/game-runtime.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/canvas-manager.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/scene-manager.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/object-pool.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/spatial-hash.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/game-state.js",
+   "src/progression/persistent-data.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/pets/companions.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/camp/cooking.js",
+   "src/camp/workshop.js",
+   "src/camp/expedition-map.js",
+   "src/camp/hub-farm.js",
+   "src/camp/meta-shop.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/blessings/blessing-runtime.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/camp/hub.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/pets/pet-sprites.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/rendering/screen-shake.js",
+   "src/classes/class-defs.js",
+   "src/ui/char-select.js",
+   "src/ui/main-menu.js",
+   "src/core/game-flow.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/progression/rarity.js",
+   "src/dungeon/biomes.js",
+   "src/dungeon/shadow-ally.js",
+   "src/dungeon/shadow-upgrades.js",
+   "src/dungeon/crafting-data.js",
+   "src/dungeon/shadow-system.js",
+   "src/dungeon/crafting.js",
+   "src/dungeon/extraction.js",
+   "src/progression/item-defs.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/weapons/campaign-weapons.js",
+   "src/weapons/weapon-inventory.js",
+   "src/ui/hud-update.js",
+   "src/progression/level-up.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/ui/coin-fly.js",
+   "src/combat/melee-anim.js",
+   "src/weapons/weapon-effects.js",
+   "src/classes/necromancer/necromancer-summons.js",
+   "src/weapons/class-attacks.js",
+   "src/weapons/weapon-projectiles.js",
+   "src/bosses/boss-orc.js",
+   "src/bosses/boss-state.js",
+   "src/bosses/boss-skeleton.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/rendering/pixel-draw.js",
+   "src/rendering/palettes.js",
+   "src/enemies/enemy-sprites.js",
+   "src/classes/hero-sprites.js",
+   "src/classes/hero-visuals.js",
+   "src/enemies/biome-enemy-sprites.js",
+   "src/rendering/sprite-renderer.js",
+   "src/dungeon/dungeon-sprites.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/rendering/backgrounds.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/player/dash.js",
+   "src/player/player.js",
+   "src/world/arena-collision.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/enemies/enemy.js",
+   "src/combat/campaign-damage.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/combat/projectile.js",
+   "src/world/coins.js",
+   "src/combat/fire-patches.js",
+   "src/rendering/particles.js",
+   "src/ui/hp-bars.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/enemies/spawn.js",
+   "src/combat/class-combat.js",
+   "src/enemies/enemy-projectiles.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/combat/collision.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/world/structures.js",
+   "src/bosses/boss-spider.js",
+   "src/campaign/temple.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/campaign/boss-modifiers-setup.js",
+   "src/rendering/status-fx.js",
+   "src/ui/ability-hud.js",
+   "src/core/game-loop.js",
+   "src/rendering/ambient-particles.js",
+   "src/core/game-session.js",
+   "src/core/campaign-input.js",
+   "src/ui/main-menu-stars.js",
+   "src/ui/wave-countdown.js",
+   "src/core/boot.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/camp/fishing-minigame.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/camp/contracts-setup.js"
+  ]
+ },
+ {
+  "tag": "script",
+  "attrs": "",
+  "files": [
+   "src/core/audio-hooks.js",
+   "src/core/responsive-canvas.js",
+   "src/core/touch-controls.js",
+   "src/ui/menu-hero.js",
+   "src/camp/archer-npc.js",
+   "src/camp/camp-v2.js",
+   "src/camp/cook-minigame.js",
+   "src/camp/camp-url-entry.js"
+  ]
+ }
+]

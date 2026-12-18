@@ -1,0 +1,47 @@
+{
+  "chapters": [
+    "O Castelo dos Mortos",
+    "A Teia Ancestral"
+  ],
+  "arenas": [
+    {
+      "id": "crypt",
+      "trees": 0,
+      "spires": 6,
+      "gaze": true,
+      "blink": true,
+      "moving": true,
+      "still": true,
+      "visible": true,
+      "bounds": {
+        "l": 38,
+        "t": 240,
+        "r": 1166,
+        "b": 672
+      }
+    },
+    {
+      "id": "forest",
+      "trees": 6,
+      "spires": 0,
+      "gaze": true,
+      "blink": true,
+      "moving": true,
+      "still": true,
+      "visible": true,
+      "bounds": {
+        "l": 38,
+        "t": 205,
+        "r": 1166,
+        "b": 707
+      }
+    }
+  ],
+  "browser": "159.0.8154.59",
+  "ground": {
+    "old": 60.6,
+    "current": 102.5
+  },
+  "frames": 52,
+  "errors": []
+}

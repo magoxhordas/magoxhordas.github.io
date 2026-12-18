@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
-const html=read('index.html');
+const html=readGameHtml();
 const files=['src/ui/menu-codex-system.js','src/ui/campaign-overlays.js','src/ui/settings-system.js'];
 const sources=Object.fromEntries(files.map(file=>[file,read(file)]));
 const menu=sources[files[0]], overlays=sources[files[1]], settings=sources[files[2]];
@@ -38,7 +39,8 @@ includesAll(menu,[
   'function renderCollDungeon(grid)',
   'function renderShopInventory()',
   'const CODEX_RELIC_ART=Object.freeze({',
-  'const CODEX_DEITY_ART=Object.freeze({',
+  'function collDeityArtIcon(id)',
+  'artPath:patron.image,color:patron.color',
 ], 'menu, selecao, Códex e paineis');
 
 includesAll(html,[
@@ -97,7 +99,7 @@ const dungeonAt=html.indexOf('<script src="src/dungeon/dungeon-system.js');
 assert(menuAt>=0&&menuAt<bossDataAt,'menu/Códex mudou de ordem em relacao aos chefes');
 assert(audioAt>=0&&settingsAt>audioAt&&settingsAt<dungeonAt,'configuracoes devem carregar entre audio e Dungeon');
 
-assert(html.includes('<title>Mago X Hordas</title>'),'titulo da aba deve exibir o nome sem espadas');
+assert(html.includes('<title>Mago X Hordas — Reforged</title>'),'titulo da aba deve exibir o nome sem espadas');
 assert(html.includes('<link rel="icon" type="image/png" href="assets/heroes/mage/icon.png">'),'favicon do mago deve ser preservado');
 const codexBackStyle=html.match(/#collection-screen \.coll-back-btn\s*\{([^}]+)\}/)?.[1]||'';
 assert(codexBackStyle.includes('justify-content:center;')&&codexBackStyle.includes('text-align:center;'),'texto Voltar deve ser centralizado somente no botão do Códex');

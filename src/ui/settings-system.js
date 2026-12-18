@@ -7,6 +7,8 @@ const GameSettings = (function(){
   const defaults={
     musicEnabled:true,
     musicVolume:0.48,
+    sfxVolume:0.65,
+    sfxEnabled:true,
     attackSoundEnabled:true,
     attackSoundVolume:0.65,
     autoAttack:true,
@@ -112,6 +114,7 @@ const GameSettings = (function(){
   function applyAudio(){
     if(typeof Audio==='undefined') return;
     Audio.setMusicVol(data.musicEnabled?data.musicVolume:0);
+    Audio.setSfxVol(data.sfxEnabled?data.sfxVolume:0);
     Audio.setAttackVol(data.attackSoundVolume);
     Audio.setAttackEnabled(data.attackSoundEnabled);
   }
@@ -120,8 +123,10 @@ const GameSettings = (function(){
   function toggleMusic(){
     data.musicEnabled=!data.musicEnabled;
     applyAudio(); save(); renderAudio();
-    if(data.musicEnabled&&typeof Audio!=='undefined'){ Audio.init(); Audio.playMenuMusic(); }
+    if(data.musicEnabled&&typeof Audio!=='undefined'&&Audio.activeMusicTheme==='none'){Audio.init(); Audio.playMenuMusic();}
   }
+  function setSfxVolume(value){data.sfxVolume=clampVolume(value);applyAudio();save();renderAudio();}
+  function toggleSfx(){data.sfxEnabled=!data.sfxEnabled;applyAudio();save();renderAudio();}
   function toggleAttackSound(){ data.attackSoundEnabled=!data.attackSoundEnabled; applyAudio(); save(); renderAudio(); }
   function toggleAutoAttack(){
     data.autoAttack=!data.autoAttack;
@@ -138,6 +143,8 @@ const GameSettings = (function(){
   }
 
   function renderCombatFx(){
+    document.body?.classList.toggle('rv-still',!!data.combatFxReduceMotion);
+    if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('mx-motion'));
     const labels={baixa:'BAIXA',normal:'NORMAL',alta:'ALTA'};
     const intensity=document.getElementById('settings-fx-intensity');
     const intensityLabel=intensity?.querySelector('b');
@@ -148,6 +155,10 @@ const GameSettings = (function(){
     setToggle('settings-fx-flash',data.combatFxReduceFlashes,'ATIVADO','DESATIVADO');
   }
   function renderAudio(){
+    setToggle('settings-sfx-toggle',data.sfxEnabled,'ATIVADOS','DESATIVADOS');
+    const sfx=document.getElementById('settings-sfx-volume'),so=document.getElementById('settings-sfx-output');
+    if(sfx)sfx.value=Math.round(data.sfxVolume*100);
+    if(so)so.textContent=Math.round(data.sfxVolume*100)+'%';
     setToggle('settings-music-toggle',data.musicEnabled,'ATIVADA','DESATIVADA');
     setToggle('settings-attack-sound-toggle',data.attackSoundEnabled,'ATIVADO','DESATIVADO');
     const music=document.getElementById('settings-music-volume');
@@ -439,7 +450,8 @@ const GameSettings = (function(){
     if(e.button!==0||data.autoAttack) return;
     const mode=currentPointerMode(e);
     if(!mode) return;
-    const directionalSignal={x:0,y:0};
+    const directionalSignal=mode==='campaign'&&globalThis.MXCamera
+      ?MXCamera.fromClient(e,e.target.getBoundingClientRect()):{x:0,y:0};
     manualAim[mode]=directionalSignal;
     queueManualAttack(mode,directionalSignal);
     e.preventDefault();
@@ -455,7 +467,7 @@ const GameSettings = (function(){
 
   return{
     open,close,setTab,render,applyAudio,
-    toggleMusic,toggleAttackSound,toggleAutoAttack,setMusicVolume,setAttackVolume,
+    toggleMusic,toggleSfx,setSfxVolume,toggleAttackSound,toggleAutoAttack,setMusicVolume,setAttackVolume,
     setSkin,
     listenForKey,resetControls,matchesAction,isActionDown,
     setResolution,getRenderScale,getDisplaySize,
@@ -469,6 +481,7 @@ const GameSettings = (function(){
        que ficava assim tambem no desktop depois. */
     setMobileOption,
     aplicarMobile,
+    get musicEnabled(){return data.musicEnabled&&data.musicVolume>0},
     get mobile(){ return {...(data.mobile||{})}; },
     mobileAutoAttackOverride:false,
     get autoAttack(){ return data.autoAttack||this.mobileAutoAttackOverride===true; },

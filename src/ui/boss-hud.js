@@ -32,22 +32,17 @@
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 
-  /* Painel PEQUENO, logo acima do chefe. A primeira versao era uma faixa
-     fixa de 560px no alto da tela; ficou grande demais e longe da briga,
-     entao ela desceu para a cabeca do boneco e encolheu para caber la'.
-     A ancora nao e' calculada aqui: cada chefe registra o ponto onde ja'
-     desenhava o proprio nome (BossHUD.ancorar), que e' onde o autor dele
-     julgou ser "logo acima". Assim o painel acompanha bicho por bicho, em
-     vez de brigar com raios e escalas que variam de 32 a 50. */
-  const CX = { w: 150, ic: 20, pad: 3 };
-  const BX = CX.pad + CX.ic + 5;              // onde comecam nome e barras
-  const BW = CX.w - BX - CX.pad;
+  // Painel em pixel art (vigil-canvas.js): moldura de 4 px, retrato num
+  // espaço de 30 px e a barra ao lado. Medidas em pixels lógicos do jogo.
+  const CX = { w: 252, ic: 22, pad: 4 };
+  const BX = 40;                              // onde comecam nome e barras
+  const BW = CX.w - BX - 6;
 
   const cache = {};
   function icone(nome) {
     if (typeof Image !== 'function') return null;
     let im = cache[nome];
-    if (!im) { im = new Image(); im.src = 'assets/bosses/' + nome + '/icon.png'; cache[nome] = im; }
+    if (!im) { im = new Image(); im.src = (nome.startsWith('pet/')?'assets/pets/'+nome.slice(4):'assets/bosses/'+nome)+'/icon.png'; cache[nome] = im; }
     return (im.complete && im.naturalWidth) ? im : null;
   }
 
@@ -58,7 +53,8 @@
   }
 
   function ficha(chefe) {
-    if (!chefe || chefe.dead) return null;
+    if (!chefe || chefe.dead || chefe.tamed) return null;
+    if (chefe.type==='boss_pet') return {nome:chefe.def.bossName.toUpperCase(),icone:'pet/'+chefe.petId,marcos:[{pct:.4,texto:'FÚRIA'}]};
     const nome = chefe.constructor && chefe.constructor.name;
     return FICHAS[nome] || null;
   }
@@ -111,7 +107,7 @@
 
     // ── reacoes ──
     if (vida < e.vidaAntes - 0.0001) e.brilho = 1;          // levou dano
-    if (temEscudo && e.escudoAntes > 0 && escudo <= 0) {     // escudo acabou
+    if (!global.MXWorld?.cfg.motion && global.MXWorld?.cfg.particles!==false && temEscudo && e.escudoAntes > 0 && escudo <= 0) {     // escudo acabou
       for (let i = 0; i < 26; i++) {
         // x relativo ao inicio da barra: o painel anda junto com o chefe,
         // entao guardar posicao absoluta deixaria os cacos para tras.
@@ -131,100 +127,51 @@
     if (e.atraso > vida) e.atraso = Math.max(vida, e.atraso - dt * (0.22 + (e.atraso - vida) * 1.6));
     else e.atraso = vida;
 
-    // Ancora: o ponto que o chefe registrou. Sem ela (chefe que ainda nao
-    // registrou no quadro atual), cai numa estimativa pelo raio.
-    const ancX = Number.isFinite(chefe._hudAncoraX) ? chefe._hudAncoraX : chefe.x;
-    const ancY = Number.isFinite(chefe._hudAncoraY)
-      ? chefe._hudAncoraY
-      : chefe.y - (Number(chefe.radius) || 30) * (Number(chefe.scale) || 1) - 24;
-
-    const temMarco = f.marcos.length > 0;
-    const alt = 22 + (temEscudo ? 7 : 0) + (temMarco ? 9 : 0);
-    // presa a tela: um chefe encostado na borda nao empurra o painel para fora
-    const px = Math.round(Math.max(4, Math.min(640 - CX.w - 4, ancX - CX.w / 2)));
-    const py = Math.round(Math.max(64, ancY - alt - 4));
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-
-    // ── caixa ──
-    ctx.globalAlpha = 0.80;
-    ctx.fillStyle = '#0b0910';
-    ctx.fillRect(px, py, CX.w, alt);
-    ctx.globalAlpha = 1;
-    const fu = e.furia;
-    ctx.strokeStyle = fu > 0
-      ? `rgba(255,${Math.round(70 + 90 * (1 - fu))},60,${0.55 + 0.45 * fu})`
-      : 'rgba(120,104,150,0.40)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(px + 0.5, py + 0.5, CX.w - 1, alt - 1);
-
-    // ── medalhao ──
-    const ix = px + CX.pad, iy = py + CX.pad;
-    const im = icone(f.icone);
-    ctx.fillStyle = '#151020'; ctx.fillRect(ix, iy, CX.ic, CX.ic);
-    if (im) ctx.drawImage(im, ix, iy, CX.ic, CX.ic);
-    if (fu > 0) {
-      ctx.globalAlpha = fu * 0.5;
-      ctx.fillStyle = '#ff5522'; ctx.fillRect(ix, iy, CX.ic, CX.ic);
-      ctx.globalAlpha = 1;
+    const cfg=global.MXWorld?.cfg||{};
+    const VC=global.VigilCanvas;if(!VC)return false;
+    const temMarco=f.marcos.length>0,fu=furiaLigada(chefe);
+    const broken=chefe._rvBroken>global.MXWorld?.elapsed;
+    const guarda=chefe._rvGuard>0||broken;
+    const W=CX.w,PH=38+(temEscudo?5:0)+(guarda?4:0);
+    const px=global.MXCamera?Math.round(320-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
+    const py=global.MXCamera?4:Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
+    const bx=px+BX,by=py+17,bh=9,sy=by+bh+1;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    const kind=broken?'gold':fu?'fury':'panel',kc=VC.KIT[kind];
+    // Enfeite nas pontas: losango de 7 px na cor do aro.
+    for(const ox of [px-5,px+W-2]){
+      const cy=py+Math.round(PH/2)-3;
+      [1,3,5,7,5,3,1].forEach((n,i)=>{ctx.fillStyle='#03060c';ctx.fillRect(ox+3-Math.floor(n/2)-1,cy+i,n+2,1)});
+      [1,3,5,3,1].forEach((n,i)=>{ctx.fillStyle=i<2?kc.l:kc.b;ctx.fillRect(ox+3-Math.floor(n/2),cy+1+i,n,1)});
     }
-    ctx.strokeStyle = fu > 0 ? '#ff7744' : '#6b5a86';
-    ctx.strokeRect(ix - 0.5, iy - 0.5, CX.ic + 1, CX.ic + 1);
-
-    // ── nome ──
-    ctx.font = 'bold 8px monospace';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#0a0810'; ctx.fillText(f.nome, px + BX + 1, py + 9);
-    ctx.fillStyle = fu > 0 ? '#ffd0b0' : '#e8dcff';
-    ctx.fillText(f.nome, px + BX, py + 8);
-
-    if (temRessurreicao(chefe)) {
-      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(agora * 0.005);
-      ctx.font = '9px monospace'; ctx.textAlign = 'right';
-      ctx.fillStyle = '#c99cff'; ctx.fillText('☠', px + CX.w - 3, py + 9);
-      ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    VC.frame(ctx,px,py,W,PH,kind);
+    VC.frame(ctx,px+4,py+4,30,30,'slot');
+    const im=icone(f.icone);
+    if(im)ctx.drawImage(im,px+8,py+8,CX.ic,CX.ic);
+    VC.text(ctx,f.nome,bx,py+13,fu?'#ffcf9c':'#eaf6ff');
+    const tag=broken?'VULNERÁVEL':fu?'FÚRIA':temRessurreicao(chefe)?'I / II':chefe.resurrected?'II / II':temEscudo&&escudo>0?'ESCUDO':'';
+    const pctW=VC.text(ctx,Math.ceil(vida*100)+'%',px+W-6,py+13,'#fbe7a6',8,'right');
+    if(tag)VC.text(ctx,tag,px+W-12-pctW,py+13,broken?'#fbe7a6':fu?'#ffb47c':temEscudo&&escudo>0?'#9bd7ef':'#cf4a62',8,'right');
+    const cheio=VC.bar(ctx,bx,by,BW,bh,vida,fu?VC.COLORS.fury:VC.COLORS.hp);
+    if(e.atraso>vida){
+      const ini=Math.round((BW-2)*vida),fim=Math.round((BW-2)*e.atraso);
+      ctx.fillStyle='#fff0c8';ctx.fillRect(bx+1+ini,by+1,Math.max(1,fim-ini),bh-2);
     }
-
-    // ── vida: sempre vermelha ──
-    const bx = px + BX, by = py + 11, bh = 7;
-    barra(ctx, bx, by, BW, bh, vida, '#2b0d12', '#c8202a', 'rgba(255,120,110,0.34)');
-    // O rastro vem DEPOIS da barra: desenhado antes, o fundo dela (que cobre
-    // a largura toda) o apagava e o dano recente nunca aparecia.
-    if (e.atraso > vida) {
-      const rx = bx + Math.round(BW * vida);
-      const rw = Math.max(1, Math.round(BW * (e.atraso - vida)));
-      ctx.fillStyle = 'rgba(255,228,214,0.82)'; ctx.fillRect(rx, by, rw, bh);
-      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(rx, by, rw, 2);
+    if(e.brilho>0&&cfg.flash!==false){
+      ctx.globalAlpha=e.brilho*.35;ctx.fillStyle='#ffffff';ctx.fillRect(bx+1,by+1,cheio,bh-2);ctx.globalAlpha=1;
     }
-    if (e.brilho > 0) {
-      ctx.globalAlpha = e.brilho * 0.5;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx, by, Math.round(BW * vida), bh);
-      ctx.globalAlpha = 1;
+    if(temMarco)for(const m of f.marcos){
+      const x=bx+1+Math.round((BW-2)*m.pct),c=vida<=m.pct?'#65353a':'#fbe7a6';
+      ctx.fillStyle='#03060c';ctx.fillRect(x-2,by-3,5,3);ctx.fillRect(x-1,by-4,3,1);ctx.fillRect(x-1,by,3,bh);
+      ctx.fillStyle=c;ctx.fillRect(x-1,by-3,3,2);ctx.fillRect(x,by-1,1,bh);
     }
-
-    // ── escudo: sempre azul ──
-    const sy = by + bh + 2;
-    if (temEscudo) {
-      barra(ctx, bx, sy, BW, 4, escudo, '#0a1a2a', '#2f8fd8', 'rgba(190,235,255,0.40)');
-    }
-
-    // ── marcos de fase ──
-    if (temMarco) {
-      ctx.font = '7px monospace';
-      for (const m of f.marcos) {
-        const mx = bx + Math.round(BW * m.pct);
-        const passou = vida <= m.pct;
-        ctx.fillStyle = passou ? '#6a5a2a' : '#f2c53d';
-        ctx.fillRect(mx - 1, by - 2, 2, bh + 4);
-        ctx.textAlign = 'center';
-        ctx.fillText(Math.round(m.pct * 100) + '% ' + m.texto, mx, py + alt - 2);
-        ctx.textAlign = 'left';
-      }
-    }
+    let ny=sy;
+    if(temEscudo){VC.bar(ctx,bx,ny,BW,4,escudo,VC.COLORS.shield);ny+=5}
+    if(guarda)VC.bar(ctx,bx,ny,BW,3,broken?1:chefe._rvGuard,VC.COLORS.guard);
+    const width=W;
 
     // ── cacos do escudo partido ──
+    if (cfg.motion || cfg.particles===false) e.cacos.length=0;
     if (e.cacos.length) {
       for (const c of e.cacos) {
         c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 190 * dt;
@@ -242,6 +189,7 @@
       ctx.globalAlpha = 1;
     }
 
+    global.MXDuelFX?.hud(ctx,chefe,px+width/2,py+PH+2);
     ctx.restore();
     return true;
   }

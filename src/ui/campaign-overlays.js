@@ -4,34 +4,45 @@
 let waveAnnounce=0;
 function drawWaveAnnounce(t){
   if(waveAnnounce<=0) return;
-  waveAnnounce-=16;
+  waveAnnounce-=Math.min(50,globalThis.MXScene?.ms||16);
   const a=Math.min(1,waveAnnounce/500);
+  if(bossWarning>0)return;
   ctx.save();ctx.globalAlpha=a;
-  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(W/2-120,H/2-26,240,52);
-  ctx.fillStyle='#f0d080';ctx.font='bold 22px Courier New';ctx.textAlign='center';
+  if(bossMajor&&innerHeight<=540)ctx.translate(0,22);
+  // A breve faixa de entrada fica entre a HUD e o horizonte do capítulo.
+  if(wave%5===1&&wave>1&&innerHeight>540)ctx.translate(0,-30);
+  const span=wave%5===1&&wave>1||wave%5===0?147:69;
+  ctx.translate(W/2,88);
+  if(!MXWorld.cfg.motion)ctx.translate(0,-7*(1-a));
+  ctx.fillStyle='#081327ed';ctx.beginPath();ctx.moveTo(-span-11,-13);ctx.lineTo(span+11,-13);ctx.lineTo(span-6,11);ctx.lineTo(0,15);ctx.lineTo(-span+6,11);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#9ec5dd';ctx.fillRect(-span-10,-13,2*span+20,1);ctx.fillRect(-span+6,10,2*span-12,1);ctx.translate(-W/2,-88);
+  ctx.fillStyle='#ddefff';ctx.font='bold 12px Georgia';ctx.textAlign='center';
   const bossLabels={5:'💀 ONDA 5 — REI CADÁVER!',10:'🕷 ONDA 10 — ARACNE ANCESTRAL!',15:'❄ ONDA 15 — GIGANTE DE GELO!',20:'🪱 ONDA 20 — VERME DEVORADOR!',25:'🔥 ONDA 25 — BALROG!'};
   const bossColors={5:'#aabbff',10:'#888840',15:'#88ddff',20:'#c8a840',25:'#ff4400'};
   const isBossWave=wave%5===0&&wave>=5;
   const label=isBossWave?(bossLabels[wave]||`⚠ ONDA ${wave} — BOSS!`):
-    wave===6?`🌲 ONDA ${wave} — FLORESTA ASSOMBRADA!`:wave===11?`❄ ONDA ${wave} — FORTALEZA CONGELADA!`:wave===16?`🏜 ONDA ${wave} — RUÍNAS FÓSSEIS!`:wave===21?`🌋 ONDA ${wave} — PROFUNDEZAS VULCÂNICAS!`:`⚔ ONDA ${wave} ⚔`;
-  ctx.fillStyle=isBossWave?(bossColors[wave]||'#ff4400'):wave===6?'#88cc44':wave===11?'#a8d4f0':wave===16?'#c8a050':wave===21?'#ff6622':'#f0d080';
-  ctx.fillText(label,W/2,H/2+8);
+    wave>1&&wave%5===1&&wave<=21?`ONDA ${wave} — ${MXWorld.names[campaignArenaForWave(wave)].toUpperCase()}`:`⚔ ONDA ${wave} ⚔`;
+  ctx.fillStyle=isBossWave?(bossColors[wave]||'#ff4400'):wave===6?'#ff98b3':wave===11?'#a8e9ff':wave===16?'#ffcf7b':wave===21?'#ff8858':'#ddefff';
+  ctx.fillText(label.replace(/^[^A-Z]+/,'').replace(/ ⚔$/,''),W/2,92,span*2-18);
+  if(typeof LunarArt!=='undefined'){
+    for(const px of [W/2-span+1,W/2+span-12])LunarArt.paint(ctx,isBossWave?'cranio':'wave',px,82,ctx.fillStyle);
+  }
   ctx.restore();
   ctx.textAlign='left';
 }
 
 function drawBossWarning(t){
   if(bossWarning<=0)return;
-  bossWarning-=16;
+  bossWarning-=Math.min(50,globalThis.MXScene?.ms||16);
   const a=Math.min(1,bossWarning/600);
   const bwTexts={5:'💀 REI CADÁVER SE APROXIMA!',10:'🕷 ARACNE ANCESTRAL SE APROXIMA!',15:'❄ GIGANTE DE GELO SE APROXIMA!',20:'🪱 VERME DEVORADOR EMERGE!',25:'🔥 BALROG, O ARAUTO DESPERTA!'};
   const bwColors={5:'#aabbff',10:'#888840',15:'#88ddff',20:'#c8a840',25:'#ff4400'};
-  const bwLabel=bwTexts[wave]||'⚠ BOSS CHEGANDO!';
+  const bwLabel=bwTexts[wave]||'O CHEFE SE APROXIMA';
   const bwColor=bwColors[wave]||'#ff4400';
   ctx.save(); ctx.globalAlpha=a;
-  ctx.fillStyle='rgba(40,0,0,0.7)'; ctx.fillRect(W/2-200,H/2+40,400,44);
-  ctx.fillStyle=bwColor; ctx.font='bold 14px Courier New'; ctx.textAlign='center';
-  ctx.fillText(bwLabel,W/2,H/2+68);
+  ctx.fillStyle='rgba(40,0,0,0.7)'; ctx.fillRect(W/2-160,106,320,27);
+  ctx.fillStyle=bwColor; ctx.font='bold 12px Georgia'; ctx.textAlign='center';
+  ctx.fillText(bwLabel.replace(/^[^A-Z]+/,''),W/2,125,298);
   ctx.restore(); ctx.textAlign='left';
 }
 

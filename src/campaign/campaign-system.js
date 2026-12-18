@@ -30,7 +30,7 @@ function advWave(){
   bossSpawnedThisWave=false;
   // Remove qualquer obstáculo aleatório legado ao trocar de onda.
   const nextArena=campaignArenaForWave(wave);
-  if(nextArena!==currentArena) resetCampaignMapObjects();
+  if(nextArena!==currentArena){resetCampaignMapObjects();if(globalThis.MXRun)MXRun.enter(nextArena);}
   spawnWaveObstacles(nextArena);
   if(typeof campaignObjectives!=='undefined')campaignObjectives.startWave(wave);
 }
@@ -50,54 +50,15 @@ function spawnWaveObstacles(){
 // ═══════════════════════════════════════════════════════
 
 
-const campaignChapterImages=Object.values(CAMPAIGN_CHAPTERS).map(chapter=>{
-  const image=new Image(); image.decoding='async'; image.src=chapter.image; return image;
-});
 let campaignChaptersShown=new Set();
 let campaignChapterTimer=null;
 let campaignChapterToken=0;
 
-function campaignChapterParticle(kind,index,count){
-  const particle=document.createElement('i');
-  particle.className=`campaign-chapter-particle ${kind}`;
-  const seed=(index+1)/(count+1);
-  const jitter=()=>Math.random();
-  particle.style.left=`${Math.round((seed*.76+jitter()*.24)*100)}%`;
-  particle.style.top=`${Math.round(jitter()*92)}%`;
-  particle.style.setProperty('--delay',`${(-jitter()*4.8).toFixed(2)}s`);
-  particle.style.setProperty('--dur',`${(2.7+jitter()*3.4).toFixed(2)}s`);
-  particle.style.setProperty('--drift',`${Math.round(-34+jitter()*68)}px`);
-  particle.style.setProperty('--rot',`${Math.round(-28+jitter()*56)}deg`);
-  if(kind==='rolling-stone') particle.style.top='auto';
-  if(kind==='sand'||kind==='gold-dust') particle.style.top=`${Math.round(25+jitter()*70)}%`;
-  if(kind==='green-spark') particle.style.left=`${Math.round((index%2?58:8)+jitter()*28)}%`;
-  if(kind==='eye'){
-    particle.style.left=`${Math.round(52+jitter()*43)}%`;
-    particle.style.top=`${Math.round(18+jitter()*53)}%`;
-  }
-  if(kind==='smoke') particle.style.left=`${Math.round(jitter()*92)}%`;
-  return particle;
-}
-
-function buildCampaignChapterEffects(chapter){
-  const particles=document.getElementById('campaign-chapter-particles');
-  const atmosphere=document.getElementById('campaign-chapter-atmosphere');
-  if(!particles||!atmosphere) return;
-  particles.replaceChildren(); atmosphere.replaceChildren();
-  for(const className of chapter.atmosphere){
-    const layer=document.createElement('i'); layer.className=className; atmosphere.appendChild(layer);
-  }
-  for(const [kind,count] of chapter.particles){
-    for(let index=0;index<count;index++) particles.appendChild(campaignChapterParticle(kind,index,count));
-  }
-}
-
 function closeCampaignChapterOverlay(){
-  if(campaignChapterTimer){ clearTimeout(campaignChapterTimer); campaignChapterTimer=null; }
+  if(campaignChapterTimer) clearTimeout(campaignChapterTimer);
+  campaignChapterTimer=null;
   campaignChapterToken++;
-  const screen=document.getElementById('campaign-chapter-screen');
-  if(screen){ screen.classList.remove('active'); screen.setAttribute('aria-hidden','true'); }
-  document.body.classList.remove('campaign-chapter-active');
+  window.MXChapters.close();
 }
 
 function resetCampaignChapters(){
@@ -106,11 +67,8 @@ function resetCampaignChapters(){
 }
 
 function finishCampaignChapter(chapter,token){
-  if(token!==campaignChapterToken) return;
-  campaignChapterTimer=null;
-  const screen=document.getElementById('campaign-chapter-screen');
-  if(screen){ screen.classList.remove('active'); screen.setAttribute('aria-hidden','true'); }
-  document.body.classList.remove('campaign-chapter-active');
+  if(token!==campaignChapterToken||state!=='chapter') return;
+  closeCampaignChapterOverlay();
   buildBG(chapter.arena);
   if(typeof Audio!=='undefined') Audio.playCombatMusic(chapter.arena);
   waveAnnounce=Math.max(waveAnnounce,900);
@@ -118,33 +76,27 @@ function finishCampaignChapter(chapter,token){
 }
 
 function maybeStartCampaignChapter(currentWave){
-  if(bossRushMode||campaignChaptersShown.has(currentWave)) return false;
+  if(bossRushMode||state==='chapter'||campaignChaptersShown.has(currentWave))return false;
   const chapter=CAMPAIGN_CHAPTERS[currentWave];
-  if(!chapter) return false;
+  if(!chapter||!window.MXChapters)return false;
   campaignChaptersShown.add(currentWave);
-  const screen=document.getElementById('campaign-chapter-screen');
-  if(!screen) return false;
   state='chapter'; lastTs=null; campaignClock.reset();
-  buildCampaignChapterEffects(chapter);
-  screen.dataset.chapter=String(chapter.number);
-  screen.style.setProperty('--chapter-image',`url("${chapter.image}")`);
-  screen.setAttribute('aria-hidden','false');
-  screen.classList.remove('active');
-  void screen.offsetWidth;
-  document.body.classList.add('campaign-chapter-active');
-  screen.classList.add('active');
-  if(typeof Audio!=='undefined') Audio.playChapterIntro(chapter.number);
   const token=++campaignChapterToken;
-  campaignChapterTimer=setTimeout(()=>finishCampaignChapter(chapter,token),CAMPAIGN_CHAPTER_DURATION);
+  const finish=()=>finishCampaignChapter(chapter,token);
+  const people=[player.classId];
+  if(gameMode===2&&player2)people.push(player2.classId);
+  window.MXChapters.open(chapter,{people,pet:currentPet?.petId,skip:finish});
+  if(typeof Audio!=='undefined') Audio.playChapterIntro(chapter.number);
+  campaignChapterTimer=setTimeout(finish,CAMPAIGN_CHAPTER_DURATION);
   return true;
 }
 
 function updateCampaignBiomeAndBoss(wildPetFight){
   // ── Biome transitions ──
-  if(wave===6&&currentArena!=='forest'){ buildBG('forest'); if(typeof Audio!=='undefined')Audio.playCombatMusic('forest'); spawnLevelUpNotice(W/2,H/2-30,'🌲 FLORESTA ASSOMBRADA! 🌲',0); }
-  if(wave===11&&currentArena!=='snow'){ buildBG('snow'); if(typeof Audio!=='undefined')Audio.playCombatMusic('snow'); spawnLevelUpNotice(W/2,H/2-30,'❄ FORTALEZA CONGELADA! ❄',0); }
-  if(wave===16&&currentArena!=='desert'){ buildBG('desert'); if(typeof Audio!=='undefined')Audio.playCombatMusic('desert'); spawnLevelUpNotice(W/2,H/2-30,'🏜 RUÍNAS FÓSSEIS! 🏜',0); }
-  if(wave===21&&currentArena!=='volcano'){ buildBG('volcano'); if(typeof Audio!=='undefined')Audio.playCombatMusic('volcano'); spawnLevelUpNotice(W/2,H/2-30,'🌋 PROFUNDEZAS VULCÂNICAS! 🌋',0); }
+  if(wave===6&&currentArena!=='forest'){ buildBG('forest'); if(typeof Audio!=='undefined')Audio.playCombatMusic('forest'); spawnLevelUpNotice(W/2,H/2-30,'TEIA ANCESTRAL',0); }
+  if(wave===11&&currentArena!=='snow'){ buildBG('snow'); if(typeof Audio!=='undefined')Audio.playCombatMusic('snow'); spawnLevelUpNotice(W/2,H/2-30,'REINO CONGELADO',0); }
+  if(wave===16&&currentArena!=='desert'){ buildBG('desert'); if(typeof Audio!=='undefined')Audio.playCombatMusic('desert'); spawnLevelUpNotice(W/2,H/2-30,'CEMITÉRIO DOS DRAGÕES',0); }
+  if(wave===21&&currentArena!=='volcano'){ buildBG('volcano'); if(typeof Audio!=='undefined')Audio.playCombatMusic('volcano'); spawnLevelUpNotice(W/2,H/2-30,'CORAÇÃO DA MONTANHA',0); }
   // ── Boss spawns at wave 5,10,15,20,25 ──
   if(!wildPetFight&&wave%5===0&&wave>=5&&!bossSpawnedThisWave&&!bossMajor){
     bossSpawnedThisWave=true; bossWarning=1800;
@@ -155,6 +107,7 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     else if(wave===25) bossMajor=new BossBalrog(wave);
     else if(wave===30) bossMajor=new BossBrute(wave);
     else bossMajor=(wave>30&&wave%10===0)?new BossBrute(wave):new BossOrc(wave);
+    globalThis.MXRun?.boss(bossMajor);
     // FIX v10: raridade de boss (Solo Leveling) existia mas nunca era aplicada
     if(typeof applyBossRarity==='function') applyBossRarity(bossMajor);
     // Recupera a resistencia original e aumenta a pressao a cada novo bioma.
@@ -299,7 +252,8 @@ function endWave(){
     const c=alive[i]; c.dead=true;
     // Give XP to all active players
     for(const p of activePlayers) p.gainXP(c.xpVal);
-    const sx=rect.left+c.x*scaleX, sy=rect.top+c.y*scaleY, d=delay;
+    const pos=globalThis.MXCamera?.screen(c)||c;
+    const sx=rect.left+pos.x*scaleX, sy=rect.top+pos.y*scaleY, d=delay;
     setTimeout(()=>spawnCoinFlyAnim(sx,sy), d);
     if((i+1)%BATCH===0) delay+=GAP;
   }

@@ -34,10 +34,10 @@ Os valores, cooldowns, elementos, efeitos e wrappers globais foram preservados. 
 
 ### Bênçãos
 
-- `blessings/blessing-data.js`: catálogo canônico de 15 divindades, 75 bênçãos e cinco raridades.
+- `blessings/blessing-data.js`: catálogo canônico de 15 patronos do Véu, 75 bênçãos, cinco raridades e 30 Ascensões.
 - `blessings/blessing-system.js`: aplicação e ganchos de runtime das bênçãos, incluindo ofertas sem repetição.
 
-Dados e execução agora possuem fronteira explícita, mantendo os contratos globais existentes. O fluxo visual continua no orquestrador. Consulte [`blessings/README.md`](blessings/README.md).
+Dados e execução agora possuem fronteira explícita, mantendo os contratos globais existentes. O palco e os efeitos de combate ficam em `blessings/veil-stage.js`. Consulte [`blessings/README.md`](blessings/README.md).
 
 ### Loja
 
@@ -68,7 +68,7 @@ O módulo preserva `window.DNG`, `window.startDungeonMode`, os catálogos consum
 - `ui/campaign-overlays.js`: anúncios de onda, avisos de chefes e overlay de nevasca.
 - `ui/settings-system.js`: áudio, controles, ataque, resolução e skins.
 
-A marcação e o CSS continuam no `index.html`; os módulos mantêm os mesmos nomes globais e os mesmos pontos de carregamento. Consulte [`ui/README.md`](ui/README.md).
+A marcação continua no `index.html` e o CSS base fica em [`styles/`](styles/README.md); os módulos mantêm os mesmos nomes globais e os mesmos pontos de carregamento. Consulte [`ui/README.md`](ui/README.md).
 
 ### Acampamento
 
@@ -81,13 +81,41 @@ A marcação e o CSS continuam no `index.html`; os módulos mantêm os mesmos no
 - `camp/pet-system.js`: movimento e desenho do companheiro no acampamento, usando o mesmo `S.pet` e os estados globais existentes.
 - `camp/archer-system.js`: renderer do arqueiro do acampamento; dialogos e interacao continuam no `ArqueiroNPC` original.
 
-Mapas compartilhados, renderers acoplados ao canvas e o loop principal continuam no código legado. Esses sistemas só devem ser extraídos em fases futuras, sempre em mudanças pequenas e testáveis.
+O acampamento jogável (`CampV2`), o arqueiro, a cozinha e a pesca saíram do `index.html` e estão listados abaixo, em "Código que morava no index.html".
 
-## Fronteira final do legado
+## Código que morava no index.html
 
-O estado central, o loop, `Player`, `Enemy`, pets, renderização compartilhada, `CampV2`, crafting, pesca, cozinha, controles móveis e handlers declarativos continuam intencionalmente no `index.html`. Eles não são código abandonado: ainda são consumidores e proprietários reais do estado do jogo.
+O `index.html` agora só monta a página: marcação das telas, a ordem dos estilos e a ordem dos scripts. O CSS e os 29 blocos de JavaScript que ficavam dentro dele foram separados em arquivos, sem reescrever nada. São scripts clássicos que compartilham as mesmas variáveis globais (`state`, `player`, `enemies`, `wave`…), por isso **a ordem das tags no `index.html` é a ordem de execução** e não pode ser trocada à toa. A lista completa, na ordem de carga, está em [`../scripts/lib/index-split.json`](../scripts/lib/index-split.json).
 
-O inventário dos contratos globais está em [`../docs/global-inventory.md`](../docs/global-inventory.md), e o resultado completo da refatoração está em [`../docs/refactor-final-report.md`](../docs/refactor-final-report.md).
+| Pasta | Arquivos |
+| --- | --- |
+| `core/` | `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
+| `player/` | `dash`, `player` (classe `Player`) |
+| `classes/` | `class-defs` (`CLASS_DEFS`), `hero-sprites`, `hero-visuals` (skins, retratos e efeitos de ataque), `necromancer/necromancer-summons` |
+| `enemies/` | `enemy` (classe `Enemy`), `spawn`, `enemy-projectiles`, `enemy-sprites`, `biome-enemy-sprites` |
+| `bosses/` | `boss-state`, `boss-orc`, `boss-skeleton`, `boss-spider` |
+| `combat/` | `melee-anim`, `campaign-damage`, `projectile`, `fire-patches`, `class-combat`, `collision` |
+| `weapons/` | `campaign-weapons`, `weapon-inventory`, `weapon-effects`, `class-attacks`, `weapon-projectiles` |
+| `world/` | `arena-collision` (limites e corpos do cenário), `coins`, `structures` (estruturas de defesa) |
+| `rendering/` | `screen-shake`, `pixel-draw`, `palettes`, `sprite-renderer`, `backgrounds`, `particles`, `status-fx`, `ambient-particles` |
+| `ui/` | `char-select`, `main-menu`, `main-menu-stars`, `menu-hero`, `hud-update`, `ability-hud`, `hp-bars`, `coin-fly`, `wave-countdown` |
+| `campaign/` | `temple`, `boss-modifiers-setup` |
+| `blessings/` | `blessing-runtime` (oferta, HUD e efeitos das bênçãos na partida) |
+| `progression/` | `persistent-data` (inventário e progresso salvos), `rarity`, `item-defs`, `level-up` |
+| `pets/` | `companions` (pets, santuário e encontros), `pet-sprites` |
+| `camp/` | `hub` (acampamento clássico), `cooking`, `workshop`, `expedition-map`, `hub-farm`, `meta-shop`, `fishing-minigame`, `contracts-setup`, `archer-npc`, `camp-v2` (acampamento jogável), `camp-v2.css`, `cook-minigame`, `camp-url-entry` |
+| `dungeon/` | `biomes`, `shadow-ally`, `shadow-upgrades`, `crafting-data`, `shadow-system`, `crafting`, `extraction`, `dungeon-sprites` |
+| `styles/` | as 22 camadas do CSS base, numeradas na ordem em que se sobrepõem ([`styles/README.md`](styles/README.md)) |
+
+### Regras para mexer daqui em diante
+
+- Código novo vai para um arquivo em `src/`, carregado com `<script src>` ou `<link rel="stylesheet">`. `scripts/verify-index-split.mjs` falha se voltar a existir `<script>` ou `<style>` com código dentro do `index.html`.
+- Uma função só pode ser **chamada durante o carregamento** se o arquivo dela vier antes. Chamadas feitas depois (num clique ou num quadro do jogo) funcionam em qualquer ordem.
+- Dois scripts clássicos não podem declarar o mesmo nome com `let`, `const` ou `class`; o verificador confere isso.
+- Caminhos em `url()` dentro de um `.css` partem da pasta do próprio `.css` (por isso `styles/` usa `../../assets/…`).
+- Os verificadores leem o código com `readGameHtml()` de [`../scripts/lib/game-html.cjs`](../scripts/lib/game-html.cjs), que devolve o `index.html` com esses arquivos de volta no lugar. Assim as checagens de conteúdo valem esteja o código onde estiver.
+
+O inventário dos contratos globais está em [`../docs/global-inventory.md`](../docs/global-inventory.md), e o histórico da modularização em [`../docs/refactor-final-report.md`](../docs/refactor-final-report.md).
 
 ## Verificação geral
 

@@ -1,4 +1,20 @@
-# Camp
+# Acampamento
+
+## Vale da Fogueira
+
+- `collision-map.js` define o mundo em unidades de simulação. A horta e os serviços antigos continuam referenciados na escala de 1.447 × 1.087. A câmera e o mapa usam a extensão de 2.080 × 1.512. O índice espacial e a grade de caminhos usam a mesma geometria.
+- `valley.js` guarda os pedidos, favores, recordes e o treino em `valley` no salvamento `mago_hordas_v4`. A carga mantém os vínculos de conversa anteriores. Os prêmios e custos usam o inventário global e o saldo da vila.
+- `journal.js` renderiza as telas do diário, do caderno de campo e da casa. `fishing.js` calcula a mira, o movimento do peixe e a física da faixa.
+- Execute `node scripts/check-village.cjs` para a simulação de trajetos e `node scripts/check-valley.cjs --capture` para o fluxo completo no navegador. `node scripts/check-valley-return.cjs` testa a migração, as campanhas, o correio e os guardas. `node scripts/record-valley.cjs` grava a caminhada da Umbra.
+
+## Vila da Fogueira
+
+- `paths.js` consulta a função de colisão do CampV2 para calcular rotas. O controle manual interrompe a caminhada automática.
+- `residents.js` define os postos de trabalho, pontos de encontro, conversas individuais e histórias em grupo.
+- `village.js` atualiza a rotina, os deslocamentos e a roda da fogueira enquanto o acampamento está ativo. O vínculo usa a chave `mvh_camp_friends_v1` em SaveSystem. A identificação da última campanha vem do histórico do próprio jogo.
+- `village-art.js` compõe personagens, decoração e luz. As folhas de 48 × 56 pixels por quadro são geradas por `scripts/build-residents.cjs`. Cada linha contém oito quadros, em repouso frontal, lateral e de costas, caminhada nas três direções, trabalho e cumprimento.
+- `village-ui.js` e `village.css` controlam o mapa, o diálogo, os atalhos e os indicadores. Usam as ações das estações do CampV2.
+
 
 ## collision-map.js
 
@@ -36,7 +52,7 @@ Save, `farmCells`, `globalInventory`, `selectedSeed`, `activeTool` e `farmAction
 
 ## interaction-data.js
 
-Centraliza somente os dados dos nove pontos de interacao (id, coordenadas, raio, rotulo e cor). As acoes reais continuam criadas dentro do CampV2 e sao injetadas no modulo, preservando exatamente os mesmos callbacks.
+Centraliza somente os dados dos onze pontos de interacao (id, coordenadas, raio, rotulo e cor). As acoes reais continuam criadas dentro do CampV2 e sao injetadas no modulo, preservando exatamente os mesmos callbacks.
 
 ## pet-system.js
 

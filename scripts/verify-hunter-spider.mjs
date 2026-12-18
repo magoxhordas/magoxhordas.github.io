@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
@@ -177,7 +178,7 @@ for(const state of ['hunt','phase_wind','phase_strike','charge_wind','charge_das
   ok(states.has(state),`Habilidade bloqueada pela sequência: ${state}`);
 }
 h.system.cleanup('run-end');equal(h.spider.silkTraps.length,0,'Simulação deve terminar sem teias');
-const html=read('index.html');
+const html=readGameHtml();
 const loop=html.slice(html.indexOf('function loop(ts){'),html.indexOf('campaignObjectives.update(dt);'));
 ok(loop.includes("state==='paused'")&&loop.includes('return;'),'Pausa deve retornar antes de avançar objetivos');
 const codex=read('src/ui/menu-codex-system.js');

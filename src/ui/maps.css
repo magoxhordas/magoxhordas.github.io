@@ -1,0 +1,23 @@
+#mx-atlas{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:none;padding:0;box-sizing:border-box;background:radial-gradient(ellipse at 26% 4%,color-mix(in srgb,var(--region) 12%,transparent),transparent 65%),#06091a;color:#f9e8cb;overflow:auto;user-select:none;touch-action:pan-y;font:15px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:normal}
+#mx-atlas::backdrop{background:#0c0a12}
+#mx-atlas .ma-page{width:min(1180px,94vw);padding:16px 0 20px;margin:auto}
+#mx-atlas header,#mx-atlas footer,#mx-atlas .ma-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mx-atlas header{color:#d9b889;font:600 12px Georgia;letter-spacing:.2em;padding:0 0 14px;border-bottom:1px solid #5b4650}
+#mx-atlas header i{color:var(--region);margin-inline:5px}
+#mx-atlas header a,#mx-atlas footer a{font:600 14px "Segoe UI",Arial;color:#e7c892;text-decoration:none;letter-spacing:normal}
+#mx-atlas nav{display:flex;gap:6px;overflow:auto;touch-action:pan-x;margin:14px 0 12px;padding:2px;scrollbar-width:thin}
+#mx-atlas button{cursor:pointer;background:#1e1927;border:1px solid #4d3e50;color:#cfc0ca;font:500 14px "Segoe UI",Arial;border-radius:3px;padding:8px 14px;white-space:nowrap;flex:1;letter-spacing:normal;text-transform:none}
+#mx-atlas button:hover{background:#352a40;color:#fff}
+#mx-atlas button[aria-pressed=true]{background:color-mix(in srgb,var(--region) 11%,#06091a);border-color:var(--region);color:var(--region);box-shadow:inset 0 -2px 0 var(--region)}
+#mx-atlas h1{color:#fff1d6;font:normal clamp(24px,3.1vw,36px)/1.1 var(--l-face,Georgia);margin:4px 0 0;letter-spacing:normal}
+#mx-atlas small{color:var(--region);font:600 11px "Segoe UI",Arial;letter-spacing:.17em}
+#mx-atlas .ma-tools{display:flex;gap:6px}
+#mx-atlas .ma-tools button{font-size:20px;min-width:42px}
+#mx-atlas .ma-frame{background:#06081b;border:1px solid color-mix(in srgb,var(--region) 42%,#11142d);margin:13px 0 16px;position:relative;box-shadow:0 14px 44px #07040b70}
+#mx-atlas canvas{display:block;position:static;max-width:100%;height:auto;width:calc(max(350px,100dvh - 276px)*var(--ratio));margin:auto;border:0;image-rendering:pixelated;background:#080710;box-shadow:none;transform:none}
+#mx-atlas footer p{margin:0 0 4px;color:#f5e7d1;font-size:15px}
+#mx-atlas footer span{font-size:12px;color:#b5a5ba}
+#mx-atlas footer a{background:var(--region);border:1px solid #ffedbe;color:#10122b;font-weight:700;padding:13px 23px;border-radius:3px;white-space:nowrap}
+#mx-atlas :focus-visible{outline:2px solid #ace6ff;outline-offset:1px}
+@media(max-width:660px){#mx-atlas nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mx-atlas nav button{padding:10px 1px;font-size:clamp(11px,3.15vw,14px)}#mx-atlas footer{flex-direction:column;align-items:stretch}#mx-atlas header{font-size:10px;letter-spacing:.09em}#mx-atlas footer a{text-align:center}#mx-atlas button{padding:9px 10px}#mx-atlas footer p{font-size:14px}}
+@media(max-height:540px) and (min-width:661px){#mx-atlas .ma-page{padding-top:7px}#mx-atlas header{padding-bottom:7px}#mx-atlas .ma-heading{display:none}#mx-atlas nav{margin:4px 0}#mx-atlas button{font-size:12px;padding:6px}#mx-atlas .ma-frame{margin-block:5px}#mx-atlas canvas{width:calc(max(205px,100dvh - 160px)*var(--ratio))}#mx-atlas footer p{font-size:12px}}

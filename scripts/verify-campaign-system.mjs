@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
-const html=read('index.html');
+const html=readGameHtml();
 const files={
   bossData:'src/campaign/boss-data.js',
   bossRush:'src/campaign/boss-rush-system.js',

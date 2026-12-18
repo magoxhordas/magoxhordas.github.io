@@ -1180,13 +1180,14 @@ function collIconHtml(icon,size=54){
     const src=collSpriteDataUrl(icon.spr,icon.pal,size);
     return `<img class="coll-pixel-icon" src="${src}" width="${size}" height="${size}" alt="">`;
   }
-  return '<span class="coll-title-rune">ᚱ</span>';
+  return window.LunarArt?LunarArt.icon('star',Math.min(size,32)):'';
 }
 function codexArtIconHtml(path,size=46,extraClass='',ringColor='#c8a84b'){
   const px=Math.max(20,Number(size)||46);
   return `<span class="codex-art-medallion ${extraClass}" style="--codex-art-size:${px}px;--codex-art-ring:${ringColor||'#c8a84b'};" aria-hidden="true"><img class="codex-art-image" src="${path}" alt=""></span>`;
 }
 function gamePixelIconHtml(icon,size=26,pal,extraClass=''){
+  if(typeof icon==='string'&&!pal&&typeof LunarArt!=='undefined'){const svg=LunarArt.icon(icon,size,'game-pixel-icon '+extraClass);if(svg)return svg;}
   const data=typeof icon==='string'?collGameIcon(icon,pal):icon;
   if(!data||!data.spr)return '';
   const src=collSpriteDataUrl(data.spr,data.pal,size);
@@ -1224,7 +1225,7 @@ function gamePetIconHtml(id,size=38,extraClass=''){
 function gamePetBossIconHtml(id,size=104){
   if(typeof PET_DEFS==='undefined'||!PET_DEFS[id])return '';
   const px=Math.max(20,Number(size)||104);
-  // Primeiro quadro de repouso da mesma folha 4 × 3 usada no combate.
+  // A prévia 4 × 3 inclui quatro quadros frontais na primeira linha.
   // O recorte por CSS funciona antes de a imagem carregar e também via file://.
   return `<span class="pet-wild-art" role="img" aria-label="${PET_DEFS[id].bossName}" style="--pet-wild-size:${px}px;background-image:url('assets/pets/animated-v2/${id}.png')"></span>`;
 }
@@ -1258,54 +1259,54 @@ function gameItemPixelKind(idOrName){
 }
 requestAnimationFrame(()=>hydrateGamePixelIcons(document));
 const CODEX_RELIC_ART=Object.freeze({
-  mage_arcane_core:'assets/codex/relics/mage_arcane_core.png',
-  mage_spellbook:'assets/codex/relics/mage_spellbook.png',
-  mage_elemental_orb:'assets/codex/relics/mage_elemental_orb.png',
-  mage_arcane_hourglass:'assets/codex/relics/mage_arcane_hourglass.png',
-  mage_astral_cloak:'assets/codex/relics/mage_astral_cloak.png',
-  mage_mana_fragment:'assets/codex/relics/mage_mana_fragment.png',
-  mage_arcane_eye:'assets/codex/relics/mage_arcane_eye.png',
-  mage_rune_circle:'assets/codex/relics/mage_rune_circle.png',
-  warrior_reinforced_plate:'assets/codex/relics/warrior_reinforced_plate.png',
-  warrior_whetstone:'assets/codex/relics/warrior_whetstone.png',
-  warrior_gauntlet:'assets/codex/relics/warrior_gauntlet.png',
-  warrior_guardian_medallion:'assets/codex/relics/warrior_guardian_medallion.png',
-  warrior_broken_shield:'assets/codex/relics/warrior_broken_shield.png',
-  warrior_heavy_boots:'assets/codex/relics/warrior_heavy_boots.png',
-  warrior_iron_emblem:'assets/codex/relics/warrior_iron_emblem.png',
-  warrior_titan_heart:'assets/codex/relics/warrior_titan_heart.png',
-  archer_shooter_glove:'assets/codex/relics/archer_shooter_glove.png',
-  archer_eagle_eye:'assets/codex/relics/archer_eagle_eye.png',
-  archer_reinforced_quiver:'assets/codex/relics/archer_reinforced_quiver.png',
-  archer_wind_feather:'assets/codex/relics/archer_wind_feather.png',
-  archer_hunter_sight:'assets/codex/relics/archer_hunter_sight.png',
-  archer_serrated_tip:'assets/codex/relics/archer_serrated_tip.png',
-  archer_precision_medallion:'assets/codex/relics/archer_precision_medallion.png',
-  archer_hunter_steps:'assets/codex/relics/archer_hunter_steps.png',
-  viking_war_horn:'assets/codex/relics/viking_war_horn.png',
-  viking_mead_mug:'assets/codex/relics/viking_mead_mug.png',
-  viking_blood_rune:'assets/codex/relics/viking_blood_rune.png',
-  viking_odin_eye:'assets/codex/relics/viking_odin_eye.png',
-  viking_berserker_fury:'assets/codex/relics/viking_berserker_fury.png',
-  viking_thor_totem:'assets/codex/relics/viking_thor_totem.png',
-  viking_frozen_beard:'assets/codex/relics/viking_frozen_beard.png',
-  viking_valhalla_heart:'assets/codex/relics/viking_valhalla_heart.png',
-  necromancer_soul_reservoir:'assets/codex/relics/necromancer_soul_reservoir.png',
-  necromancer_profane_army:'assets/codex/relics/necromancer_profane_army.png',
-  necromancer_reinforced_bones:'assets/codex/relics/necromancer_reinforced_bones.png',
-  necromancer_command_dead:'assets/codex/relics/necromancer_command_dead.png',
-  necromancer_soul_harvest:'assets/codex/relics/necromancer_soul_harvest.png',
-  necromancer_corpse_master:'assets/codex/relics/necromancer_corpse_master.png',
-  necromancer_blood_pact:'assets/codex/relics/necromancer_blood_pact.png',
-  necromancer_last_breath:'assets/codex/relics/necromancer_last_breath.png',
-  universal_light_boots:'assets/codex/relics/universal_light_boots.png',
-  universal_red_heart:'assets/codex/relics/universal_red_heart.png',
-  universal_combat_ration:'assets/codex/relics/universal_combat_ration.png',
-  universal_agile_gloves:'assets/codex/relics/universal_agile_gloves.png',
-  universal_luck_amulet:'assets/codex/relics/universal_luck_amulet.png',
-  universal_merchant_bag:'assets/codex/relics/universal_merchant_bag.png',
-  universal_runic_magnet:'assets/codex/relics/universal_runic_magnet.png',
-  universal_golden_clover:'assets/codex/relics/universal_golden_clover.png',
+  mage_arcane_core:'assets/icons/relics/mage_arcane_core.svg',
+  mage_spellbook:'assets/icons/relics/mage_spellbook.svg',
+  mage_elemental_orb:'assets/icons/relics/mage_elemental_orb.svg',
+  mage_arcane_hourglass:'assets/icons/relics/mage_arcane_hourglass.svg',
+  mage_astral_cloak:'assets/icons/relics/mage_astral_cloak.svg',
+  mage_mana_fragment:'assets/icons/relics/mage_mana_fragment.svg',
+  mage_arcane_eye:'assets/icons/relics/mage_arcane_eye.svg',
+  mage_rune_circle:'assets/icons/relics/mage_rune_circle.svg',
+  warrior_reinforced_plate:'assets/icons/relics/warrior_reinforced_plate.svg',
+  warrior_whetstone:'assets/icons/relics/warrior_whetstone.svg',
+  warrior_gauntlet:'assets/icons/relics/warrior_gauntlet.svg',
+  warrior_guardian_medallion:'assets/icons/relics/warrior_guardian_medallion.svg',
+  warrior_broken_shield:'assets/icons/relics/warrior_broken_shield.svg',
+  warrior_heavy_boots:'assets/icons/relics/warrior_heavy_boots.svg',
+  warrior_iron_emblem:'assets/icons/relics/warrior_iron_emblem.svg',
+  warrior_titan_heart:'assets/icons/relics/warrior_titan_heart.svg',
+  archer_shooter_glove:'assets/icons/relics/archer_shooter_glove.svg',
+  archer_eagle_eye:'assets/icons/relics/archer_eagle_eye.svg',
+  archer_reinforced_quiver:'assets/icons/relics/archer_reinforced_quiver.svg',
+  archer_wind_feather:'assets/icons/relics/archer_wind_feather.svg',
+  archer_hunter_sight:'assets/icons/relics/archer_hunter_sight.svg',
+  archer_serrated_tip:'assets/icons/relics/archer_serrated_tip.svg',
+  archer_precision_medallion:'assets/icons/relics/archer_precision_medallion.svg',
+  archer_hunter_steps:'assets/icons/relics/archer_hunter_steps.svg',
+  viking_war_horn:'assets/icons/relics/viking_war_horn.svg',
+  viking_mead_mug:'assets/icons/relics/viking_mead_mug.svg',
+  viking_blood_rune:'assets/icons/relics/viking_blood_rune.svg',
+  viking_odin_eye:'assets/icons/relics/viking_odin_eye.svg',
+  viking_berserker_fury:'assets/icons/relics/viking_berserker_fury.svg',
+  viking_thor_totem:'assets/icons/relics/viking_thor_totem.svg',
+  viking_frozen_beard:'assets/icons/relics/viking_frozen_beard.svg',
+  viking_valhalla_heart:'assets/icons/relics/viking_valhalla_heart.svg',
+  necromancer_soul_reservoir:'assets/icons/relics/necromancer_soul_reservoir.svg',
+  necromancer_profane_army:'assets/icons/relics/necromancer_profane_army.svg',
+  necromancer_reinforced_bones:'assets/icons/relics/necromancer_reinforced_bones.svg',
+  necromancer_command_dead:'assets/icons/relics/necromancer_command_dead.svg',
+  necromancer_soul_harvest:'assets/icons/relics/necromancer_soul_harvest.svg',
+  necromancer_corpse_master:'assets/icons/relics/necromancer_corpse_master.svg',
+  necromancer_blood_pact:'assets/icons/relics/necromancer_blood_pact.svg',
+  necromancer_last_breath:'assets/icons/relics/necromancer_last_breath.svg',
+  universal_light_boots:'assets/icons/relics/universal_light_boots.svg',
+  universal_red_heart:'assets/icons/relics/universal_red_heart.svg',
+  universal_combat_ration:'assets/icons/relics/universal_combat_ration.svg',
+  universal_agile_gloves:'assets/icons/relics/universal_agile_gloves.svg',
+  universal_luck_amulet:'assets/icons/relics/universal_luck_amulet.svg',
+  universal_merchant_bag:'assets/icons/relics/universal_merchant_bag.svg',
+  universal_runic_magnet:'assets/icons/relics/universal_runic_magnet.svg',
+  universal_golden_clover:'assets/icons/relics/universal_golden_clover.svg',
   dng_relic_vamp:'assets/codex/relics/dng_relic_vamp.png',
   dng_relic_crit:'assets/codex/relics/dng_relic_crit.png',
   dng_relic_shield:'assets/codex/relics/dng_relic_shield.png',
@@ -1368,23 +1369,6 @@ function collItemIcon(it,classId){
   return collGameIcon(({mage:'orb',warrior:'sword',archer:'bow',viking:'axe'})[classId]||'ring');
 }
 function collBlessingIcon(card){
-  const id=card.id||'';
-  if(id.startsWith('zeus_')) return collGameIcon('lightning');
-  if(id.startsWith('ares_')) return collGameIcon('sword',{W:'#ef6b50',S:'#9b281f'});
-  if(id.startsWith('hecate_')) return collGameIcon('shadow',{P:'#ba68e8',p:'#582a78'});
-  if(id.startsWith('selene_')) return collGameIcon('moon',{W:'#eaf5ff',B:'#76aee8'});
-  if(id.startsWith('moros_')) return collGameIcon('clock',{W:'#c9b7d8',S:'#5b426f'});
-  if(id.startsWith('atena_')) return collGameIcon('shield');
-  if(id.startsWith('hermes_')) return collGameIcon('boots',{G:'#e6d05e',g:'#a98522'});
-  if(id.startsWith('dioni_')) return collGameIcon('potion',{P:'#9d4fc3',G:'#d68af0'});
-  if(id.startsWith('hefesto_')) return collGameIcon('hammer',{S:'#ef8a45',W:'#f1b55e'});
-  if(id.startsWith('artemis_')) return collGameIcon('bow');
-  if(id.startsWith('poseidon_')) return collGameIcon('wave');
-  if(id.startsWith('hercules_')) return collGameIcon('axe',{W:'#f2d07a',S:'#9d642a'});
-  if(id.startsWith('sauron_')) return collGameIcon('eye');
-  if(id.startsWith('nazgul_')) return collGameIcon('shadow');
-  if(id.startsWith('ents_')) return collGameIcon('tree');
-  if(id.startsWith('mordor_')) return collGameIcon('fire');
   return collGameIcon('orb');
 }
 function collGodName(god){
@@ -1627,7 +1611,7 @@ function renderCollClasses(grid){
           </div>
           <div class="coll-det-stats">${statBars}</div>
           <div style="background:rgba(0,0,0,0.3);border:1px solid ${col}33;border-radius:4px;padding:6px 8px;margin:6px 0;">
-            <div style="font-size:12px;font-weight:bold;color:${col};letter-spacing:1px;margin-bottom:3px;">ᛞ HABILIDADE: ${cd.ability}</div>
+            <div style="font-size:12px;font-weight:bold;color:${col};letter-spacing:1px;margin-bottom:3px;">HABILIDADE: ${cd.ability}</div>
             <div style="font-size:12px;color:#a09060;">${cd.abilityDesc}</div>
           </div>
           <div style="font-size:11px;color:#5a4020;letter-spacing:2px;margin:6px 0 4px;">BUFFS EXCLUSIVOS DA LOJA (${activeClassBuffs.length})</div>
@@ -1727,8 +1711,10 @@ function renderCollPets(grid){
         </div>
         <div style="font-size:12px;color:#a08060;line-height:1.7;margin-bottom:8px;">${def.desc}</div>
         <div style="background:rgba(100,30,160,0.15);border:1px solid rgba(180,80,255,0.3);border-radius:4px;padding:7px 10px;">
-          <div style="font-size:12px;color:#bb88ff;font-weight:bold;margin-bottom:3px;">ᛞ ${def.ability}</div>
+          <div style="font-size:12px;color:#bb88ff;font-weight:bold;margin-bottom:3px;">${def.ability}</div>
           <div style="font-size:12px;color:#8a5aaa;">${def.abilityDesc}</div>
+          <div style="margin-top:7px;font-size:12px;color:#ffd491">${def.bossName}</div>
+          <div style="font-size:12px;line-height:1.5;color:#ddc8fe">${globalThis.MXDuels?.names(def.id).join(' · ')||def.bossSpecial}</div>
         </div>
         <div class="coll-det-stats" style="margin-top:8px;">
           ${collStatBar('HP Boss',def.bossHp,800,'#44cc66')}
@@ -1741,26 +1727,9 @@ function renderCollPets(grid){
 }
 
 // ── BÊNÇÃOS ──
-const CODEX_DEITY_ART=Object.freeze({
-  zeus:{path:'assets/codex/blessings/zeus.png',color:'#ffd83d'},
-  ares:{path:'assets/codex/blessings/ares.png',color:'#ff4c3d'},
-  hecate:{path:'assets/codex/blessings/hecate.png',color:'#b866ff'},
-  selene:{path:'assets/codex/blessings/selene.png',color:'#ffd765'},
-  moros:{path:'assets/codex/blessings/moros.png',color:'#a866ff'},
-  atena:{path:'assets/codex/blessings/atena.png',color:'#70d36d'},
-  hermes:{path:'assets/codex/blessings/hermes.png',color:'#f0b34d'},
-  dionisio:{path:'assets/codex/blessings/dionisio.png',color:'#9b54e8'},
-  hefesto:{path:'assets/codex/blessings/hefesto.png',color:'#e0992a'},
-  artemis:{path:'assets/codex/blessings/artemis.png',color:'#6bd65c'},
-  poseidon:{path:'assets/codex/blessings/poseidon.png',color:'#45a9ff'},
-  hercules:{path:'assets/codex/blessings/hercules.png',color:'#c28a52'},
-  sauron:{path:'assets/codex/blessings/sauron.png',color:'#ff3b30'},
-  nazgul:{path:'assets/codex/blessings/nazgul.png',color:'#9b58e6'},
-  ents:{path:'assets/codex/blessings/ents.png',color:'#70c55b'}
-});
 function collDeityArtIcon(id){
-  const art=CODEX_DEITY_ART[id];
-  return art?{artPath:art.path,color:art.color}:collBlessingIcon({id:`${id}_codex`});
+  const patron=window.DEITY_BLESSINGS_V4.find(d=>d.id===id);
+  return patron?{artPath:patron.image,color:patron.color}:collBlessingIcon();
 }
 function renderCollBlessings(grid){
   const deities=Array.isArray(window.DEITY_BLESSINGS_V4)?window.DEITY_BLESSINGS_V4:
@@ -1792,7 +1761,7 @@ function renderCollBlessings(grid){
         }).join('');
         return `<div class="coll-boon-card" style="--boon-color:${rarities[rarities.length-1].color}">
           <div class="coll-boon-head">
-            ${collIconHtml(collBlessingIcon(boon),30)}
+            ${typeof LunarArt!=='undefined'?LunarArt.blessing(boon,26):collIconHtml(collBlessingIcon(boon),30)}
             <div class="coll-boon-title">
               <div class="coll-boon-name">${boon.name}</div>
               <div class="coll-boon-role">${boon.role||'DANO'}</div>
@@ -1803,11 +1772,11 @@ function renderCollBlessings(grid){
         </div>`;
       }).join('');
       const progressionHtml=ascensions.length?`<div class="coll-det-divider"></div>
-        <div class="coll-det-section-title">ASCENSÃO DE BUILD · DESBLOQUEIA EM 3/3</div>
+        <div class="coll-det-section-title">ASCENSÃO · DESBLOQUEIA EM 3/3</div>
         <div class="coll-affinity-ascensions">${ascensions.map(ascension=>`<div class="coll-boon-card coll-affinity-card" style="--boon-color:${godIcon.color||'#c8a84b'}">
           <div class="coll-boon-role">3/3 · ${ascension.role||'ASCENSÃO'}</div>
-          <div class="coll-boon-name">${ascension.icon||'★'} ${ascension.name}</div>
-          <div class="coll-boon-desc">${ascension.desc}</div>
+          <div class="coll-boon-name">${typeof LunarArt!=='undefined'?LunarArt.blessing(ascension,21):ascension.icon||'★'} ${ascension.name}</div>
+          <div class="coll-boon-desc">${ascension.desc} <b>${valueText(ascension)}</b></div>
         </div>`).join('')}</div>`:'';
       det.innerHTML=`<div class="coll-det-header">
         <div class="coll-det-icon">${collIconHtml(godIcon,48)}</div>

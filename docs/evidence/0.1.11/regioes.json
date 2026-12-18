@@ -1,0 +1,113 @@
+{
+  "arenas": [
+    {
+      "id": "crypt",
+      "types": [
+        "ruin",
+        "vault",
+        "shrine",
+        "rune",
+        "torch"
+      ],
+      "trace": true,
+      "silent": true,
+      "hot": true,
+      "size": [
+        1204,
+        696
+      ],
+      "hero": true,
+      "traps": 6,
+      "objects": 18
+    },
+    {
+      "id": "forest",
+      "types": [
+        "ruin",
+        "vault",
+        "shrine",
+        "rune",
+        "torch"
+      ],
+      "trace": true,
+      "silent": true,
+      "hot": true,
+      "size": [
+        1204,
+        731
+      ],
+      "hero": true,
+      "traps": 6,
+      "objects": 19
+    },
+    {
+      "id": "snow",
+      "types": [
+        "ruin",
+        "vault",
+        "shrine",
+        "rune",
+        "torch"
+      ],
+      "trace": true,
+      "silent": true,
+      "hot": true,
+      "size": [
+        1204,
+        731
+      ],
+      "hero": true,
+      "traps": 6,
+      "objects": 19
+    },
+    {
+      "id": "desert",
+      "types": [
+        "ruin",
+        "vault",
+        "shrine",
+        "rune",
+        "torch"
+      ],
+      "trace": true,
+      "silent": true,
+      "hot": true,
+      "size": [
+        1204,
+        731
+      ],
+      "hero": true,
+      "traps": 5,
+      "objects": 19
+    },
+    {
+      "id": "volcano",
+      "types": [
+        "ruin",
+        "vault",
+        "shrine",
+        "rune",
+        "torch"
+      ],
+      "trace": true,
+      "silent": true,
+      "hot": true,
+      "size": [
+        1184,
+        727
+      ],
+      "hero": true,
+      "traps": 6,
+      "objects": 19
+    }
+  ],
+  "atlas": [
+    "crypt",
+    "forest",
+    "snow",
+    "desert",
+    "volcano",
+    "camp"
+  ],
+  "errors": []
+}

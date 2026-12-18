@@ -1,67 +1,18 @@
-# Bênçãos V4 — mecânicas e Ascensões
+# A Corte do Véu
 
-O sistema de bênçãos deixa de tratar as divindades como uma coleção de multiplicadores e passa a tratá-las como **arquétipos de gameplay**. A meta é que uma escolha mude o que o jogador faz em combate: criar marcas, preparar explosões, alternar armas, abusar do dash, manter ritmo, executar alvos, ricochetear ataques, empurrar hordas ou sobreviver no limite.
+## Como jogar
 
-## Estrutura
+Na campanha, as ondas pares podem abrir uma audiência antes da loja. O acampamento, os encontros com companheiros e os templos mantêm seus próprios fluxos. O Altar do Véu também permite receber uma das duas ofertas durante a expedição.
 
-- `blessing-data.js`: 15 divindades, 75 bênçãos (5 por divindade), cinco raridades e 30 Ascensões (2 por divindade).
-- `blessing-system.js`: ofertas, aplicação, HUD, gatilhos de combate, efeitos secundários e fluxo de Ascensão.
+Cada patrono oferece três bênçãos distintas de um repertório de cinco. Selecione com toque, mouse, 1–3 ou setas. Confirme para aceitar. Se preferir continuar sem a oferta, use **Recusar**. Após três bênçãos do mesmo patrono, a próxima escolha é uma das duas Ascensões dele. O patrono sai do sorteio da partida.
 
-## Filosofia V4
+No treino, abra **Treinar-Veu.html** ou use `?lab=1&veu=1`. As setas ao lado de **Treino** trocam o patrono antes da primeira escolha. São três ofertas em sequência, com raridades definidas para demonstração. Depois da Ascensão, o mago entra na cripta. Para entrar antes, clique em **Lutar agora**. Recarregar reinicia a demonstração.
 
-As raridades continuam existindo, mas agora melhoram principalmente **frequência, alcance, número de alvos, duração, limiares e potência de procs**, em vez de apenas adicionar dano/vida/velocidade passivos.
+## Dados e combate
 
-Identidades principais:
-
-- **Zeus:** descargas, corrente elétrica, marcas e tempestade.
-- **Ares:** feridas, condenação, execução e fúria.
-- **Hécate:** maldições, ecos e alternância entre fontes de ataque.
-- **Selene:** fases lunares, raios lunares e eclipse.
-- **Moros:** críticos predestinados, piedade crítica e negação da morte.
-- **Atena:** contra-ataque, postura, brecha tática e égide.
-- **Hermes:** momentum, dash ofensivo, pós-imagens e fluxo.
-- **Dionísio:** ressaca, buffs caóticos, explosões e sobrevivência festiva.
-- **Hefesto:** superaquecimento, bigorna, estilhaços e arma favorita.
-- **Artemis:** presa marcada, ricochete, distância, ponto fraco e saraivada.
-- **Poseidon:** ondas, empurrões, pressão e maré crescente.
-- **Hércules:** trabalhos, golpes titânicos, troféus e sequências de abate.
-- **Sauron:** corrupção, domínio, Olho e risco do Anel.
-- **Nazgûl:** forma espectral, dash assassino, terror e caça.
-- **Ents:** crescimento, raízes, casca, resiliência e bosque curativo.
-
-## Ascensão de Build
-
-Ao adquirir **três bênçãos normais da mesma divindade**, ela deixa de aparecer nas ofertas normais e abre imediatamente uma escolha especial com **duas Ascensões**. A escolha é definitiva para a run e transforma o arquétipo daquele deus em uma versão extrema.
-
-Exemplos:
-
-- Zeus: `Avatar da Tempestade` ou `Julgamento do Olimpo`.
-- Ares: `Deus da Guerra` ou `Banquete de Sangue`.
-- Hécate: `Deusa Tríplice` ou `Noite Sem Fim`.
-- Artemis: `Caçada Selvagem` ou `Flecha da Lua`.
-- Poseidon: `Tsunami` ou `Mares Revoltos`.
-
-O sorteio de deuses também ganhou **afinidade de build**: possuir 1 ou 2 bênçãos de uma divindade aumenta a chance de encontrá-la novamente, permitindo perseguir uma Ascensão sem tornar a escolha garantida.
-
-Para a mecânica central não desaparecer por puro azar numa campanha completa, depois de oito bênçãos normais sem nenhuma Ascensão uma divindade já em 2/3 recebe prioridade. Todas as Ascensões também possuem efeito-base próprio: as sinergias melhoram o caminho escolhido, mas não são pré-requisitos escondidos.
-
-## Compatibilidade
-
-Os contratos globais usados pelo jogo foram preservados: ofertas, aplicação, crítico, acerto, morte, dash, esquiva, prevenção de morte, dano recebido, atualização temporal, transição de onda, HUD e reset continuam disponíveis nos mesmos pontos de integração. Progresso baseado em abates recebe créditos proporcionais ao dano causado em chefes, jogadores mortos no co-op recebem escolhas compartilhadas sem serem ressuscitados, e invocações do Necromante herdam dano, velocidade de ataque, crítico e gatilhos de acerto compatíveis.
-
-Defesas de fontes diferentes são combinadas multiplicativamente e respeitam um piso de 25% do dano original. Custos de vida máxima são cobrados no momento da escolha, sem depender da ordem das bênçãos.
-
-## Verificação
-
-`scripts/verify-deity-blessings.mjs` valida:
-
-- 15 divindades;
-- 75 bênçãos únicas;
-- cinco raridades;
-- 30 Ascensões;
-- escalonamento monotônico e limites seguros de raridade;
-- implementação comportamental dos efeitos e das 30 Ascensões sem pré-requisito oculto;
-- gatilhos essenciais de dano, cura, crítico, dash, onda, chefe e invocação;
-- desbloqueio da Ascensão na terceira bênção;
-- proteção contra azar, oferta de dois caminhos e bloqueio do deus após o compromisso;
-- sincronização de P1/P2, inclusive quando um jogador está morto.
+- `blessing-data.js` reúne os gatilhos, efeitos, valores e quatro falas por personagem. As cinco raridades, em ordem, são comum, incomum, rara, épica e lendária. O sorteio inicial usa pesos de 48, 25, 18, 7 e 2. As ondas avançadas aumentam os pesos superiores.
+- `blessing-system.js` controla afinidade, seleção, recargas, marcas e efeitos. Cada bênção ofensiva usa como referência o dano do personagem. Os pulsos de um poço e os dois ecos são independentes. Um golpe secundário não gera uma sequência recursiva de bênçãos. Chefes recebem dano sem ser atraídos nem presos.
+- A escolha é compartilhada no cooperativo. Cada jogador tem seus próprios contadores e recargas. Invocações herdam os bônus de dano e usam o coeficiente da classe para acionar efeitos de acerto.
+- `veil-stage.js` desenha poses e runas na audiência e selos, impactos e duração dos bônus na arena. `veil.css` controla a interface. As frases instrumentais e sinais de ativação passam pelos canais de áudio do jogo.
+- `node scripts/build-veil.cjs` gera os retratos e folhas de 12 poses a partir das formas em pixel art. Requer Sharp. O jogo já inclui os PNGs.
+- `node scripts/verify-deity-blessings.mjs` testa o catálogo e o comportamento em simulação. `node scripts/check-veil.cjs` usa Chrome, Playwright e Sharp para percorrer o treino, reproduzir o combate e renderizar o áudio offline.

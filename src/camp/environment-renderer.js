@@ -67,6 +67,7 @@
       }
 
       function desenharAmbiente(c,t){
+        if(global.MXWorld?.cfg.motion)t=0;
         c.save(); c.translate(-S.camX,-S.camY);
         desenharAgua(c,t);
         for(const [x,y,cor,raio,fase] of LUZES_ACAMPAMENTO){

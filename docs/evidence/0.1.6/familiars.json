@@ -1,0 +1,86 @@
+{
+  "pets": {
+    "ignis": {
+      "basic": 11,
+      "specialAgainstBoss": 36,
+      "fury": [
+        "Mandíbulas de lava",
+        "Salto da caldeira",
+        "Erupção em cadeia",
+        "Tridente solar"
+      ],
+      "captured": true
+    },
+    "zefiro": {
+      "basic": 8,
+      "specialAgainstBoss": 28,
+      "fury": [
+        "Mergulho do trovão",
+        "Penas fulminantes",
+        "Tesoura de vento",
+        "Olho do ciclone"
+      ],
+      "captured": true
+    },
+    "aurora": {
+      "basic": 8,
+      "specialAgainstBoss": 24,
+      "fury": [
+        "Uivo do inverno",
+        "Bote polar",
+        "Pilares de geada",
+        "Prisma"
+      ],
+      "captured": true
+    },
+    "umbra": {
+      "basic": 9,
+      "specialAgainstBoss": 43,
+      "fury": [
+        "Garras da meia-noite",
+        "Passo espectral",
+        "Lua vazia",
+        "Crepúsculo"
+      ],
+      "captured": true
+    },
+    "aegis": {
+      "basic": 12,
+      "specialAgainstBoss": 23,
+      "fury": [
+        "Juba radiante",
+        "Investida real",
+        "Sóis gêmeos",
+        "Bastião"
+      ],
+      "captured": true
+    }
+  },
+  "combinations": 25,
+  "audio": {
+    "ignis": [
+      0.028083734214305878,
+      0.06635309010744095
+    ],
+    "zefiro": [
+      0.04257522150874138,
+      0.0858420878648758
+    ],
+    "aurora": [
+      0.04298987239599228,
+      0.032212477177381516
+    ],
+    "umbra": [
+      0.032994382083415985,
+      0.08270715177059174
+    ],
+    "aegis": [
+      0.0314159020781517,
+      0.03275229409337044
+    ],
+    "muted": [
+      0,
+      0
+    ]
+  }
+}

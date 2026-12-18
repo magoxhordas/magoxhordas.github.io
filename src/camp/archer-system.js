@@ -27,6 +27,7 @@
         if(Math.abs(dx)>Math.abs(dy)*1.2){ dir='side'; flip=dx>0; }
         else dir = dy<0?'up':'down';
       }
+      if(globalThis.MXAnimation?.camp(c,'archer',dir,flip,x,y,false,t))return;
       const im=heroImage('archer',dir,0,'idle'); if(!im) return;
       const w=set.frame, bob=Math.sin(t*.0016)*1.1;
       const px2=Math.round(x-w/2), py2=Math.round(y-set.feet+bob);

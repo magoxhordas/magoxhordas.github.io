@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createContext,runInContext} from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
@@ -154,7 +155,7 @@ credited=0;boss=makeBoss('BossBalrog');S.iniciarRun(4,'hard');S.aoNascerChefe(bo
 equal(S.pagarBonus(100,10,10),70,'ameaça quatro credita 70% extra');
 equal(S.pagarBonus(100,10,10),0,'bônus é idempotente');equal(credited,70,'crédito total não duplica');
 
-const index=read('index.html'),bossSource=read('src/campaign/boss-system.js'),damageSource=read('src/combat/damage-system.js');
+const index=readGameHtml(),bossSource=read('src/campaign/boss-system.js'),damageSource=read('src/combat/damage-system.js');
 ok(index.indexOf('boss-modifier-data.js')<index.indexOf('boss-modifiers.js'),'dados carregam antes do runtime');
 ok(index.includes('BossModifierSystem.iniciarRun(bossRushMode?0:_selThreat,difficulty)'),'Boss Rush força ameaça zero');
 ok(index.includes('BossModifierSystem.alvosAtivos()'),'objetos entram no alvo comum de armas e invocações');

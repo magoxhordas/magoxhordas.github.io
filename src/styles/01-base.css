@@ -1,0 +1,95 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --gold:#c8a84b; --gold2:#f0d080; --gold3:#7a5c1a;
+  --dark:#08060f; --dark2:#110d1e; --dark3:#1c1530;
+}
+body {
+  background:var(--dark);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  min-height:100vh;
+  font-family:'Courier New',monospace; color:#fff; overflow:hidden; font-size:22px;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(72,30,100,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(30,60,100,0.12) 0%, transparent 60%);
+}
+/* HUD sobreposto ao canvas — jogo usa quase toda a altura da janela.
+   z-index:10 fica ABAIXO das .screen (20) para não flutuar sobre menus. */
+#ui-top { position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:10;
+  display:flex; gap:7px; align-items:center; flex-wrap:nowrap; justify-content:center;
+  max-width:100vw; padding:4px 12px 8px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(6,4,12,0.85) 35%, rgba(6,4,12,0.45) 75%, transparent);
+  border-radius:0 0 10px 10px; }
+#hud-bottom { position:fixed; bottom:0; left:50%; transform:translateX(-50%); z-index:10;
+  display:flex; flex-direction:column; align-items:center;
+  max-width:100vw; padding:9px 12px 5px; pointer-events:none;
+  background:linear-gradient(0deg, rgba(6,4,12,0.85) 35%, rgba(6,4,12,0.45) 75%, transparent);
+  border-radius:10px 10px 0 0; }
+#hud-bottom > * { pointer-events:auto; }
+#necromancer-resource-hud{
+  position:fixed;left:50%;bottom:104px;transform:translateX(-50%);display:none;
+  align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 12px;z-index:12;padding:6px 14px;border:1px solid #4da86b;
+  background:linear-gradient(180deg,rgba(8,28,19,.94),rgba(3,13,10,.96));
+  box-shadow:0 0 16px rgba(88,220,142,.22),inset 0 0 10px rgba(0,0,0,.72);
+  color:#baf6cc;font:700 11px 'Courier New',monospace;letter-spacing:1px;max-width:min(92vw,760px);
+}
+#necromancer-resource-hud .necro-resource{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#necromancer-resource-hud .necro-resource b{color:#f1df9b;font-size:13px}
+#necromancer-resource-hud .necro-resource-detail{color:#d6b978;font-size:10px;letter-spacing:.3px}
+#necromancer-resource-hud .necro-resource-guide{flex-basis:100%;text-align:center;color:#79b98c;font-size:9px;letter-spacing:.35px;white-space:nowrap}
+#necromancer-resource-hud .necro-resource.expiring b{color:#ffcb78;text-shadow:0 0 7px rgba(255,150,70,.5)}
+body.campaign-chapter-active #necromancer-resource-hud{display:none!important}
+.threat-row{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:8px}
+.threat-btn{width:38px;height:38px;font:bold 20px 'Courier New',monospace;color:#e8c860;background:linear-gradient(180deg,#241a12,#150f0a);border:2px solid #6a4f22;border-radius:6px;cursor:pointer;transition:.12s}
+.threat-btn:hover:not(:disabled){border-color:#c8a84b;color:#ffd98a;transform:translateY(-1px)}
+.threat-btn:disabled{opacity:.32;cursor:default}
+.threat-core{min-width:132px;text-align:center}
+.threat-number{font:bold 30px 'Courier New',monospace;color:#ff9a4a;text-shadow:0 0 10px rgba(255,110,30,.45);line-height:1}
+.threat-pips{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.threat-pip{display:block;width:8px;height:8px;border:1px solid #4b392e;background:#1d1714;transform:rotate(45deg)}
+.threat-pip.on{border-color:#ff9a4a;background:#ff6f2a;box-shadow:0 0 7px rgba(255,110,30,.65)}
+.threat-detail{text-align:center;font-size:12px;color:#c8b48a;letter-spacing:.5px;margin-bottom:5px;min-height:30px}
+.threat-help{text-align:center;font-size:10px;color:#7a6a52;letter-spacing:.4px;max-width:430px;margin:0 auto;line-height:1.5}
+.stat-box {
+  background:rgba(8,6,15,0.85); border:1px solid #7a5c1a;
+  padding:3px 12px; border-radius:2px; text-align:center; min-width:74px;
+  box-shadow:inset 0 0 8px rgba(0,0,0,0.5);
+}
+.stat-label { font-size:16px; color:#8a6a30; text-transform:uppercase; letter-spacing:1px; }
+.stat-value { font-size:30px; font-weight:bold; color:#f0d080; text-shadow:0 0 8px rgba(240,208,128,0.4); }
+.stat-box.p2 { border-color:#1a4a6a; }
+.stat-box.p2 .stat-label { color:#3a7090; }
+.stat-box.p2 .stat-value { color:#88ccff; }
+/* image-rendering:auto — o buffer interno agora é 2× (1280×960), então a escala
+   CSS fica ~1:1 e a suavização produz bordas limpas em vez de pixels irregulares */
+#canvas { display:block; image-rendering:auto; border:2px solid #7a5c1a; box-shadow:0 0 24px rgba(0,0,0,0.9); width:960px; height:720px; }
+#xp-bar-wrap { width:960px; height:6px; background:#0a0810; border:1px solid #5a4a10; margin-top:4px; overflow:hidden; }
+#xp-bar { height:100%; background:linear-gradient(90deg,#aa7700,#ddaa00,#ffdd44); width:0%; transition:width .15s; box-shadow:0 0 6px #cc9900; }
+#xp2-bar-wrap { width:960px; height:5px; background:#080c14; border:1px solid #0a2030; margin-top:2px; overflow:hidden; display:none; }
+#xp2-bar { height:100%; background:linear-gradient(90deg,#0044aa,#0088ff,#44ccff); width:0%; transition:width .15s; }
+#weapon-slots-wrap { display:flex; gap:14px; margin-top:6px; align-items:flex-start; }
+.weapon-slots-group { display:flex; gap:5px; align-items:center; }
+.weapon-slots-group .wg-label { font-size:12px; color:#554422; letter-spacing:1px; }
+.wslot {
+  width:66px; height:66px; background:rgba(8,6,15,0.9); border:1px solid #3a2a40;
+  border-radius:3px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; position:relative; transition:all .2s;
+}
+.wslot.empty { border-style:dashed; border-color:#221830; }
+.wslot .wicon { font-size:26px; line-height:1; }
+.wslot .wname { font-size:8px; color:#886688; margin-top:2px; letter-spacing:.5px; text-transform:uppercase; }
+.rarity-common   { border-color:#666 !important; }
+.rarity-uncommon { border-color:#22aa44 !important; box-shadow:0 0 6px #22aa4444; }
+.rarity-rare     { border-color:#3377cc !important; box-shadow:0 0 6px #3377cc44; }
+.rarity-epic     { border-color:#aa33cc !important; box-shadow:0 0 6px #aa33cc66; }
+.rarity-legendary{ border-color:#cc9900 !important; box-shadow:0 0 10px #cc990066; animation:legPulse 2s ease-in-out infinite; }
+@keyframes legPulse { 0%,100%{box-shadow:0 0 8px #cc990066} 50%{box-shadow:0 0 18px #ffcc0088,0 0 30px #aa770033} }
+.wslot.p2-slot { border-color:#1a2a4a; }
+.wslot.p2-slot.empty { border-color:#0a1520; }
+#hint { margin-top:3px; font-size:14px; color:#332244; letter-spacing:1px; }
+#coin-display {
+  font-size:21px; color:#f0d080; font-weight:bold; min-width:84px;
+  background:rgba(8,6,15,0.85); border:1px solid #7a5c1a; padding:3px 10px; border-radius:2px;
+  text-align:center; text-shadow:0 0 8px rgba(200,168,75,0.5);
+}
+body.boss-rush-no-coins #coin-display { display:none !important; }

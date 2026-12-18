@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const source=read('src/campaign/campaign-objectives.js');
-const html=read('index.html');
+const html=readGameHtml();
 const campaign=read('src/campaign/campaign-system.js');
 const runtime=read('src/campaign/campaign-runtime.js');
 const necromancer=read('src/classes/necromancer/necromancer-system.js');

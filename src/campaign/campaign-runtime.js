@@ -2,6 +2,7 @@
 const campaignObjectiveUI=CampaignObjectiveUI.create({document});
 
 function campaignSpawnEnemy(type,x,y,source='campaign'){
+  if(globalThis.MXDirector)({x,y}=MXDirector.position(campaignSharedPlayers(),corposDeCenario(),enemies,{x,y},112));
   const enemy=new Enemy(x,y,wave,type);
   enemy.campaignSpawnSource=source;
   enemies.push(enemy);
@@ -26,6 +27,8 @@ function applyCampaignEventBlessing(card){
   if(!card||activeCardBlessings.some(owned=>owned.id===card.id))return false;
   campaignSharedPlayers().forEach(pl=>applyDeityBoon(pl,card));
   activeCardBlessings.push(card);
+  window.RunStats?.recordBlessing({id:card.id,name:card.name,description:card.desc+' · '+card.valueText,deity:card.deityId,rarity:card.rarity,ascension:false,playerIndex:0});
+  window.VeilStage?.confirm(card);
   updateBlessingsHUD();
   spawnLevelUpNotice(W/2,H/2-50,`${card.icon||'✦'} ${card.name}!`,0);
   spawnParts(W/2,H/2,'#79e89a',22,95);
@@ -83,6 +86,7 @@ const campaignObjectives=CampaignObjectives.create({
   spawnMiniboss:(vida,dano)=>{
     if(typeof BossBrute!=='function')return null;
     bossMajor=new BossBrute(wave);
+    globalThis.MXRun?.boss(bossMajor);
     bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
     bossMajor.damage=dano;
     bossWarning=1800;
@@ -161,6 +165,7 @@ function campaignModifyOutgoingDamage(owner,target,amount){
   return campaignObjectives.modifyOutgoingDamage(owner,target,amount);
 }
 function cleanupCampaignRuntime(reason='cleanup'){
+  globalThis.MXEncounters?.reset(reason);
   campaignEvents.cleanup(reason);
   campaignObjectives.cleanup(reason);
   campaignObjectiveUI.reset();

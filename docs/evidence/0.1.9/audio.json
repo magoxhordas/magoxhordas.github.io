@@ -1,0 +1,86 @@
+{
+  "menu": {
+    "duration": 16,
+    "peak": 0.1508961170911789,
+    "rms": 0.033323247003433414,
+    "lastSecond": 0.03530278459875127,
+    "theme": "menu"
+  },
+  "camp": {
+    "duration": 5,
+    "peak": 0.15179982781410217,
+    "rms": 0.03938369158273224,
+    "lastSecond": 0.0362723201617197,
+    "theme": "camp"
+  },
+  "crypt": {
+    "duration": 5,
+    "peak": 0.1662568747997284,
+    "rms": 0.02649761588119934,
+    "lastSecond": 0.01881671676584612,
+    "theme": "crypt"
+  },
+  "forest": {
+    "duration": 5,
+    "peak": 0.14942237734794617,
+    "rms": 0.02880556885452653,
+    "lastSecond": 0.03201265477226219,
+    "theme": "haunted-forest"
+  },
+  "snow": {
+    "duration": 5,
+    "peak": 0.1320909857749939,
+    "rms": 0.033689827341004945,
+    "lastSecond": 0.03651407160269268,
+    "theme": "frozen"
+  },
+  "desert": {
+    "duration": 5,
+    "peak": 0.24602043628692627,
+    "rms": 0.029890270584761142,
+    "lastSecond": 0.026790606896536076,
+    "theme": "fossil-desert"
+  },
+  "volcano": {
+    "duration": 5,
+    "peak": 0.21207787096500397,
+    "rms": 0.03323077034567957,
+    "lastSecond": 0.03685618188464694,
+    "theme": "ancient-volcano"
+  },
+  "forge": {
+    "duration": 5,
+    "peak": 0.14242585003376007,
+    "rms": 0.025658411459901394,
+    "lastSecond": 0.027175846832121507,
+    "theme": "forge"
+  },
+  "temple": {
+    "duration": 5,
+    "peak": 0.1909961998462677,
+    "rms": 0.04117161617177577,
+    "lastSecond": 0.035868885479124056,
+    "theme": "temple"
+  },
+  "boss": {
+    "duration": 5,
+    "peak": 0.23950093984603882,
+    "rms": 0.03326573028182036,
+    "lastSecond": 0.037350923537445714,
+    "theme": "boss:aracne"
+  },
+  "effects": {
+    "duration": 5,
+    "peak": 0.14238566160202026,
+    "rms": 0.020794548432160352,
+    "lastSecond": 0.025934756879676026,
+    "theme": "none"
+  },
+  "silent": {
+    "duration": 1,
+    "peak": 0,
+    "rms": 0,
+    "lastSecond": 0,
+    "theme": "menu"
+  }
+}

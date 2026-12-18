@@ -37,7 +37,7 @@ const BOSS_RUSH_ART={
 function bossRushPixelIcon(b,size=46){
   const art=BOSS_RUSH_ART[b.id];
   if(art&&!b.petId)return codexArtIconHtml(art.path,size,'br-boss-art',art.color);
-  if(b.petId)return gamePetIconHtml(b.petId,size);
+  if(b.petId)return gamePetBossIconHtml(b.petId,size);
   let data=null;
   if(b.id==='skeleton_king'&&typeof SKING_DOWN!=='undefined'&&typeof PAL_SKELETON_KING!=='undefined')data={spr:SKING_DOWN[0],pal:PAL_SKELETON_KING};
   else if(b.id==='aracne'&&typeof ARACNE_FRONT!=='undefined'&&typeof PAL_ARACNE_ANCESTRAL!=='undefined')data={spr:ARACNE_FRONT[0],pal:PAL_ARACNE_ANCESTRAL};
@@ -154,8 +154,8 @@ function prepareBossRushArena(b){
   if(player&&!player.dead)arrivals.push(player);
   if(gameMode===2&&player2&&!player2.dead)arrivals.push(player2);
   arrivals.forEach((pl,index)=>{
-    pl.x=W/2+(arrivals.length>1?(index===0?-42:42):0);
-    pl.y=H-70;
+    pl.x=(globalThis.MXWorld?.w||W)/2+(arrivals.length>1?(index===0?-42:42):0);
+    pl.y=(globalThis.MXWorld?.bounds.t||210)+200;
     if('vx' in pl)pl.vx=0;
     if('vy' in pl)pl.vy=0;
   });
@@ -178,7 +178,7 @@ function spawnNextBossRush(){
   // Pet boss — spawn via PetWildBoss
   if(b.petId){
     petBoss=new PetWildBoss(b.petId, b.wave||8);
-    petBoss.x=W/2; petBoss.y=240;
+    petBoss.x=W/2; petBoss.y=240; globalThis.MXRun?.boss(petBoss);
     // Show pet HP bar
     document.getElementById('pet-enc-hpbar-wrap').classList.add('visible');
     document.getElementById('pet-enc-hp-bar').style.width='100%';
@@ -196,7 +196,7 @@ function spawnNextBossRush(){
     const ctors={BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossOrc,BossBrute};
     const ctor=ctors[b.cls]||BossOrc;
     bossMajor=new ctor(b.wave||5);
-    bossMajor.x=W/2; bossMajor.y=240;
+    bossMajor.x=W/2; bossMajor.y=240; globalThis.MXRun?.boss(bossMajor);
     bossWarning=1800; bossSpawnedThisWave=true; waveTimer=999999;
     spawnLevelUpNotice(W/2,H/2-50,`⚔ ${b.icon} ${b.name.toUpperCase()}!`,0);
   }

@@ -176,7 +176,7 @@
       rarityMult:options.damageMult||1,visualTime:Math.random()*620,attackAnim:0,hurtAnim:0,
       spawnAnim:420,moving:false,facing:Math.random()<.5?'left':'right',
     };
-    state.summons.push(summon);playSfx('summon',120);return summon;
+    state.summons.push(summon);if(globalThis.MXWorld)owner._rvSoulUntil=MXWorld.elapsed+3;playSfx('summon',120);return summon;
   }
   function spendSouls(owner,amount){const state=stateFor(owner);if(!state||state.souls<amount)return false;state.souls-=amount;return true;}
   function collectHeal(owner,amount){if(!owner||owner.dead||amount<=0)return;owner.hp=Math.min(owner.maxHp,owner.hp+amount);}

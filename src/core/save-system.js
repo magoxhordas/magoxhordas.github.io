@@ -1,10 +1,16 @@
 // Core persistence adapter extracted from index.html without changing storage
-// keys, payloads, fallbacks, manifest behavior or the public SaveSystem API.
+// payloads, fallbacks or the public SaveSystem API. Physical keys are private.
 (function(global){
   'use strict';
 
   const MANIFEST_KEY='mago_x_hordas_save_manifest';
   const CURRENT_VERSION=2;
+  const prefix='mxh_reforged_v1_'+(global.location?.search&&new URLSearchParams(global.location.search).get('lab')==='1'?'lab_':'');
+  const store={
+    getItem:key=>localStorage.getItem(prefix+key),
+    setItem:(key,value)=>localStorage.setItem(prefix+key,value),
+    removeItem:key=>localStorage.removeItem(prefix+key)
+  };
   let manifest={version:CURRENT_VERSION,updatedAt:0,keys:{}};
 
   function safeParse(raw,fallback){
@@ -13,7 +19,7 @@
   }
 
   try{
-    const stored=safeParse(localStorage.getItem(MANIFEST_KEY),null);
+    const stored=safeParse(store.getItem(MANIFEST_KEY),null);
     if(stored&&typeof stored==='object') manifest=Object.assign(manifest,stored);
   }catch(_error){}
 
@@ -22,18 +28,18 @@
     manifest.updatedAt=Date.now();
     manifest.keys=manifest.keys&&typeof manifest.keys==='object'?manifest.keys:{};
     manifest.keys[key]=manifest.updatedAt;
-    try{ localStorage.setItem(MANIFEST_KEY,JSON.stringify(manifest)); }catch(_error){}
+    try{ store.setItem(MANIFEST_KEY,JSON.stringify(manifest)); }catch(_error){}
   }
 
   function readText(key,fallback){
     try{
-      const value=localStorage.getItem(key);
+      const value=store.getItem(key);
       return value===null?fallback:value;
     }catch(_error){ return fallback; }
   }
 
   function writeText(key,value){
-    try{ localStorage.setItem(key,String(value)); record(key); return true; }
+    try{ store.setItem(key,String(value)); record(key); return true; }
     catch(_error){ return false; }
   }
 
@@ -47,7 +53,7 @@
       if(typeof opts.validate==='function'&&!opts.validate(value)) return fallback;
       return value;
     }catch(error){
-      try{ localStorage.setItem('mago_x_hordas_corrupt_backup',JSON.stringify({key,raw:String(raw).slice(0,50000),at:Date.now()})); }catch(_error){}
+      try{ store.setItem('mago_x_hordas_corrupt_backup',JSON.stringify({key,raw:String(raw).slice(0,50000),at:Date.now()})); }catch(_error){}
       return fallback;
     }
   }
@@ -57,7 +63,7 @@
   }
 
   function remove(key){
-    try{ localStorage.removeItem(key); record(key); return true; }catch(_error){ return false; }
+    try{ store.removeItem(key); record(key); return true; }catch(_error){ return false; }
   }
 
   function readNumber(key,fallback){

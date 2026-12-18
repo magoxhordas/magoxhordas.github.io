@@ -1,0 +1,1895 @@
+{
+  "seed": 761,
+  "waves": [
+    1,
+    4,
+    8,
+    13,
+    18,
+    23
+  ],
+  "p10": 19.5,
+  "p90": 34.6,
+  "rows": [
+    {
+      "id": "necromancer_death_bell",
+      "hero": "necromancer",
+      "range": 240,
+      "cd": 1450,
+      "dmg": 16,
+      "hits": 13,
+      "dps": 11,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 2900,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 15950,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 31900,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 36250,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 21750,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 42050,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_bone_totem",
+      "hero": "necromancer",
+      "range": 260,
+      "cd": 1320,
+      "dmg": 17,
+      "hits": 15,
+      "dps": 12.9,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 2640,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 13200,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 26400,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 31680,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 19800,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 35640,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_dead_staff",
+      "hero": "necromancer",
+      "range": 285,
+      "cd": 1150,
+      "dmg": 18,
+      "hits": 17,
+      "dps": 15.7,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 2300,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 11500,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 21850,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 26450,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 16100,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 29900,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_spectral_lantern",
+      "hero": "necromancer",
+      "range": 320,
+      "cd": 1040,
+      "dmg": 19,
+      "hits": 19,
+      "dps": 18.3,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 2080,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 9360,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 18720,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 21840,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 13520,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 24960,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_corrupted_heart",
+      "hero": "necromancer",
+      "range": 150,
+      "cd": 1180,
+      "dmg": 23,
+      "hits": 16,
+      "dps": 19.5,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1180,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 9440,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 17700,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 21240,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 12980,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 23600,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_cursed_skull",
+      "hero": "necromancer",
+      "range": 315,
+      "cd": 980,
+      "dmg": 20,
+      "hits": 20,
+      "dps": 20.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1960,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 8820,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 16660,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 19600,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 11760,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 22540,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_poison_staff",
+      "hero": "mage",
+      "range": 300,
+      "cd": 940,
+      "dmg": 20,
+      "hits": 21,
+      "dps": 21.3,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1880,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 8460,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 15980,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 18800,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 11280,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 21620,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_solar_staff",
+      "hero": "mage",
+      "range": 350,
+      "cd": 1250,
+      "dmg": 27,
+      "hits": 16,
+      "dps": 21.6,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1250,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 8750,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 16250,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 18750,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 11250,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 21250,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_poisonbow",
+      "hero": "archer",
+      "range": 320,
+      "cd": 760,
+      "dmg": 17,
+      "hits": 26,
+      "dps": 22.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1520,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7600,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 15200,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 18240,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 11400,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 20520,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_frostbow",
+      "hero": "archer",
+      "range": 325,
+      "cd": 800,
+      "dmg": 18,
+      "hits": 25,
+      "dps": 22.5,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1600,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 8000,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 15200,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 18400,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 11200,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 20800,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_wind_staff",
+      "hero": "mage",
+      "range": 250,
+      "cd": 820,
+      "dmg": 19,
+      "hits": 24,
+      "dps": 23.2,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1640,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7380,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14760,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17220,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10660,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19680,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_ricochetbow",
+      "hero": "archer",
+      "range": 325,
+      "cd": 820,
+      "dmg": 19,
+      "hits": 24,
+      "dps": 23.2,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1640,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7380,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14760,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17220,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10660,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19680,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_ice_staff",
+      "hero": "mage",
+      "range": 305,
+      "cd": 900,
+      "dmg": 21,
+      "hits": 22,
+      "dps": 23.3,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1800,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7200,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 15300,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17100,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10800,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19800,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_explosivebow",
+      "hero": "archer",
+      "range": 320,
+      "cd": 980,
+      "dmg": 23,
+      "hits": 20,
+      "dps": 23.5,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 980,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7840,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14700,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17640,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10780,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19600,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_shadow_staff",
+      "hero": "mage",
+      "range": 340,
+      "cd": 1050,
+      "dmg": 25,
+      "hits": 19,
+      "dps": 23.8,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1050,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7350,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14700,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 16800,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10500,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19950,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_lightning_staff",
+      "hero": "mage",
+      "range": 320,
+      "cd": 920,
+      "dmg": 22,
+      "hits": 21,
+      "dps": 23.9,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1840,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7360,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14720,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17480,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10120,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19320,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_thunderbow",
+      "hero": "archer",
+      "range": 335,
+      "cd": 870,
+      "dmg": 21,
+      "hits": 22,
+      "dps": 24.1,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1740,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6960,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14790,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 16530,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10440,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 19140,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_profane_grimoire",
+      "hero": "necromancer",
+      "range": 330,
+      "cd": 900,
+      "dmg": 22,
+      "hits": 22,
+      "dps": 24.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1800,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7200,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14400,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17100,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9900,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 18900,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_fire_staff",
+      "hero": "mage",
+      "range": 310,
+      "cd": 980,
+      "dmg": 24,
+      "hits": 20,
+      "dps": 24.5,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 980,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6860,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14700,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 16660,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9800,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 18620,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "archer_crossbow",
+      "hero": "archer",
+      "range": 370,
+      "cd": 1450,
+      "dmg": 36,
+      "hits": 13,
+      "dps": 24.8,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1450,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 7250,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 14500,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 17400,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 10150,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 18850,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "warrior_warshield",
+      "hero": "warrior",
+      "range": 88,
+      "cd": 760,
+      "dmg": 20,
+      "hits": 26,
+      "dps": 26.3,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1520,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6840,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 12920,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 15200,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9120,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 17480,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "archer_longbow",
+      "hero": "archer",
+      "range": 390,
+      "cd": 1050,
+      "dmg": 28,
+      "hits": 19,
+      "dps": 26.7,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1050,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6300,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 13650,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 15750,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9450,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 17850,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "warrior_chainblade",
+      "hero": "warrior",
+      "range": 145,
+      "cd": 930,
+      "dmg": 25,
+      "hits": 21,
+      "dps": 26.9,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 930,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6510,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 13020,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14880,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9300,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 17670,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "viking_throwingaxe",
+      "hero": "viking",
+      "range": 300,
+      "cd": 930,
+      "dmg": 25,
+      "hits": 21,
+      "dps": 26.9,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 930,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6510,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 13020,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14880,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9300,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 17670,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "mage_arcane_staff",
+      "hero": "mage",
+      "range": 330,
+      "cd": 840,
+      "dmg": 23,
+      "hits": 23,
+      "dps": 27.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 840,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6720,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 12600,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 15120,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9240,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 16800,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "viking_colossalaxe",
+      "hero": "viking",
+      "range": 130,
+      "cd": 1650,
+      "dmg": 46,
+      "hits": 12,
+      "dps": 27.9,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1650,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6600,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 13200,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14850,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9900,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 16500,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "warrior_greatsword",
+      "hero": "warrior",
+      "range": 128,
+      "cd": 1320,
+      "dmg": 38,
+      "hits": 15,
+      "dps": 28.8,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1320,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6600,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11880,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14520,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9240,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 15840,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "warrior_warhammer",
+      "hero": "warrior",
+      "range": 95,
+      "cd": 1180,
+      "dmg": 34,
+      "hits": 16,
+      "dps": 28.8,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1180,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5900,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11800,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14160,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 9440,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 16520,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "archer_shortbow",
+      "hero": "archer",
+      "range": 290,
+      "cd": 520,
+      "dmg": 15,
+      "hits": 38,
+      "dps": 28.8,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1040,
+          "contacts": 14
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5720,
+          "contacts": 4
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11960,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 14040,
+          "contacts": 2
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 8320,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 16120,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "viking_stormhammer",
+      "hero": "viking",
+      "range": 105,
+      "cd": 1020,
+      "dmg": 31,
+      "hits": 19,
+      "dps": 30.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1020,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6120,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11220,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 13260,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 8160,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 15300,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "necromancer_soul_scythe",
+      "hero": "necromancer",
+      "range": 118,
+      "cd": 880,
+      "dmg": 27,
+      "hits": 22,
+      "dps": 30.7,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 880,
+          "contacts": 17
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 6160,
+          "contacts": 5
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11440,
+          "contacts": 3
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 13200,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7920,
+          "contacts": 3
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 14960,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "warrior_spikedmace",
+      "hero": "warrior",
+      "range": 90,
+      "cd": 980,
+      "dmg": 31,
+      "hits": 20,
+      "dps": 31.6,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 980,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5880,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 10780,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 12740,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7840,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 14700,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "warrior_spear",
+      "hero": "warrior",
+      "range": 180,
+      "cd": 900,
+      "dmg": 29,
+      "hits": 22,
+      "dps": 32.2,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 900,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5400,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 10800,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 12600,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 8100,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 14400,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "viking_nordicspear",
+      "hero": "viking",
+      "range": 185,
+      "cd": 900,
+      "dmg": 29,
+      "hits": 22,
+      "dps": 32.2,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 900,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5400,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 10800,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 12600,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 8100,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 14400,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "viking_frostaxe",
+      "hero": "viking",
+      "range": 104,
+      "cd": 920,
+      "dmg": 30,
+      "hits": 21,
+      "dps": 32.6,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 920,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5520,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 11040,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 12880,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7360,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 14720,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "viking_bloodaxe",
+      "hero": "viking",
+      "range": 100,
+      "cd": 820,
+      "dmg": 28,
+      "hits": 24,
+      "dps": 34.1,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 820,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 4920,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 10660,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 12300,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7380,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 13940,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "warrior_longsword",
+      "hero": "warrior",
+      "range": 112,
+      "cd": 780,
+      "dmg": 27,
+      "hits": 25,
+      "dps": 34.6,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 780,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5460,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 10140,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 11700,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7020,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 13260,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "warrior_twinblades",
+      "hero": "warrior",
+      "range": 92,
+      "cd": 520,
+      "dmg": 18,
+      "hits": 38,
+      "dps": 34.6,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1040,
+          "contacts": 24
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5200,
+          "contacts": 7
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 9880,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 11960,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7280,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 13520,
+          "contacts": 3
+        }
+      ]
+    },
+    {
+      "id": "viking_waraxe",
+      "hero": "viking",
+      "range": 105,
+      "cd": 880,
+      "dmg": 32,
+      "hits": 22,
+      "dps": 36.4,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 880,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 5280,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 9680,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 11440,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 7040,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 13200,
+          "contacts": 2
+        }
+      ]
+    },
+    {
+      "id": "viking_twinaxes",
+      "hero": "viking",
+      "range": 92,
+      "cd": 590,
+      "dmg": 22,
+      "hits": 33,
+      "dps": 37.3,
+      "targets": [
+        {
+          "wave": 1,
+          "type": "runner_goblin",
+          "nominalTtk": 1180,
+          "contacts": 22
+        },
+        {
+          "wave": 4,
+          "type": "shield_orc",
+          "nominalTtk": 4720,
+          "contacts": 6
+        },
+        {
+          "wave": 8,
+          "type": "corrupt_ent",
+          "nominalTtk": 9440,
+          "contacts": 4
+        },
+        {
+          "wave": 13,
+          "type": "crystal_golem",
+          "nominalTtk": 11210,
+          "contacts": 3
+        },
+        {
+          "wave": 18,
+          "type": "obsidian_scorpion",
+          "nominalTtk": 6490,
+          "contacts": 4
+        },
+        {
+          "wave": 23,
+          "type": "demon_knight",
+          "nominalTtk": 12390,
+          "contacts": 2
+        }
+      ]
+    }
+  ]
+}

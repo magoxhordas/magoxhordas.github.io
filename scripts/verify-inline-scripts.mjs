@@ -1,6 +1,7 @@
 import fs from 'node:fs';
+import { readGameHtml } from './lib/game-html.cjs';
 
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=readGameHtml();
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match=>match[1]);
 let errors=0;
 scripts.forEach((source,index)=>{

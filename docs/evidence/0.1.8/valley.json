@@ -1,0 +1,55 @@
+{
+  "geometry": {
+    "failed": [],
+    "nodes": 47,
+    "plots": 13,
+    "houses": 5,
+    "zones": 6
+  },
+  "memory": true,
+  "heroes": [
+    {
+      "life": 8,
+      "power": 1.03,
+      "speed": 1.02,
+      "armor": 0.02,
+      "xp": 1.04
+    },
+    {
+      "life": 8,
+      "power": 1.03,
+      "speed": 1.02,
+      "armor": 0.02,
+      "xp": 1.04
+    }
+  ],
+  "fishing": true,
+  "touch": true,
+  "quests": [
+    "Pão para a ronda",
+    "Caldo de domingo",
+    "Mesa comprida",
+    "Sementes ao vento",
+    "A primeira safra",
+    "Horta lunar",
+    "Linha na água",
+    "Água corrente",
+    "Sem soltar a linha",
+    "Escoras novas",
+    "Pedra de amolar",
+    "Ferro temperado",
+    "Tinta violeta",
+    "Runas no rio",
+    "Luz do abismo",
+    "Rastros no prado",
+    "Lanche da matilha",
+    "As três caudas",
+    "Trilha das folhas",
+    "Vista da ponte",
+    "Olhos de águia",
+    "Primeiro turno",
+    "Mãos à obra",
+    "Volte inteiro"
+  ],
+  "errors": []
+}

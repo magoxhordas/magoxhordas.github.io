@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapas · Mago X Hordas — Reforged</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#2d2038,transparent 75%),#0c0a12;color:#f7e5c9;font:16px/1.45 "Segoe UI",Arial,sans-serif}main{width:min(1060px,94vw);margin:22px auto 48px}h1{font:normal clamp(26px,4vw,40px) Georgia;margin:8px 0 20px}
+header,.bar,footer,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px}
+a{color:#f3d498}header span{font:600 12px Georgia;color:#e4c28b;letter-spacing:.18em}
+nav{margin:14px 0}button{flex:auto;cursor:pointer;padding:10px 15px;border-radius:3px;background:#1e1827;border:1px solid #5e465c;color:#e4d2cc;font:600 14px "Segoe UI",Arial,sans-serif}
+button[aria-pressed=true]{color:#251928;background:#e7c283;border-color:#ffdc9a}button:hover{border-color:#ffffdd}
+figure{margin:10px 0;position:relative;--cut:38%;border:1px solid #a77b4c;background:#08060e}
+img{display:block;aspect-ratio:1.6;width:100%}#older{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+figure:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#ffdf9e;pointer-events:none}
+figure b{position:absolute;left:var(--cut);top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;color:#fff2cb;background:#211b2c;border:1px solid #edbe79;border-radius:50%;height:40px;width:40px;display:grid;place-items:center;font-size:24px}
+input{cursor:ew-resize;opacity:0;position:absolute;margin:0;inset:0;width:100%;height:100%}figure:focus-within{outline:2px solid #dbc4ff}footer{color:#d6c4d6}footer small{font-size:14px}footer a{font-weight:600}
+</style></head><body><main>
+<header><span>MAGO X HORDAS &nbsp; ✦ &nbsp; REFORGED</span><a href="../index.html?mapas=1">Ver galeria animada</a></header>
+<h1>Antes e depois dos mapas</h1><nav></nav><div class="bar"><span>0.1 · Anterior</span><span>0.1.1 · Pixel art</span></div>
+<figure><img id="latest" alt="Mapa recriado"><img id="older" alt="Mapa anterior"><b aria-hidden="true">↔</b><input aria-label="Quanto mostrar da versão anterior" type="range" value="38"></figure>
+<footer><small>Arraste a divisória ou use as setas do teclado.</small><a id="wide">Abrir mapa completo</a><a id="enter">Explorar no laboratório →</a></footer>
+</main><script>
+const items={crypt:'Cripta',forest:'Floresta Assombrada',snow:'Castelo Congelado',desert:'Deserto Fóssil',volcano:'Abismo Vulcânico',camp:'Acampamento'};
+const $=s=>document.querySelector(s);
+function openMap(k){
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===items[k]));
+ $('#older').src='evidence/before-'+k+'.jpg';$('#latest').src='evidence/map-'+k+'.jpg';
+ $('#wide').href='evidence/'+(k==='camp'?'camp-full':'wide-'+k)+'.png';
+ $('#enter').href='../index.html?lab=1&bioma='+k;
+}
+for(const [k,v] of Object.entries(items)){
+ const b=document.createElement('button');b.textContent=v;b.onclick=()=>openMap(k);$('nav').append(b);
+}
+$('input').oninput=e=>$('figure').style.setProperty('--cut',e.target.value+'%');
+openMap('crypt');
+</script></body></html>

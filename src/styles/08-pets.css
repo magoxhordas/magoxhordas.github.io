@@ -1,0 +1,161 @@
+/* ══ SISTEMA DE PETS ══ */
+/* ══ SISTEMA DE PETS ══ */
+/* Tabs do santuário */
+.pet-sanc-tabs { display:flex; gap:6px; margin-bottom:14px; }
+.pet-sanc-tab {
+  background:rgba(10,5,24,0.97); border:1px solid rgba(70,30,120,0.5);
+  border-radius:4px; padding:6px 16px; cursor:pointer; font-family:'Courier New',monospace;
+  font-size:14px; color:#7a4aaa; letter-spacing:2px; text-transform:uppercase; transition:all .15s;
+}
+.pet-sanc-tab.active { border-color:rgba(180,80,255,0.8); color:#dd99ff; background:rgba(30,10,55,0.98); }
+.pet-sanc-tab:hover:not(.active) { border-color:rgba(120,50,180,0.6); color:#aa77cc; }
+
+/* Cards de expedição */
+.pet-exped-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; width:100%; margin-bottom:10px; }
+.pet-exped-card {
+  background:rgba(8,4,20,0.97); border:1px solid rgba(80,40,130,0.45);
+  border-radius:6px; padding:12px 14px; transition:all .18s; position:relative;
+}
+.pet-exped-card.on-mission { border-color:rgba(255,180,30,0.6); background:rgba(20,12,4,0.97); }
+.pet-exped-card.on-mission::before { content:'🌿'; position:absolute; top:8px; right:10px; font-size:18px; animation:missionPulse 2s ease-in-out infinite; }
+@keyframes missionPulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.15)} }
+.pet-exped-card.can-collect { border-color:rgba(80,220,80,0.7); background:rgba(6,20,6,0.97); box-shadow:0 0 12px rgba(60,200,60,0.15); }
+.pet-exped-card.can-collect::before { content:'✅'; position:absolute; top:8px; right:10px; font-size:18px; animation:missionPulse 1s ease-in-out infinite; }
+.pet-exped-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.pet-exped-icon { font-size:22px; }
+.pet-exped-name { font-size:17px; font-weight:bold; color:#dd99ff; }
+.pet-exped-role { font-size:11px; color:#6a3a8a; letter-spacing:1px; text-transform:uppercase; }
+.pet-exped-timer { font-size:14px; color:#c8a84b; margin-bottom:6px; letter-spacing:1px; }
+.pet-exped-rewards { font-size:12px; color:#5a8a5a; line-height:1.7; margin-bottom:8px; }
+.pet-exped-btn {
+  width:100%; background:rgba(14,6,32,0.98); border:1px solid rgba(100,50,160,0.5);
+  border-radius:3px; padding:6px; cursor:pointer; font-family:'Courier New',monospace;
+  font-size:12px; color:#9966cc; letter-spacing:1px; text-transform:uppercase; transition:all .14s;
+}
+.pet-exped-btn:hover { border-color:#cc88ff; color:#cc88ff; }
+.pet-exped-btn.collect { border-color:rgba(80,200,80,0.6); color:#44cc66; }
+.pet-exped-btn.collect:hover { border-color:#44ff66; color:#44ff66; }
+.pet-exped-btn.locked { opacity:0.3; cursor:not-allowed; }
+
+/* Treinamento */
+.pet-train-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; width:100%; }
+.pet-train-card {
+  background:rgba(8,4,20,0.97); border:1px solid rgba(80,40,130,0.45);
+  border-radius:6px; padding:12px 14px;
+}
+.pet-train-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.pet-train-level { font-size:14px; color:#dd99ff; background:rgba(100,40,180,0.3); border:1px solid rgba(150,60,255,0.4); border-radius:10px; padding:2px 8px; }
+.pet-train-stats { font-size:12px; color:#6a4a8a; line-height:1.8; margin-bottom:8px; }
+.pet-train-stats b { color:#c8a84b; }
+.pet-train-cost { font-size:12px; color:#886630; margin-bottom:6px; }
+.pet-train-progress { width:100%; height:5px; background:rgba(10,5,24,0.9); border:1px solid rgba(80,40,130,0.3); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+.pet-train-progress-fill { height:100%; background:linear-gradient(90deg,#6622aa,#cc66ff); border-radius:3px; transition:width .3s; }
+.pet-train-btn {
+  width:100%; background:rgba(14,6,32,0.98); border:1px solid rgba(100,50,160,0.5);
+  border-radius:3px; padding:6px; cursor:pointer; font-family:'Courier New',monospace;
+  font-size:12px; color:#9966cc; letter-spacing:1px; text-transform:uppercase; transition:all .14s;
+}
+.pet-train-btn:hover:not(:disabled) { border-color:#cc88ff; color:#cc88ff; background:rgba(30,10,60,0.98); }
+.pet-train-btn:disabled { opacity:0.28; cursor:not-allowed; }
+
+#pet-sanctuary {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:100; background:rgba(4,2,14,0.97); border:1px solid rgba(180,120,255,0.4);
+  border-radius:6px; padding:22px 28px; min-width:600px; max-width:760px;
+  display:none; flex-direction:column; align-items:center;
+  box-shadow:0 0 60px rgba(0,0,0,0.95), 0 0 30px rgba(140,60,220,0.12);
+  max-height:90vh; overflow-y:auto;
+}
+#pet-sanctuary.open { display:flex; }
+.pet-sanc-title { font-size:24px; color:#dd99ff; letter-spacing:5px; text-transform:uppercase; margin-bottom:3px; text-shadow:0 0 12px rgba(200,100,255,0.4); }
+.pet-sanc-sub { font-size:12px; color:#5a2a7a; letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; }
+.pet-cards-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; }
+.pet-card {
+  background:rgba(10,5,24,0.97); border:2px solid rgba(80,40,140,0.4);
+  border-radius:8px; padding:12px 12px 14px; width:152px; min-height:198px; cursor:pointer;
+  text-align:center; transition:all .2s; position:relative; overflow:hidden;
+  box-shadow:inset 0 3px 0 var(--pet-color,#7de89a),0 10px 24px rgba(0,0,0,.28);
+}
+.pet-card::before { content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(125,232,154,.12),transparent 54%);pointer-events:none; }
+.pet-form-label { position:relative;font-size:8px;letter-spacing:1.8px;color:var(--pet-color,#7de89a);opacity:.8;margin:1px 0 5px; }
+.pet-card.locked { opacity:0.3; cursor:not-allowed; border-style:dashed; }
+.pet-card.selected { border-color:#dd99ff; box-shadow:0 0 20px rgba(200,100,255,0.3); background:rgba(30,10,50,0.98); }
+.pet-card:hover:not(.locked):not(.selected) { border-color:rgba(180,100,255,0.65); transform:translateY(-3px); }
+.pet-card-icon { min-height:62px;display:flex;align-items:center;justify-content:center;margin-bottom:5px;filter:drop-shadow(0 0 8px var(--pet-color,#7de89a)); }
+.pet-card-name { font-size:15px; font-weight:bold; color:#dd99ff; margin-bottom:3px; letter-spacing:.5px; }
+.pet-card-role { font-size:11px; color:#6a3a8a; letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+.pet-card-desc { font-size:12px; color:#5a3a7a; line-height:1.5; }
+.pet-card-locked-msg { font-size:11px; color:#4a2a6a; margin-top:5px; font-style:italic; }
+/* fica no topo do card, sem cavalgar o rotulo FORMA DOMADA */
+.pet-card .pet-selected-badge { position:absolute; top:4px; right:6px; font-size:10px; font-weight:bold;
+  letter-spacing:1px; color:#dd99ff; background:rgba(4,12,8,.92); border-radius:4px; padding:1px 5px; }
+.pet-form-pair { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px;margin:2px 0 8px; }
+.pet-form-preview { min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:1px solid rgba(120,210,150,.22);border-radius:6px;padding:6px;background:rgba(3,12,7,.72); }
+.pet-form-preview > span:first-child { display:block;font-size:8px;letter-spacing:1px;line-height:1.5;margin-bottom:3px;color:#7fae8c; }
+.pet-form-preview > .codex-art-medallion { margin-block:auto; }
+.pet-form-pair .pet-transform-arrow { align-self:center; }
+.pet-wild-art { display:block;flex-shrink:0;width:var(--pet-wild-size,104px);max-width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 300%;background-position:0 0;image-rendering:pixelated; }
+.pet-form-preview.wild { border-color:rgba(220,70,55,.38);box-shadow:inset 0 0 18px rgba(150,20,18,.12); }
+.pet-form-preview.wild span { color:#dc6458; }
+.pet-form-preview.tame { border-color:rgba(90,220,135,.36); }
+.pet-transform-arrow { color:#d4b45d;font-size:20px; }
+.pet-canvas-wrap { width:80px; height:60px; margin:0 auto 6px; }
+.pet-canvas-wrap canvas { image-rendering:pixelated; }
+.pet-sanc-info { background:rgba(8,4,20,0.95); border:1px solid rgba(100,50,160,0.3); border-radius:4px; padding:12px 16px; margin:0 auto 14px; width:min(100%,720px); box-sizing:border-box; text-align:center; }
+.pet-sanc-info-name { font-size:20px; color:#dd99ff; font-weight:bold; margin-bottom:4px; }
+.pet-sanc-info-ability { font-size:15px; color:#8a5aaa; line-height:1.6; }
+.pet-sanc-none { font-size:15px; color:#4a2a6a; font-style:italic; }
+.pet-close { font-size:14px; color:#5a2a7a; letter-spacing:2px; cursor:pointer; background:rgba(20,8,40,0.8); border:1px solid rgba(100,40,160,0.4); padding:5px 16px; border-radius:2px; text-transform:uppercase; transition:all .15s; }
+.pet-close:hover { color:#dd99ff; border-color:rgba(180,80,255,0.5); }
+
+/* ══ PET ENCOUNTER HUD (in-game overlay — only announcement bar) ══ */
+#pet-encounter-hud {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:30; pointer-events:none; display:none; flex-direction:column; align-items:center;
+  animation:petAnnounce 0.4s ease-out;
+}
+#pet-encounter-hud.active { display:flex; }
+@keyframes petAnnounce { 0%{opacity:0;transform:translate(-50%,-50%) scale(0.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+.pet-enc-banner {
+  background:rgba(6,0,20,0.92); border:2px solid rgba(180,80,255,0.7);
+  border-radius:6px; padding:16px 32px; text-align:center;
+  box-shadow:0 0 40px rgba(140,40,220,0.4);
+}
+.pet-enc-banner-title { font-size:22px; color:#dd99ff; letter-spacing:4px; font-weight:900; margin-bottom:4px; text-shadow:0 0 20px rgba(200,80,255,0.7); }
+.pet-enc-banner-sub { font-size:15px; color:#7a3a9a; letter-spacing:3px; text-transform:uppercase; }
+
+/* Pet HP bar — sits just below the game canvas */
+#pet-enc-hpbar-wrap {
+  position:relative; width:960px;
+  z-index:22; display:none; flex-direction:column; align-items:center;
+  margin-top:4px; padding:4px 0 2px;
+  background:rgba(6,0,20,0.85); border:1px solid rgba(140,40,220,0.4); border-radius:3px;
+  pointer-events:none;
+}
+/* Vida e fúria ficam no painel compartilhado dos chefes. */
+#pet-enc-hpbar-wrap.visible { display:none; }
+@keyframes pet-watch {
+  0%,100% { background-position:0 0 }
+  25% { background-position:33.3333% 0 }
+  50% { background-position:66.6667% 0 }
+  75% { background-position:100% 0 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.rv-still) .pet-wild-art { animation:pet-watch 1s steps(1) infinite }
+  body:not(.rv-still) .pet-pose { animation:pet-loop 1.12s steps(8) infinite }
+  body:not(.rv-still) .pet-card:hover .pet-pose { background-position-y:30%;animation-duration:.78s }
+}
+@keyframes pet-loop {
+  to { background-position-x:114.285714% }
+}
+.pet-pose {
+  display:inline-block;width:70px;height:70px;margin:-6px;image-rendering:pixelated;
+  background-size:800% 1100%;background-position:0 70%;background-repeat:no-repeat;
+}
+.pet-enc-hpbar-inner { width:380px; height:16px; background:#08041a; border:1px solid rgba(180,80,255,0.5); border-radius:3px; overflow:hidden; margin-bottom:3px; }
+.pet-enc-hpbar-fill { height:100%; background:linear-gradient(90deg,#7700cc,#dd44ff,#ff88ff); transition:width .12s; }
+.pet-enc-hpbar-label { font-size:14px; color:#8a5aaa; letter-spacing:2px; font-family:'Courier New',monospace; }
+.pet-enc-taming-txt { font-size:20px; color:#dd99ff; letter-spacing:3px; font-family:'Courier New',monospace; animation:tamePulse 1s ease-in-out infinite; display:none; }
+@keyframes tamePulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.04)} }
+#inv-notif { position:fixed; bottom:60px; left:50%; transform:translateX(-50%); z-index:60; pointer-events:none; display:none; }
+.inv-notif-inner { background:rgba(8,6,20,0.95); border:1px solid rgba(200,168,75,0.3); border-radius:3px; padding:5px 16px; font-size:14px; color:#c8a84b; letter-spacing:2px; text-transform:uppercase; }

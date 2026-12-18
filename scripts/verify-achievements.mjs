@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
@@ -8,7 +9,7 @@ const dataSource=read('src/progression/achievement-data.js');
 const statsSource=read('src/core/run-stats-system.js');
 const systemSource=read('src/progression/achievement-system.js');
 const styleSource=read('src/progression/achievements.css');
-const html=read('index.html');
+const html=readGameHtml();
 let checks=0;
 function assert(condition,message){if(!condition)throw new Error(`FALHA: ${message}`);checks++;}
 

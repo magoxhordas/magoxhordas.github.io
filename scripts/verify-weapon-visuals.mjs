@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+const html=readGameHtml().replace(/\r\n/g,'\n');
 const weaponData=fs.readFileSync(path.join(root,'src','weapons','weapon-data.js'),'utf8').replace(/\r\n/g,'\n');
 const necromancerData=fs.readFileSync(path.join(root,'src','classes','necromancer','necromancer-data.js'),'utf8').replace(/\r\n/g,'\n');
 const shopSource=fs.readFileSync(path.join(root,'src','shop','shop-system.js'),'utf8').replace(/\r\n/g,'\n');
@@ -26,6 +28,27 @@ function pngSize(file){
   assert(data.subarray(1,4).toString()==='PNG',`PNG inválido: ${path.basename(file)}`);
   return [data.readUInt32BE(16),data.readUInt32BE(20),data.length];
 }
+// Fração de pixels visíveis (alfa > 0) de um PNG RGBA 8 bits sem entrelaçamento.
+// A pixel art comprime muito, então o tamanho do arquivo não diz se o ícone está vazio.
+function pngCoverage(file){
+  const data=fs.readFileSync(file),idat=[];
+  const w=data.readUInt32BE(16),h=data.readUInt32BE(20),depth=data[24],type=data[25];
+  if(depth!==8||type!==6)return 1;
+  for(let o=8;o<data.length;){const len=data.readUInt32BE(o),t=data.toString('ascii',o+4,o+8);if(t==='IDAT')idat.push(data.subarray(o+8,o+8+len));o+=12+len;}
+  const raw=zlib.inflateSync(Buffer.concat(idat)),row=w*4,prev=Buffer.alloc(row),cur=Buffer.alloc(row);
+  let seen=0;
+  for(let y=0;y<h;y++){
+    const f=raw[y*(row+1)],line=raw.subarray(y*(row+1)+1,(y+1)*(row+1));
+    for(let i=0;i<row;i++){
+      const a=i>=4?cur[i-4]:0,b=prev[i],c=i>=4?prev[i-4]:0;
+      const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);
+      cur[i]=(line[i]+[0,a,b,(a+b)>>1,pa<=pb&&pa<=pc?a:pb<=pc?b:c][f])&255;
+    }
+    for(let i=3;i<row;i+=4)if(cur[i])seen++;
+    cur.copy(prev);
+  }
+  return seen/(w*h);
+}
 
 const ids=Object.values(weaponIds).flat();
 assert(ids.length===40&&new Set(ids).size===40,'A lista deve conter 40 armas únicas.');
@@ -35,7 +58,7 @@ for(const id of ids){
   assert(fs.existsSync(file),`Ícone ausente: ${id}.png`);
   const [width,height,bytes]=pngSize(file);
   assert(width===320&&height===320,`Dimensão incorreta em ${id}.png: ${width}x${height}`);
-  assert(bytes>10_000,`Ícone parece vazio ou excessivamente comprimido: ${id}.png`);
+  assert(bytes>800&&pngCoverage(file)>0.08,`Ícone parece vazio: ${id}.png`);
 }
 
 const requiredSnippets=[

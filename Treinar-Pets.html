@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino de companheiros · Mago X Hordas Reforged</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f9d392;--ivory:#fff1d7;--blue:#a4bddb}
+body{margin:0;min-height:100svh;padding:clamp(15px,4vh,54px) 12px;display:grid;place-items:center;text-align:center;background:#0e0b19;color:var(--ivory);font:15px "Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#130e23be,#080718f0),url(assets/menu/bg-principal.jpg) center/cover;z-index:-1}
+main{width:min(920px,100%)}
+h1,h2,h3,p{margin:0}
+.kicker,h2,#fight{font:700 12px Georgia,serif;letter-spacing:.23em;color:var(--gold);text-transform:uppercase}
+h1{margin:8px 0 22px;font:normal clamp(28px,4vw,46px) Georgia,serif;text-shadow:0 4px #0a0915}
+section{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+article{min-width:0;padding:21px 18px 18px;background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--tint) 15%,transparent),transparent 58%),linear-gradient(#1a192bec,#0e0b1dfb);border:1px solid #937654;outline:1px solid #4f4250;outline-offset:-5px;position:relative}
+article:before,article:after{content:"";width:8px;height:8px;background:#d8ac75;position:absolute;transform:rotate(45deg);box-shadow:0 0 0 2px #251528}
+article:before{left:0;top:0}article:after{right:0;bottom:0}
+.stage{display:grid;place-items:center;height:clamp(156px,28vh,265px);position:relative}
+.stage:before{content:"";width:46%;height:9%;border-radius:50%;border:1px solid var(--tint);box-shadow:0 0 22px var(--tint);opacity:.28;background:#090615;position:absolute;bottom:10%}
+.pose,.icon{display:block;background-size:800% 1100%;background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:1;position:relative}
+.pose{height:100%;max-width:100%;background-position:0 70%;animation:cycle 1.12s steps(8) infinite}
+#ally .pose{height:80%;margin-top:10%}
+article:hover .pose,article:focus-within .pose{background-position-y:30%;animation-duration:.84s}
+#foe:hover .pose,#foe:focus-within .pose{transform:scaleX(-1)}
+@keyframes cycle{to{background-position-x:114.285714%}}
+@media(prefers-reduced-motion:reduce){.pose{animation:none}}
+h2{color:var(--blue)}
+h3{color:var(--tint);font:700 clamp(19px,2.3vw,26px) Georgia,serif}
+.copy{min-height:65px;padding:8px 5px;color:#e4def3;line-height:1.55}
+nav{display:flex;justify-content:center;gap:6px;margin-top:10px}
+button{width:min(19%,67px);padding:0;aspect-ratio:1;cursor:pointer;border:1px solid #53485b;background:#0b0b18}
+button:hover,button[aria-pressed=true]{background:#2d253c;border-color:var(--tint);box-shadow:inset 0 -3px var(--tint)}
+.icon{width:100%;background-position:0 70%}
+a{color:var(--blue);text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:2px}
+#fight{display:inline-block;background:#342235;border:1px solid var(--gold);padding:17px clamp(23px,6vw,84px);text-decoration:none;font-size:14px;box-shadow:inset 0 0 0 4px #100f23,0 6px 15px #080618a6;margin:24px auto 12px}
+#fight:hover{color:white;background:#63405b}
+footer{font-size:13px;color:#c6bcd4;line-height:1.8}
+@media(max-width:630px){
+ body{padding-block:14px}
+ section{gap:10px;grid-template-columns:1fr}
+ article{padding:16px}
+ .stage{height:114px}
+ .copy{min-height:0;font-size:13px}
+ button{width:min(18%,54px)}
+ h1{margin-bottom:14px}
+ #fight{margin-top:14px}
+}
+</style>
+<main>
+  <p class="kicker">Mago X Hordas &nbsp; ✦ &nbsp; Reforged</p>
+  <h1>Treino de companheiros</h1>
+  <section>
+    <article id="ally">
+      <h2>Seu companheiro</h2>
+      <div class="stage"><div class="pose"></div></div>
+      <h3 aria-live="polite"></h3><p class="copy"></p>
+      <nav aria-label="Escolher companheiro"></nav>
+    </article>
+    <article id="foe">
+      <h2>Chefe selvagem</h2>
+      <div class="stage"><div class="pose"></div></div>
+      <h3 aria-live="polite"></h3><p class="copy"></p>
+      <nav aria-label="Escolher adversário"></nav>
+    </article>
+  </section>
+  <a id="fight" href="index.html?lab=1&amp;duelo=pet_ignis&amp;pet=zefiro">Iniciar duelo</a>
+  <footer>Treino com o Mago. Seu progresso da campanha fica separado.<br>
+    <a href="index.html">Abrir o jogo</a> &nbsp; · &nbsp; <a href="index.html?lab=1">Treinar com outro herói</a>
+  </footer>
+</main>
+<script src="src/campaign/boss-duels.js"></script>
+<script>
+const pets=[
+ ['ignis','Ignis','Cérbero Vulcânico','#ff9867','Morde a presa e lança três brasas que a perseguem até o impacto.'],
+ ['zefiro','Zéfiro','Roc da Tempestade','#71d5ff','Acelera o herói e atinge até três inimigos com um raio em cadeia.'],
+ ['aurora','Aurora','Loba do Inverno Eterno','#99f8ff','Deixa geada no caminho e ergue cristais que desaceleram grupos.'],
+ ['umbra','Umbra','Pantera do Eclipse','#daa3ff','Executa inimigos comuns feridos e rasga a sombra de chefes.'],
+ ['aegis','Aegis','Leão Solar Blindado','#ffcf64','Bloqueia um golpe com o escudo e repele a horda com uma onda solar.']
+];
+const selected={ally:'zefiro',foe:'ignis'};
+for(const side of Object.keys(selected)){
+  const wild=side==='foe',panel=document.getElementById(side),nav=panel.querySelector('nav');
+  for(const [id,name,boss,color,ability] of pets){
+    const url='url(assets/pets/reforged/'+id+(wild?'-wild':'')+'.png)';
+    const button=document.createElement('button'),text=wild?boss:name;
+    button.title=text;button.setAttribute('aria-label',text);
+    button.style.setProperty('--tint',color);
+    button.innerHTML='<span class="icon"></span>';button.firstChild.style.backgroundImage=url;
+    button.onclick=()=>{
+      selected[side]=id;
+      panel.style.setProperty('--tint',color);panel.querySelector('.pose').style.backgroundImage=url;
+      panel.querySelector('h3').textContent=text;
+      panel.querySelector('.copy').textContent=wild?MXDuels.names(id).join('  ·  '):ability;
+      for(const b of nav.children)b.setAttribute('aria-pressed',String(b===button));
+      document.getElementById('fight').href='index.html?lab=1&duelo=pet_'+selected.foe+'&pet='+selected.ally;
+    };
+    nav.appendChild(button);
+  }
+  nav.children[pets.findIndex(p=>p[0]===selected[side])].click();
+}
+</script>
+</html>

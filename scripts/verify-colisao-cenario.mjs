@@ -17,10 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
-const html=ler('index.html');
+const html=readGameHtml();
 const eventos=ler('src/campaign/campaign-events.js');
 const objetivos=ler('src/campaign/campaign-objectives.js');
 
@@ -134,7 +135,7 @@ exigir(/function separarInimigosDoCenario\(\)\{[\s\S]*?corposDeCenario\(\)/.test
   'os inimigos nao usam corposDeCenario — as duas listas divergiram');
 exigir(/empurrarParaForaDe\(pl,corpo\)/.test(html)&&/empurrarParaForaDe\(e,corpo\)/.test(html),
   'heroi e inimigo deixaram de usar o mesmo empurrao');
-exigir(/e\.update\(dt,aggro\.x,aggro\.y\); clampCampaignEntity\(e\);\n\s*\}\n[\s\S]{0,240}?separarInimigosDoCenario\(\);/.test(html),
+exigir(/e\.update\(dt,goal\.x,goal\.y\); clampCampaignEntity\(e\);\n\s*\}\n[\s\S]{0,240}?separarInimigosDoCenario\(\);/.test(html),
   'separarInimigosDoCenario saiu de depois do laco de movimento dos inimigos');
 
 /* ── 3. O que e' solido, e o que NAO e' ── */

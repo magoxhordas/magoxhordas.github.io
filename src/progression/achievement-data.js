@@ -53,10 +53,10 @@
 
     ['first_legendary_weapon','Primeira Lenda','Obtenha uma arma Lendária.','build','flag',1,'★'],
     ['three_legendary_weapons','Arsenal Lendário','Obtenha 3 armas Lendárias durante a mesma run.','build','run',3,'★★'],
-    ['first_blessing','Favor Divino','Receba sua primeira bênção.','build','flag',1,'✦'],
-    ['three_same_deity','Devoto','Tenha 3 bênçãos normais da mesma divindade em uma run.','build','run',3,'☼'],
-    ['five_deities_run','O Panteão Te Observa','Receba bênçãos de 5 divindades diferentes em uma única run.','build','run',5,'♁'],
-    ['ten_blessings_run','Escolhido dos Deuses','Obtenha 10 bênçãos normais em uma única run.','build','run',10,'✺'],
+    ['first_blessing','Favor do Véu','Receba sua primeira bênção.','build','flag',1,'✦'],
+    ['three_same_deity','Confidente','Tenha 3 bênçãos normais do mesmo patrono em uma run.','build','run',3,'☼'],
+    ['five_deities_run','A Corte Te Observa','Receba bênçãos de 5 patronos diferentes em uma única run.','build','run',5,'♁'],
+    ['ten_blessings_run','Escolhido do Véu','Obtenha 10 bênçãos normais em uma única run.','build','run',10,'✺'],
     ['six_weapons_run','Arsenaleiro','Obtenha 6 armas diferentes durante uma única run.','build','run',6,'⚔'],
     ['all_weapon_rarities_run','De Todas as Cores','Obtenha uma arma de cada raridade durante a mesma run.','build','run',5,'◆'],
 

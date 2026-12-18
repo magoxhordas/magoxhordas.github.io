@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
-const html=read('index.html'),menu=read('src/ui/menu-codex-system.js');
+const html=readGameHtml(),menu=read('src/ui/menu-codex-system.js');
 let checks=0;
 function assert(ok,message){if(!ok)throw new Error(message);checks++;}
 function between(source,start,end){

@@ -43,7 +43,7 @@
     }
 
     function pontoLateral(){ return pontosLaterais().find(pos=>livre(pos.x,pos.y))||null; }
-    function pontoPadrao(){ return {x:S.x+PET_OFFSET_X,y:S.y+PET_OFFSET_Y}; }
+    function pontoPadrao(){ return {x:S.x,y:S.y}; }
 
     function reposicionarAoLado(p){
       const alvo=pontoLateral();
@@ -76,9 +76,12 @@
       if(d<=.001||vel<=0){ p.andando=false; return; }
 
       const ax=p.x, ay=p.y;
-      const nx=p.x+dx/d*vel, ny=p.y+dy/d*vel;
-      if(livre(nx,p.y)) p.x=nx;
-      if(livre(p.x,ny)) p.y=ny;
+      const passos=Math.max(1,Math.ceil(vel/3));
+      for(let i=0;i<passos;i++){
+        const nx=p.x+dx/d*vel/passos,ny=p.y+dy/d*vel/passos;
+        if(livre(nx,p.y)) p.x=nx;
+        if(livre(p.x,ny)) p.y=ny;
+      }
       p.andando=(p.x!==ax||p.y!==ay);
 
       if(p.andando) p.presoMs=0;
@@ -105,6 +108,7 @@
       const bal=voa?Math.sin(t*.004)*2:0;
       c.fillStyle=voa?'rgba(0,0,0,.20)':'rgba(0,0,0,.30)';
       c.beginPath(); c.ellipse(x,y,9,3.5,0,0,Math.PI*2); c.fill();
+      globalThis.MXActors?.companion(c,x,y-sobe+bal,t,false);
       const drawPetImage=getDrawPetImage();
       if(typeof drawPetImage==='function')
         drawPetImage(c,p.id,x,y-sobe+bal,p.flip,p.andando,t,p.dir);

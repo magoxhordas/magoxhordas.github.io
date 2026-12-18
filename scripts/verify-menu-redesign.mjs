@@ -1,9 +1,10 @@
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {Script} from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const read=path=>readFileSync(path,'utf8');
 const assert=(condition,message)=>{if(!condition)throw new Error(message);};
-const html=read('index.html');
+const html=readGameHtml();
 const particles=read('src/ui/menu-particles.js');
 const bossRush=read('src/campaign/boss-rush-system.js');
 const dungeon=read('src/dungeon/dungeon-system.js');

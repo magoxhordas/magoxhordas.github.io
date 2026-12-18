@@ -1,0 +1,201 @@
+/* ═══════════════════════════════════════════════════════════════
+   Loja da campanha — composição ampla, ícones pixelados preservados
+   ═══════════════════════════════════════════════════════════════ */
+#shop {
+  padding:clamp(24px,5vh,54px) clamp(18px,4vw,72px) 28px !important;
+  background:
+    radial-gradient(ellipse at 68% 12%, rgba(12,118,58,.25), transparent 45%),
+    radial-gradient(ellipse at 20% 78%, rgba(20,90,50,.12), transparent 52%),
+    linear-gradient(120deg,#020a07 0%,#03120b 50%,#02080a 100%) !important;
+}
+#shop .shop-header,
+#shop .shop-brotato-layout,
+#shop .shop-footer {
+  width:min(1520px,100%) !important;
+  max-width:1520px !important;
+}
+#shop .shop-header {
+  margin-bottom:18px;
+  padding:0;
+}
+#shop .shop-title {
+  font-size:clamp(25px,2.15vw,38px) !important;
+  letter-spacing:4px;
+}
+#shop .shop-wave-badge {
+  min-width:350px;
+  padding:7px 14px;
+  color:#60df82;
+  border-color:rgba(70,210,115,.48);
+  background:rgba(3,18,10,.82);
+}
+#shop .shop-coins-badge {
+  padding:12px 24px;
+  font-size:clamp(20px,1.6vw,28px);
+  border-color:rgba(214,170,49,.48);
+  background:rgba(8,14,9,.9);
+  box-shadow:inset 0 0 22px rgba(205,155,30,.05);
+}
+#shop .shop-brotato-layout { gap:18px; }
+#shop .shop-inventory-panel {
+  padding:16px 15px 14px;
+  background:linear-gradient(180deg,rgba(5,21,12,.92),rgba(3,12,8,.96));
+  border:1px solid rgba(65,175,100,.34);
+  box-shadow:inset 0 0 28px rgba(30,150,70,.04);
+}
+#shop .shop-inv-title {
+  margin-bottom:13px;
+  padding-bottom:10px;
+  color:#96efad;
+  font-size:15px;
+  border-bottom-color:rgba(70,190,105,.22);
+}
+#shop .shop-inv-slots { gap:14px; }
+#shop .shop-inv-slot {
+  min-height:68px;
+  padding:10px 14px;
+  background:rgba(4,20,11,.72);
+  border-color:rgba(55,150,85,.3);
+}
+#shop .shop-inv-slot.empty-slot {
+  border-color:rgba(80,190,110,.35);
+  opacity:.68;
+}
+#shop .shop-grid-new {
+  gap:16px;
+  margin-bottom:18px;
+}
+#shop .s-card {
+  min-height:382px;
+  padding:18px 16px 15px;
+  border:2px solid var(--shop-rarity,#9a9487) !important;
+  background:
+    radial-gradient(circle at 15% 20%,color-mix(in srgb,var(--shop-rarity,#9a9487) 13%,transparent),transparent 33%),
+    linear-gradient(155deg,rgba(5,23,13,.98),rgba(3,12,9,.99)) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 34px rgba(0,0,0,.28) !important;
+}
+#shop .s-card.r-common    { --shop-rarity:#9a9487; }
+#shop .s-card.r-uncommon  { --shop-rarity:#43cf70; }
+#shop .s-card.r-rare      { --shop-rarity:#4b9eff; }
+#shop .s-card.r-epic      { --shop-rarity:#be55ee; }
+#shop .s-card.r-legendary { --shop-rarity:#e1b936; }
+#shop .s-card::before {
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--shop-rarity,#9a9487),transparent) !important;
+}
+#shop .s-card:hover:not(.cant-afford):not(.locked-card) {
+  border-color:var(--shop-rarity,#9a9487) !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--shop-rarity,#9a9487) 32%,transparent) !important;
+}
+#shop .s-card-top {
+  display:grid;
+  grid-template-columns:118px minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+  margin:0 0 12px;
+}
+#shop .s-card-icon {
+  width:112px;
+  height:112px;
+  margin-top:4px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--shop-rarity,#9a9487) 75%,#08110c);
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--shop-rarity,#9a9487) 18%,transparent),rgba(2,12,8,.96) 68%);
+  box-shadow:0 0 22px color-mix(in srgb,var(--shop-rarity,#9a9487) 18%,transparent),inset 0 0 18px rgba(0,0,0,.65);
+}
+#shop .s-card-icon .game-pixel-icon {
+  width:84px;
+  height:84px;
+  image-rendering:pixelated;
+}
+#shop .s-card-icon.weapon-offer-icon {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+#shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion {
+  --weapon-size:104px !important;
+}
+#shop .shop-inv-slot .campaign-weapon-medallion {
+  --weapon-size:46px !important;
+}
+#shop-sel-label .campaign-weapon-medallion {
+  --weapon-size:22px !important;
+  border-width:1px;
+}
+#shop .s-card-content { min-width:0; }
+#shop .s-card-info { margin-bottom:16px; }
+#shop .s-card-name {
+  color:#f4f0df;
+  font-size:clamp(19px,1.45vw,25px) !important;
+  text-transform:uppercase;
+}
+#shop .s-card-rarity {
+  margin-top:7px;
+  font-size:13px !important;
+}
+#shop .s-card-type { margin-top:4px; color:#86b394; }
+#shop .s-weapon-summary {
+  padding:7px 0;
+  margin:0 0 8px;
+  border:0;
+  background:transparent;
+  color:#c7d9c9;
+  font-size:14px;
+  line-height:1.65;
+}
+#shop .s-card-effect {
+  color:#d7dfd5;
+  font-size:clamp(14px,1vw,17px) !important;
+  line-height:1.65;
+}
+#shop .s-card-actions { gap:7px; padding-top:14px; }
+#shop .s-buy-btn {
+  min-height:54px;
+  background:rgba(12,22,14,.94);
+  border-color:rgba(206,161,45,.55);
+}
+#shop .s-lock-btn {
+  min-height:45px;
+  color:#8fa7b4;
+  border-color:rgba(95,130,145,.42);
+  background:rgba(5,15,14,.88);
+}
+#shop .shop-footer {
+  padding:0;
+  gap:18px;
+}
+#shop .reroll-btn,
+#shop .advance-btn {
+  min-width:350px;
+  min-height:66px;
+  justify-content:center;
+}
+
+@media (max-width:1023px) {
+  #shop { padding:18px 14px 24px !important; }
+  #shop .shop-wave-badge { min-width:0; }
+  #shop .shop-grid-new { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #shop .s-card { min-height:340px; }
+  #shop .s-card-top { grid-template-columns:92px minmax(0,1fr); gap:12px; }
+  #shop .s-card-icon { width:88px; height:88px; }
+  #shop .s-card-icon .game-pixel-icon { width:66px; height:66px; }
+  #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion { --weapon-size:82px !important; }
+  #shop .reroll-btn,
+  #shop .advance-btn { min-width:min(310px,100%); }
+}
+
+@media (max-width:600px) {
+  #shop .shop-header { align-items:flex-start; }
+  #shop .shop-title { font-size:clamp(21px,7vw,29px) !important; }
+  #shop .shop-coins-badge { padding:8px 11px; }
+  #shop .shop-inv-slots { grid-template-columns:1fr; }
+  #shop .shop-grid-new { grid-template-columns:1fr; }
+  #shop .s-card { min-height:330px; }
+  #shop .s-card-top { grid-template-columns:80px minmax(0,1fr); }
+  #shop .s-card-icon { width:76px; height:76px; }
+  #shop .s-card-icon .game-pixel-icon { width:58px; height:58px; }
+  #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion { --weapon-size:70px !important; }
+  #shop .shop-footer { flex-direction:column; }
+}

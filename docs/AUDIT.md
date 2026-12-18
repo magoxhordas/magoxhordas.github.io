@@ -1,0 +1,15 @@
+# Auditoria da base
+
+Em 11/12/2026 o clone de [magoxhordas.github.io](https://github.com/magoxhordas/magoxhordas.github.io/tree/e76c34ff5e58a86b226c5244bf969c6e5ca59319) trouxe 2.081 arquivos. O HTML de 23.259 linhas concentra os 97 blocos inline, estilos, input móvel, Player, Enemy, pets, construções, pesca, cozinha, oficina, inventário e CampV2. A contagem de quatro classes no README antigo está defasada. Há cinco. Dungeon e skins têm portas fechadas em RECURSOS. Não remover seus catálogos.
+
+## Pontos de integração
+
+- A campanha e o modo Chefão compartilham loop, arrays, personagem, desenho e HUD. A simulação usa FrameClock com teto de 50 ms. Ainda há Date.now, timeouts e partes dependentes de quadro. O impacto preserva a ênfase visual do CombatJuiceSystem. O combo já agrupa o mesmo ataque e paga bônus na troca de onda.
+- Canvas 2D usa resolução lógica 640 × 480 e escala física variável. O acampamento tem câmera própria. O jogo tratava W/H também como limites de física. Objetivos tinham tabelas próprias, eventos nasciam em (320,270), o clique manual enfileirava (0,0) e a coleta convertia mundo diretamente para CSS. Separação física era compartilhada com o cenário. O modo antigo limpava obstáculos aleatórios a cada quadro.
+- src/core reúne áudio Web Audio, saves, input por escopos e estatísticas. O diálogo do arqueiro escapava do adaptador. Manifesto e cópia de dados ilegíveis também precisam da chave privada. Não foi encontrado IndexedDB nem service worker nos fontes ativos.
+- src/campaign contém 5 capítulos, metas, eventos, modos e IA específica dos chefes. src/enemies e src/bosses carregam PNGs em paralelo aos fallbacks desenhados em código. Há inimigos legados além dos 16 tipos de bioma. Pets usam outro conjunto de imagens. Não apagar fallback sem teste de carregamento.
+- src/weapons, src/classes/necromancer, src/combat, src/shop e src/blessings conservam contratos por injeção e funções globais. A colisão final do projétil ainda repete blocos por chefe no HTML. As 32 armas das quatro classes iniciais têm catálogo separado das 8 do Necromante. As 15 divindades, 75 bênçãos e 30 ascensões continuam no motor canônico.
+- src/camp separa mapa de colisões, fazenda, meta, contratos, arqueiro, pets e cenário. src/progression controla conquistas. src/ui ainda depende da ordem dos scripts e da cascata de CSS integrada, inclusive nos painéis do inventário e do Códex.
+- scripts de preparo do Necromante e do Códex e assets/objects/README.md demonstram processamento de arte. A origem de cada quadro e ferramenta de desenho não foi estabelecida. Referência adicional em docs/global-inventory.md e docs/refactor-final-report.md, ambos herdados.
+
+Os 46 verificadores da base passaram. Os scripts de navegador carregam cada versão em perfil temporário. A linha de base e capturas estão em evidence.

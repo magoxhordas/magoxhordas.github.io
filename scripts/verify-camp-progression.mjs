@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const index=readGameHtml();
 const progressionCode=fs.readFileSync(path.join(root,'src/camp/meta-progression-system.js'),'utf8');
 const damageCode=fs.readFileSync(path.join(root,'src/combat/damage-system.js'),'utf8');
 const bossCode=fs.readFileSync(path.join(root,'src/campaign/boss-system.js'),'utf8');
@@ -48,7 +49,19 @@ assert.equal(core.FISH_RECIPES.length,10,'todos os 10 peixes precisam de receita
 assert.equal(core.GASTRONOMY_UPGRADES.length,6,'Gastronomia deve ter 6 melhorias');
 assert.equal(core.ECHO_DEFS.length,15,'devem existir 15 Ecos');
 assert.equal(Object.keys(core.ARTIFACT_DEFS).length,5,'devem existir 5 artefatos');
-assert.equal(Object.keys(core.EXCELLENT_BONUSES).length,16,'cada receita deve ter bônus Excelente próprio');
+const petRecipes=parseLiteral('PET_RECIPES');
+assert.equal(petRecipes.length,3,'receitas de expedições dos pets');
+const allRecipes=[...parseLiteral('COOKING_RECIPES'),...core.FISH_RECIPES,...petRecipes];
+assert.equal(new Set(allRecipes.map(r=>r.id)).size,19,'19 receitas distintas');
+assert.deepEqual(Object.keys(core.EXCELLENT_BONUSES).sort(),allRecipes.map(r=>r.id).sort(),'cada receita deve ter bônus Excelente próprio');
+for(const recipe of petRecipes){
+  const basic=first.system.buildMealEffect(recipe,'COMUM');
+  const excellent=first.system.buildMealEffect(recipe,'EXCELENTE');
+  assert.ok(Object.keys(excellent).length>Object.keys(basic).length,recipe.name);
+}
+for(const fish of parseLiteral('FISH_DEFS')){
+  assert.ok(core.FISH_RECIPES.some(r=>r.name===fish.use&&r.cost[fish.id]),'receita indicada na pesca de '+fish.name);
+}
 
 const oldRecipes=parseLiteral('COOKING_RECIPES');
 const fishDefs=parseLiteral('FISH_DEFS');
@@ -85,10 +98,10 @@ assert.doesNotMatch(index,/function\s+applyFishBuff\s*\(/,'applyFishBuff residua
   assert.deepEqual([h.system.quantity('trigo'),h.system.quantity('truta'),h.system.quantity('coroa_quebrada')],before,'falha não consome parcialmente');
 }
 
-const allRecipes=[...oldRecipes,...core.FISH_RECIPES];
-assert.equal(allRecipes.length,16);
+assert.equal(allRecipes.length,19);
 for(const recipe of allRecipes){
-  const globalInventory={trigo:100,tomate:100,erva:100,madeira:100,pedra:100,cogumelo_lua:100,raiz_sangue:100};
+  const globalInventory={trigo:100,tomate:100,erva:100,madeira:100,pedra:100,cogumelo_lua:100,raiz_sangue:100,
+    maca_fogo:10,fruta_estelar:10,amora:10,melancia:10,cogumelo:10,mineral_sombra:10};
   const fishInventory=Object.fromEntries(fishDefs.map(f=>[f.id,100]));
   const meta={gastro_profundezas:true};
   const h=harness({globalInventory,fishInventory,meta});

@@ -1,0 +1,55 @@
+// SPAWN
+// ═══════════════════════════════════════════════════════
+// Enemy type weights per wave
+function pickType(wave){
+  const pool=[];
+  // Bioma 5: Profundezas Vulcânicas (21+)
+  if(wave>=21){
+    pool.push(...Array(3).fill('fire_imp'));      // menos kamikazes
+    pool.push(...Array(4).fill('demon_knight'));
+    pool.push(...Array(3).fill('lava_bat'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  // Bioma 4: Deserto das Cinzas (16-20)
+  if(wave>=16){
+    pool.push(...Array(3).fill('sand_worm_small'));
+    pool.push(...Array(4).fill('cultist'));
+    pool.push(...Array(3).fill('obsidian_scorpion'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  // Bioma 3: Picos Nevados (11-15)
+  if(wave>=11){
+    pool.push(...Array(5).fill('ice_zombie'));
+    pool.push(...Array(2).fill('crystal_golem'));
+    pool.push(...Array(3).fill('wind_specter'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  // Bioma 2: Floresta Sombria (6-10)
+  if(wave>=6){
+    pool.push(...Array(3).fill('spitting_spider'));
+    pool.push(...Array(2).fill('corrupt_ent'));   // menos tanques
+    pool.push(...Array(3).fill('hungry_wolf'));
+    pool.push(...Array(3).fill('shroom'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  // Bioma 1: Castelo em Ruínas (1-5)
+  pool.push(...Array(5).fill('runner_goblin'));
+  if(wave>=2) pool.push(...Array(2).fill('shield_orc'));
+  if(wave>=3) pool.push(...Array(3).fill('archer_skeleton'));
+  if(wave>=4) pool.push(...Array(2).fill('shield_orc'),...Array(2).fill('runner_goblin'));
+  if(wave>=5) pool.push(...Array(2).fill('archer_skeleton'));
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function spawnEnemy(){
+  const group=campaignSharedPlayers(), hero=group[0]||player;
+  const type=MXDirector.type(pickType(wave),wave,hero,enemies);
+  const {x,y}=MXDirector.position(group,corposDeCenario(),enemies);
+  const enemy=new Enemy(x,y,wave,type);
+  if(MXCamera.visible(enemy,0))enemy._emergeUntil=MXWorld.elapsed+.43;
+  if(enemy.isArcher||enemy.isCultist||enemy.isSpitter||MXCamera.visible(enemy,0))
+    MXDirector.signals.push({x,y,life:.85});
+  enemies.push(enemy);
+  if(typeof campaignObjectives!=='undefined')campaignObjectives.onEnemySpawn(enemy);
+  return enemy;
+}

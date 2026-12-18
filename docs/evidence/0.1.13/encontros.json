@@ -1,0 +1,38 @@
+{
+  "gallery": [
+    "boss_skel_king",
+    "boss_aracne",
+    "boss_frost",
+    "boss_sandworm",
+    "boss_balrog",
+    "boss_brute",
+    "ignis",
+    "zefiro",
+    "aurora",
+    "umbra",
+    "aegis",
+    "boss_orc",
+    "boss_skel",
+    "spider"
+  ],
+  "campaign": [
+    "boss_brute",
+    "boss_skel_king",
+    "boss_aracne",
+    "boss_frost",
+    "boss_sandworm",
+    "boss_balrog"
+  ],
+  "replies": [
+    "Guardas, cerrem os portões!",
+    "Minha coroa pesa menos sem a cabeça."
+  ],
+  "memory": [
+    "Mago. Ouvi teu cajado bater na ponte. Três vezes, como Merlin fazia.",
+    "Ainda tenho a fenda que abriste na coroa, Mago.",
+    "Desta vez, Mago, trouxe uma pá do teu tamanho."
+  ],
+  "errors": [],
+  "lines": 266,
+  "frames": 63
+}

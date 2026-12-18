@@ -47,8 +47,8 @@
 
   function intensidade(){
     try{
-      const p=(typeof global.GameSettings!=='undefined'&&global.GameSettings.getCombatFx)
-        ?global.GameSettings.getCombatFx():null;
+      const p=(typeof GameSettings!=='undefined'&&GameSettings.getCombatFx)
+        ?GameSettings.getCombatFx():null;
       if(p&&p.reduzirMovimento)return 0;
       return ({baixa:0.6,normal:1,alta:1.3})[p&&p.intensidade]||1;
     }catch(_){ return 1; }

@@ -61,11 +61,11 @@
     C('tempestade','Vitória na Tempestade','Conclua a campanha.','progressao','epico','chefes',1,{moedas:240,itens:{madeira:5,pedra:5}},{exige:{vitoria:true}}),
 
     /* ── BUILD ── */
-    C('favor_divino','Favor Divino','Obtenha 5 bênçãos em uma run.','build','comum','bencaos',5,{moedas:70,itens:{erva:2}}),
-    C('devoto','Devoto','Obtenha 3 bênçãos da mesma divindade.','build','veterano','bencaosMesmoDeus',3,{moedas:120,itens:{cogumelo_lua:1}}),
+    C('favor_divino','Favor do Véu','Obtenha 5 bênçãos em uma run.','build','comum','bencaos',5,{moedas:70,itens:{erva:2}}),
+    C('devoto','Devoto','Obtenha 3 bênçãos do mesmo patrono.','build','veterano','bencaosMesmoDeus',3,{moedas:120,itens:{cogumelo_lua:1}}),
     C('escolhido','Escolhido','Obtenha 1 Ascensão em uma run.','build','epico','ascensoes',1,{moedas:200,itens:{raiz_sangue:1}}),
     C('colecionador','Colecionador de Poder','Obtenha 1 arma lendária em uma run.','build','epico','armasLendarias',1,{moedas:210,itens:{pedra:4}}),
-    C('disciplina','Disciplina Arcana','Termine a run com no máximo 2 divindades diferentes.','build','veterano','deusesDistintos',2,{moedas:130,itens:{erva:3}},{comparar:'menor',exigeProgresso:{bencaos:3}}),
+    C('disciplina','Disciplina Arcana','Termine a run com no máximo 2 patronos diferentes.','build','veterano','deusesDistintos',2,{moedas:130,itens:{erva:3}},{comparar:'menor',exigeProgresso:{bencaos:3}}),
     C('cofre_cheio','Cofre Cheio','Termine a run com 150 moedas ou mais sobrando.','build','comum','moedasSobrando',150,{moedas:90,itens:{madeira:2}}),
 
     /* ── CLASSE ── */

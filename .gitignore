@@ -1,0 +1,6 @@
+.bench/node_modules/
+node_modules/
+*.log
+
+dist/
+docs/evidence/draft.jpg

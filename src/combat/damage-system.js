@@ -39,7 +39,8 @@
     }
 
     function damagePlayer(player,amount,continuous){
-      if(player.dead)return 0;
+      if(player.dead||globalThis.MXLab?.invincible())return 0;
+      if(player.inv&&player._dashActive&&amount>0)globalThis.MXCombat?.dodge(player);
       const hpBefore=Math.max(0,Number(player.hp)||0);
       // Contact, trails and puddles use their own short cadence instead of
       // granting the full invulnerability window that protects big attacks.
@@ -53,6 +54,7 @@
       if(shouldBlessingDodge(player))return 0;
       if(shouldCampProgressionDodge(player))return 0;
       if(shouldCampaignShopBlock(player))return 0;
+      if(amount>0&&globalThis.MXFamiliars?.block(player))return 0;
       const reduced=calculatePlayerDamage(player,amount);
       const damageDealt=Math.min(Math.max(0,player.hp),Math.max(0,reduced));
       player.hp-=reduced;

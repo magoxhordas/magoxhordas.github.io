@@ -124,6 +124,7 @@
         if(Math.abs(dx)>Math.abs(dy)*1.2){ dir='side'; flip=dx>0; }
         else dir = dy<0?'up':'down';
       }
+      if(globalThis.MXAnimation?.camp(c,'warrior',dir,flip,x,y,false,t))return;
       const im=heroImage('warrior',dir,0,'idle'); if(!im) return;
       const w=set.frame, respiro=Math.sin(t*.0016)*1.1;
       const px=Math.round(x-w/2), py=Math.round(y-set.feet+respiro);

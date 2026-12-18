@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
-const html=read('index.html');
+const html=readGameHtml();
 const sandbox={console,performance:{now:()=>1200}};
 sandbox.window=sandbox;
 vm.createContext(sandbox);
@@ -195,10 +196,10 @@ assert(html.includes("cell.state='plowed'; cell.tilled=true;"),
 assert(html.includes("cell.state = 'empty'; cell.tilled = false;"),
   'colheita nao restaura o estado visual nao arado');
 
-const ids=['fazenda','cozinha','merlin','oficina','santuario','fogueira','portal','lago','arqueiro','contratos','guerreiro'];
+const ids=['fazenda','cozinha','merlin','oficina','santuario','fogueira','portal','lago','arqueiro','contratos','guerreiro','treino'];
 const actions=Object.fromEntries(ids.map(id=>[id,()=>id]));
 const pontos=sandbox.CampInteractionData.create(actions);
-assert(pontos.length===11,'quantidade de pontos de interacao foi alterada');
+assert(pontos.length===12,'quantidade de pontos de interacao foi alterada');
 for(const id of ids){
   const ponto=pontos.find(item=>item.id===id);
   assert(ponto,`ponto de interacao ausente: ${id}`);

@@ -1,0 +1,104 @@
+/* ══ SISTEMA DE SOMBRAS (Solo Leveling) ══ */
+#shadow-hud {
+  position:fixed; bottom:70px; left:12px; z-index:40;
+  display:flex; flex-direction:column; gap:4px;
+  font-family:'Courier New',monospace; pointer-events:none;
+}
+.shadow-ally-chip {
+  background:rgba(4,2,18,0.95); border:1px solid rgba(100,50,255,0.6);
+  border-radius:4px; padding:4px 10px; font-size:14px;
+  display:flex; align-items:center; gap:6px;
+  box-shadow:0 0 10px rgba(80,30,220,0.3);
+  animation:shadowPulse 2s ease-in-out infinite;
+}
+@keyframes shadowPulse { 0%,100%{box-shadow:0 0 8px rgba(80,30,220,0.25)} 50%{box-shadow:0 0 18px rgba(120,60,255,0.5)} }
+.shadow-chip-icon { font-size:21px; }
+.shadow-chip-name { font-size:12px; color:#cc99ff; font-weight:bold; letter-spacing:1px; }
+.shadow-chip-rar { font-size:11px; font-weight:bold; }
+.shadow-chip-hp { font-size:11px; color:#8866cc; }
+
+/* Vínculo de Sombra — extração do boss morto */
+#shadow-bind-hud {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:80; background:rgba(4,2,18,0.97); border:2px solid rgba(120,50,255,0.7);
+  border-radius:8px; padding:22px 32px; text-align:center;
+  box-shadow:0 0 50px rgba(80,20,220,0.5); display:none;
+  font-family:'Courier New',monospace;
+}
+#shadow-bind-hud.active { display:block; animation:bindAppear .3s ease-out; }
+@keyframes bindAppear { from{transform:translate(-50%,-50%) scale(0.85);opacity:0} to{transform:translate(-50%,-50%) scale(1);opacity:1} }
+.sbd-title { font-size:20px; color:#cc88ff; letter-spacing:5px; font-weight:900; margin-bottom:4px; text-shadow:0 0 20px rgba(180,80,255,0.7); }
+.sbd-sub { font-size:14px; color:#5a3a8a; letter-spacing:3px; margin-bottom:16px; text-transform:uppercase; }
+.sbd-boss-name { font-size:21px; color:#f0d080; margin-bottom:4px; }
+.sbd-rar { font-size:17px; font-weight:bold; margin-bottom:14px; letter-spacing:2px; }
+.sbd-bar-wrap { width:280px; height:14px; background:rgba(8,4,24,0.9); border:1px solid rgba(120,50,255,0.5); border-radius:7px; overflow:hidden; margin:0 auto 10px; }
+.sbd-bar { height:100%; background:linear-gradient(90deg,#5500cc,#aa44ff,#ddaaff); transition:width .12s; border-radius:7px; }
+.sbd-attempts { font-size:15px; color:#8866aa; margin-bottom:14px; letter-spacing:2px; }
+.sbd-key-hint { font-size:18px; color:#cc88ff; letter-spacing:3px; animation:keyPulse 0.8s ease-in-out infinite; }
+@keyframes keyPulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.08)} }
+.sbd-fail { font-size:17px; color:#ff4444; margin-top:6px; }
+
+/* ══ PAINEL DE CRAFTING (Tecla T) ══ */
+#crafting-panel {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:110; background:linear-gradient(160deg,#06040e,#100c1e);
+  border:2px solid rgba(100,60,200,0.5); border-radius:8px;
+  padding:22px 28px; min-width:640px; max-width:820px; max-height:88vh; overflow-y:auto;
+  display:none; flex-direction:column; align-items:center;
+  box-shadow:0 0 60px rgba(0,0,0,0.96), 0 0 30px rgba(80,40,180,0.15);
+  font-family:'Courier New',monospace;
+}
+#crafting-panel.open { display:flex; }
+.craft-title { font-size:17px; color:#aa88ff; letter-spacing:5px; text-transform:uppercase; margin-bottom:2px; text-shadow:0 0 14px rgba(160,100,255,0.5); }
+.craft-sub { font-size:12px; color:#4a2a7a; letter-spacing:3px; margin-bottom:14px; text-transform:uppercase; }
+.craft-tabs { display:flex; gap:8px; margin-bottom:16px; }
+.craft-tab {
+  background:rgba(10,6,24,0.97); border:1px solid rgba(70,40,140,0.5);
+  border-radius:4px; padding:7px 18px; cursor:pointer; font-size:15px;
+  color:#7a5aaa; letter-spacing:2px; text-transform:uppercase; transition:all .15s;
+}
+.craft-tab.active { border-color:rgba(160,100,255,0.8); color:#cc99ff; background:rgba(30,16,60,0.98); box-shadow:0 0 14px rgba(120,60,255,0.2); }
+.craft-tab:hover:not(.active) { border-color:rgba(120,70,200,0.6); color:#aa88dd; }
+.craft-section { width:100%; }
+/* Frutas */
+.fruit-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+.fruit-card { background:rgba(8,5,20,0.97); border:1px solid rgba(60,180,60,0.35); border-radius:5px; padding:12px 8px; text-align:center; cursor:default; }
+.fruit-icon { font-size:24px; margin-bottom:4px; }
+.fruit-name { font-size:14px; color:#88cc88; letter-spacing:1px; margin-bottom:2px; }
+.fruit-qty { font-size:17px; color:#44dd66; font-weight:bold; }
+/* Receitas */
+.recipe-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+.recipe-card {
+  background:rgba(8,5,20,0.97); border:1px solid rgba(200,100,20,0.35); border-radius:5px;
+  padding:12px; cursor:pointer; transition:all .18s; display:flex; flex-direction:column; gap:4px;
+}
+.recipe-card:hover:not(.cant-craft) { border-color:rgba(255,140,30,0.7); transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,0.5); }
+.recipe-card.cant-craft { opacity:0.35; cursor:not-allowed; }
+.recipe-result { font-size:20px; font-weight:bold; color:#f0d080; }
+.recipe-ingredients { font-size:12px; color:#8a6030; margin-top:2px; }
+.recipe-effect { font-size:14px; color:#ff9944; }
+/* Armaduras */
+.armor-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+.armor-card {
+  background:rgba(8,5,20,0.97); border:1px solid rgba(100,140,200,0.4); border-radius:5px;
+  padding:12px; cursor:pointer; transition:all .18s;
+}
+.armor-card:hover:not(.cant-craft) { border-color:rgba(140,180,255,0.7); transform:translateY(-2px); }
+.armor-card.cant-craft { opacity:0.35; cursor:not-allowed; }
+.armor-equipped { border-color:rgba(255,220,80,0.7) !important; box-shadow:0 0 12px rgba(255,200,60,0.2); }
+.armor-icon { font-size:22px; margin-bottom:4px; }
+.armor-name { font-size:17px; color:#88aaff; font-weight:bold; margin-bottom:2px; }
+.armor-stat { font-size:15px; color:#6688cc; }
+.armor-cost { font-size:12px; color:#556688; margin-top:4px; }
+/* Armadura HUD */
+#armor-hud {
+  position:fixed; top:8px; right:160px; z-index:35;
+  background:rgba(8,6,20,0.92); border:1px solid rgba(100,130,220,0.5);
+  border-radius:4px; padding:4px 10px; font-family:'Courier New',monospace;
+  font-size:15px; color:#88aaff; display:none; letter-spacing:1px;
+  box-shadow:0 0 10px rgba(80,100,200,0.2);
+}
+#armor-hud.visible { display:block; }
+/* Minerios */
+.mineral-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+.mineral-chip { background:rgba(10,6,24,0.95); border:1px solid rgba(80,80,120,0.4); border-radius:3px; padding:3px 10px; font-size:14px; color:#aabbcc; }

@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=readGameHtml();
 const jsSources=[];
 function collectJs(dir){
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
@@ -48,6 +49,8 @@ for(const [hero,[walkFrames,attackFrames]] of Object.entries(heroes)){
 const pets={ignis:8,aurora:8,umbra:8,aegis:8,zefiro:9};
 for(const [pet,walkFrames] of Object.entries(pets)){
   required(`assets/pets/${pet}/icon.png`);
+  required(`assets/pets/reforged/${pet}.png`);
+  required(`assets/pets/reforged/${pet}-wild.png`);
   required(`assets/pets/animated-v2/${pet}.png`);
   for(const direction of ['north','side','south']){
     required(`assets/pets/${pet}/idle_${direction}.png`);
@@ -56,9 +59,15 @@ for(const [pet,walkFrames] of Object.entries(pets)){
 }
 
 required('assets/camp/camp_bg.png');
+for(const id of ['cozinha','fazenda','lago','oficina','merlin','santuario'])required('assets/camp/residents/'+id+'.png');
 required('assets/pets/pet-bosses-sheet.png');
 
-assert(html.includes("BG.src = 'assets/camp/camp_bg.png'"),'Acampamento não usa sua arte oficial');
+for(const asset of ['assets/source/camp.js','src/camp/valley.js','src/camp/journal.js','src/camp/fishing.js','src/camp/valley.css']){
+  required(asset);
+  assert(html.includes(asset),'Módulo do vale não carregado '+asset);
+}
+assert(html.includes('MXCampArt.paint(c,S.camX,S.camY)'),'Acampamento sem a arte do vale');
+assert(fs.readFileSync(path.join(root,'assets/source/camp.js'),'utf8').includes('CampValley.homes'),'Edifícios sem ligação com o mapa de colisão');
 assert(packageSource.includes('const HERO_IMG_SETS ='),'Sistema de sprites dos heróis ausente');
 assert(packageSource.includes('const PET_IMG_SETS ='),'Sistema de sprites dos pets ausente');
 assert(html.includes('window.CampV2 ='),'Acampamento jogável ausente');

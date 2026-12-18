@@ -1,0 +1,39 @@
+/* class colour in HUD */
+#class-badge { font-size:15px; color:#f0d080; background:rgba(8,6,15,0.85); border:1px solid #7a5c1a; padding:3px 8px; border-radius:2px; letter-spacing:1px; }
+
+/* ══ WEAPON FUSION ══ */
+.fuse-wrap { width:100%;max-width:800px;margin:10px 0 4px; }
+.fuse-header { font-size:12px;color:#886030;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px; }
+.fuse-header::before,.fuse-header::after{content:'';flex:1;height:1px;background:rgba(200,168,75,0.18);}
+.fuse-list { display:flex;gap:8px;flex-wrap:wrap; }
+.fuse-card {
+  background:rgba(8,5,18,0.95);border:1px solid #3a2a08;border-radius:4px;
+  padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;
+  transition:all .16s;position:relative;min-width:200px;
+}
+.fuse-card:hover{border-color:#cc8822;box-shadow:0 0 14px rgba(204,136,34,0.3);transform:translateY(-2px);}
+.fuse-badge{font-size:9px;font-weight:bold;letter-spacing:1px;padding:2px 5px;border-radius:2px;position:absolute;top:-6px;right:6px;}
+.fuse-icon{font-size:20px;}
+.fuse-label{font-size:12px;color:#f0d080;letter-spacing:1px;font-weight:bold;}
+.fuse-sub{font-size:11px;margin-top:2px;}
+.fuse-arrow{font-size:24px;color:#cc8822;opacity:.8;}
+
+/* ══ TEMPLE EVENT SCREEN ══ */
+#temple-screen {
+  background:radial-gradient(ellipse at 50% 55%,rgba(255,140,30,.14) 0%,transparent 65%),
+             linear-gradient(180deg,#04020a 0%,#080510 50%,#030208 100%);
+  flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;
+}
+.temple-title{font-size:24px;color:#f0d080;letter-spacing:6px;text-transform:uppercase;margin-bottom:4px;text-shadow:0 0 24px rgba(200,168,75,.6);}
+.temple-sub{font-size:12px;color:#5a3e1a;letter-spacing:4px;text-transform:uppercase;margin-bottom:18px;}
+.temple-scene-wrap{margin-bottom:18px;border:1px solid rgba(200,168,75,.18);border-radius:4px;overflow:hidden;}
+.temple-choices{display:flex;gap:12px;margin-top:8px;}
+.temple-choice-btn{
+  background:rgba(8,5,18,.95);border:1px solid rgba(200,168,75,.25);border-radius:4px;
+  padding:14px 20px;cursor:pointer;text-align:center;transition:all .2s;font-family:'Courier New',monospace;
+  min-width:140px;
+}
+.temple-choice-btn:hover{border-color:#f0d080;box-shadow:0 0 18px rgba(200,168,75,.22);transform:translateY(-3px);}
+.tcb-icon{font-size:28px;margin-bottom:8px;}
+.tcb-name{font-size:17px;color:#f0d080;font-weight:bold;letter-spacing:2px;margin-bottom:5px;}
+.tcb-desc{font-size:11px;color:#6a5020;line-height:1.7;}

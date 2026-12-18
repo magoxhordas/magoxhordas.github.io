@@ -1,0 +1,484 @@
+{
+  "checks": [
+    "Entradas desativadas e laboratório oculto",
+    "Vídeo persistido e recarregado",
+    "Acampamento aberto",
+    "Códex de reações",
+    "Seleção de warrior",
+    "Seleção de archer",
+    "Seleção de viking",
+    "Seleção de necromancer",
+    "Seleção de mage",
+    "Abertura do capítulo pelo menu",
+    "Teclado, deslocamento, dash e câmera",
+    "Pausa interrompe tempo de mundo",
+    "Retomada",
+    "Proporção em janela menor",
+    "Autoataque e arma de mage",
+    "Autoataque e arma de warrior",
+    "Autoataque e arma de archer",
+    "Autoataque e arma de viking",
+    "Autoataque e arma de necromancer",
+    "Câmera cooperativa e limite de distância",
+    "Companheiro na arena",
+    "Bênção aplicada",
+    "Colisão com ruína",
+    "Seis reações com dano",
+    "Juramento dá cajado e ramo persistente",
+    "Arena e início da onda 1",
+    "Arena e início da onda 2",
+    "Arena e início da onda 3",
+    "Arena e início da onda 4",
+    "Arena e início da onda 5",
+    "Arena e início da onda 6",
+    "Arena e início da onda 7",
+    "Arena e início da onda 8",
+    "Arena e início da onda 9",
+    "Arena e início da onda 10",
+    "Arena e início da onda 11",
+    "Arena e início da onda 12",
+    "Arena e início da onda 13",
+    "Arena e início da onda 14",
+    "Arena e início da onda 15",
+    "Arena e início da onda 16",
+    "Arena e início da onda 17",
+    "Arena e início da onda 18",
+    "Arena e início da onda 19",
+    "Arena e início da onda 20",
+    "Arena e início da onda 21",
+    "Arena e início da onda 22",
+    "Arena e início da onda 23",
+    "Arena e início da onda 24",
+    "Arena e início da onda 25",
+    "Posição do evento lost_merchant",
+    "Posição do evento god_altar",
+    "Posição do evento mysterious_fountain",
+    "Posição do evento cursed_chest",
+    "Posição do evento wandering_spirit",
+    "Posição do evento profaned_treasure",
+    "Saves e sentinelas isolados",
+    "Derrota e estatísticas Reforged",
+    "Movimento por toque emulado",
+    "Sem exceções de execução"
+  ],
+  "errors": [],
+  "waves": [
+    [
+      1,
+      "crypt",
+      1204,
+      696,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      2,
+      "crypt",
+      1204,
+      696,
+      "playing",
+      [
+        [
+          "bone_altar",
+          226,
+          359
+        ],
+        [
+          "bone_altar",
+          602,
+          283
+        ],
+        [
+          "bone_altar",
+          978,
+          359
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      3,
+      "crypt",
+      1204,
+      696,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      4,
+      "crypt",
+      1204,
+      696,
+      "playing",
+      [],
+      "BossBrute",
+      true
+    ],
+    [
+      5,
+      "crypt",
+      1204,
+      696,
+      "playing",
+      [],
+      "BossSkeletonKing",
+      true
+    ],
+    [
+      6,
+      "forest",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      7,
+      "forest",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "spider_nest",
+          194,
+          335
+        ],
+        [
+          "spider_nest",
+          446,
+          571
+        ],
+        [
+          "spider_nest",
+          758,
+          571
+        ],
+        [
+          "spider_nest",
+          1010,
+          335
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      8,
+      "forest",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "survivor_web",
+          602,
+          335
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      9,
+      "forest",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "hunter_spider",
+          602,
+          271
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      10,
+      "forest",
+      1204,
+      731,
+      "playing",
+      [],
+      "BossAracne",
+      true
+    ],
+    [
+      11,
+      "snow",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      12,
+      "snow",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "fire",
+          252,
+          367
+        ],
+        [
+          "fire",
+          602,
+          575
+        ],
+        [
+          "fire",
+          952,
+          367
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      13,
+      "snow",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "fire",
+          252,
+          367
+        ],
+        [
+          "fire",
+          602,
+          575
+        ],
+        [
+          "fire",
+          952,
+          367
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      14,
+      "snow",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      15,
+      "snow",
+      1204,
+      731,
+      "playing",
+      [],
+      "BossFrostBehemoth",
+      true
+    ],
+    [
+      16,
+      "desert",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      17,
+      "desert",
+      1204,
+      731,
+      "playing",
+      [
+        [
+          "obelisk",
+          186,
+          339
+        ],
+        [
+          "obelisk",
+          450,
+          567
+        ],
+        [
+          "obelisk",
+          754,
+          567
+        ],
+        [
+          "obelisk",
+          1018,
+          339
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      18,
+      "desert",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      19,
+      "desert",
+      1204,
+      731,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      20,
+      "desert",
+      1204,
+      731,
+      "playing",
+      [],
+      "BossSandworm",
+      true
+    ],
+    [
+      21,
+      "volcano",
+      1184,
+      727,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      22,
+      "volcano",
+      1184,
+      727,
+      "playing",
+      [
+        [
+          "infernal_fissure",
+          241,
+          392
+        ],
+        [
+          "infernal_fissure",
+          592,
+          270
+        ],
+        [
+          "infernal_fissure",
+          943,
+          392
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      23,
+      "volcano",
+      1184,
+      727,
+      "playing",
+      [
+        [
+          "demon_altar",
+          592,
+          323
+        ]
+      ],
+      null,
+      true
+    ],
+    [
+      24,
+      "volcano",
+      1184,
+      727,
+      "playing",
+      [],
+      null,
+      true
+    ],
+    [
+      25,
+      "volcano",
+      1184,
+      727,
+      "playing",
+      [],
+      "BossBalrog",
+      true
+    ]
+  ],
+  "classes": [
+    [
+      "mage",
+      68.40000000000009,
+      0,
+      "playing",
+      "mage_fire_staff",
+      110
+    ],
+    [
+      "warrior",
+      75.15999999999985,
+      0,
+      "playing",
+      "warrior_longsword",
+      205
+    ],
+    [
+      "archer",
+      60.6875,
+      0,
+      "playing",
+      "archer_shortbow",
+      294
+    ],
+    [
+      "viking",
+      67.40000000000009,
+      0,
+      "playing",
+      "viking_waraxe",
+      393
+    ],
+    [
+      "necromancer",
+      21,
+      1,
+      "playing",
+      "necromancer_dead_staff",
+      502
+    ]
+  ],
+  "browser": "159.0.8154.59"
+}

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=readGameHtml();
 const uiSource=fs.readFileSync(new URL('../src/ui/menu-codex-system.js',import.meta.url),'utf8');
 assert.match(uiSource,/ITENS UNIVERSAIS DA LOJA/,'O Códex deve listar os itens universais da campanha.');
 const necromancerDataSource=fs.readFileSync(new URL('../src/classes/necromancer/necromancer-data.js',import.meta.url),'utf8');

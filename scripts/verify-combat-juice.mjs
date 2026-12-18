@@ -10,10 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const raiz=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=f=>fs.readFileSync(path.join(raiz,f),'utf8').replace(/\r\n/g,'\n');
-const html=ler('index.html');
+const html=readGameHtml();
 const modulo=ler('src/combat/combat-juice-system.js');
 const settings=ler('src/ui/settings-system.js');
 
