@@ -9,7 +9,7 @@
 .mp-arte canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:63% 50%;image-rendering:pixelated}
 #main-menu .mp-veu{background:linear-gradient(90deg,#040916e3,#070d1de0 22%,#060c1daa 34%,transparent 56%),linear-gradient(0deg,#040915cc,transparent 23%)}
 #main-menu :is(.mp-logo,.rv-eclipse,.mp-menu:before),#part-main-menu{display:none}
-#main-menu .mp-painel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4vh,44px);width:46%;padding:3vh 0 6vh}
+#main-menu .mp-painel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4vh,44px);width:min(46%,520px);margin-left:clamp(0px,calc(23vw - 260px),64px);padding:2vh 0 16vh}
 #main-menu .rv-brand{position:relative;max-width:min(80%,56vh,560px);width:100%;margin:0}
 .l-title{width:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 4px 2px #000b) drop-shadow(0 0 16px #99e2ff4a)}
 #main-menu .l-trim{width:50%;margin-bottom:2%}
@@ -29,7 +29,7 @@
  #main-menu .mp-arte{height:62%;mask-image:linear-gradient(#000 72%,transparent)}
  .mp-arte canvas{object-position:69% 50%}
  #main-menu .mp-veu{background:linear-gradient(transparent 12%,#060c1d55 29%,#060c1ded 55%,#060c1d 75%)}
- #main-menu .mp-painel{width:100%;justify-content:end;padding:0 0 8vh;gap:2vh}
+ #main-menu .mp-painel{width:100%;margin-left:0;justify-content:end;padding:0 0 8vh;gap:2vh}
  #main-menu .rv-brand{max-width:min(86vw,39vh)}
  #main-menu .mp-menu{gap:0}
  #main-menu #mp-menu .mp-item{height:clamp(32px,5.7vh,56px);font-size:clamp(14px,2.2vh,21px)}
