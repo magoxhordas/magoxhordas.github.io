@@ -2,7 +2,7 @@
   const w=g.MXWorld,cfg=w.cfg,$=s=>document.querySelector(s);
   const logo=$('.mp-logo'),brand=document.createElement('div');
   brand.className='rv-brand';logo.before(brand);brand.append(logo);
-  $('.mp-versao').textContent='0.1.13   ·   EDIÇÃO LOCAL';
+  $('.mp-versao').textContent='0.1.13';
   $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   const ribbon='<div class="l-frame"></div>';

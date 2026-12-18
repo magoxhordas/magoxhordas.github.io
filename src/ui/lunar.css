@@ -24,7 +24,7 @@
 #main-menu #mp-menu .mp-item:is(.mp-ativo,:focus-visible){color:#fff;letter-spacing:.16em;text-shadow:0 0 12px #74d6ff}
 #main-menu #mp-menu .mp-item:is(.mp-ativo,:focus-visible) .mp-icone{color:#e7ffff;filter:drop-shadow(0 0 6px #91e7ff)}
 #main-menu #mp-menu .mp-ativo:before,#main-menu #mp-menu .mp-ativo:after,#main-menu #mp-menu :focus-visible:before,#main-menu #mp-menu :focus-visible:after{opacity:1}
-#main-menu .mp-versao{position:absolute;bottom:3.5%;left:0;width:100%;text-align:center;color:#7f9bae;font:500 11px var(--l-body);letter-spacing:.21em}
+#main-menu .mp-versao{position:absolute;bottom:3.5%;left:0;width:100%;padding:0;text-align:center;color:#7f9bae;font:500 11px var(--l-body);letter-spacing:.21em}
 @media(max-aspect-ratio:11/10){
  #main-menu .mp-arte{height:62%;mask-image:linear-gradient(#000 72%,transparent)}
  .mp-arte canvas{object-position:69% 50%}
