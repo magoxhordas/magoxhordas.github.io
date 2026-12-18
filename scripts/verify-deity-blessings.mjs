@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const dataSource=fs.readFileSync(new URL('../src/blessings/blessing-data.js',import.meta.url),'utf8');
 const systemSource=fs.readFileSync(new URL('../src/blessings/blessing-system.js',import.meta.url),'utf8');
-const indexSource=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const indexSource=readGameHtml();
 const codexSource=fs.readFileSync(new URL('../src/ui/menu-codex-system.js',import.meta.url),'utf8');
 
 let clock=10000;

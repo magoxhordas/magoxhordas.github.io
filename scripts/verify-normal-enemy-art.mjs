@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const index = readGameHtml();
 const modulePath = path.join(root, 'src', 'enemies', 'normais-sprites.js');
 const moduleSource = fs.readFileSync(modulePath, 'utf8');
 const codexSource = fs.readFileSync(path.join(root, 'src', 'ui', 'menu-codex-system.js'), 'utf8');

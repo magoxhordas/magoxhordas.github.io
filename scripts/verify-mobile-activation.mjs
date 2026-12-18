@@ -21,10 +21,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
-const html=ler('index.html');
+const html=readGameHtml();
 
 let checagens=0;
 const exigir=(c,m)=>{ if(!c) throw new Error(`FALHA: ${m}`); checagens++; };

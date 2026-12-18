@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=readGameHtml();
 const jsSources=[];
 function collectJs(dir){
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){

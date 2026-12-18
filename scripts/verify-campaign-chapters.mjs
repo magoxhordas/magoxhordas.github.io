@@ -3,9 +3,10 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const html=readFileSync(path.join(root,'index.html'),'utf8');
+const html=readGameHtml();
 const audio=readFileSync(path.join(root,'src','core','audio-system.js'),'utf8');
 const chapterData=readFileSync(path.join(root,'src','campaign','chapter-data.js'),'utf8');
 const campaignSystem=readFileSync(path.join(root,'src','campaign','campaign-system.js'),'utf8');

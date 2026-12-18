@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const read=file=>fs.readFileSync(file,'utf8');
-const html=read('index.html');
+const html=readGameHtml();
 const objectives=read('src/campaign/campaign-objectives.js');
 const enemies=read('src/enemies/normais-sprites.js');
 const necromancer=read('src/classes/necromancer/necromancer-system.js');

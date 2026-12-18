@@ -17,10 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
-const html=ler('index.html');
+const html=readGameHtml();
 const eventos=ler('src/campaign/campaign-events.js');
 const objetivos=ler('src/campaign/campaign-objectives.js');
 

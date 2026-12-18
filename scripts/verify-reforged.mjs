@@ -1,11 +1,12 @@
 import vm from 'node:vm';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { readGameHtml } from './lib/game-html.cjs';
 const ctx=vm.createContext({});
 const read=f=>fs.readFileSync(f,'utf8');
 for(const f of ['src/world/atlas.js','src/camera/controller.js','src/ai/director.js'])vm.runInContext(read(f),ctx);
 const w=ctx.MXWorld,cam=ctx.MXCamera,d=ctx.MXDirector;
-const bounds=vm.runInNewContext('('+read('index.html').match(/const CAMPAIGN_ARENA_BOUNDS=Object.freeze\(([\s\S]*?)\);/)[1]+')');
+const bounds=vm.runInNewContext('('+readGameHtml().match(/const CAMPAIGN_ARENA_BOUNDS=Object.freeze\(([\s\S]*?)\);/)[1]+')');
 let worlds=0,spawns=0;
 function reachable(){
  const {l,t,r,b}=w.bounds,step=12;

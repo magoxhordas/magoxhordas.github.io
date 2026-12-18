@@ -1,0 +1,29 @@
+/* ═══ FIX v36: centralização imune a zoom + compensação de viewport.
+   Painéis com zoom Z renderizam Z× maiores que o layout — os máximos
+   precisam ser divididos pelo zoom do breakpoint, senão estouram a tela. ═══ */
+@media (min-width:1280px){
+  #farm-panel, #crafting-panel, #cooking-panel, #expedition-map-panel,
+  #meta-shop, #pet-sanctuary, #workshop-panel, #inventory-panel, #records-panel {
+    top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
+    transform:none !important; margin:auto !important;
+    width:fit-content !important; height:fit-content !important;
+    max-width:94vw !important; max-height:90vh !important;
+    overflow-y:auto !important;
+  }
+  /* subgrupo com zoom 1.18 */
+  #meta-shop, #pet-sanctuary, #workshop-panel, #inventory-panel, #crafting-panel, #records-panel {
+    max-height:74vh !important; max-width:79vw !important;
+  }
+}
+@media (min-width:1600px){
+  /* zoom 1.38 */
+  #meta-shop, #pet-sanctuary, #workshop-panel, #inventory-panel, #crafting-panel, #records-panel {
+    max-height:63vh !important; max-width:68vw !important;
+  }
+}
+@media (min-width:1900px){
+  /* zoom 1.55 */
+  #meta-shop, #pet-sanctuary, #workshop-panel, #inventory-panel, #crafting-panel, #records-panel {
+    max-height:56vh !important; max-width:60vw !important;
+  }
+}

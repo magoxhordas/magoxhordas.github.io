@@ -28,6 +28,12 @@ As chaves físicas começam por `mxh_reforged_v1_`. No laboratório começam por
 
 O snapshot e o projeto novo têm repositórios locais separados, sem remotos e com push.default definido como nothing. O branch de trabalho é reforged. O original deve permanecer disponível apenas para leitura. Os scripts de comparação gravam sempre nesta cópia.
 
+## O index.html
+
+O `index.html` não tem mais código dentro: só a marcação das telas e as tags que carregam os estilos (`src/styles/` e os CSS de cada sistema) e os scripts (`src/**`). `Player`, `Enemy`, o estado da partida, o loop, as colisões, o input móvel e o acampamento estão em arquivos próprios. A lista de pastas e arquivos está no [mapa de módulos](../src/README.md), e a ordem de carga em [`scripts/lib/index-split.json`](../scripts/lib/index-split.json).
+
+Os scripts continuam clássicos e compartilham globais, então a ordem das tags é a ordem de execução. `node scripts/verify-index-split.mjs` confere que nada voltou a ficar inline, que cada arquivo existe e carrega uma vez na ordem do manifesto, que a sintaxe é válida, que não há `let`/`const`/`class` repetido entre arquivos e que os caminhos de `url()` existem. Os demais verificadores leem o código pelo `readGameHtml()` de `scripts/lib/game-html.cjs`.
+
 ## Próximas extrações
 
-O HTML ainda contém Player, Enemy, partes de colisão de projéteis, estado do jogo, input móvel, códigos do acampamento e grande volume de estilos. O fluxo usa globais compartilhadas com a campanha. Extrair uma fronteira por vez. Começar pelas colisões repetidas de chefes e pela injeção do relógio. Preservar as APIs e manter os testes de tela e os verificadores de contrato. Os diretórios antigos continuam descritos no [mapa original de módulos](../src/README.md).
+As peças ainda conversam por globais compartilhadas (`state`, `player`, `enemies`, `wave`…). O próximo passo é trocar uma fronteira por vez por contratos explícitos, começando pelas colisões repetidas de chefes e pela injeção do relógio. Preservar as APIs e manter os testes de tela e os verificadores de contrato.

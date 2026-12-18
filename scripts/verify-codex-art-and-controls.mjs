@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=readGameHtml();
 const uiSource=fs.readFileSync(path.join(root,'src','ui','menu-codex-system.js'),'utf8');
 const pageSource=`${html}\n${uiSource}`;
 

@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const source=read('src/campaign/campaign-events.js');
 const runtime=read('src/campaign/campaign-runtime.js');
 const campaign=read('src/campaign/campaign-system.js');
-const html=read('index.html');
+const html=readGameHtml();
 const bossRush=read('src/campaign/boss-rush-system.js');
 const dungeon=read('src/dungeon/dungeon-system.js');
 let checks=0;

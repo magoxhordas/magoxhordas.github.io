@@ -1,0 +1,116 @@
+// Limites exclusivos da campanha. O cenário é visual, mas áreas altas, bordas e
+// rios de lava não podem receber jogadores, inimigos ou chefes.
+const CAMPAIGN_ARENA_BOUNDS=Object.freeze({
+  // A muralha do castelo termina em y~228 no fundo oficial. A folga extra
+  // impede inimigos e chefes de entrarem no portao/parede antes do combate.
+  crypt:  {left:38,right:38,top:240,bottom:24},
+  forest: {left:38,right:38,top:205,bottom:24},
+  snow:   {left:38,right:38,top:205,bottom:24},
+  desert: {left:38,right:38,top:205,bottom:24},
+  volcano:{left:48,right:48,top:205,bottom:28},
+  castle: {left:38,right:38,top:205,bottom:24},
+});
+
+/* Nenhum chefe divide o mesmo lugar com o heroi. Sem isto o mago entrava
+   POR DENTRO do desenho do chefe e a briga virava dois sprites empilhados,
+   sem dar para ver quem estava onde.
+   Empurra so' o jogador, nunca o chefe: varios deles tem posicao encenada
+   (salto, investida, arena) que seria quebrada se fossem deslocados.
+   A distancia e' o raio de acerto do chefe mais o do heroi — no maximo 66px,
+   contra um alcance corpo a corpo de 92 a 130px, entao guerreiro e viking
+   continuam alcancando. */
+const _pontoSeparacao={x:0,y:0,radius:0};
+function separarDosCorpos(){
+  const chefes=[bossOrc,bossSkel,bossSpider,bossMajor,petBoss];
+  /* Altares, fogueiras, ninhos, obeliscos, baus, o casulo e o objeto do
+     evento da vez tambem barram o heroi: sao coisas fisicas, e atravessa-las
+     denunciava que nao eram nada alem de desenho. Quem decide o que e' solido
+     sao os proprios modulos — a fissura infernal, que e' uma rachadura no
+     chao, fica de fora. */
+  const corpos=chefes.concat(corposDeCenario());
+  for(const pl of [player,player2]){
+    if(!pl||pl.dead)continue;
+    for(const corpo of corpos)if(!globalThis.MXDuels?.airborne(corpo))empurrarParaForaDe(pl,corpo);
+  }
+}
+
+/* ══ CENARIO SOLIDO: UMA LISTA SO' ══
+   Os objetos do objetivo da onda MAIS o no' do evento ativo. Precisa ser a
+   MESMA lista para o heroi e para os inimigos: se divergissem, o inimigo
+   empurraria o heroi para dentro de um objeto que so' ele atravessa, e o
+   heroi sairia por um lado que o inimigo ocupa. */
+function corposDeCenario(){
+  const doObjetivo=(typeof campaignObjectives!=='undefined'&&campaignObjectives.getSolidTargets)
+    ?campaignObjectives.getSolidTargets():[];
+  const doEvento=(typeof campaignEvents!=='undefined'&&campaignEvents.getSolidBodies)
+    ?campaignEvents.getSolidBodies():[];
+  const extra=globalThis.MXWorld?.props.filter(p=>!p.dead)||[];
+  return doObjetivo.concat(doEvento,extra);
+}
+
+/* Empurra UMA entidade para fora de UM corpo. Mesma busca em arco do heroi:
+   a saida reta nem sempre cabe na arena, e sem o contorno o inimigo preso
+   entre o objeto e a parede voltava a ser devolvido para dentro do objeto.
+   Devolve true quando mexeu. */
+function empurrarParaForaDe(ent,corpo){
+  if(!ent||ent.dead||!corpo||corpo.dead||corpo===ent)return false;
+  const raioCorpo=Number(corpo.radius)||0;
+  // Corpo sem raio nao e' corpo. Somar os dois raios e testar a soma deixava
+  // um objeto de raio zero empurrando pelo raio de QUEM ESBARRA nele.
+  if(!(raioCorpo>0))return false;
+  const minimo=raioCorpo+(Number(ent.radius)||0);
+  if(!(minimo>0))return false;
+  let dx=ent.x-corpo.x, dy=ent.y-corpo.y;
+  const d=Math.hypot(dx,dy);
+  if(d>=minimo)return false;
+  if(d<0.001){ dx=0; dy=1; }
+  const ang0=Math.atan2(dy,dx);
+  let achouX=null, achouY=null;
+  for(let passo=0;passo<=12&&achouX===null;passo++){
+    for(const lado of (passo===0?[0]:[1,-1])){
+      const ang=ang0+lado*passo*(Math.PI/12);
+      const px=corpo.x+Math.cos(ang)*minimo, py=corpo.y+Math.sin(ang)*minimo;
+      _pontoSeparacao.x=px; _pontoSeparacao.y=py; _pontoSeparacao.radius=ent.radius;
+      clampCampaignEntity(_pontoSeparacao);
+      if(Math.abs(_pontoSeparacao.x-px)<0.01&&Math.abs(_pontoSeparacao.y-py)<0.01){
+        achouX=px; achouY=py; break;
+      }
+    }
+  }
+  if(achouX===null){ achouX=corpo.x+Math.cos(ang0)*minimo; achouY=corpo.y+Math.sin(ang0)*minimo; }
+  ent.x=achouX; ent.y=achouY;
+  clampCampaignEntity(ent);
+  return true;
+}
+
+/* Os inimigos tambem esbarram no cenario. Sem isto, o altar barrava o heroi
+   e os inimigos entravam por dentro dele para acerta-lo — o objeto virava
+   cobertura so' para um lado, e ficava evidente que era desenho.
+   Os CHEFES ficam de fora, como ja' ficavam para o heroi: eles tem coreografia
+   propria (salto, investida) que deslocar quebraria. */
+function separarInimigosDoCenario(){
+  const corpos=corposDeCenario();
+  if(!corpos.length)return;
+  for(const e of enemies){
+    if(!e||e.dead)continue;
+    if(e.isSpecter&&e.phased)continue;   // espectro em fase atravessa: e' o poder dele
+    for(const corpo of corpos) empurrarParaForaDe(e,corpo);
+  }
+}
+
+function clampCampaignEntity(entity,padding=0){
+  if(!entity) return entity;
+  const bounds=CAMPAIGN_ARENA_BOUNDS[currentArena]||CAMPAIGN_ARENA_BOUNDS.castle;
+  const radius=Math.max(0,Number(entity.radius)||0);
+  // Os limites-base consideram o raio do mago (16 px). Entidades maiores
+  // recebem margem adicional para que o corpo inteiro permaneça na arena.
+  const effectiveRadius=Math.max(radius,Number(padding)||0);
+  const margin=Math.max(0,effectiveRadius-16);
+  const left=bounds.left+margin, right=MXWorld.w-bounds.right-margin;
+  const top=bounds.top+margin, bottom=MXWorld.h-bounds.bottom-margin;
+  entity.x=Math.max(left,Math.min(right,Number.isFinite(entity.x)?entity.x:MXWorld.w/2));
+  entity.y=Math.max(top,Math.min(bottom,Number.isFinite(entity.y)?entity.y:MXWorld.h/2));
+  return entity;
+}
+
+// ═══════════════════════════════════════════════════════

@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════════════════════════
+   TEMA HADES GLOBAL — todos os menus na paleta do menu principal
+   (fundo verde-abissal, títulos verde-arcano, ouro secundário)
+═══════════════════════════════════════════════════════════════ */
+.screen {
+  background:
+    radial-gradient(ellipse at 72% 30%, rgba(30,160,70,0.14) 0%, transparent 46%),
+    radial-gradient(ellipse at 20% 85%, rgba(90,50,170,0.10) 0%, transparent 52%),
+    radial-gradient(ellipse at 85% 90%, rgba(160,90,20,0.07) 0%, transparent 50%),
+    linear-gradient(120deg, #030807 0%, #06110a 48%, #050310 100%) !important;
+}
+#dungeon-screen { background:transparent !important; }
+/* Títulos → gradiente verde-arcano (identidade Hades) */
+.section-title, .cs-title, .farm-title, .craft-title, .coll-title, .hub-title, .menu-title {
+  background:linear-gradient(180deg,#eafff0 0%,#9fe8b4 32%,#3fae5a 64%,#0c4a20 100%) !important;
+  -webkit-background-clip:text !important; background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  filter:drop-shadow(0 0 16px rgba(60,220,110,0.30)) !important;
+}
+.section-title::before, .section-title::after { -webkit-text-fill-color:#2f7a44 !important; }
+/* Subtítulos e rótulos secundários em verde-musgo */
+.coll-sub, .cs-sub, .farm-sub, .craft-sub, .hub-sub, .menu-subtitle { color:#4a7a58 !important; }
+/* Cards e painéis: borda esmeralda, hover verde, selecionado verde */
+.choice-card, .cs-card, .s-card, .coll-card, .pet-card {
+  border-color:rgba(50,150,80,0.42) !important;
+  background:linear-gradient(165deg, rgba(8,18,11,0.97), rgba(5,9,14,0.98)) !important;
+}
+.choice-card::before,.choice-card::after,.cs-card::before,.cs-card::after { color:rgba(80,200,120,0.5) !important; }
+.choice-card:hover, .cs-card:hover, .s-card:hover:not(.cant-afford):not(.locked-card), .coll-card:hover:not(.locked) {
+  border-color:rgba(120,240,160,0.85) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,0.7), 0 0 20px rgba(60,220,110,0.18) !important;
+}
+.choice-card.selected, .cs-card.selected {
+  border-color:#7de89a !important;
+  box-shadow:0 0 0 1px #7de89a, 0 0 26px rgba(70,220,120,0.30), inset 0 0 40px rgba(60,200,100,0.06) !important;
+}
+.s-card::before { background:linear-gradient(90deg, transparent, rgba(80,220,120,0.6), transparent) !important; }
+/* Painéis com moldura esmeralda + ouro interno */
+.menu-panel, #farm-panel, #crafting-panel, .shop-inv-panel, #meta-shop > div, #pet-sanctuary > div,
+#workshop-panel > div, #inventory-panel > div, #cooking-panel, #expedition-map-panel {
+  border-color:rgba(60,200,100,0.5) !important;
+  box-shadow:0 0 0 4px rgba(2,10,4,0.9), 0 0 0 5px rgba(60,200,100,0.18),
+    0 0 60px rgba(0,0,0,0.95), 0 0 34px rgba(30,160,60,0.10), inset 0 0 70px rgba(0,0,0,0.55) !important;
+}
+/* Botões: bevel escuro com hover verde; primários verdes; perigos vermelhos */
+.menu-btn, .hub-btn, .farm-tool-btn, .reroll-btn, .advance-btn, .coll-tab, .craft-tab, .seed-btn {
+  background:linear-gradient(180deg, rgba(12,26,16,0.95), rgba(6,12,8,0.97)) !important;
+  border-color:rgba(60,160,90,0.45) !important;
+}
+.menu-btn:hover, .hub-btn:hover, .farm-tool-btn:hover, .reroll-btn:hover, .advance-btn:hover, .coll-tab:hover:not(.active), .craft-tab:hover, .seed-btn:hover {
+  border-color:#7de89a !important;
+  box-shadow:0 0 18px rgba(70,220,120,0.20) !important;
+  color:#c8f2d4 !important;
+}
+.coll-tab.active, .craft-tab.active, .farm-tool-btn.active, .seed-btn.selected {
+  border-color:#7de89a !important; color:#c8f2d4 !important;
+  background:linear-gradient(180deg, rgba(20,50,30,0.96), rgba(8,20,12,0.98)) !important;
+  box-shadow:inset 0 0 12px rgba(70,220,120,0.10), 0 0 12px -3px rgba(120,240,160,0.6) !important;
+}
+.advance-btn { border-color:rgba(120,230,150,0.7) !important; color:#a8f0be !important; }
+.menu-btn.danger:hover, .hd-exit:hover { border-color:rgba(220,80,60,0.8) !important; }
+/* Barra de progresso do códex e da fazenda em verde */
+#coll-prog-fill { background:linear-gradient(90deg,#0c4a20,#3fae5a,#9fe8b4) !important; box-shadow:0 0 8px rgba(70,220,120,0.5) !important; }
+.farm-grow-fill { background:linear-gradient(90deg,#1e5c2a,#57d06a) !important; }
+/* Moedas continuam douradas (contraste) — chips */
+#coin-display, .supg-coins { border-color:rgba(200,168,75,0.55) !important; }
+
+/* ═══ Fazenda v2 — células com textura de solo e vida ═══ */
+.farm-cell { position:relative; overflow:hidden; }
+.farm-cell.empty {
+  background:radial-gradient(circle at 45% 40%, #14200e, #0a1206 75%) !important;
+}
+.farm-cell.plowed {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 3px, transparent 3px 9px),
+    radial-gradient(circle at 50% 40%, #4a2e10, #2c1a08 80%) !important;
+  border-color:rgba(140,90,30,0.6) !important;
+}
+.farm-cell.planted {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 3px, transparent 3px 9px),
+    radial-gradient(circle at 50% 35%, #253d12, #14240a 80%) !important;
+  border-color:rgba(90,160,50,0.55) !important;
+}
+.farm-cell.ready {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255,230,120,0.14), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0 3px, transparent 3px 9px),
+    radial-gradient(circle at 50% 40%, #2c4a12, #16280a 80%) !important;
+  border-color:#8ae86a !important;
+}
+.farm-cell.ready::after {
+  content:''; position:absolute; top:0; left:-70%; width:45%; height:100%;
+  background:linear-gradient(100deg, transparent, rgba(255,246,190,0.16), transparent);
+  animation:farmShine 2.4s ease-in-out infinite;
+}
+@keyframes farmShine { 0%{left:-70%} 55%{left:120%} 100%{left:120%} }
+.farm-cell.ready .farm-cell-icon { animation:farmBounce 1.4s ease-in-out infinite; }
+@keyframes farmBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+
+/* ═══ HP da dungeon v2 ═══ */
+@keyframes dngHpShine { 0%{left:-40%} 55%{left:115%} 100%{left:115%} }
+#dng-hp-wrap.low-hp { animation:dngHpDanger 0.9s ease-in-out infinite; border-color:rgba(255,80,60,0.95) !important; }
+@keyframes dngHpDanger {
+  0%,100%{ box-shadow:0 0 0 3px rgba(6,2,3,0.9), 0 0 0 4px rgba(255,70,50,0.35), inset 0 2px 6px rgba(0,0,0,0.8), 0 0 14px rgba(255,50,30,0.25); }
+  50%    { box-shadow:0 0 0 3px rgba(6,2,3,0.9), 0 0 0 4px rgba(255,90,60,0.7), inset 0 2px 6px rgba(0,0,0,0.8), 0 0 26px rgba(255,60,30,0.55); }
+}
+
+/* ═══ FAZENDA v3 — cenário de campo dentro do painel ═══ */
+#farm-panel {
+  background:
+    linear-gradient(180deg, rgba(10,26,40,0.55) 0%, rgba(10,26,40,0) 90px),
+    radial-gradient(ellipse at 78% 8%, rgba(232,242,200,0.10) 0%, transparent 18%),
+    linear-gradient(180deg, #0c1d10 0%, #10260f 24%, #1c2e12 44%, #2a2410 70%, #1d1808 100%) !important;
+  border:none !important;
+  box-shadow:
+    0 0 0 5px #4a3416, 0 0 0 7px #2c1e0a, 0 0 0 8px rgba(200,168,75,0.35),
+    0 0 70px rgba(0,0,0,0.95) !important;
+  /* position herdada: fixed (regra base) */
+}
+#farm-panel::before {
+  content:none;
+}
+#farm-panel::after {
+  content:none;
+}
+.farm-pixel-corner { position:absolute; top:12px; z-index:2; opacity:.9; }
+.farm-pixel-corner-left { left:16px; }
+.farm-pixel-corner-right { right:16px; }
+.farm-grid { background:rgba(30,20,8,0.45); border:2px solid rgba(90,60,22,0.7); border-radius:10px; padding:12px !important; }
+.farm-seeds-row { background:rgba(8,16,8,0.55); border:1px solid rgba(80,140,50,0.35); border-radius:8px; padding:8px 10px !important; }
+
+/* ═══ PESCARIA v2 — painel de águas profundas ═══ */
+#fish-panel-wrap {
+  background:
+    repeating-radial-gradient(circle at 50% 120%, rgba(70,140,220,0.05) 0 14px, transparent 14px 30px),
+    linear-gradient(180deg, rgba(4,14,30,0.97) 0%, rgba(3,10,24,0.98) 60%, rgba(2,6,16,0.99) 100%) !important;
+  border:1px solid rgba(70,160,230,0.55) !important;
+  border-radius:12px !important;
+  box-shadow:
+    0 0 0 4px rgba(2,8,18,0.9), 0 0 0 5px rgba(70,160,230,0.22),
+    0 0 60px rgba(0,0,0,0.95), 0 0 34px rgba(40,120,220,0.14),
+    inset 0 0 60px rgba(10,40,90,0.25) !important;
+}
+.fish-loc-btn {
+  background:linear-gradient(170deg, rgba(10,26,48,0.96), rgba(5,14,30,0.98)) !important;
+  border:1px solid rgba(70,150,220,0.45) !important;
+  border-radius:10px !important;
+  position:relative; overflow:hidden;
+  transition:transform .15s, box-shadow .15s, border-color .15s !important;
+}
+.fish-loc-btn::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, transparent, rgba(110,200,255,0.7), transparent);
+}
+.fish-loc-btn::after {
+  content:''; position:absolute; bottom:-6px; left:-10%; width:120%; height:16px;
+  background:repeating-radial-gradient(circle at 50% 100%, rgba(120,190,255,0.14) 0 6px, transparent 6px 13px);
+}
+.fish-loc-btn:hover {
+  transform:translateY(-4px);
+  border-color:rgba(140,220,255,0.9) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,0.6), 0 0 20px rgba(80,180,255,0.25) !important;
+}
+#fish-status {
+  background:rgba(5,16,34,0.85); border:1px solid rgba(70,150,220,0.35);
+  border-radius:20px; padding:7px 20px !important; display:inline-block;
+  color:#9cc8ee !important;
+}
+.fish-chip { border-radius:8px !important; border:1px solid rgba(70,150,220,0.4) !important; }

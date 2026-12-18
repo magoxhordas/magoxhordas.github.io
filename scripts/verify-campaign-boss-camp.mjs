@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+const html=readGameHtml().replace(/\r\n/g,'\n');
 const collisionSource=fs.readFileSync(path.join(root,'src','camp','collision-map.js'),'utf8');
 const layoutSource=fs.readFileSync(path.join(root,'src','camp','layout-data.js'),'utf8');
 const farmingSource=fs.readFileSync(path.join(root,'src','camp','farming-data.js'),'utf8');

@@ -1,0 +1,12 @@
+  .meal-limit-label{width:100%;font-weight:900;color:#f0cf72;letter-spacing:1.4px;text-align:center;margin-bottom:5px}
+  .cook-owned,.meta-owned{border-radius:3px;padding:2px 4px}.cook-owned.enough,.meta-owned.enough{color:#8fe6a4}.cook-owned.missing,.meta-owned.missing{color:#f07b76}
+  .recipe-locked{color:#ba78d8;font-size:11px;line-height:1.35}.meta-tabs-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+  .meta-new-discovery{padding:7px 12px;margin:-2px 0 10px;border:1px solid #e8c45a;background:rgba(232,196,90,.08);color:#ffe68b;font-weight:900;letter-spacing:1px;text-align:center}
+  .echo-summary{grid-column:1/-1;border:1px solid rgba(180,100,255,.45);background:rgba(38,14,55,.55);padding:10px;text-align:center;color:#e0b8ff}
+  .echo-artifacts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.artifact-count{padding:4px 7px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25)}
+  .echo-card{cursor:pointer}.echo-card.equipped{border-color:#d891ff!important;box-shadow:0 0 15px rgba(190,80,255,.35) inset,0 0 10px rgba(190,80,255,.25)}
+  .echo-origin{color:#9d77ad;font-size:11px;letter-spacing:1px;margin:-2px 0 6px;text-transform:uppercase}.echo-state{color:#8fe6a4;font-size:11px;font-weight:900;letter-spacing:.8px}
+  #meal-replace-overlay{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}
+  .meal-replace-box{width:min(520px,95vw);max-height:82vh;overflow:auto;background:#07150c;border:2px solid #d4ad4f;box-shadow:0 0 28px rgba(0,0,0,.8);padding:18px;color:#e9d990;font-family:'Courier New',monospace;text-align:center}
+  .meal-replace-option{width:100%;margin:6px 0;padding:10px;border:1px solid #52795c;background:#0c2415;color:#d7eadb;font:700 14px 'Courier New',monospace;cursor:pointer}.meal-replace-option:hover{border-color:#e4bf5d;background:#17331f}
+  @media(max-width:700px){.meta-tabs-row .ws-tab{font-size:10px;padding:7px 8px}.echo-summary{font-size:12px}.meta-grid{grid-template-columns:1fr!important}.cook-grid{grid-template-columns:1fr!important}}

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=process.env.TEST_ROOT||path.resolve(import.meta.dirname,'..');
 const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
-const html=read('index.html').replace(/\r\n/g,'\n');
+const html=readGameHtml().replace(/\r\n/g,'\n');
 const source=read('src/core/input-system.js');
 const dungeonSource=read('src/dungeon/dungeon-system.js').replace(/\r\n/g,'\n');
 const settingsSource=read('src/ui/settings-system.js').replace(/\r\n/g,'\n');

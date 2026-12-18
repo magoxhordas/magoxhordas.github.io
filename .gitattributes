@@ -4,6 +4,7 @@
 *.mjs  text eol=lf
 *.js   text eol=lf
 *.json text eol=lf
+*.css  text eol=lf
 .gitattributes text eol=lf
 
 # Arte aposentada continua disponível no repositório local.

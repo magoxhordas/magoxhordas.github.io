@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const optionalFiles=['src/weapons/weapon-data.js','src/weapons/weapon-system.js','src/weapons/projectile-system.js'];
-const sources=[...optionalFiles.filter(file=>fs.existsSync(path.join(root,file))).map(read),read('index.html')];
+const sources=[...optionalFiles.filter(file=>fs.existsSync(path.join(root,file))).map(read),readGameHtml()];
 const source=sources.join('\n');
 let checks=0;
 

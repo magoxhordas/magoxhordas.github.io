@@ -1,0 +1,140 @@
+/* ═══════════ MENU PRINCIPAL — arte de cena + painel lateral ═══════════
+   Referencia enviada pelo jogador: a arte ocupa a tela inteira e o menu
+   mora num painel escuro a esquerda — logo em cima, itens ligados por uma
+   trilha ornamentada, versao no rodape.
+
+   O fundo NAO entra no `background` de #main-menu: a regra global
+   `.screen{background:...!important}`, que vem depois neste arquivo,
+   venceria a do id. Vai numa camada propria, como ja' fazem as outras
+   telas de menu (.mn-bg).
+
+   As particulas do menu antigo (estrelas + runas) continuam: o canvas e'
+   injetado por JS e sobe para z-index 2, acima do veu e abaixo do painel.
+   ═══════════════════════════════════════════════════════════════════ */
+#main-menu { justify-content:flex-start; align-items:stretch; padding:0; overflow:hidden; }
+
+.mp-arte{
+  position:absolute; inset:0; z-index:0;
+  background:url('../../assets/menu/bg-principal.jpg') center/cover no-repeat;
+}
+/* Veu em duas direcoes: horizontal para assentar o painel sem apagar a
+   arte da direita, vertical para o topo e o rodape nao brigarem com o
+   logo e a versao. */
+.mp-veu{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(90deg,
+      rgba(4,3,9,.96) 0%, rgba(4,3,9,.93) 20%, rgba(4,3,9,.74) 32%,
+      rgba(4,3,9,.30) 42%, rgba(4,3,9,0) 55%),
+    linear-gradient(180deg,
+      rgba(4,3,9,.42) 0%, rgba(4,3,9,0) 22%,
+      rgba(4,3,9,0) 64%, rgba(4,3,9,.62) 100%);
+}
+
+/* Ancorado no TOPO, nao centralizado: na referencia o logo encosta em
+   cima, o menu fica no miolo e a versao no rodape. Centralizar os tres
+   juntos empurrava o logo para o meio da tela e deixava um vazio embaixo.
+   A versao desce sozinha com margin-top:auto. */
+/* Grade de tres faixas — logo, miolo, versao — em vez de pilha flexivel.
+   O miolo e' 1fr e o menu se centraliza DENTRO dele, entao a lista fica
+   no meio do vao entre o logo e o rodape sem numero fixo, em qualquer
+   altura de janela. Com flex eu precisaria de um gap chutado, que so'
+   acertaria numa altura. */
+.mp-painel{
+  position:relative; z-index:3;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(14px,3vh,34px);
+  width:min(560px,46vw); min-width:0; height:100%;
+  padding:clamp(20px,6vh,60px) clamp(16px,2.4vw,40px) clamp(18px,4vh,44px);
+  box-sizing:border-box;
+}
+.mp-logo{
+  width:min(460px,100%); height:auto; display:block; align-self:flex-start;
+  filter:drop-shadow(0 6px 26px rgba(0,0,0,.95))
+         drop-shadow(0 0 30px rgba(60,220,130,.13));
+}
+
+/* ── Trilha e itens ──
+   A linha vertical e' pseudo-elemento do proprio nav, entao acompanha a
+   altura da lista sem nenhum numero fixo. O losango de cada item e' posto
+   EM CIMA dela pela mesma variavel, para os dois nunca se separarem. */
+.mp-menu{
+  --mp-trilha:clamp(20px,2.3vw,32px);
+  position:relative; align-self:center; width:100%;
+  display:flex; flex-direction:column;
+  gap:clamp(4px,1.7vh,17px); padding-left:var(--mp-trilha);
+  box-sizing:border-box;
+}
+.mp-menu::before{
+  content:''; position:absolute; left:calc(var(--mp-trilha) * .28);
+  top:8px; bottom:8px; width:1px;
+  background:linear-gradient(180deg, transparent,
+    rgba(120,200,150,.30) 12%, rgba(120,200,150,.30) 88%, transparent);
+}
+.mp-item{
+  position:relative; display:flex; align-items:center;
+  gap:clamp(9px,1.05vw,15px);
+  padding:clamp(7px,1.15vh,12px) clamp(12px,1.4vw,20px);
+  font-family:'Courier New',monospace; font-weight:bold;
+  font-size:clamp(11px,1.08vw,15px); letter-spacing:clamp(2px,.32vw,4.5px);
+  text-transform:uppercase; color:#8ba795; cursor:pointer;
+  border:1px solid transparent; border-radius:3px;
+  background:transparent; white-space:nowrap;
+  transition:color .16s, border-color .16s, background .16s, transform .16s;
+}
+/* losango na trilha */
+.mp-item::before{
+  content:''; position:absolute; top:50%;
+  left:calc(var(--mp-trilha) * -.72 - 3px);
+  width:6px; height:6px; margin-top:-3px; transform:rotate(45deg);
+  border:1px solid rgba(140,210,170,.55); background:rgba(10,20,14,.9);
+  transition:border-color .16s, background .16s, box-shadow .16s;
+}
+/* ornamento da ponta direita: so' aparece no item em foco, fechando a
+   moldura como na referencia */
+.mp-item::after{
+  content:''; position:absolute; right:clamp(9px,1vw,14px); top:50%;
+  width:5px; height:5px; margin-top:-2.5px; transform:rotate(45deg);
+  border:1px solid currentColor; opacity:0; transition:opacity .16s;
+}
+.mp-item:hover, .mp-item:focus-visible, .mp-item.mp-ativo{
+  color:#eafff0; outline:none;
+  border-color:rgba(120,230,160,.46);
+  background:linear-gradient(90deg,
+    rgba(22,54,34,.72), rgba(12,30,20,.34) 68%, rgba(12,30,20,0));
+  box-shadow:0 0 22px -7px rgba(70,220,120,.45),
+             inset 0 0 26px rgba(60,200,110,.07);
+}
+.mp-item:hover::before, .mp-item:focus-visible::before, .mp-item.mp-ativo::before{
+  border-color:#9fe8b4; background:#3fae5a;
+  box-shadow:0 0 9px rgba(80,220,130,.8);
+}
+.mp-item:hover::after, .mp-item:focus-visible::after, .mp-item.mp-ativo::after{ opacity:.55; }
+
+.mp-icone{ display:flex; flex:0 0 auto; color:inherit; }
+.mp-icone svg{ width:clamp(15px,1.4vw,20px); height:clamp(15px,1.4vw,20px); display:block; }
+.mp-rotulo{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+
+/* Sair mantem a cor de perigo em todos os estados. */
+.mp-sair{ color:#8a5a56; margin-top:clamp(4px,1.1vh,12px); }
+.mp-sair:hover, .mp-sair:focus-visible, .mp-sair.mp-ativo{
+  color:#f0b0a6; border-color:rgba(220,110,90,.5);
+  background:linear-gradient(90deg, rgba(58,20,16,.72), rgba(30,12,10,.32) 68%, transparent);
+  box-shadow:0 0 22px -7px rgba(220,90,60,.45), inset 0 0 26px rgba(200,80,50,.07);
+}
+.mp-sair:hover::before, .mp-sair:focus-visible::before, .mp-sair.mp-ativo::before{
+  border-color:#f0b0a6; background:#b8483a; box-shadow:0 0 9px rgba(230,100,70,.75);
+}
+
+.mp-versao{
+  align-self:end;
+  font-size:clamp(8px,.72vw,10.5px); color:#4a6b55;
+  letter-spacing:clamp(2px,.3vw,3.5px); text-transform:uppercase;
+  padding-left:clamp(20px,2.3vw,32px);
+}
+
+/* Telas largas mas baixas: o painel encolhe o respiro antes de cortar. */
+@media (max-height:620px){
+  .mp-painel{ gap:clamp(8px,1.6vh,16px); padding-block:clamp(10px,2vh,20px); }
+  .mp-logo{ width:min(300px,100%); }
+}

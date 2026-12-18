@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
@@ -11,7 +12,7 @@ const includesAll=(source,fragments,message)=>assert(fragments.every(fragment=>s
 
 const dataSource=read('src/classes/necromancer/necromancer-data.js');
 const systemSource=read('src/classes/necromancer/necromancer-system.js');
-const html=read('index.html');
+const html=readGameHtml();
 const campaign=read('src/campaign/campaign-system.js');
 const dungeon=read('src/dungeon/dungeon-system.js');
 const shop=read('src/shop/shop-system.js');

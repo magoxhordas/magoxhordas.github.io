@@ -1,0 +1,187 @@
+/* ═══ JORNADA v39 — menu de modo/dificuldade refinado ═══ */
+.pm-title {
+  color:#eafff0; font-size:clamp(22px,2.2vw,34px); letter-spacing:6px; margin-bottom:4px;
+  text-shadow:0 0 18px rgba(90,230,140,0.45), 0 0 40px rgba(60,180,100,0.25), 0 2px 0 rgba(0,0,0,0.8);
+}
+.pm-sub {
+  font-size:clamp(11px,0.95vw,15px); color:#4f8a5e; letter-spacing:5px;
+  text-transform:uppercase; margin-bottom:22px;
+}
+#play-menu .section-title {
+  color:#9fe8b4; letter-spacing:5px; font-size:clamp(15px,1.3vw,22px);
+  text-shadow:0 0 12px rgba(80,220,120,0.3);
+}
+#play-menu .section-title::before, #play-menu .section-title::after {
+  content:'─── ✦ ───'; margin:0 12px; color:rgba(80,200,120,0.35); font-size:0.65em; vertical-align:middle;
+}
+#play-menu .choice-card { min-width:clamp(160px,14vw,230px); padding:clamp(16px,1.6vw,26px) clamp(18px,1.8vw,30px); }
+#play-menu .c-icon { filter:drop-shadow(0 0 8px rgba(120,240,160,0.35)); transition:transform .18s; }
+#play-menu .choice-card:hover .c-icon { transform:scale(1.12) translateY(-2px); }
+#play-menu .c-desc { color:#7fa389 !important; line-height:1.75; }
+.c-tag {
+  display:inline-block; margin-top:5px; padding:2px 9px; border-radius:9px;
+  background:rgba(20,50,30,0.55); border:1px solid rgba(90,220,130,0.3);
+  color:#9fe8b4; font-size:0.85em; letter-spacing:1px;
+}
+.c-stat { display:inline-block; margin:3px 0; font-weight:bold; letter-spacing:0.5px; }
+/* Selo de selecionado + pulso */
+@keyframes pmPulse {
+  0%,100% { box-shadow:0 0 0 1px #7de89a, 0 0 22px rgba(70,220,120,0.30), inset 0 0 40px rgba(60,200,100,0.06); }
+  50%     { box-shadow:0 0 0 1px #a8ffc4, 0 0 34px rgba(90,240,140,0.45), inset 0 0 46px rgba(60,200,100,0.10); }
+}
+#play-menu .choice-card.selected { animation:pmPulse 2.2s ease-in-out infinite; transform:translateY(-3px); }
+#play-menu .choice-card.selected::before {
+  content:'✓'; font-size:15px; font-weight:900; color:#0c2a14;
+  background:linear-gradient(160deg,#a8ffc4,#5fdc82); border-radius:50%;
+  width:21px; height:21px; line-height:21px; text-align:center;
+  top:-8px; left:auto; right:-8px; box-shadow:0 2px 8px rgba(0,0,0,0.6), 0 0 12px rgba(120,255,170,0.5);
+}
+/* Identidade de cor por dificuldade (vence o tema global) */
+#play-menu .choice-card.medium.selected {
+  border-color:#e8c860 !important; animation:none; transform:translateY(-3px);
+  box-shadow:0 0 0 1px #e8c860, 0 0 26px rgba(230,190,80,0.35), inset 0 0 40px rgba(200,168,75,0.07) !important;
+}
+#play-menu .choice-card.medium.selected::before { background:linear-gradient(160deg,#ffe9a8,#e8c860); box-shadow:0 2px 8px rgba(0,0,0,0.6), 0 0 12px rgba(255,220,120,0.5); }
+#play-menu .choice-card.hard.selected {
+  border-color:#ff6a55 !important; animation:none; transform:translateY(-3px);
+  box-shadow:0 0 0 1px #ff6a55, 0 0 26px rgba(255,90,60,0.35), inset 0 0 40px rgba(200,60,40,0.08) !important;
+}
+#play-menu .choice-card.hard.selected::before { background:linear-gradient(160deg,#ffb0a0,#ff6a55); box-shadow:0 2px 8px rgba(0,0,0,0.6), 0 0 12px rgba(255,120,90,0.5); }
+#play-menu .choice-card.hard:hover { border-color:rgba(255,120,90,0.8) !important; box-shadow:0 8px 24px rgba(0,0,0,0.7), 0 0 20px rgba(255,90,60,0.2) !important; }
+#play-menu .choice-card.medium:hover { border-color:rgba(240,210,120,0.85) !important; box-shadow:0 8px 24px rgba(0,0,0,0.7), 0 0 20px rgba(230,190,80,0.2) !important; }
+/* Botões */
+.pm-go { min-width:220px; font-size:clamp(15px,1.2vw,20px) !important; letter-spacing:3px; }
+.pm-back { min-width:120px; font-size:clamp(13px,1vw,17px) !important; }
+.pm-actions { max-width:100%; flex-wrap:wrap; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v52 — LEGIBILIDADE + TEMA VERDE: Cozinha, Oficina e Melhorias
+   (descrições apagadas viraram verde-claro legível; roxo/marrom → esmeralda)
+═══════════════════════════════════════════════════════════════ */
+
+/* ── COZINHA ── */
+.cook-card {
+  background:linear-gradient(165deg,rgba(8,20,12,0.97),rgba(4,12,8,0.98)) !important;
+  border-color:rgba(70,160,100,0.4) !important;
+}
+.cook-card:hover:not(.cant-afford) {
+  border-color:rgba(120,240,160,0.78) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,0.6), 0 0 16px rgba(60,220,110,0.16) !important;
+}
+.cook-card.rarity-rara { border-color:rgba(80,150,255,0.55) !important; }
+.cook-card.rarity-mistica { border-color:rgba(200,90,255,0.6) !important; box-shadow:0 0 12px rgba(180,70,255,0.2) !important; }
+.cook-name { color:#f0e0b0 !important; font-size:15.5px !important; }
+.cook-effect { color:#a8d4b4 !important; font-size:12.5px !important; line-height:1.6 !important; }
+.cook-cost { color:#f0d080 !important; font-size:12.5px !important; }
+.cook-close-btn { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.cook-close-btn:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+
+/* ── OFICINA (workshop) ── */
+.ws-title { color:#9fe8b4 !important; text-shadow:0 0 14px rgba(90,230,140,0.4) !important; }
+.ws-sub { color:#6fbf8a !important; }
+.ws-tab {
+  background:rgba(6,20,12,0.9) !important; border-color:rgba(60,150,95,0.4) !important; color:#6fbf8a !important;
+}
+.ws-tab.active {
+  border-color:rgba(125,232,154,0.75) !important; color:#c8ffd8 !important;
+  background:linear-gradient(180deg,rgba(40,120,60,0.5),rgba(15,50,25,0.6)) !important;
+}
+.ws-card {
+  background:linear-gradient(165deg,rgba(8,20,12,0.97),rgba(4,12,8,0.98)) !important;
+  border-color:rgba(70,160,100,0.4) !important;
+}
+.ws-card:hover:not(.cant-afford):not(.maxed) {
+  border-color:rgba(120,240,160,0.78) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,0.6), 0 0 16px rgba(60,220,110,0.16) !important;
+}
+.ws-card-name { color:#a8f0be !important; }
+.ws-card-desc { color:#a8d4b4 !important; font-size:12.5px !important; line-height:1.6 !important; }
+.ws-card-cost { color:#f0d080 !important; }
+.ws-card-level { color:#e8cf90 !important; font-weight:bold !important; }
+.ws-close-btn { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.ws-close-btn:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+#workshop-panel { border-color:rgba(60,200,100,0.5) !important; }
+
+/* ── MELHORIAS PERMANENTES (meta-shop) ── */
+.meta-title { color:#9fe8b4 !important; text-shadow:0 0 14px rgba(90,230,140,0.4) !important; }
+.meta-sub { color:#6fbf8a !important; }
+.meta-card {
+  background:linear-gradient(165deg,rgba(8,20,12,0.95),rgba(4,12,8,0.97)) !important;
+  border-color:rgba(70,160,100,0.4) !important;
+}
+.meta-card:hover:not(.bought) {
+  border-color:rgba(120,240,160,0.75) !important;
+  background:linear-gradient(165deg,rgba(14,34,20,0.97),rgba(8,20,12,0.98)) !important;
+  box-shadow:0 4px 16px rgba(0,0,0,0.5), 0 0 16px rgba(60,220,110,0.15) !important;
+}
+.meta-card-name { color:#a8f0be !important; }
+.meta-card-desc { color:#a8d4b4 !important; font-size:12.5px !important; line-height:1.6 !important; }
+.meta-card-cost { color:#f0d080 !important; }
+.meta-close { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.meta-close:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+#meta-shop { border-color:rgba(60,200,100,0.5) !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v53 — LEGIBILIDADE: Santuário, Inventário, Expedições, Modo Chefão
+═══════════════════════════════════════════════════════════════ */
+
+/* ── SANTUÁRIO DOS PETS (chrome verde + descrições legíveis) ── */
+.pet-sanc-sub { color:#6fbf8a !important; }
+.pet-card { background:linear-gradient(165deg,rgba(8,20,12,0.97),rgba(4,12,8,0.98)) !important; }
+.pet-card:hover:not(.locked):not(.selected) { border-color:rgba(120,240,160,0.7) !important; }
+.pet-card.selected { border-color:#7de89a !important; box-shadow:0 0 20px rgba(80,220,130,0.3) !important; background:rgba(14,34,20,0.98) !important; }
+.pet-card-role { color:#7fae8c !important; }
+.pet-card-desc { color:#a8d4b4 !important; font-size:12.5px !important; line-height:1.6 !important; }
+.pet-card-locked-msg { color:#7fae8c !important; }
+.pet-sanc-info { border-color:rgba(70,160,100,0.35) !important; }
+.pet-sanc-info-ability { color:#a8d4b4 !important; font-size:15px !important; }
+.pet-sanc-none { color:#5a9a6e !important; }
+.pet-close { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.pet-close:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+.pet-card .pet-selected-badge { color:#7de89a !important; }
+
+/* ── INVENTÁRIO (bordas verdes + rótulos legíveis, itens em ouro) ── */
+.inv-sub { color:#6fbf8a !important; }
+.inv-slot { background:linear-gradient(165deg,rgba(8,20,12,0.95),rgba(4,12,8,0.97)) !important; border-color:rgba(60,140,90,0.4) !important; }
+.inv-slot.has-item { border-color:rgba(90,200,130,0.55) !important; }
+.inv-name { color:#e8cf90 !important; }
+.inv-qty { color:#f0d080 !important; }
+.inv-close { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.inv-close:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+#inventory-panel { border-color:rgba(60,200,100,0.5) !important; }
+
+/* ── MAPA DAS EXPEDIÇÕES (o mais apagado: verde + alto contraste) ── */
+.expmap-sub { color:#6fbf8a !important; }
+.biome-card { background:linear-gradient(165deg,rgba(8,20,12,0.97),rgba(4,12,8,0.98)) !important; border-color:rgba(70,160,100,0.42) !important; }
+.biome-card:hover, .biome-card.selected {
+  border-color:rgba(125,232,154,0.8) !important; background:linear-gradient(165deg,rgba(14,34,20,0.98),rgba(8,20,12,0.99)) !important;
+  box-shadow:0 6px 20px rgba(0,0,0,0.5), 0 0 18px rgba(60,220,110,0.16) !important;
+}
+.biome-name { color:#f0e0b0 !important; }
+.biome-desc { color:#a8d4b4 !important; font-size:12.5px !important; line-height:1.6 !important; }
+.biome-rewards { color:#e8cf90 !important; }
+.diff-pip.on { background:#7de89a !important; }
+.expmap-close-btn { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
+.expmap-close-btn:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
+#expedition-map-panel { border-color:rgba(60,200,100,0.5) !important; }
+
+/* ── MODO CHEFÃO (mantém identidade de FOGO/vermelho, só corrige legibilidade) ── */
+.br-sub { color:#e88866 !important; }
+.br-boss-name { color:#ff9977 !important; }
+.br-boss-wave { color:#d0a088 !important; }
+.br-boss-card.br-pet .br-boss-name { color:#dd9cff !important; }
+.br-boss-card.br-pet .br-boss-wave { color:#b088dd !important; }
+.br-pet-divider-label { color:#b088dd !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v54 — LEGIBILIDADE: Seleção de Herói, Cozinha (resto), Treino de Pets
+═══════════════════════════════════════════════════════════════ */
+.cs-weapon-tag { color:#c8b880 !important; }
+.cs-desc { color:#b8c4a8 !important; font-size:12px !important; }
+.cs-stat-row { color:#9fb890 !important; }
+.cs-ability-desc { color:#a8c4b0 !important; font-size:10px !important; line-height:1.55 !important; }
+.cook-sub { color:#6fbf8a !important; }
+.cook-duration { color:#8fc0e0 !important; font-size:12.5px !important; }
+.pet-train-card { background:linear-gradient(165deg,rgba(10,6,26,0.97),rgba(6,4,16,0.98)) !important; }
+.pet-train-stats { color:#b8a8d0 !important; font-size:12.5px !important; }
+.pet-train-cost { color:#e8cf90 !important; }

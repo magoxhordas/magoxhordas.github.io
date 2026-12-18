@@ -1,0 +1,270 @@
+// ═══════════════════════════════════════════════
+// GAME LOOP — atualiza e desenha cada quadro da partida
+// ═══════════════════════════════════════════════
+function loop(ts){
+  raf=requestAnimationFrame(loop); // always requeue first
+
+  if(state==='boss-talk'){campaignClock.reset(ts);return}
+  if(state==='playing'&&maybeStartCampaignChapter(wave)) return;
+  if(state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
+
+  if(state==='dead'||state==='shop'||state==='menu'||state==='endwave'||state==='paused'||state==='temple'||state==='hub'||state==='chapter'||state==='campaign-choice'){
+    campaignClock.reset(ts);
+    return;
+  }
+
+  const dt=campaignClock.step(ts).seconds;
+  if(typeof RunStats!=='undefined')RunStats.tick(dt*1000,{inCombat:true,players:[player,player2].filter(Boolean).map(pl=>({hp:pl.hp,maxHp:pl.maxHp}))});
+  lastTs=ts;
+  const t=Date.now();
+
+  if(state==='playing'){
+    try {
+    // Modo Chefao: cobra o proximo chefe se a hora dele chegou. Fica aqui, no
+    // laco, porque um setTimeout era perdido quando o jogador pausava.
+    if(bossRushMode) bossRushCobrarProximo();
+    removeCampaignRandomObjects();
+    campaignObjectives.update(dt);
+    campaignEvents.update(dt);
+    if(typeof ComboSystem!=='undefined')ComboSystem.atualizar(dt);
+    if(state!=='playing'){campaignClock.reset(ts);return;}
+    if((bossMajor||petBoss)&&MXEncounters.check())return;
+    MXRun.tick(dt);
+    if(state!=='playing')return;
+    player.update(dt,enemies);
+    clampCampaignEntity(player);
+    player.updateAbility(dt);
+    if(gameMode===2&&player2&&!player2.dead){ player2.update(dt,enemies); clampCampaignEntity(player2); player2.updateAbility(dt); }
+    NecromancerSystem.update(dt);
+    const scenery=corposDeCenario();
+    for(const e of enemies){
+      if(e._emergeUntil>MXWorld.elapsed)continue;
+      campaignObjectives.applyEnemySpeed(e);
+      const aggro=campaignObjectives.enemyAggroTarget(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||(player.dead&&player2&&!player2.dead?player2:player);
+      const goal=MXDirector.steer(e,aggro,scenery);
+      e.update(dt,goal.x,goal.y); clampCampaignEntity(e);
+    }
+    // Depois de TODOS andarem, pelo mesmo motivo do heroi: separar durante o
+    // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
+    MXDirector.separate(enemies,dt);
+    separarInimigosDoCenario();
+    // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
+    if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
+    if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
+    if(bossSpider&&!bossSpider.dead){ bossSpider.update(dt,player.x,player.y); clampCampaignEntity(bossSpider,40); }
+    for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss])if(boss&&!boss.dead)NecromancerSystem.updateTargetEffects(boss,dt);
+    for(const wb of webBlobs) wb.update(dt);
+    for(const wp of webPuddles) wp.update(dt);
+    for(const s of structures) s.update(dt, enemies);
+    structures=structures.filter(s=>!s.dead);
+    for(const p of projs)   p.update(dt);
+    for(const p of parts)   p.update();
+    for(const m of meleeAnims) m.update();
+    for(const c of coins)   c.update();
+    updateFirePatches(dt);
+    firePatches=firePatches.filter(fp=>fp.timer>0);
+    collide();
+    clampCampaignEntity(player);
+    if(gameMode===2&&player2&&!player2.dead) clampCampaignEntity(player2);
+    for(const e of enemies) clampCampaignEntity(e);
+    for(const e of enemies)if(e.dead&&MXRun.deaths.length<22&&MXCamera.visible(e))MXRun.deaths.push({e,ttl:.34});
+    enemies=enemies.filter(e=>!e.dead);
+    projs=projs.filter(p=>!p.dead);
+    coins=coins.filter(c=>!c.dead);
+    releaseDeadParts();
+    meleeAnims=meleeAnims.filter(m=>!m.dead);
+    if(bossOrc&&bossOrc.dead) bossOrc=null;
+    if(bossSkel&&bossSkel.dead) bossSkel=null;
+    if(bossSpider&&bossSpider.dead) bossSpider=null;
+    webBlobs=webBlobs.filter(w=>!w.dead);
+    webPuddles=webPuddles.filter(w=>w.timer>0);
+    const wildPetFight=!!(petBoss&&!petBoss.dead);
+    const campaignEventActive=campaignEvents.isActive();
+    const campaignBossWave=!bossRushMode&&!wildPetFight&&wave>=5&&wave%5===0;
+    if(!campaignBossWave&&!campaignEventActive&&!campaignObjectives.controlsWaveTimer()) waveTimer-=dt*1000;
+    // In boss rush: end wave only when boss is dead (handled in bossMajor death trigger)
+    // Regular mode: end by timer
+    if(!bossRushMode && !wildPetFight && !campaignBossWave && !campaignEventActive && waveTimer<=0){
+      // O 'return' so' vale se a onda encerrou. Antes ele era incondicional:
+      // quando endWave() saia por uma guarda — objetivo da onda ainda por
+      // cumprir, ou evento aberto — este return abortava TODA a atualizacao
+      // a cada quadro, e o DESENHO fica depois daqui. Os inimigos seguiam
+      // andando na memoria e a tela congelava no ultimo quadro. Travado
+      // assim, o objetivo nunca era cumprido: nao tinha volta.
+      if(endWave()) return;
+      // Objetivo pendente: segura o relogio no zero em vez de deixar correr
+      // para o negativo enquanto o jogador termina o que falta.
+      waveTimer=0;
+    }
+    // In boss rush: keep waveTimer from going negative (it's set to 999999, just reset it)
+    if(bossRushMode && waveTimer<0) waveTimer=999999;
+    if(!campaignEventActive&&campaignObjectives.allowNormalSpawns())spawnTimer-=dt*1000;
+    if(!campaignEventActive&&campaignObjectives.allowNormalSpawns()&&spawnTimer<=0){
+      // Skip normal spawns in boss rush (only boss fights)
+      if(!bossRushMode && !wildPetFight){
+        const d=DIFF[difficulty]||DIFF.medium;
+        const campaignSpawnCap=campaignObjectives.normalSpawnCap(d.spawnMax);
+        if(enemies.filter(e=>!e.dead).length < campaignSpawnCap){
+          const baseBatch=1+Math.floor(Math.max(0,wave-1)/d.spawnBatchEvery);
+          const maxBatch=MXDirector.batch(baseBatch,d.spawnBatchMax,enemies.length,difficulty);
+          for(let i=0;i<maxBatch&&enemies.length<campaignSpawnCap;i++) spawnEnemy();
+        }
+      }
+      spawnTimer=spawnInt*campaignObjectives.spawnIntervalMultiplier()*MXDirector.cadence();
+    }
+    if(!campaignEventActive)updateCampaignBiomeAndBoss(wildPetFight);
+    if((bossMajor||petBoss)&&MXEncounters.check())return;
+    // Update bossMajor
+    const bossThreatHidden=bossMajor&&typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor);
+    if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){
+      const focus=player.dead&&player2&&!player2.dead?player2:player;
+      bossMajor.update(dt,focus.x,focus.y);
+      if(bossMajor.diveState!=='diving')clampCampaignEntity(bossMajor,bossMajor.radius||40);
+    }
+    if(typeof BossModifierSystem!=='undefined')BossModifierSystem.update(dt);
+    // Depois de TODOS os chefes se moverem. Colocado antes, nao adiantava:
+    // eles perseguem o jogador e voltavam a pisar em cima no mesmo quadro.
+    MXCamera.tether(player,player2);
+    separarDosCorpos();
+    if(bossMajor&&bossMajor.dead){
+      // A onda pode terminar aqui, antes da atualização final das falas.
+      MXEncounters.tick();
+      const defeatedBossWave=wave;
+      bossMajor=null;
+      if(typeof Audio!=='undefined'){
+        Audio.playBossDefeat();
+        if(!bossRushMode&&defeatedBossWave!==25)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
+      }
+      // In boss rush: trigger next boss after brief pause
+      if(bossRushMode){
+        spawnParts(W/2,H/2,'#ffcc44',20,120);
+        spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
+        bossRushAgendarProximo(2000);
+      }else if(defeatedBossWave===25){
+        completeCampaign();
+        return;
+      }else if(wave>=5&&wave%5===0){
+        // Boss waves have no timer: defeating the boss is the only victory condition.
+        if(endWave()) return;
+      }
+    }
+    updateUI();
+    updateScreenShake(dt);
+    if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.atualizar(dt);
+    // Pet companion update
+    if(currentPet){ currentPet.update(dt); clampCampaignEntity(currentPet); }
+    // Wild pet boss update
+    if(petBoss&&!petBoss.dead){
+      const alvo=gameMode===2&&player2&&!player2.dead&&
+        (player.dead||Math.hypot(player2.x-petBoss.x,player2.y-petBoss.y)<Math.hypot(player.x-petBoss.x,player.y-petBoss.y))?player2:player;
+      petBoss.update(dt,alvo.x,alvo.y);
+      clampCampaignEntity(petBoss,petBoss.tamed?20:petBoss.radius);
+    }
+    if(petBoss&&petBoss.dead){
+      // In boss rush, petBoss death is handled inside PetWildBoss.update
+      petBoss=null;
+    }
+    // Pet projectile collisions
+    checkPetProjCollisions();
+    MXEncounters.tick();
+    MXRun.after(dt);
+    } catch(err){ console.error('[GameLoop]', err); }
+  }
+
+  // DRAW
+  if(!MXScene.frame(ts))return;
+  try {
+  // Screen shake transform
+  ctx.save();
+  if(screenShake.t>0&&MXWorld.cfg.shake&&!MXWorld.cfg.motion) ctx.translate(screenShake.x, screenShake.y);
+  const combatEmphasis=typeof CombatJuiceSystem!=='undefined'?CombatJuiceSystem.enfaseAtual():0;
+  if(combatEmphasis>0&&!MXWorld.cfg.motion){
+    const zoom=1+combatEmphasis*.012;
+    ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);
+  }
+  MXCamera.apply(ctx);
+  MXScene.floor(ctx,t);
+  // Web puddles + fire patches — draw under entities
+  for(const wp of webPuddles) wp.draw();
+  drawFirePatches(t);
+  MXScene.under(ctx,t);
+  NecromancerSystem.draw(ctx,t);
+  campaignObjectives.draw(ctx,t);
+  campaignEvents.draw(ctx,t);
+    MXFamiliars.drawTrail(ctx,currentPet);
+  for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
+    if(boss&&!BossModifierSystem.chefeOculto(boss))MXDuelFX.ground(ctx,boss);
+  }
+  const ents=[
+    ...MXScene.objects(ctx,t),
+    ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
+    ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,e);drawEnemyStatusFx(e,t);}})),
+    {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
+    ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>{desenharChefe(bossOrc,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossOrc);}}]:[]),
+    ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>{desenharChefe(bossSkel,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSkel);}}]:[]),
+    ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>{desenharChefe(bossSpider,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSpider);}}]:[]),
+    ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>{desenharChefe(bossMajor,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossMajor);}}]:[]),
+    ...(currentPet?[{y:currentPet.y,fn:()=>currentPet.draw()}]:[]),
+    ...(petBoss&&!petBoss.dead?[{y:petBoss.y,fn:()=>{
+      MXActors.boss(ctx,petBoss,petBoss.clock);
+      petBoss.draw();
+      if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);
+      drawEnemyStatusFx(petBoss,t);
+    }}]:[]),
+    ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
+    {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
+    ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
+  ].sort((a,b)=>a.y-b.y);
+  for(const e of ents) e.fn();
+  window.VeilStage?.draw(ctx,player);
+  if(gameMode===2)window.VeilStage?.draw(ctx,player2);
+  for(const p of projs) if(MXCamera.visible(p,118))p.draw();
+  for(const wb of webBlobs) wb.draw();
+  for(const m of meleeAnims) m.draw(t);
+  if(MXWorld.cfg.particles){
+    const stride=MXWorld.quality[2]<.5?4:MXWorld.quality[2]<.8?2:1;
+    for(let i=0;i<parts.length;i+=stride)if(MXCamera.visible(parts[i],94))parts[i].draw();
+  }
+
+  if(campaignObjectives.getTodosAlvos){
+    for(const alvo of campaignObjectives.getTodosAlvos())drawEnemyStatusFx(alvo,t);
+  }
+  if(typeof BossModifierSystem!=='undefined')BossModifierSystem.draw(ctx,t);
+  // Draw pet companion and wild pet boss
+  MXFamiliars.effects(ctx,currentPet);
+
+
+  if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
+  MXScene.over(ctx,t);
+  drawLevelNotices();
+  ctx.restore();
+  ctx.save();
+  campaignObjectives.drawOverlay(ctx,t,W,H);
+  if(typeof ComboHUD!=='undefined')ComboHUD.desenhar(ctx,[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),W,H);
+  // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar
+  // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
+  if(typeof BossHUD!=='undefined'){
+    for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss]){
+      if(!chefe||chefe.dead||BossModifierSystem.chefeOculto(chefe))continue;
+      if(BossHUD.desenhar(ctx,chefe))break;
+      if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,320,86);break}
+    }
+  }
+  if(!globalThis.MXUI&&(player.abilityTimer>0||player.berserkActive))drawAbilityHUD(t);
+  drawWaveAnnounce(t);
+  drawWaveCountdown(t,dt);
+  drawBossWarning(t);
+  if(typeof CombatJuiceSystem!=='undefined'){
+    if(MXWorld.cfg.flash)CombatJuiceSystem.desenharVinheta(ctx,W,H);
+  }
+  // Blizzard snow overlay in snow arena
+  if(MXWorld.cfg.particles&&!MXWorld.cfg.motion){
+    if(currentArena==='snow') drawBlizzard(t);
+    if(currentArena==='volcano') drawVolcanoEmbers(t);
+    if(currentArena==='forest') drawHauntedForestMotes(t);
+    if(currentArena==='desert') drawDesertDust(t);
+  }
+  MXScene.hud(ctx,t);
+  ctx.restore(); // end screen shake
+  } catch(err){ console.error('[Draw]', err); }
+}

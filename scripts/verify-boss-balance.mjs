@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(import.meta.dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
@@ -31,7 +32,7 @@ const ctx={
 ctx.window=ctx;ctx.rollBossRarity=()=>({id:ctx.testRarity});
 vm.createContext(ctx);
 const run=source=>vm.runInContext(source,ctx);
-const html=read('index.html'),menu=read('src/ui/menu-codex-system.js');
+const html=readGameHtml(),menu=read('src/ui/menu-codex-system.js');
 run(between(menu,'const DIFF = {','// ── Screen manager'));
 run(read('src/campaign/boss-system.js'));
 run(read('src/campaign/boss-data.js'));

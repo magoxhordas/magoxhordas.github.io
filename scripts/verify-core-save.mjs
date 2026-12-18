@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import { readGameHtml } from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
-const html=read('index.html').replace(/\r\n/g,'\n');
+const html=readGameHtml().replace(/\r\n/g,'\n');
 const saveSource=read('src/core/save-system.js');
 const persistenceSource=[html,read('src/campaign/boss-rush-system.js'),read('src/dungeon/dungeon-system.js'),read('src/ui/settings-system.js')].join('\n');
 
