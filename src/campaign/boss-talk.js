@@ -1,10 +1,13 @@
 // Falas da campanha e do Modo Chefão. O ensaio não toca no progresso.
 (function(g){
 'use strict';
-const {book,classes,names,lines}=g.MXBossVoices,ids=Object.keys(book);
+const {book,classes,names,lines,taunt}=g.MXBossVoices,ids=Object.keys(book);
 const icons={boss_skel_king:'skelking',boss_aracne:'aracne',boss_frost:'icegolem',boss_sandworm:'sandworm',
  boss_balrog:'balrog',boss_brute:'orc',boss_orc:'orc',boss_skel:'skelking',spider:'aracne'};
-const slot='boss-encounters-v1',history=SaveSystem.readJSON(slot,{},{validate:a=>a&&typeof a==='object'&&!Array.isArray(a)});
+const record=a=>a&&typeof a==='object'&&!Array.isArray(a);
+const slot='boss-encounters-v1',history=SaveSystem.readJSON(slot,{},{validate:record});
+// Falas já ditas, para nenhuma voltar antes das outras. O ensaio da galeria tem o próprio baralho.
+const deckSlot='boss-lines-v1',deck=SaveSystem.readJSON(deckSlot,{},{validate:record}),rehearsal={};
 const stage=document.createElement('dialog');
 stage.id='mx-meeting';
 stage.setAttribute('aria-labelledby','meet-name');
@@ -41,11 +44,13 @@ aside.innerHTML='<b></b> <span></span>';aside.hidden=true;
 document.body.append(stage,aside);
 const $=sel=>stage.querySelector(sel),cv=$('canvas');
 const brief=()=>MXWorld.cfg.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Solta teclado e toque sem trocar o objeto `keys`, que o InputManager segue usando.
+function freeHands(){InputManager.releaseAll('boss-talk');g.MobileTouchSensor?.release?.()}
 let scene=null,animation=0,combat=null,seen=new WeakSet(),heroIndex=0;
 const key=b=>b.petId||b.type||(b.constructor.name==='BossSpider'?'spider':'');
 function speak(){
  stage.classList.remove('entering');
- const s=scene,h=s.step===1? s.party.at(-1):null;
+ const s=scene,h=s.step===1?s.hero:null;
  const icon=icons[s.id],name=h?names[classes.indexOf(h)]:s.b.name;
  $('.meet-portrait img').src='assets/'+(h?'heroes/'+h:icon?'bosses/'+icon:'pets/'+s.id)+'/icon.png';
  $('#meet-name').textContent=name;
@@ -78,10 +83,12 @@ function paint(now){
 }
 function open(id,party,memory,pet,region,gallery=false){
  const b=book[id];
+ // Na dupla, o chefe escolhe com quem fala, e é esse herói que responde.
+ const hero=party[Math.floor(Math.random()*party.length)],other=party.length>1?party[1-party.indexOf(hero)]:'';
  cancelAnimationFrame(animation);aside.hidden=true;
  const start=performance.now();
- scene={id,b,party,pet,region,step:0,visits:memory.visits||0,gallery,still:brief(),
-  ready:false,spoken:0,full:false,last:-Infinity,start,lines:lines(id,party,memory,pet&&PET_DEFS[pet]?.name)};
+ scene={id,b,party,hero,pet,region,step:0,visits:memory.visits||0,gallery,still:brief(),
+  ready:false,spoken:0,full:false,last:-Infinity,start,lines:lines(id,hero,{other,memory,pet:pet&&PET_DEFS[pet]?.name||'',deck:gallery?rehearsal:deck})};
  stage.dataset.boss=id;stage.dataset.gallery=String(gallery);
  stage.classList.add('entering');stage.style.setProperty('--hue',b.color);
  stage.style.setProperty('--voice',b.color);
@@ -109,7 +116,7 @@ function close(){
   const url=new URL(location.href);url.searchParams.delete('encontros');
   g.history.replaceState(null,'',url);
  }else if(state==='boss-talk'){
-  keys={};bossWarning=0;waveAnnounce=0;
+  freeHands();bossWarning=0;waveAnnounce=0;
   state='playing';lastTs=null;campaignClock.reset();
  }
 }
@@ -128,7 +135,7 @@ function advance(){
 }
 function gallery(index,visits=0){
  const id=ids[(index+ids.length)%ids.length];
- const memory={visits,outcome:['','won','lost',''][visits%4]};
+ const memory={visits,hero:classes[heroIndex],outcome:['','won','lost',''][visits%4]};
  open(id,[classes[heroIndex]],memory,null,book[id].region,true);
 }
 function browse(delta){
@@ -162,7 +169,7 @@ function finish(reason){
  const {boss,id}=combat,m=history[id];
  if(boss.dead||boss.tamed)m.outcome='won';
  else if(reason==='death')m.outcome='lost';
- SaveSystem.writeJSON(slot,history);combat=null;aside.hidden=true;
+ SaveSystem.writeJSON(slot,history);SaveSystem.writeJSON(deckSlot,deck);combat=null;aside.hidden=true;
 }
 function reset(reason){
  finish(reason);
@@ -178,19 +185,18 @@ function check(){
  const party=campaignSharedPlayers().map(a=>a.classId);
  if(!party.length)return false;
  seen.add(boss);
- const id=key(boss),record=history[id];
- const memory=record&&typeof record==='object'?record:{};
+ const id=key(boss),memory=record(history[id])?history[id]:{};
  if(!Number.isSafeInteger(memory.visits)||memory.visits<0)memory.visits=0;
- state='boss-talk';keys={};campaignClock.reset();
+ state='boss-talk';freeHands();campaignClock.reset();
  open(id,party,memory,currentPet?.petId,MXWorld.arena||book[id].region);
- history[id]={visits:memory.visits+1,hero:party[0],outcome:'',last:scene.lines[0]};
- SaveSystem.writeJSON(slot,history);
- combat={boss,id,phase:0,visit:memory.visits,since:MXWorld.elapsed,until:0};
+ history[id]={visits:memory.visits+1,hero:party[0],party,outcome:'',last:scene.lines[0]};
+ SaveSystem.writeJSON(slot,history);SaveSystem.writeJSON(deckSlot,deck);
+ combat={boss,id,phase:0,since:MXWorld.elapsed,until:0};
  return true;
 }
 function tick(){
  if(!combat)return;
- const {boss,id,visit}=combat;
+ const {boss,id}=combat;
  if(boss.dead||boss.tamed){finish();return}
  const now=MXWorld.elapsed,voice=book[id];
  if(now>=combat.until)aside.hidden=true;
@@ -200,12 +206,12 @@ function tick(){
  let words;
  if(phase>combat.phase){
   combat.phase=phase;
-  words=(phase===1?voice.high:voice.low)[visit%2];
+  words=taunt(id,phase===1?'high':'low',deck);
  }else if(now-combat.since>=6&&now>combat.until+3){
   if(!combat.wounded&&campaignSharedPlayers().some(hero=>hero.hp>0&&hero.hp<hero.maxHp*.3)){
-   combat.wounded=true;words=voice.reactions[1];
+   combat.wounded=true;words=taunt(id,'hurt',deck);
   }else if(!combat.long&&now-combat.since>=24&&phase<2){
-   combat.long=true;words=voice.reactions[0];
+   combat.long=true;words=taunt(id,'long',deck);
   }
  }
  if(!words)return;

@@ -66,6 +66,11 @@ has(html,'updateCampaignBiomeAndBoss(wildPetFight);','loop principal não delega
 ok(!html.includes('const CAMPAIGN_CHAPTERS={'),'dados de capítulo ainda estão duplicados no index.html');
 ok(!html.includes('const BOSS_RUSH_LIST=['),'dados do Boss Rush ainda estão duplicados no index.html');
 
+// O heroi pode cair no mesmo quadro em que a onda acaba: fim de jogo nunca abre a loja.
+const endWaveBlock=source.campaign.slice(source.campaign.indexOf('function endWave(){'));
+ok(endWaveBlock.indexOf("if(state!=='playing') return false;")>0&&endWaveBlock.indexOf("if(state!=='playing') return false;")<endWaveBlock.indexOf("state='endwave';"),'endWave precisa recusar uma partida que já terminou');
+has(source.bossRush,"if(campaignCompletionPending||state==='victory'||state==='dead') return;",'vitória da campanha não pode atropelar o fim de jogo');
+
 for(const contract of [
   'function prepareBossRushArena(b)','resetCampaignMapObjects();','buildBG(arena);',
   'function spawnNextBossRush()','function endBossRush(victory)','function completeCampaign()',

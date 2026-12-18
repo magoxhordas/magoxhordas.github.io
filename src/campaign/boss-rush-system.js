@@ -340,7 +340,7 @@ function closeVictory(dest){
 }
 
 function completeCampaign(){
-  if(campaignCompletionPending||state==='victory') return;
+  if(campaignCompletionPending||state==='victory'||state==='dead') return;
   campaignCompletionPending=true;
   if(typeof cleanupCampaignRuntime==='function')cleanupCampaignRuntime('campaign-complete');
   state='victory';

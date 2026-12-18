@@ -16,16 +16,17 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   await page.goto(new URL('Ver-Chefes.html',url).href);
   await ready();
   report.lines=await ev(`(()=>{
-   const {book,classes,lines}=MXBossVoices;
+   const {book,heroes,classes,lines}=MXBossVoices;
    let count=0;
    for(const [id,b] of Object.entries(book)){
-    const variants=classes.map(h=>lines(id,[h],{},null)[0]);
+    const variants=classes.map(h=>lines(id,h)[0]);
     if(new Set(variants).size!==5||variants.some(v=>!v))throw Error(id);
-    for(const k of ['call','rematch','reply','answer','high','low','reactions'])count+=b[k].length;
+    for(const k of ['won','lost','again','duo','answer','high','low','long','hurt'])count+=b[k].length;
+    for(const h of classes)count+=b.call[h].length+heroes[h].says[id].length+heroes[h].cued[id].length;
     for(const hero of classes)for(const outcome of ['won','lost','']){
-     let last='';
+     let last='';const deck={};
      for(let visits=0;visits<8;visits++){
-      const text=lines(id,[hero],{visits,outcome,last,hero},null);
+      const text=lines(id,hero,{deck,memory:{visits,outcome,last,hero}});
       if(text.length!==3||text[0]===last||text.some(x=>!x||x.includes('{')))throw Error('Variação '+id+visits);
       last=text[0];
      }
@@ -45,7 +46,7 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   assert.equal(new Set(report.gallery).size,14);
   await page.locator('.meet-again').tap();await ready();await shot('revanche');
   await page.locator('.meet-hero').tap();await ready();
-  assert.match(await ev("document.querySelector('#meet-line').textContent"),/Guerreiro/);
+  assert.equal(await ev("MXBossVoices.book[document.querySelector('#mx-meeting').dataset.boss].call.warrior.includes(document.querySelector('#meet-line').textContent)"),true);
   for(const [width,height] of [[390,844],[844,390],[320,568],[1280,720]]){
    await page.setViewportSize({width,height});await wait(140);
    const bounds=await ev(`['.meet-next','.meet-exit','#meet-line'].map(sel=>{const b=document.querySelector(sel).getBoundingClientRect();return [b.x,b.y,b.right,b.bottom]})`);
@@ -84,7 +85,7 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   }
   assert.notEqual(...report.replies);
   await ev("player.hp=5;MXWorld.elapsed+=10;true");await wait(140);
-  assert.match(await ev("document.querySelector('#meet-aside span').textContent"),/Nival/);
+  assert.equal(await ev("MXBossVoices.book.boss_skel_king.hurt.includes(document.querySelector('#meet-aside span').textContent)"),true);
   // O rei tem duas vidas. A ressurreição não encerra o encontro.
   await ev("bossMajor.hp=0;true");
   await page.waitForFunction("bossMajor?.resurrected");
@@ -106,7 +107,8 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
    report.campaign.push(sample[1]);await wait(160);
    if(n===10){
     await page.locator('.meet-next').tap();await wait(170);
-    assert.equal(await ev("document.querySelector('#meet-name').textContent"),'Arqueiro');
+    // Qualquer um dos dois pode responder.
+    assert.match(await ev("document.querySelector('#meet-name').textContent"),/^(Guerreiro|Arqueiro)$/);
     await shot('dupla');
    }
    await skip();
