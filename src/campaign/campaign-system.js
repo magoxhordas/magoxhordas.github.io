@@ -208,7 +208,10 @@ class LavaRock {
 // devolvem false, e quem chama precisa seguir com a atualizacao normal —
 // era exatamente ai que o jogo travava (veja o comentario no laco).
 function endWave(){
-  if(state==='endwave'||state==='shop'||state==='temple') return false;
+  // So' uma partida em andamento termina onda. O heroi pode cair no mesmo quadro em
+  // que o tempo zera: sem esta guarda a loja abria por cima do fim de jogo e a
+  // campanha seguia com um heroi morto, que nao anda.
+  if(state!=='playing') return false;
   if(bossRushMode) return false;
   if(typeof campaignEvents!=='undefined'&&campaignEvents.isActive()) return false;
   if(wave>=5&&wave%5===0&&bossMajor&&!bossMajor.dead) return false;

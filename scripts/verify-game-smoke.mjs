@@ -53,7 +53,7 @@ for(const [,attributes,source] of scriptTags){
   }
 }
 assert(inlineCount>0,'nenhum script inline foi validado');
-includesAll(html,["let state='menu', keys={}, raf=null;",'let player, player2, enemies, projs, coins, parts, meleeAnims, firePatches;'],'inicializacao');
+includesAll(html,["let state='menu', raf=null;","const keys={};",'let player, player2, enemies, projs, coins, parts, meleeAnims, firePatches;'],'inicializacao');
 
 // Menu e telas: protege os pontos de entrada, sem validar pixels ou layout.
 const screens=between(html,'const DEFAULT_SCREENS=[','];','telas do menu');

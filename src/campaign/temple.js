@@ -142,7 +142,7 @@ function templeChoose(choice){
   templeUsed=true;
   if(choice==='rest'){
     // Full heal, skip shop → next wave
-    player.hp=player.maxHp;
+    if(!player.dead) player.hp=player.maxHp;   // na dupla, o descanso nao levanta quem caiu
     if(gameMode===2&&player2&&!player2.dead) player2.hp=player2.maxHp;
     spawnLevelUpNotice(W/2,H/2,'⛩ Vida restaurada!',0);
     hideAllScreens();

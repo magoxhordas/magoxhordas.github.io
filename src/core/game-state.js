@@ -6,7 +6,12 @@ const ctx    = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const W = 640, H = 480;
 
-let state='menu', keys={}, raf=null;
+let state='menu', raf=null;
+// O InputManager guarda uma referência a este objeto (campaign-input.js) e é nele que
+// teclado e toque gravam. É const de propósito: trocar por outro objeto deixava o jogo
+// lendo um estado que ninguém mais atualizava, e o herói parava para sempre.
+// Para soltar as teclas, use InputManager.releaseAll().
+const keys={};
 let player, player2, enemies, projs, coins, parts, meleeAnims, firePatches;
 let kills, wave, waveTimer, spawnTimer, spawnInt, lastTs;
 let bgCanvas=null;
