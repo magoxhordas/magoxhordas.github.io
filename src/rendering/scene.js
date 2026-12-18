@@ -139,25 +139,37 @@
      if(g.MXLab)MXLab.overlay(c);
    },
    hud(c,t){
-     const unsafe=campaignSharedPlayers().map(p=>cam.screen(p)).some(p=>p.x>498&&p.y>352);
-     const x=unsafe?15:540,b=w.bounds,k=84/w.w,h=w.h*k;
-     const y=unsafe?58:Math.round((gameMode===2?389:427)-h);
+     // Mapa em pixel art no canto de baixo à direita (moldura de vigil-canvas.js).
+     // Se um herói passa por trás dele, o mapa fica translúcido em vez de pular de canto.
+     const VC=g.VigilCanvas,b=w.bounds,mw=84,k=mw/w.w,h=Math.round(w.h*k);
+     const fx=640-6-mw-8,fy=480-6-h-8,x=fx+4,y=fy+4;
+     const unsafe=campaignSharedPlayers().map(p=>cam.screen(p)).some(p=>p.x>fx-10&&p.y>fy-14);
      c.save();
-     c.fillStyle='#051328d2';c.fillRect(x-3,y-3,90,h+6);c.strokeStyle='#78afcd';c.lineWidth=.8;c.strokeRect(x-3,y-3,90,h+6);
-     c.fillStyle='#ffd386';
-     for(const a of [x-3,x+87])for(const b of [y-3,y+h+3]){
-       c.save();c.translate(a,b);c.rotate(Math.PI/4);c.fillRect(-1.6,-1.6,3.2,3.2);c.restore();
-     }
-     c.fillStyle='#39415287';c.fillRect(x+b.l*k,y+b.t*k,(b.r-b.l)*k,(b.b-b.t)*k);
-     c.strokeStyle='#bee3ffae';c.strokeRect(x+cam.x*k,y+cam.y*k,640*k/cam.z,480*k/cam.z);
+     if(unsafe)c.globalAlpha=.38;
+     if(VC){VC.frame(c,fx,fy,mw+8,h+8,'plate');VC.map.top=fy;VC.map.at=performance.now()}
+     else{c.fillStyle='#051328d2';c.fillRect(fx,fy,mw+8,h+8)}
+     c.save();c.beginPath();c.rect(x,y,mw,h);c.clip();
+     c.fillStyle='#1a2843';c.fillRect(x+Math.round(b.l*k),y+Math.round(b.t*k),Math.round((b.r-b.l)*k),Math.round((b.b-b.t)*k));
+     const rx=Math.round(x+cam.x*k),ry=Math.round(y+cam.y*k),rw=Math.round(640*k/cam.z),rh=Math.round(480*k/cam.z);
+     c.fillStyle='#5a79a8';c.fillRect(rx,ry,rw,1);c.fillRect(rx,ry+rh-1,rw,1);c.fillRect(rx,ry,1,rh);c.fillRect(rx+rw-1,ry,1,rh);
      function dot(p,col,r){
        if(!p||p.dead)return;
-       c.fillStyle=col;c.fillRect(x+p.x*k-r/2,y+p.y*k-r/2,r,r);
+       const px=Math.round(x+p.x*k-r/2),py=Math.round(y+p.y*k-r/2);
+       c.fillStyle='#03060c';c.fillRect(px-1,py-1,r+2,r+2);c.fillStyle=col;c.fillRect(px,py,r,r);
      }
-     for(const o of w.props)if(o.type!=='torch'&&o.type!=='ruin')dot(o,o.type==='shrine'?'#64ffaf':'#fac871',3);
-     for(const o of campaignObjectives.getTodosAlvos())dot(o,'#edd3ff',4);
-     dot(campaignEvents.getNode(),'#ffe39c',4);
-     dot(bossMajor||petBoss,'#ff5d47',5);dot(player,'#ffffff',3);dot(player2,'#62cfff',3);
+     for(const o of w.props)if(o.type!=='torch'&&o.type!=='ruin')dot(o,o.type==='shrine'?'#5fa577':'#d9ad52',2);
+     for(const o of campaignObjectives.getTodosAlvos())dot(o,'#8b7ecd',3);
+     dot(campaignEvents.getNode(),'#fbe7a6',3);
+     const boss=bossMajor||petBoss;
+     if(boss&&!boss.dead){
+       // caveira de 5×5 para o chefe
+       const bx=Math.round(x+boss.x*k-2),by=Math.round(y+boss.y*k-2);
+       c.fillStyle='#03060c';c.fillRect(bx-1,by-1,7,7);
+       c.fillStyle='#cf4a62';c.fillRect(bx,by,5,4);c.fillRect(bx+1,by+4,3,1);
+       c.fillStyle='#03060c';c.fillRect(bx+1,by+1,1,1);c.fillRect(bx+3,by+1,1,1);
+     }
+     dot(player,'#ffffff',3);dot(player2,'#77c4ea',3);
+     c.restore();c.globalAlpha=1;
      for(const s of [...d.signals,bossMajor,petBoss]){
        if(!s||s.dead||cam.visible(s,-9))continue;
        const pt=cam.screen(s),dx=pt.x-320,dy=pt.y-240,f=Math.min(303/Math.abs(dx),187/Math.abs(dy));

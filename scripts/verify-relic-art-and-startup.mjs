@@ -18,7 +18,10 @@ for(const name of relicFiles){
   assert.equal(data.readUInt32BE(16),192,`${name} não mede 192px de largura.`);
   assert.equal(data.readUInt32BE(20),192,`${name} não mede 192px de altura.`);
   const id=name.replace(/\.png$/,'');
-  assert.ok(uiSource.includes(`${id}:'assets/codex/relics/${name}'`),`${name} não está ligado ao CODEX_RELIC_ART.`);
+  const svg=path.join(root,'assets','icons','relics',id+'.svg');
+  // Relíquias redesenhadas no conjunto Abismo apontam para o SVG novo.
+  const linked=uiSource.includes(`${id}:'assets/codex/relics/${name}'`)||(fs.existsSync(svg)&&uiSource.includes(`${id}:'assets/icons/relics/${id}.svg'`));
+  assert.ok(linked,`${name} não está ligado ao CODEX_RELIC_ART.`);
 }
 
 assert.match(html,/#settings-screen\{\s*display:none;/,'A tela de Configurações ainda pode aparecer no primeiro quadro.');

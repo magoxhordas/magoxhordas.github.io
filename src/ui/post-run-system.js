@@ -10,14 +10,14 @@
   const className=id=>({mage:'Mago',archer:'Arqueiro',viking:'Viking',warrior:'Guerreiro',necromancer:'Necromante'}[id]||String(id||'Herói'));
   const skinName=id=>global.HERO_SKINS?.find?.(item=>item.id===id)?.name||String(id||'Clássica').replaceAll('_',' ');
   const modeName=id=>({campaign:'Campanha',bossrush:'Modo Chefão',dungeon:'Dungeon'}[id]||String(id||'Run'));
-  const difficultyName=id=>({easy:'Fácil',medium:'Normal',hard:'Difícil'}[id]||String(id||''));
+  const difficultyName=id=>({easy:'Aprendiz',medium:'Guerreiro',hard:'Lendário'}[id]||String(id||''));
   function stat(label,value,detail=''){return`<article class="pr-stat"><span>${esc(label)}</span><strong>${esc(value)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</article>`;}
   function headline(){
     const result=current.result||'abandoned';const data={victory:['VITÓRIA','A lenda continua'],defeat:['FIM DA JORNADA','A horda prevaleceu'],abandoned:['RUN ENCERRADA','A expedição foi abandonada']}[result];
     const players=current.players||[];const classes=players.map(item=>className(item.classId)).join(' + ');
     const portraits=players.map((item,index)=>`<span class="pr-portrait"><canvas width="84" height="84" data-player-index="${index}" role="img" aria-label="P${index+1}: ${esc(className(item.classId))}, skin ${esc(item.skinId||'classic')}"></canvas><small>P${index+1}</small></span>`).join('');
     const progress=current.mode==='campaign'?`${formatNumber(current.maxWave)} ${current.maxWave===1?'onda':'ondas'}`:current.mode==='bossrush'?`${formatNumber(current.team?.bosses)} chefes`:`andar ${formatNumber(current.maxWave)}`;
-    return`<header class="pr-head"><div class="pr-hero-visuals">${portraits}<span class="pr-result-mark" aria-hidden="true">${typeof LunarArt!=='undefined'?LunarArt.icon(result==='victory'?'crown':result==='defeat'?'cranio':'wind',22):result==='victory'?'♛':result==='defeat'?'☠':'⌁'}</span></div><div><p>${esc(data[1])}</p><h1>${esc(data[0])}</h1><strong>${esc(classes)} · ${esc(modeName(current.mode))}${current.difficulty?' · '+esc(difficultyName(current.difficulty)):''} · ${esc(progress)}${current.threatLevel?` · Ameaça ${formatNumber(current.threatLevel)}`:''}</strong><small class="pr-skin-line">Skin: ${players.map(item=>esc(skinName(item.skinId))).join(' / ')}</small></div><time>${formatTime(current.elapsedMs)}</time></header>`;
+    return`<header class="pr-head"><div class="pr-hero-visuals">${portraits}<span class="pr-result-mark" aria-hidden="true">${typeof LunarArt!=='undefined'?LunarArt.icon(result==='victory'?'crown':result==='defeat'?'cranio':'wind',22):result==='victory'?'♛':result==='defeat'?'☠':'⌁'}</span></div><div><p>${esc(data[1])}</p><h1>${esc(data[0])}</h1><strong>${esc(classes)} · ${esc(modeName(current.mode))}${current.difficulty?' · Dificuldade '+esc(difficultyName(current.difficulty)):''} · ${esc(progress)}${current.threatLevel?` · Ameaça ${formatNumber(current.threatLevel)}`:''}</strong><small class="pr-skin-line">Skin: ${players.map(item=>esc(skinName(item.skinId))).join(' / ')}</small></div><time>${formatTime(current.elapsedMs)}</time></header>`;
   }
   function drawPlayerPortraits(root){
     if(typeof global.drawHeroOnCanvas!=='function')return;

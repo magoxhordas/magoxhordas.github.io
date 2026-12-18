@@ -60,39 +60,27 @@
     const brilho=C.brilho(jogador);
     const pulso=!global.MXWorld?.cfg.motion&&brilho>0?1+0.18*(brilho/1400):1;
 
+    // Plaquinha em pixel art (vigil-canvas.js): "COMBO" pequeno, número
+    // grande na cor do marco e a barra do tempo que falta antes de cair.
+    const VC=global.VigilCanvas;
+    const num='x'+pontos,rot=rotulo?rotulo+' ':'';
+    const larg=VC?Math.max(LARGURA+16,Math.ceil(VC.width(ctx,num,16)+VC.width(ctx,rot+'COMBO',8))+22):LARGURA+16;
+    const alt=info&&info.nome?40:31;
     ctx.save();
-    ctx.translate(x+dx,y);
-    ctx.scale(pulso,pulso);
-
-    ctx.fillStyle='#081b31eb';ctx.fillRect(-72,-4,76,22);
-    ctx.fillStyle='#81c3e8';ctx.fillRect(-73,-4,2,22);
-    const dir=0;   // tudo alinhado a' direita a partir da ancora
-
-    // COMBO xNN
-    texto(ctx,'COMBO',dir-30,0,'#cfebff',7,'right');
-    texto(ctx,'x'+pontos,dir,-2,caindo?'#b06a60':cor.texto,9,'right');
-
-    // Barra do tempo que falta antes do decaimento. Vazia = perdendo.
-    const by=11, bx=dir-LARGURA;
-    ctx.fillStyle='#0d1014';
-    ctx.fillRect(bx-1,by-1,LARGURA+2,ALTURA_BARRA+2);
-    ctx.fillStyle=cor.borda;
-    ctx.fillRect(bx,by,LARGURA,ALTURA_BARRA);
-    if(restante>0){
-      ctx.fillStyle=cor.corpo;
-      ctx.fillRect(bx,by,Math.max(1,Math.round(LARGURA*restante)),ALTURA_BARRA);
-    }
-
-    let altura=by+ALTURA_BARRA+4;
-    if(info&&info.nome){
-      texto(ctx,info.nome,dir,altura,cor.corpo,5,'right');
-      altura+=9;
-    }
-    if(rotulo){
-      texto(ctx,rotulo,dir-LARGURA-4,0,'#7d8894',5,'right');
+    ctx.translate(Math.round(x+dx-larg),Math.round(y-alt));
+    if(pulso!==1){ctx.translate(larg,alt);ctx.scale(pulso,pulso);ctx.translate(-larg,-alt)}
+    if(VC){
+      VC.frame(ctx,0,0,larg,alt,'plate');
+      VC.text(ctx,rot+'COMBO',6,13,'#8fadcc');
+      VC.text(ctx,num,larg-6,20,caindo?'#b06a60':cor.texto,16,'right');
+      VC.bar(ctx,6,23,larg-12,4,restante,{back:'#0d1014',base:cor.corpo,top:'#ffffff',dark:cor.borda});
+      if(info&&info.nome)VC.text(ctx,info.nome,larg-6,36,cor.corpo,8,'right');
+    }else{
+      ctx.fillStyle='#081b31eb';ctx.fillRect(0,0,larg,alt);
+      texto(ctx,'COMBO x'+pontos,larg-4,4,cor.texto,8,'right');
     }
     ctx.restore();
-    return altura+4;
+    return alt+2;
   }
 
   /* Painel de depuracao. Fora da UI normal — so' aparece com
@@ -126,10 +114,12 @@
     const C=global.ComboSystem;
     if(!C||!ctx||!jogadores||!jogadores.length)return;
     const coop=jogadores.length>1;
-    let y=H-34;
+    // Fica logo acima do mapa (scene.js publica onde ele começa); sem mapa, no canto.
+    const mapa=global.VigilCanvas&&global.VigilCanvas.map;
+    let y=mapa&&mapa.top&&performance.now()-mapa.at<400?mapa.top-3:H-6;
     for(let i=0;i<jogadores.length;i++){
-      const alt=linha(ctx,C,jogadores[i],W-12,y,coop?('P'+(i+1)):'');
-      if(alt>0)y-=alt+2;
+      const alt=linha(ctx,C,jogadores[i],W-6,y,coop?('P'+(i+1)):'');
+      if(alt>0)y-=alt;
     }
     if(C.depurando())depuracao(ctx,C,jogadores[0],10,60);
   }

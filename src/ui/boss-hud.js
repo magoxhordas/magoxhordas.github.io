@@ -32,9 +32,11 @@
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 
-  const CX = { w: 262, ic: 23, pad: 4 };
-  const BX = CX.pad + CX.ic + 5;              // onde comecam nome e barras
-  const BW = CX.w - BX - CX.pad;
+  // Painel em pixel art (vigil-canvas.js): moldura de 4 px, retrato num
+  // espaço de 30 px e a barra ao lado. Medidas em pixels lógicos do jogo.
+  const CX = { w: 252, ic: 22, pad: 4 };
+  const BX = 40;                              // onde comecam nome e barras
+  const BW = CX.w - BX - 6;
 
   const cache = {};
   function icone(nome) {
@@ -126,51 +128,47 @@
     else e.atraso = vida;
 
     const cfg=global.MXWorld?.cfg||{};
-    const camera=global.MXCamera,temMarco=f.marcos.length>0;
-    const px=camera?Math.round(320-CX.w/2):Math.round(Math.max(12,Math.min(628-CX.w,(chefe._hudAncoraX??chefe.x)-CX.w/2)));
-    const py=camera?(global.innerHeight<=540?62:43):Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
-    const bx=px+BX,by=py+14,bh=7,sy=by+bh+2,ix=px+CX.pad,iy=py+2;
-    const fu=furiaLigada(chefe),edge=fu?'#ff7642':'#a7d3ee',focus=temEscudo&&escudo>0?'#7edfff':fu?'#ff8547':'#ff577d';
-    ctx.save();ctx.imageSmoothingEnabled=false;
-    function shape(x,y,points,color){
-      ctx.beginPath();
-      for(let i=0;i<points.length;i+=2)ctx.lineTo(x+points[i],y+points[i+1]);
-      ctx.closePath();ctx.fillStyle=color;ctx.fill();
-    }
-    const width=CX.w;
-    shape(px,py,[-8,7,0,7,0,0,12,0,16,-4,20,0,width,0,width,7,width+9,7,width,16,width,26,20,26,16,30,12,26,0,26,0,16],edge);
-    shape(px,py,[1,1,width-1,1,width-1,25,1,25],'#0b1329');
-    shape(px,py,[width-3,13,width+15,4,width+7,13,width-6,19],'#d7f6ff');
-    shape(px,py,[width+1,15,width+5,11,width+9,15,width+5,20],focus);
-    ctx.fillStyle='#19294a';ctx.fillRect(ix,iy,CX.ic,CX.ic);
-    const im=icone(f.icone);
-    if(im)ctx.drawImage(im,ix,iy,CX.ic,CX.ic);
-    ctx.lineWidth=1;ctx.strokeStyle=edge;ctx.strokeRect(ix-.5,iy-.5,CX.ic+1,CX.ic+1);
-    ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.font='bold 9px Georgia';
-    ctx.fillStyle=fu?'#ffb47c':'#edfcff';
-    ctx.fillText(f.nome,bx,py+10,BW-84);
+    const VC=global.VigilCanvas;if(!VC)return false;
+    const temMarco=f.marcos.length>0,fu=furiaLigada(chefe);
     const broken=chefe._rvBroken>global.MXWorld?.elapsed;
+    const guarda=chefe._rvGuard>0||broken;
+    const W=CX.w,PH=38+(temEscudo?5:0)+(guarda?4:0);
+    const px=global.MXCamera?Math.round(320-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
+    const py=global.MXCamera?4:Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
+    const bx=px+BX,by=py+17,bh=9,sy=by+bh+1;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    const kind=broken?'gold':fu?'fury':'panel',kc=VC.KIT[kind];
+    // Enfeite nas pontas: losango de 7 px na cor do aro.
+    for(const ox of [px-5,px+W-2]){
+      const cy=py+Math.round(PH/2)-3;
+      [1,3,5,7,5,3,1].forEach((n,i)=>{ctx.fillStyle='#03060c';ctx.fillRect(ox+3-Math.floor(n/2)-1,cy+i,n+2,1)});
+      [1,3,5,3,1].forEach((n,i)=>{ctx.fillStyle=i<2?kc.l:kc.b;ctx.fillRect(ox+3-Math.floor(n/2),cy+1+i,n,1)});
+    }
+    VC.frame(ctx,px,py,W,PH,kind);
+    VC.frame(ctx,px+4,py+4,30,30,'slot');
+    const im=icone(f.icone);
+    if(im)ctx.drawImage(im,px+8,py+8,CX.ic,CX.ic);
+    VC.text(ctx,f.nome,bx,py+13,fu?'#ffcf9c':'#eaf6ff');
     const tag=broken?'VULNERÁVEL':fu?'FÚRIA':temRessurreicao(chefe)?'I / II':chefe.resurrected?'II / II':temEscudo&&escudo>0?'ESCUDO':'';
-    ctx.textAlign='right';ctx.font='bold 8px Arial';ctx.fillStyle=broken?'#ffd070':focus;
-    ctx.fillText(tag,bx+BW-32,py+10,56);ctx.fillStyle='#fff1db';
-    ctx.fillText(Math.ceil(vida*100)+'%',bx+BW,py+10);
-    barra(ctx,bx,by,BW,bh,vida,'#341225',fu?'#ed4421':'#ba3167','#fb829b');
-    ctx.fillStyle='#ffeef7';ctx.fillRect(bx,by,Math.round(BW*vida),1);
+    const pctW=VC.text(ctx,Math.ceil(vida*100)+'%',px+W-6,py+13,'#fbe7a6',8,'right');
+    if(tag)VC.text(ctx,tag,px+W-12-pctW,py+13,broken?'#fbe7a6':fu?'#ffb47c':temEscudo&&escudo>0?'#9bd7ef':'#cf4a62',8,'right');
+    const cheio=VC.bar(ctx,bx,by,BW,bh,vida,fu?VC.COLORS.fury:VC.COLORS.hp);
     if(e.atraso>vida){
-      ctx.fillStyle='#ffeaaa';ctx.fillRect(bx+Math.round(BW*vida),by,Math.ceil(BW*(e.atraso-vida)),bh);
+      const ini=Math.round((BW-2)*vida),fim=Math.round((BW-2)*e.atraso);
+      ctx.fillStyle='#fff0c8';ctx.fillRect(bx+1+ini,by+1,Math.max(1,fim-ini),bh-2);
     }
     if(e.brilho>0&&cfg.flash!==false){
-      ctx.globalAlpha=e.brilho*.27;ctx.fillStyle='#ffe7d1';ctx.fillRect(bx,by,Math.round(BW*vida),bh);ctx.globalAlpha=1;
+      ctx.globalAlpha=e.brilho*.35;ctx.fillStyle='#ffffff';ctx.fillRect(bx+1,by+1,cheio,bh-2);ctx.globalAlpha=1;
     }
-    if(temEscudo)barra(ctx,bx,sy,BW,4,escudo,'#101933','#398dda','#bef8ff');
     if(temMarco)for(const m of f.marcos){
-      const x=bx+Math.round(BW*m.pct);
-      shape(x,by,[0,-3,3,3,0,10,-3,3],vida<=m.pct?'#65353a':'#ffdc80');
+      const x=bx+1+Math.round((BW-2)*m.pct),c=vida<=m.pct?'#65353a':'#fbe7a6';
+      ctx.fillStyle='#03060c';ctx.fillRect(x-2,by-3,5,3);ctx.fillRect(x-1,by-4,3,1);ctx.fillRect(x-1,by,3,bh);
+      ctx.fillStyle=c;ctx.fillRect(x-1,by-3,3,2);ctx.fillRect(x,by-1,1,bh);
     }
-    if(chefe._rvGuard>0||broken){
-      const y=sy+(temEscudo?6:1);
-      barra(ctx,bx,y,BW,2,broken?1:chefe._rvGuard,'#382938','#daa34f','#ffdc83');
-    }
+    let ny=sy;
+    if(temEscudo){VC.bar(ctx,bx,ny,BW,4,escudo,VC.COLORS.shield);ny+=5}
+    if(guarda)VC.bar(ctx,bx,ny,BW,3,broken?1:chefe._rvGuard,VC.COLORS.guard);
+    const width=W;
 
     // ── cacos do escudo partido ──
     if (cfg.motion || cfg.particles===false) e.cacos.length=0;
@@ -191,7 +189,7 @@
       ctx.globalAlpha = 1;
     }
 
-    global.MXDuelFX?.hud(ctx,chefe,px+width/2,py+(temEscudo?35:30));
+    global.MXDuelFX?.hud(ctx,chefe,px+width/2,py+PH+2);
     ctx.restore();
     return true;
   }

@@ -1551,7 +1551,7 @@ body.boss-rush-no-coins #coin-display { display:none !important; }
   background:linear-gradient(160deg,rgba(22,14,5,0.99),rgba(14,8,3,0.99));
 }
 .coll-card.locked { opacity:0.28; cursor:default; filter:grayscale(0.7); }
-.coll-card.locked::after { content:'ᛉ'; position:absolute; bottom:5px; right:6px; font-size:15px; color:#7de89a; }
+.coll-card.locked::after { content:'🔒'; position:absolute; bottom:5px; right:6px; font-size:15px; color:#7de89a; }
 .coll-card.active-card {
   border-color:rgba(240,208,128,0.9); background:rgba(24,15,3,0.99);
   box-shadow:0 0 18px rgba(200,168,75,0.25), inset 0 0 30px rgba(200,168,75,0.04);
@@ -5186,7 +5186,7 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
   <div class="pause-sub" style="font-size:13px;color:#5faa78;letter-spacing:3px;text-transform:uppercase;margin-bottom:24px;">— A batalha aguarda —</div>
   <div class="menu-panel" style="min-width:240px;">
     <button class="menu-btn primary" onclick="resumeGame()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="play" data-pixel-size="24"></span> Continuar</span></button>
-    <button class="menu-btn" onclick="openSettings()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="hammer" data-pixel-size="24"></span> Configurações</span></button>
+    <button class="menu-btn" onclick="openSettings()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="engrenagem" data-pixel-size="24"></span> Configurações</span></button>
     <button class="menu-btn" onclick="goMainMenu()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="castle" data-pixel-size="24"></span> Menu Principal</span></button>
     <div class="menu-separator"></div>
     <button class="menu-btn danger" onclick="closeGame()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="24"></span> Abandonar Reino</span></button>
@@ -5495,29 +5495,28 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <!-- ══ COLEÇÃO / ENCICLOPÉDIA ══ -->
 <div class="screen" id="collection-screen" style="display:none">
   <!-- Header -->
-  <div class="coll-title"><span class="coll-title-rune">ᚱ</span> CÓDEX DE ARDA <span class="coll-title-rune">ᚱ</span></div>
-  <div class="coll-sub">— ✦ ᚱᚢᚾᛖ ✦ Crônicas da Guerra das Hordas · Terra-média —</div>
+  <div class="coll-title">CÓDEX DE ARDA</div>
+  <div class="coll-sub">Crônicas da Guerra das Hordas</div>
   <!-- Progress bar -->
   <div id="coll-progress-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;max-width:960px;width:100%;">
-    <div style="font-size:14px;color:#5a4520;letter-spacing:2px;white-space:nowrap;">ᚱ REVELADO</div>
+    <div style="font-size:14px;color:#5a4520;letter-spacing:2px;white-space:nowrap;">REVELADO</div>
     <div style="flex:1;height:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(120,90,30,0.35);border-radius:3px;overflow:hidden;">
       <div id="coll-prog-fill" style="height:100%;background:linear-gradient(90deg,#7a5c1a,#c8a84b,#f0d080);box-shadow:0 0 8px rgba(200,168,75,0.5);width:0%;transition:width .5s;border-radius:2px;"></div>
     </div>
     <div id="coll-prog-label" style="font-size:14px;color:#f0d080;font-weight:bold;letter-spacing:1px;white-space:nowrap;">0 / 0</div>
-    <div style="font-size:14px;color:#5a4520;letter-spacing:2px;">ᛖ</div>
-  </div>
+      </div>
   <!-- Tabs -->
   <div class="coll-tabs">
-    <button class="coll-tab active" id="coll-tab-weapons"  onclick="collSetTab('weapons')"><span class="coll-tab-rune">⚔</span> Armas</button>
-    <button class="coll-tab"        id="coll-tab-items"    onclick="collSetTab('items')"><span class="coll-tab-rune">ᛟ</span> Relíquias</button>
-    <button class="coll-tab"        id="coll-tab-enemies"  onclick="collSetTab('enemies')"><span class="coll-tab-rune">ᚦ</span> Bestiário</button>
-    <button class="coll-tab"        id="coll-tab-classes"  onclick="collSetTab('classes')"><span class="coll-tab-rune">ᛉ</span> Heróis</button>
-    <button class="coll-tab"        id="coll-tab-bosses"   onclick="collSetTab('bosses')"><span class="coll-tab-rune">ᛃ</span> Senhores</button>
-    <button class="coll-tab"        id="coll-tab-pets"     onclick="collSetTab('pets')"><span class="coll-tab-rune">ᚨ</span> Companheiros</button>
-    <button class="coll-tab"        id="coll-tab-blessings"onclick="collSetTab('blessings')"><span class="coll-tab-rune">ᛞ</span> Bênçãos</button>
+    <button class="coll-tab active" id="coll-tab-weapons"  onclick="collSetTab('weapons')">Armas</button>
+    <button class="coll-tab"        id="coll-tab-items"    onclick="collSetTab('items')">Relíquias</button>
+    <button class="coll-tab"        id="coll-tab-enemies"  onclick="collSetTab('enemies')">Bestiário</button>
+    <button class="coll-tab"        id="coll-tab-classes"  onclick="collSetTab('classes')">Heróis</button>
+    <button class="coll-tab"        id="coll-tab-bosses"   onclick="collSetTab('bosses')">Senhores</button>
+    <button class="coll-tab"        id="coll-tab-pets"     onclick="collSetTab('pets')">Companheiros</button>
+    <button class="coll-tab"        id="coll-tab-blessings"onclick="collSetTab('blessings')">Bênçãos</button>
     <!-- A aba Masmorras continua aqui; quem a esconde e' collSetTab, pela
          chave de recursos, para o botao voltar sozinho ao religar. -->
-    <button class="coll-tab"        id="coll-tab-dungeon"  onclick="collSetTab('dungeon')"><span class="coll-tab-rune">ᚱ</span> Masmorras</button>
+    <button class="coll-tab"        id="coll-tab-dungeon"  onclick="collSetTab('dungeon')">Masmorras</button>
   </div>
   <div class="coll-body">
     <div class="coll-grid" id="coll-grid"></div>
@@ -5913,6 +5912,9 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <script src="src/rendering/landscape.js"></script>
 <script src="src/rendering/scene.js"></script>
 <script src="src/ui/lunar-art.js"></script>
+<script src="src/ui/vigil-icons.js"></script>
+<script src="src/ui/vigil-weapons.js"></script>
+<script src="src/ui/vigil-canvas.js"></script>
 <script src="src/ui/reforged.js" defer></script>
 <script src="src/ui/moonrise.js" defer></script>
 <script src="src/ui/lunar.js" defer></script>
@@ -5922,6 +5924,9 @@ body.campaign-chapter-active #br-hud { visibility:hidden!important;opacity:0!imp
 <link rel="stylesheet" href="src/camp/valley.css">
 <link rel="stylesheet" href="src/ui/lunar.css">
 <link rel="stylesheet" href="src/blessings/veil.css?v=019">
+<link rel="stylesheet" href="src/ui/vigil.css">
+<script src="src/ui/vigil.js" defer></script>
+<script src="src/ui/vigil-hud.js" defer></script>
 <script src="src/ui/camp.js" defer></script>
 <script src="src/core/run-stats-system.js?v=20260905-postrun3"></script>
 <script src="src/progression/achievement-data.js?v=20260905-dungeon-off"></script>
@@ -8872,11 +8877,11 @@ const MODOS=[
 
 const DIFICULDADES=[
   {id:'easy',   nome:'Aprendiz',  cor:'#5fdc82', icone:'broto',  fundo:'bg-dif-easy',
-   desc:'Para quem está começando.', linhas:['+20% vida','+8% moedas']},
+   desc:'Para quem está começando.', linhas:['+20% vida','+12% moedas']},
   {id:'medium', nome:'Guerreiro', cor:'#e8c860', icone:'espada', fundo:'bg-dif-medium',
-   desc:'Equilíbrio perfeito.',      linhas:['Vida padrão','—8% moedas']},
+   desc:'Equilíbrio perfeito.',      linhas:['Vida padrão','Moedas padrão']},
   {id:'hard',   nome:'Lendário',  cor:'#ff6a55', icone:'cranio', fundo:'bg-dif-hard',
-   desc:'Apenas para os mais corajosos.', linhas:['−15% vida','+22% moedas']},
+   desc:'Apenas para os mais corajosos.', linhas:['−15% vida','−14% moedas']},
 ];
 
 let difBgAtual='a';
@@ -10540,6 +10545,8 @@ function campaignWeaponIconHtml(type,size=46,extraClass='',ringColor=''){
   const px=Math.max(20,Number(size)||46);
   const ring=ringColor||WEAPON_DEFS[safe].color||'#c8a84b';
   const extension='png';
+  // Pixel art desenhada pelo mesmo motor dos outros ícones (src/ui/vigil-weapons.js); o PNG fica de reserva.
+  if(window.VigilIcons&&VigilIcons.has(safe))return `<span class="campaign-weapon-medallion vg-weapon${px<40?' vg-weapon-sm':''} ${extraClass}" style="--weapon-size:${px}px;--weapon-ring:${ring};" aria-hidden="true">${VigilIcons.svg(safe,Math.round(px*.78),'campaign-weapon-art')}</span>`;
   return `<span class="campaign-weapon-medallion ${extraClass}" style="--weapon-size:${px}px;--weapon-ring:${ring};" aria-hidden="true"><img class="campaign-weapon-art" src="assets/weapons/${safe}.${extension}" alt=""></span>`;
 }
 function campaignDamageElement(source=''){
@@ -10764,11 +10771,18 @@ function applyLevelUpBuff(pl){
 let levelNotices = [];
 function spawnLevelUpNotice(x, y, level, pidx){
   if((x===W/2&&y<=H/2+5)||(x===MXWorld.w/2&&y<=MXWorld.h/2)){const p=MXCamera.point(320,184);x=p.x;y=p.y;}
+  // Avisos no mesmo ponto se empilham em vez de se sobrepor.
+  const near=levelNotices.filter(n=>n.life>0.35&&Math.abs(n.x-x)<90&&Math.abs(n.y-y)<16);
+  if(near.length) y=Math.min(...near.map(n=>n.y))-16;
   levelNotices.push({ x, y, level, pidx, life:1.0, vy:-1.2 });
 }
+let _levelNoticeClock=0;
 function drawLevelNotices(){
+  // Passo em quadros de 60 Hz: a mesma duração com qualquer limite de FPS.
+  const now=performance.now(),step=_levelNoticeClock?Math.min(3,(now-_levelNoticeClock)/16.667):1;
+  _levelNoticeClock=now;
   for(const n of levelNotices){
-    n.y += n.vy; n.vy *= 0.97; n.life -= 0.018;
+    n.y += n.vy*step; n.vy *= Math.pow(0.97,step); n.life -= 0.018*step;
     if(n.life <= 0) continue;
     ctx.save();
     ctx.globalAlpha = Math.min(1, n.life * 2);
@@ -19517,7 +19531,8 @@ function sizeHordeCanvas(){
   const controlsH=touchGameplay&&vp.portrait
     ? Math.max(132,Math.ceil(controls?.getBoundingClientRect().height||0))
     : 0;
-  const topReserve=touchGameplay?58:8;
+  // Deitado, a HUD do celular fica nas faixas laterais: a arena usa a altura toda.
+  const topReserve=touchGameplay?(vp.portrait?58:6):8;
   const bottomReserve=touchGameplay&&vp.portrait?controlsH+12:8;
   const availH=Math.max(120,vp.height-topReserve-bottomReserve);
   const availW=Math.max(160,vp.width-(touchGameplay?12:16));

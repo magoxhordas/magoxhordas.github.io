@@ -104,11 +104,11 @@
  const sigils=new Map();
  function sigil(c,x,y,d,size){
   if(!sigils.has(d.id)){
-   const seal=document.createElement('canvas');seal.width=seal.height=22;
-   const brush=seal.getContext('2d'),glyph=LunarArt.icon(d.glyph,22);
-   const strokes=glyph.match(/<path d="([^"]+)"/)?.[1];
-   if(strokes){
-    brush.fillStyle=d.color;brush.scale(2,2);brush.fill(new Path2D(strokes));
+   const seal=document.createElement('canvas');seal.width=seal.height=24;
+   const brush=seal.getContext('2d');
+   if(!g.VigilIcons?.paintMask(brush,d.glyph,0,0,1,d.color)){
+    const strokes=LunarArt.icon(d.glyph,22).match(/<path d="([^"]+)"/)?.[1];
+    if(strokes){brush.fillStyle=d.color;brush.scale(2,2);brush.fill(new Path2D(strokes))}
    }
    sigils.set(d.id,seal);
   }

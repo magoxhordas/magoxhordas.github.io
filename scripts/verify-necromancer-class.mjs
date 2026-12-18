@@ -60,7 +60,7 @@ for(const buff of data.SHOP_BUFFS){
   const png=fs.readFileSync(icon);
   assert(png.subarray(1,4).toString()==='PNG',`arte de Codex invalida para ${buff.name}`);
   assert(png.readUInt32BE(16)===192&&png.readUInt32BE(20)===192,`arte de Codex deve ser 192x192 para ${buff.name}`);
-  assert(codex.includes(`${buff.id}:'assets/codex/relics/${buff.id}.png'`),`mapeamento visual ausente no Codex para ${buff.name}`);
+  assert(codex.includes(`${buff.id}:'assets/codex/relics/${buff.id}.png'`)||codex.includes(`${buff.id}:'assets/icons/relics/${buff.id}.svg'`),`mapeamento visual ausente no Codex para ${buff.name}`);
 }
 
 for(const direction of ['north','side','south']){

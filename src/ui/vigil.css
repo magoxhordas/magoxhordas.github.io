@@ -1,0 +1,448 @@
+/* Vigília · fica por último na cascata.
+   Mantém a paleta azul do Luar e cuida de três coisas:
+   1. ícones em pixel art nítidos e com respiro;
+   2. HUD presa à moldura da arena (PC e tablet) ou às faixas laterais (celular deitado);
+   3. celular sempre na horizontal.
+   As variáveis --gl --gt --gw --gh --gr --gb --hk vêm de vigil.js. */
+
+/* ── 0. Fonte pixelada e kit de molduras ─────────────────────────── */
+@font-face{font-family:"Vigil Pixel";src:url("../../assets/fonts/vigil-pixel.ttf") format("truetype");font-display:block}
+:root{--u:2px;--ic:24px;--um:2px;--sl:calc(var(--ic) + var(--u) * 8);--vg-font:"Vigil Pixel",ui-monospace,monospace;--vg-ink:#03060c}
+/* Moldura: 4 px de arte de borda, sempre em múltiplos de --u (ver vigil.js). */
+.vk-panel,.vk-plate,.vk-slot,.vk-gold{box-sizing:border-box;border:calc(var(--u) * 4) solid transparent;
+ border-image:var(--vk-panel) 4 fill / calc(var(--u) * 4) stretch}
+.vk-plate{border-image-source:var(--vk-plate)}
+.vk-slot{border-image-source:var(--vk-slot)}
+.vk-gold{border-image-source:var(--vk-gold)}
+
+/* ── 1. HUD nova (vigil-hud.js) ──────────────────────────────────── */
+#vg-hud{display:none}
+body.vg-hud #vg-hud.on{display:block;position:fixed;inset:0;z-index:10;pointer-events:none;
+ font:normal calc(var(--u) * 8)/1 var(--vg-font);font-synthesis:none;color:#dbe5f0;letter-spacing:0;
+ text-shadow:var(--u) var(--u) 0 var(--vg-ink);-webkit-font-smoothing:none}
+body.vg-hud #vg-hud *{box-sizing:border-box;font-weight:normal;font-style:normal;letter-spacing:0}
+body.campaign-chapter-active #vg-hud{display:none!important}
+/* As peças antigas continuam no DOM (o jogo escreve nelas), só não aparecem. */
+body.vg-hud.campaign-hud-active :is(#ui-top,#rv-party,#weapon-slots-wrap,#dash-bar-wrap,#xp-bar-wrap,#xp2-bar-wrap,#br-hud){
+ visibility:hidden!important;pointer-events:none!important}
+
+/* Onda: alto à esquerda. */
+#vg-hud .vh-wave{position:absolute;left:calc(var(--gl) + var(--u) * 3);top:calc(var(--gt) + var(--u) * 3);
+ width:calc(var(--u) * 116);padding:var(--u) calc(var(--u) * 2) 0;display:grid;gap:calc(var(--u) * 3)}
+#vg-hud .vh-wave-top{display:flex;align-items:flex-end;gap:calc(var(--u) * 3);height:calc(var(--u) * 14)}
+#vg-hud .vh-wave-label{color:#8fadcc;padding-bottom:var(--u)}
+#vg-hud .vh-wave-num{font-size:calc(var(--u) * 16);line-height:calc(var(--u) * 15);color:#fbe7a6;text-shadow:calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--vg-ink)}
+#vg-hud .vh-clock{margin-left:auto;display:grid;justify-items:end;gap:calc(var(--u) * 2)}
+#vg-hud .vh-clock-label{color:#8fadcc}
+#vg-hud .vh-clock-num{color:#eaf6ff}
+#vg-hud .vh-wave-mid{display:flex;align-items:center;gap:calc(var(--u) * 3)}
+#vg-hud .vh-track{display:flex;gap:calc(var(--u) * 2)}
+#vg-hud .vh-track.off{display:none}
+#vg-hud .vh-track i{width:calc(var(--u) * 4);height:calc(var(--u) * 4);background:#1a2843;box-shadow:0 0 0 var(--u) var(--vg-ink)}
+#vg-hud .vh-track i.done{background:#58759a}
+#vg-hud .vh-track i.here{background:#fbe7a6;box-shadow:0 0 0 var(--u) var(--vg-ink),0 0 0 calc(var(--u) * 2) #a57527}
+#vg-hud .vh-timer{flex:1;height:calc(var(--u) * 4);padding:var(--u);background:var(--vg-ink)}
+#vg-hud .vh-timer i{display:block;height:100%;width:100%;background:linear-gradient(#d6f5ff 0 var(--u),#3683b4 var(--u))}
+#vg-hud .vh-timer.boss i{background:linear-gradient(#ffa0b0 0 var(--u),#cf4a62 var(--u))}
+#vg-hud .vh-zone{color:#9fb0c6;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:calc(var(--u) * 10);height:calc(var(--u) * 10)}
+
+/* Ouro e abates: alto à direita, como moedas de um cofre. */
+#vg-hud .vh-purse{position:absolute;right:calc(var(--gr) + var(--u) * 3);top:calc(var(--gt) + var(--u) * 3);display:flex;gap:calc(var(--u) * 2)}
+#vg-hud .vh-chip{display:flex;align-items:center;gap:calc(var(--u) * 2);height:calc(var(--u) * 20);min-width:calc(var(--u) * 44);padding-right:calc(var(--u) * 2)}
+#vg-hud .vh-chip svg{width:var(--ic);height:var(--ic)}
+#vg-hud .vh-chip b{margin-left:auto;color:#fbe7a6}
+#vg-hud .vh-kills b{color:#eaf6ff}
+body.boss-rush-no-coins #vg-hud .vh-gold{display:none}
+
+/* Herói: embaixo à esquerda. Retrato, vida, XP e a fileira de espaços. */
+#vg-hud .vh-party{position:absolute;left:calc(var(--gl) + var(--u) * 3);bottom:calc(var(--gb) + var(--u) * 3);display:flex;gap:calc(var(--u) * 3);align-items:flex-end}
+#vg-hud .vh-card{display:flex;gap:calc(var(--u) * 3);align-items:flex-start}
+#vg-hud .vh-portrait{width:calc(var(--u) * 40);height:calc(var(--u) * 40);display:grid;place-items:center;position:relative;flex:none}
+#vg-hud .vh-portrait img{width:calc(var(--u) * 32);height:calc(var(--u) * 32);object-fit:contain;image-rendering:pixelated}
+#vg-hud .vh-tag{position:absolute;left:calc(var(--u) * -4);top:calc(var(--u) * -4);padding:var(--u) calc(var(--u) * 2);background:var(--class);color:#fff;box-shadow:0 0 0 var(--u) var(--vg-ink)}
+#vg-hud .vh-body{width:calc(var(--sl) * 5 + var(--u) * 12);display:grid;gap:calc(var(--u) * 2);align-content:start}
+#vg-hud .vh-head{display:flex;justify-content:space-between;align-items:flex-end;height:calc(var(--u) * 8)}
+#vg-hud .vh-name{color:#eaf6ff}
+#vg-hud .vh-lv{color:#fbe7a6}
+#vg-hud .vh-hp{display:grid;height:calc(var(--u) * 10);padding:var(--u);background:var(--vg-ink)}
+#vg-hud .vh-hp>*{grid-area:1/1;min-width:0}
+#vg-hud .vh-hp::before{content:"";grid-area:1/1;background:#2a0c16}
+#vg-hud .vh-hp-lag{background:#fff0c8;transition:width .55s steps(10,end) .12s}
+#vg-hud .vh-hp-fill{background:linear-gradient(#ffa0b0 0 var(--u),#cf4a62 var(--u) calc(100% - var(--u) * 2),#8c2340 calc(100% - var(--u) * 2))}
+#vg-hud .vh-hp-text{place-self:center;line-height:calc(var(--u) * 8);color:#fff;text-shadow:var(--u) var(--u) 0 #4c1123}
+#vg-hud .vh-xp{height:calc(var(--u) * 4);padding:var(--u);background:var(--vg-ink)}
+#vg-hud .vh-xp i{display:block;height:100%;width:0;background:linear-gradient(#d6f5ff 0 var(--u),#3683b4 var(--u))}
+#vg-hud .vh-slots{display:flex;gap:calc(var(--u) * 2);margin-top:var(--u)}
+#vg-hud .vh-slot{width:var(--sl);height:var(--sl);display:grid;place-items:center;position:relative;flex:none}
+#vg-hud .vh-slot :is(svg,img){width:var(--ic);height:var(--ic);image-rendering:pixelated}
+#vg-hud .vh-weapon{box-shadow:inset 0 calc(var(--u) * -2) 0 var(--rc,transparent)}
+#vg-hud .vh-weapon.empty::after{content:"";width:calc(var(--u) * 4);height:calc(var(--u) * 4);background:#16223a;box-shadow:0 0 0 var(--u) #04070e}
+#vg-hud .vh-ability{margin-left:calc(var(--u) * 3)}
+#vg-hud .vh-cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#03060cc7}
+#vg-hud .vh-dash:not(.ready) svg{opacity:.7}
+#vg-hud .vh-key{display:none}
+#vg-hud .vh-card.low .vh-portrait{animation:vhLow .9s steps(2,jump-none) infinite}
+#vg-hud .vh-card.fallen{filter:grayscale(1) brightness(.7)}
+@keyframes vhLow{from{border-image-source:var(--vk-slot)}to{border-image-source:var(--vk-red)}}
+
+/* ── 2a. PC e tablet: peças da campanha presas à moldura da arena ── */
+body.vg-frame #campaign-objective-panel{
+ position:fixed!important;left:auto!important;right:calc(var(--gr) + var(--u) * 3)!important;
+ top:calc(var(--gt) + var(--u) * 26)!important;width:calc(var(--u) * 124)!important;transform:none!important}
+body.vg-frame #blessings-hud{
+ position:fixed!important;right:auto!important;left:calc(var(--gl) + var(--u) * 3)!important;
+ top:calc(var(--gt) + var(--u) * 60)!important;flex-direction:column!important;max-height:calc(var(--gh) * .5);flex-wrap:wrap}
+body.vg-frame.campaign-hud-active #necromancer-resource-hud{
+ left:calc(var(--gl) + var(--u) * 3)!important;bottom:calc(var(--gb) + var(--u) * 43 + var(--sl))!important;top:auto!important;transform:none!important}
+
+/* ── 2b. Celular deitado: a HUD mora na faixa esquerda, a arena fica livre ── */
+body.vg-band{--sl:max(4px,env(safe-area-inset-left));--sr:max(4px,env(safe-area-inset-right));--st:max(4px,env(safe-area-inset-top));
+ --bw:max(calc(var(--gl) - var(--sl) - 4px),calc(var(--u) * 80));--bwr:max(calc(var(--gr) - var(--sr) - 4px),calc(var(--u) * 80))}
+body.vg-band.vg-hud #vg-hud.on{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u) * 3);padding:var(--st) 0 0 var(--sl)}
+body.vg-band #vg-hud :is(.vh-wave,.vh-purse,.vh-party){position:static;width:var(--bw)}
+body.vg-band #vg-hud .vh-party{order:-1;flex-direction:column;align-items:stretch}
+body.vg-band #vg-hud .vh-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u) * 2);width:100%}
+body.vg-band #vg-hud .vh-body{display:contents}
+body.vg-band #vg-hud .vh-portrait{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-width:calc(var(--u) * 4)}
+body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 20);height:calc(var(--u) * 20)}
+body.vg-band #vg-hud .vh-head{grid-column:2;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;gap:calc(var(--u) * 3);min-width:0}
+body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;max-width:100%}
+body.vg-band #vg-hud :is(.vh-hp,.vh-xp,.vh-slots){grid-column:1/-1}
+body.vg-band #vg-hud .vh-slots{gap:var(--u);justify-content:space-between}
+body.vg-band #vg-hud .vh-slot{width:calc(var(--u) * 16);height:calc(var(--u) * 16);border:0;border-image:none;background:#08101e;
+ box-shadow:0 0 0 var(--u) var(--vg-ink),inset var(--u) var(--u) 0 #04070e,inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #2b3e63}
+body.vg-band #vg-hud .vh-weapon{box-shadow:0 0 0 var(--u) var(--vg-ink),inset 0 calc(var(--u) * -2) 0 var(--rc,transparent)}
+body.vg-band #vg-hud .vh-ability{display:none}
+body.vg-band #vg-hud .vh-slot :is(svg,img){width:calc(var(--u) * 12);height:calc(var(--u) * 12)}
+body.vg-band #vg-hud .vh-wave{width:var(--bw)}
+body.vg-band #vg-hud .vh-purse{flex-direction:column;gap:calc(var(--u) * 2)}
+body.vg-band #vg-hud .vh-chip{width:100%;min-width:0;height:calc(var(--u) * 18)}
+body.vg-band #vg-hud .vh-chip svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12)}
+body.vg-band.campaign-coop-active #vg-hud .vh-card+.vh-card{margin-top:calc(var(--u) * 2)}
+body.vg-band.campaign-coop-active #vg-hud .vh-purse{display:none}
+/* Direita: pausa no alto, objetivo e bênçãos no meio, esquiva embaixo. */
+body.vg-band #campaign-objective-panel{
+ position:fixed!important;left:auto!important;right:var(--sr)!important;top:calc(var(--st) + 58px)!important;
+ width:var(--bwr)!important;transform:none!important}
+body.vg-band #blessings-hud{
+ position:fixed!important;left:auto!important;right:var(--sr)!important;top:auto!important;
+ bottom:calc(max(10px,env(safe-area-inset-bottom)) + 84px)!important;width:var(--bwr);max-width:none!important;
+ flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u) * 2)!important}
+body.vg-band.campaign-hud-active #necromancer-resource-hud{
+ left:var(--sl)!important;right:auto!important;top:auto!important;bottom:max(6px,env(safe-area-inset-bottom))!important;
+ width:var(--bw)!important;max-width:none!important;transform:none!important;flex-wrap:wrap}
+body.vg-band.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{display:none!important}
+
+body:not(.vg-live) :is(#campaign-objective-panel,#blessings-hud){visibility:hidden!important}
+
+/* ── 2c. Peças da campanha no mesmo kit ───────────────────────────── */
+body #campaign-objective-panel{box-sizing:border-box!important;border:calc(var(--u) * 4) solid transparent!important;
+ border-image:var(--vk-panel) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;
+ padding:var(--u) calc(var(--u) * 2) calc(var(--u) * 2)!important;font:normal calc(var(--u) * 8)/calc(var(--u) * 10) var(--vg-font)!important;
+ text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;-webkit-font-smoothing:none}
+body #campaign-objective-panel::before,body #campaign-objective-panel::after{display:none!important}
+body #campaign-objective-panel *{font:inherit!important;letter-spacing:0!important;text-transform:uppercase}
+body #campaign-objective-kicker{color:#8fadcc!important;margin:0 0 var(--u)!important}
+body #campaign-objective-title{color:#fbe7a6!important;margin:0 0 calc(var(--u) * 2)!important;white-space:normal!important}
+body #campaign-objective-detail{color:#b6c6da!important;text-transform:none!important;margin:0 0 calc(var(--u) * 2)!important}
+body #campaign-objective-track{height:calc(var(--u) * 4)!important;padding:var(--u)!important;background:var(--vg-ink)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+body #campaign-objective-fill{border-radius:0!important;box-shadow:none!important;background:linear-gradient(#fbe7a6 0 var(--u),#d9ad52 var(--u))!important}
+body #campaign-objective-meters{margin-top:calc(var(--u) * 2)!important;gap:calc(var(--u) * 2)!important}
+body #campaign-interact-prompt{font-family:var(--vg-font)!important;border-radius:0!important}
+body #blessings-hud .blessing-pip{width:calc(var(--u) * 20)!important;height:calc(var(--u) * 20)!important;box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
+ border-image:var(--vk-slot) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;filter:none!important;
+ font-size:calc(var(--u) * 10)!important}
+body.campaign-hud-active #necromancer-resource-hud{box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
+ border-image:var(--vk-plate) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;
+ font:normal calc(var(--u) * 8)/calc(var(--u) * 10) var(--vg-font)!important;color:#b3e2b6!important;text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;gap:var(--u) calc(var(--u) * 4)!important;padding:var(--u) calc(var(--u) * 2)!important}
+body.campaign-hud-active #necromancer-resource-hud *{font:inherit!important;letter-spacing:0!important}
+body.campaign-hud-active #necromancer-resource-hud b{color:#eaf6ff!important}
+body.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{color:#8fadcc!important}
+/* Botões do celular: moldura de pixel no lugar do círculo de vidro. */
+body #mobile-controls .mobile-action-btn{border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;
+ font-family:var(--vg-font)!important}
+body #mobile-controls .mobile-action-btn:active{border-image-source:var(--vk-hot)!important}
+body #mobile-controls .mobile-action-btn span{font-family:var(--vg-font)!important;font-weight:normal!important;letter-spacing:0!important}
+
+/* ── 1. Ícones ───────────────────────────────────────────────────── */
+/* Armas: espaço de inventário em pixel no lugar do medalhão redondo; a cor da raridade vira a faixa de baixo. */
+body .campaign-weapon-medallion.vg-weapon{border-radius:0!important;border:calc(var(--um) * 4) solid transparent!important;
+ border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important;overflow:visible!important;
+ box-shadow:inset 0 calc(var(--um) * -2) 0 color-mix(in srgb,var(--weapon-ring) 85%,transparent)!important}
+body .campaign-weapon-medallion.vg-weapon svg.campaign-weapon-art{width:82%!important;height:82%!important;object-fit:fill;filter:none!important}
+body .campaign-weapon-medallion.vg-weapon-sm{border:0!important;border-image:none!important;box-shadow:none!important}
+body .campaign-weapon-medallion.vg-weapon-sm svg.campaign-weapon-art{width:100%!important;height:100%!important}
+svg.vg-icon{display:inline-block;vertical-align:middle;flex-shrink:0;overflow:visible}
+svg.vg-icon path{filter:none!important}
+
+/* Modo e dificuldade: o ícone mora num espaço de pixel, com distância do título. */
+body .mn-cartao-icone{position:relative;isolation:isolate;box-sizing:border-box;width:calc(var(--um) * 36)!important;height:calc(var(--um) * 36)!important;
+ margin:0 0 calc(var(--um) * 6)!important;display:grid;place-items:center;border:calc(var(--um) * 4) solid transparent!important;
+ border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important}
+body .mn-cartao-icone::before,body .mn-cartao-icone::after{display:none!important}
+body .mn-cartao-icone svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important;filter:none!important}
+body .mn-cartao.selecionado .mn-cartao-icone{border-image-source:var(--vk-gold)!important}
+
+
+/* Loja no celular deitado: armas numa coluna estreita, ofertas lado a lado, botões sempre à mão. */
+@media (orientation:landscape) and (max-height:560px){
+ body #shop{padding:8px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))!important;gap:6px!important}
+ body #shop>*{flex-shrink:0!important}
+ body #shop .shop-header{padding:0!important;margin:0!important;align-items:center}
+ body #shop .shop-title{font-size:18px!important;line-height:1.1!important}
+ body #shop .shop-wave-badge{font-size:10px!important;padding:3px 8px!important;margin-top:3px!important}
+ body #shop .shop-coins-badge{padding:4px 10px!important;min-height:0!important;font-size:13px!important}
+ body #shop .shop-brotato-layout{display:grid!important;grid-template-columns:minmax(132px,22%) 1fr!important;gap:8px!important;align-items:start;margin:0!important}
+ body #shop .shop-inventory-panel{padding:6px!important;margin:0!important}
+ body #shop .shop-inv-title{font-size:11px!important;margin-bottom:4px!important;padding:0!important}
+ body #shop .shop-inv-slots{display:flex!important;flex-direction:column!important;gap:4px!important}
+ body #shop .shop-inv-slot{min-height:34px!important;padding:4px 6px!important;font-size:10px!important}
+ body #shop .shop-items-panel{min-width:0}
+ body #shop .shop-grid-new{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ body #shop .s-card{min-height:0!important;padding:7px!important;gap:5px!important}
+ body #shop .s-card-top{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;min-height:0!important}
+ body #shop .s-card-icon{width:48px!important;height:48px!important;min-width:48px!important;margin:0!important}
+ html body #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion{--weapon-size:48px!important;width:48px!important;height:48px!important}
+ body #shop .s-card-icon .codex-art-medallion{--codex-art-size:48px!important}
+ body #shop .s-card-content{width:100%;text-align:center}
+ body #shop .s-card-name{font-size:12px!important;text-align:center}
+ body #shop :is(.s-card-rarity,.s-card-type){font-size:8.5px!important;text-align:center}
+ body #shop :is(.s-card-effect,.s-weapon-summary){font-size:9.5px!important;line-height:1.3!important;margin:0!important}
+ body #shop .s-card-info{gap:1px!important}
+ body #shop .s-card-actions{display:flex!important;flex-direction:row!important;gap:4px!important;margin-top:auto}
+ body #shop .s-card-actions .s-buy-btn{flex:1}
+ body #shop :is(.s-buy-btn,.s-lock-btn){min-height:28px!important;padding:4px 6px!important;font-size:11px!important}
+ /* Os dois botões da loja descem para a coluna das armas: as ofertas ganham a altura toda. */
+ body #shop .shop-footer{position:fixed!important;z-index:3;left:max(10px,env(safe-area-inset-left))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+  width:max(132px,calc(22% - 2px))!important;margin:0!important;padding:0!important;flex-direction:column!important;gap:6px!important;background:none!important}
+ body #shop :is(.advance-btn,.reroll-btn){width:100%!important;min-height:38px!important;padding:5px 8px!important;font-size:11px!important;margin:0!important}
+ body #shop .reroll-btn,body #shop .reroll-btn *{white-space:nowrap!important;letter-spacing:.02em!important}
+ body #shop .reroll-btn .pixel-btn-content{gap:5px!important}
+ body #shop .shop-header>div:first-child{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}
+}
+
+/* Fim de partida: a moldura cabe na tela e só os números rolam; os botões ficam sempre visíveis. */
+body #post-run-screen .pr-shell{max-height:calc(100dvh - 52px)!important}
+body #post-run-screen .pr-body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+body #post-run-screen .pr-actions{flex-shrink:0!important}
+
+/* Fim de partida no celular deitado: cabeçalho numa linha, números no meio, três botões numa fileira. */
+@media (orientation:landscape) and (max-height:560px){
+ body #post-run-screen .pr-shell{height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+  display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;overflow:hidden!important}
+ body #post-run-screen .pr-head{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;
+  padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))!important;min-height:0!important}
+ body #post-run-screen .pr-hero-visuals{width:40px!important;height:40px!important}
+ body #post-run-screen .pr-head h1{font-size:20px!important;margin:0!important}
+ body #post-run-screen .pr-head time{grid-column:3!important;grid-row:1!important;font-size:17px!important}
+ body #post-run-screen .pr-tabs{position:static!important;padding:4px 8px!important;gap:5px!important}
+ body #post-run-screen .pr-tabs button{min-height:30px!important;padding:4px!important;font-size:11px!important}
+ body #post-run-screen .pr-body{overflow:auto!important;min-height:0!important}
+ body #post-run-screen .pr-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ body #post-run-screen .pr-stat-grid:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body #post-run-screen .pr-stat{min-height:0!important;padding:8px 6px!important}
+ body #post-run-screen .pr-stat strong{font-size:18px!important}
+ body #post-run-screen .pr-actions{position:static!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;
+  padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
+ body #post-run-screen .pr-actions button{grid-column:auto!important;min-height:34px!important;font-size:11px!important;padding:4px 6px!important}
+}
+
+/* ── 3. Celular em pé: pede para girar, em qualquer tela ─────────── */
+#vg-rotate{display:none}
+#mobile-girar,#mobile-girar.ativo{display:none!important}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){
+ #vg-rotate{
+  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 38%,#16284a,#070d1b 62%,#03060d);color:#dcecff;text-align:center
+ }
+ .vg-rotate-card{display:grid;justify-items:center;gap:12px;max-width:280px}
+ .vg-rotate-phone{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;
+  box-shadow:0 0 0 1px #6e9cc066,inset 0 0 30px #2b5a8a55;animation:vgTurn 2.4s ease-in-out infinite}
+ #vg-rotate b{font:normal 24px/1.25 var(--vg-font);text-transform:uppercase;color:#eaf6ff;text-shadow:3px 3px 0 #03060c}
+ #vg-rotate small{font:normal 16px/1.5 var(--vg-font);color:#9fbad4;text-shadow:2px 2px 0 #03060c}
+}
+@keyframes vgTurn{0%,30%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.vg-rotate-phone{animation:none!important}}
+
+/* Menus no celular deitado: cartões lado a lado, sem rolar. */
+@media (orientation:landscape) and (max-height:560px){
+ body .mn-cartoes.de-3{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:min(940px,96vw)!important}
+ body .mn-cartoes.de-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:min(760px,92vw)!important}
+ body .mn-cartao{min-height:0!important;padding:10px 10px 12px!important;gap:4px!important}
+ body .mn-cartao-icone{width:48px!important;height:48px!important;margin:0 0 8px!important}
+ body .mn-cartao-icone svg{width:24px!important}
+ body .mn-cartao-desc{font-size:10px!important;line-height:1.35!important}
+}
+
+/* ── 4. Menus em pixel art ───────────────────────────────────────── */
+/* Mesma fonte e mesmas molduras da HUD. Tamanhos de texto só em múltiplos
+   de 8 px da fonte (--fs1/2/3, presos a --um), para nenhum pixel sair torto. */
+:root{--l-body:var(--vg-font);--l-face:var(--vg-font);--rv-sans:var(--vg-font);--l-bevel:none;
+ --fs1:calc(var(--um) * 8);--fs2:calc(var(--um) * 16);--fs3:calc(var(--um) * 24)}
+body :is(.screen,#post-run-screen,#victory-screen,#card-screen,#deity-intro-screen,.rv-ledger,#campaign-choice-layer,#campaign-chapter-screen){
+ font-family:var(--vg-font)!important;-webkit-font-smoothing:none;font-synthesis:none}
+body :is(.screen,#post-run-screen,#victory-screen,#card-screen,#deity-intro-screen,.rv-ledger,#campaign-choice-layer) :not(svg,svg *,canvas,img,[class*="icon"],[class*="icon"] *,[class*="emoji"],.l-glyph){
+ font-family:var(--vg-font)!important;font-weight:normal!important;font-style:normal!important;letter-spacing:0!important;
+ font-size:var(--fs1)!important;line-height:1.5!important}
+/* Títulos de tela e números grandes */
+body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(h1,.shop-title,.mn-titulo,.cs-titulo,.br-titulo,.coll-titulo,.settings-head h1,.pr-head h1,.vic-title):not(svg *),
+#pause-menu>div:nth-child(2),#card-screen .deity-offer-title{font-size:var(--fs3)!important;line-height:1.25!important;color:#eaf6ff!important;
+ text-shadow:var(--um) var(--um) 0 #03060c,calc(var(--um) * 2) calc(var(--um) * 2) 0 #1a2843!important}
+body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(h2,h3,.mn-cartao-nome,.cs-ficha-nome,.coll-det-name,.pr-stat strong,.pr-head time,.shop-coins-badge,.campaign-choice-title):not(svg *){
+ font-size:var(--fs2)!important;line-height:1.25!important}
+/* Sombra de 1 pixel em todo texto de menu, como na HUD. */
+body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(button,h1,h2,h3,b,strong,span,p,div,small,label,time){text-shadow:var(--um) var(--um) 0 #03060c!important}
+
+/* Botões: moldura de pixel; foco e passar o mouse acendem o aro; principal em ouro. */
+body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn,
+ .hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn,.expmap-start-btn,.settings-resolution,.settings-key),
+#post-run-screen .pr-tabs button,#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn){
+ box-sizing:border-box!important;border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;
+ color:#dbe5f0!important;text-transform:uppercase;min-height:calc(var(--um) * 22)!important;padding:calc(var(--um) * 2) calc(var(--um) * 8)!important;
+ transition:none!important;transform:none!important;filter:none!important}
+body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn)::before,
+body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn)::after{display:none!important}
+body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn,
+ .hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn,.expmap-start-btn,.settings-resolution,.settings-key):is(:hover,:focus-visible,.active,.selected,.is-on):not(:disabled),
+#post-run-screen .pr-tabs button:is(:hover,:focus-visible,.active),#card-screen :is(.card-confirm-btn,.card-skip-btn):is(:hover,:focus-visible):not(:disabled){
+ border-image-source:var(--vk-hot)!important;color:#ffffff!important}
+body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.pr-actions button:first-child,.hub-btn.primary,.vic-btn:not(.secondary)),
+#deity-intro-screen .deity-dialogue-continue,#card-screen .card-confirm-btn:not(:disabled){border-image-source:var(--vk-gold)!important;color:#fbe7a6!important}
+body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.pr-actions button:first-child,.hub-btn.primary):is(:hover,:focus-visible):not(:disabled){color:#ffffff!important;filter:brightness(1.15)!important}
+body :is(.menu-btn.danger,.hub-btn.danger){border-image-source:var(--vk-red)!important;color:#ffc6cf!important}
+body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn,.menu-btn):disabled{opacity:.5!important;filter:grayscale(.6)!important}
+body :is(.mn-btn,.cs-btn,.menu-btn,.s-buy-btn,.reroll-btn,.advance-btn,.hub-btn,.vic-btn) svg.vg-icon{margin-right:calc(var(--um) * 3)}
+
+/* Cartões e painéis: moldura de pedra azul; o escolhido ganha aro de ouro. */
+body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.shop-inventory-panel,.s-card,.settings-card,.pr-stat,.pr-highlights article,.ach-row,.campaign-choice-option,
+ .cs-aba-grade,.cs-ficha-poder,.mn-ameaca,.pr-shell,.menu-panel,.coll-detail,.shop-inv-slot){
+ box-sizing:border-box!important;border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
+body :is(.shop-inv-slot,.pr-stat,.ach-row){border-image-source:var(--vk-slot)!important}
+body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.campaign-choice-option,.s-card):is(.selecionado,.focado,.selected,.active,:focus-visible,:hover){
+ border-image-source:var(--vk-gold)!important;background:none!important;box-shadow:none!important;transform:none!important}
+body .br-boss-card.br-locked{filter:grayscale(.7) brightness(.8)}
+body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::before,body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::after{display:none!important}
+/* Fundo das telas: um véu escuro chapado, sem o brilho difuso de antes. */
+body #pause-menu{background:#050a14e6!important;backdrop-filter:none!important}
+/* Menu principal: itens em texto de pixel; o escolhido fica em ouro com uma seta. */
+#main-menu #mp-menu .mp-item .mp-icone svg{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important}
+#main-menu #mp-menu .mp-item:is(.mp-ativo,:focus-visible){color:#fbe7a6!important;text-shadow:var(--um) var(--um) 0 #03060c!important;letter-spacing:0!important}
+#main-menu #mp-menu .mp-item:is(.mp-ativo,:focus-visible) .mp-icone{filter:none!important}
+#main-menu .mp-versao{white-space:nowrap!important}
+/* Escolha de herói: nome do cartão em 1×, atributos com rótulo do tamanho do texto. */
+body #char-select .cs-heroi-nome{font-size:var(--fs1)!important}
+body #char-select .cs-atributo{grid-template-columns:max-content minmax(calc(var(--um) * 40),1fr)!important;gap:calc(var(--um) * 4)!important;align-items:center}
+body #char-select .cs-atributo-trilho{height:calc(var(--um) * 4)!important;padding:var(--um);background:#03060c!important;box-sizing:border-box}
+body #char-select .cs-atributo-barra{height:100%!important;background:linear-gradient(#d6f5ff 0 var(--um),#3683b4 var(--um))!important}
+body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-rendering:pixelated}
+/* Loja: nome das ofertas em 1× e em ouro; o texto denso não cresce. */
+body #shop .s-card-name{color:#fbe7a6!important}
+/* Pausa: painel na largura do texto mais longo, sem quebrar palavra. */
+body #pause-menu .menu-panel{width:auto!important;min-width:calc(var(--um) * 128)!important;max-width:92vw;padding:calc(var(--um) * 6)!important}
+body #pause-menu .menu-btn{white-space:nowrap!important;justify-content:flex-start!important;width:100%}
+body :is(.screen,#post-run-screen,#victory-screen) .pixel-btn-content{gap:calc(var(--um) * 4)!important}
+body #pause-menu .menu-btn .pixel-btn-content{justify-content:flex-start!important}
+/* Configurações: abas numa linha que quebra, sem vazar do painel. */
+body #settings-screen .settings-tabs{display:flex!important;flex-wrap:wrap;gap:calc(var(--um) * 3)!important;padding:calc(var(--um) * 4) calc(var(--um) * 8)!important;background:none!important;border-bottom:0!important}
+body #settings-screen .settings-tab{flex:1 1 calc(var(--um) * 56);min-width:0;white-space:nowrap}
+body #settings-screen .settings-card-copy h2{font-size:var(--fs2)!important}
+/* Códex: ícone da arma em 2× de pixel exato e texto que não se sobrepõe. */
+body #collection-screen .coll-card .vg-weapon{width:calc(var(--um) * 32)!important;height:calc(var(--um) * 32)!important}
+body #collection-screen .coll-card .vg-weapon svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+body #collection-screen .coll-card{height:auto!important;min-height:0!important;gap:calc(var(--um) * 2)!important;padding:calc(var(--um) * 4) calc(var(--um) * 2)!important}
+body #collection-screen .coll-card :is(.coll-card-name,.coll-card-hint,.coll-weapon-class,.coll-weapon-element){line-height:1.25!important;margin:0!important}
+body #collection-screen .coll-card .coll-card-name{color:#fbe7a6!important;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+body #collection-screen .coll-card .coll-weapon-class{border-radius:0!important;padding:0 calc(var(--um) * 3)!important}
+body #collection-screen .coll-card{grid-template-rows:auto auto auto auto!important;align-content:start}
+body #collection-screen .coll-card .coll-card-icon-wrap{height:auto!important;min-height:calc(var(--um) * 32)!important;overflow:visible!important}
+/* Modo Chefão: cartões largos o bastante para o nome, retrato do chefe num espaço quadrado. */
+body #bossrush-screen .br-boss-list{display:flex!important;flex-wrap:wrap;justify-content:center;gap:calc(var(--um) * 4)!important;max-width:calc(var(--um) * 420)}
+body #bossrush-screen .br-boss-card{width:calc(var(--um) * 64)!important;min-height:calc(var(--um) * 76);padding:calc(var(--um) * 4) calc(var(--um) * 2)!important;
+ display:flex!important;flex-direction:column;align-items:center;gap:calc(var(--um) * 2);cursor:pointer}
+body #bossrush-screen .br-boss-icon{min-height:0!important;position:relative}
+body #bossrush-screen .br-boss-art{width:calc(var(--um) * 36)!important;height:calc(var(--um) * 36)!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+ box-sizing:border-box;border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;display:grid;place-items:center}
+body #bossrush-screen .br-boss-art::before,body #bossrush-screen .br-boss-art::after{display:none!important}
+body #bossrush-screen .br-boss-art img{width:100%!important;height:100%!important;object-fit:contain;image-rendering:pixelated;border-radius:0!important;filter:none!important}
+body #bossrush-screen .br-boss-card.selected .br-boss-art,body #bossrush-screen .br-boss-card.selecionado .br-boss-art{border-image-source:var(--vk-gold)!important}
+body #bossrush-screen .br-lock-pixel{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important;right:calc(var(--um) * -3)!important;bottom:calc(var(--um) * -3)!important;padding:0!important;background:none!important}
+body #bossrush-screen .br-boss-name{color:#fbe7a6!important;text-align:center;line-height:1.25!important;min-height:2.5em;display:flex;align-items:center}
+body #bossrush-screen .br-boss-wave{color:#8fadcc!important;line-height:1.25!important}
+/* Na faixa do celular o nome da zona pode ocupar duas linhas em vez de ser cortado. */
+body.vg-band #vg-hud .vh-zone{white-space:normal;height:auto;max-height:calc(var(--u) * 20);overflow:hidden}
+/* Telas baixas (celular deitado): botões da pausa mais justos para caber em 360 px. */
+@media (max-height:520px){
+ body #pause-menu .menu-btn{min-height:calc(var(--um) * 18)!important;height:auto!important;margin:calc(var(--um) * 2) 0!important;padding:var(--um) calc(var(--um) * 6)!important}
+ body #pause-menu .menu-panel{padding:calc(var(--um) * 4)!important}
+ body #pause-menu .menu-panel hr,body #pause-menu .menu-panel .menu-sep{margin:calc(var(--um) * 2) 0!important}
+ body #pause-menu .pause-sub{margin-bottom:calc(var(--um) * 3)!important}
+}
+/* Loja no celular deitado, versão pixel: cada arma numa linha só, ofertas enxutas e
+   o botão de compra sempre visível no pé do cartão. */
+@media (orientation:landscape) and (max-height:560px){
+ body #shop .shop-brotato-layout{height:calc(100dvh - 60px);align-items:stretch!important}
+ body #shop .shop-inventory-panel{max-height:calc(100dvh - 60px - var(--um) * 60);overflow:auto;padding:calc(var(--um) * 3)!important}
+ body #shop .shop-inv-slot{min-height:0!important;padding:var(--um) calc(var(--um) * 2)!important;gap:calc(var(--um) * 3)!important;display:flex!important;align-items:center}
+ body #shop .shop-inv-slot :is(.slt-stats,.pixel-inline,.slt-rar){display:none!important}
+ body #shop .shop-inv-slot .slt-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body #shop .shop-inv-slot .slt-icon .vg-weapon{width:calc(var(--um) * 16)!important;height:calc(var(--um) * 16)!important;border-width:0!important;border-image:none!important;box-shadow:none!important}
+ body #shop .shop-inv-slot .slt-icon .vg-weapon svg{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important}
+ body #shop .shop-footer{gap:calc(var(--um) * 3)!important}
+ body #shop :is(.advance-btn,.reroll-btn){min-height:calc(var(--um) * 22)!important}
+ body #shop .shop-items-panel{height:100%;min-height:0}
+ body #shop .shop-grid-new{height:100%;align-items:stretch}
+ body #shop .s-card{display:flex!important;flex-direction:column!important;overflow:hidden;padding:calc(var(--um) * 3)!important}
+ body #shop .s-card-top{flex:1 1 auto;min-height:0!important;overflow:hidden}
+ body #shop .s-card-icon{width:calc(var(--um) * 32)!important;height:calc(var(--um) * 32)!important;min-width:0!important}
+ html body #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion{width:calc(var(--um) * 32)!important;height:calc(var(--um) * 32)!important}
+ html body #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+ body #shop .s-card-type{display:none!important}
+ body #shop :is(.s-card-effect,.s-weapon-summary){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ body #shop .s-card-actions{flex:0 0 auto;margin-top:calc(var(--um) * 2)!important}
+ body #shop :is(.s-buy-btn,.s-lock-btn){min-height:calc(var(--um) * 18)!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ body #shop .shop-brotato-layout{height:calc(100dvh - 92px)}
+ body #shop .shop-inventory-panel{max-height:calc(100dvh - 92px - var(--um) * 52)}
+ body #shop :is(.advance-btn,.reroll-btn){white-space:nowrap!important;padding:var(--um) calc(var(--um) * 3)!important}
+ body #shop .advance-btn svg{display:none!important}
+ body #shop .s-lock-btn .pixel-btn-content{font-size:0!important;gap:0!important}
+ body #shop .s-lock-btn{flex:0 0 calc(var(--um) * 22)}
+}
+
+/* ── 5. Telas que tinham ficado de fora ─────────────────────────── */
+/* Acampamento: a barra de atalhos quebra em duas linhas em vez de sair da tela. */
+body #camp2-screen #camp2-hint{white-space:normal!important;text-align:center;line-height:1.5!important;padding:0 calc(var(--um) * 6)!important;font-size:var(--fs1)!important}
+/* Diálogo da vila (mapa, missões, conversas): mesma moldura e fonte dos menus. */
+#village-dialog{font-family:var(--vg-font)!important;font-size:var(--fs1)!important;line-height:1.5!important;letter-spacing:0!important;color:#dbe5f0!important;
+ background:none!important;outline:0!important;box-shadow:none!important;border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
+#village-dialog :not(svg,svg *,img,canvas){font-family:var(--vg-font)!important;font-weight:normal!important;font-style:normal!important;letter-spacing:0!important;font-size:var(--fs1)!important}
+#village-dialog #village-title{font-size:var(--fs2)!important;line-height:1.25!important;color:#eaf6ff!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+#village-dialog button{border-radius:0!important;background:none!important;box-shadow:none!important;border:calc(var(--um) * 4) solid transparent!important;
+ border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;color:#dbe5f0!important}
+#village-dialog button:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
+/* Templo: os textos marrons do tema antigo sumiam no fundo azul. */
+body #temple-screen>div[style],body #temple-screen .temple-sub,body #temple-screen #temple-chance-label{color:#9fb0c6!important}
+body #temple-screen .temple-choice-btn{border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;transform:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
+body #temple-screen .temple-choice-btn:is(:hover,:focus-visible){border-image-source:var(--vk-gold)!important}
+body #temple-screen .tcb-name{color:#fbe7a6!important}
+/* Aviso de conquista: placa dourada em pixel, como o resto. */
+body .achievement-toast{border-radius:0!important;background:none!important;box-shadow:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--um) * 4) stretch!important}
+body .achievement-toast *{font-family:var(--vg-font)!important;font-weight:normal!important;letter-spacing:0!important;text-shadow:var(--um) var(--um) 0 #03060c}
+body .achievement-toast small{font-size:var(--fs1)!important;color:#c9b27a!important}
+body .achievement-toast strong{font-size:var(--fs2)!important;line-height:1.25!important;color:#fbe7a6!important}
+body .achievement-toast-icon{border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important}
+/* Mapa da vila: marcadores, placas do mapa e moradores são pequenos demais para a
+   moldura de botão e o texto 2×: voltam a ser marcas simples, com texto 1× de pixel. */
+#village-dialog :is(.vill-pin,.vale-place,.vill-faces button){border-image:none!important;border:var(--um) solid #03060c!important;background:#14213cf0!important;
+ padding:0 var(--um)!important;min-height:0!important;white-space:nowrap!important}
+#village-dialog .vill-pin,#village-dialog .vill-pin *{font-size:calc(var(--um) * 4)!important;line-height:1!important}
+#village-dialog .vale-place,#village-dialog .vale-place *{font-size:calc(var(--um) * 4)!important;line-height:1.5!important}
+#village-dialog .vill-faces button span:not(.vill-portrait){font-size:calc(var(--um) * 4)!important;line-height:1.5!important;white-space:nowrap}
+#village-dialog :is(.vill-pin,.vale-place,.vill-faces button):is(:hover,:focus-visible){background:#2c4a73!important;border-color:#d6f5ff!important}
+#village-dialog .vill-stops button i{white-space:nowrap;min-width:2ch}
