@@ -43,7 +43,7 @@ exigir(marcar(html,f=>ler(f).replace(/\r?\n/g,'\r\n'))===html,'a marca muda conf
 
 /* ── 4. O aviso de versão nova ── */
 const codigo=ler('src/core/update-check.js');
-exigir(tags.find(f=>f.endsWith('.js'))==='src/core/update-check.js','o aviso precisa ser o primeiro script');
+exigir(tags.filter(f=>f.endsWith('.js')).slice(0,2).join()==='src/core/nova-tentativa.js,src/core/update-check.js','a nova tentativa e o aviso de versao precisam ser os primeiros scripts');
 const espera=()=>new Promise(r=>setImmediate(r));
 async function abrir({nova='bbb',guardado={},mexeu=false,estado,protocolo='https:',rede=true,ok=true,agora=1e6}={}){
   const r={recargas:0,pedidos:[]};

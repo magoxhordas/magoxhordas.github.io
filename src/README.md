@@ -89,7 +89,7 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 
 | Pasta | Arquivos |
 | --- | --- |
-| `core/` | `update-check` (aviso de versão nova), `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
+| `core/` | `nova-tentativa` (arquivo recusado pelo servidor é pedido de novo; precisa ser o primeiro script da página), `update-check` (aviso de versão nova), `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
 | `player/` | `dash`, `player` (classe `Player`) |
 | `classes/` | `class-defs` (`CLASS_DEFS`), `hero-sprites`, `hero-visuals` (skins, retratos e efeitos de ataque), `necromancer/necromancer-summons`, `necromancer/bone-totem-fx` (desenho do totem) |
 | `enemies/` | `enemy` (classe `Enemy`), `spawn`, `enemy-projectiles`, `enemy-sprites`, `biome-enemy-sprites` |
