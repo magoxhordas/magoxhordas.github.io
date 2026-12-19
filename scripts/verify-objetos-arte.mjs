@@ -121,11 +121,10 @@ exigir(/if\(!desenhado\)\{ctx\.globalAlpha=\.70;ctx\.fillStyle='#c9baff'/.test(e
 exigir(eventos.indexOf("drawHero?.(ctx,'necromancer'")<eventos.indexOf("drawObject?.(ctx,'espirito_errante'"),
   'a arte generica passou na frente do necromante do capitulo 5, que e uma aparicao proposital');
 
-/* ── 3. ARMADILHA 4: script trocado sem marca de versao fica em cache ── */
+/* ── 3. Os modulos que desenham a arte continuam carregados ── */
 for(const script of ['src/campaign/campaign-events.js','src/campaign/campaign-objectives.js']){
-  const marca=`<script src="${script}?v=`;
-  exigir(html.includes(marca),
-    `${script} esta sem marca ?v= no index.html — quem ja jogou continuaria com o codigo velho em cache e nunca veria a arte nova`);
+  // A marca ?v= de todos os arquivos e' conferida por verify-versao-dos-arquivos.mjs.
+  exigir(html.includes(`<script src="${script}`),`${script} saiu do index.html`);
 }
 
 console.log(`OK: artes de objeto verificadas (${checagens} verificacoes). `

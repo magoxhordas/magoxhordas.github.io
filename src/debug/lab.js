@@ -1,7 +1,7 @@
 (function(g){
  'use strict';
  const w=g.MXWorld,cam=g.MXCamera,fx=g.MXCombat,lab=document.createElement('details');
- const catalog=document.createElement('script');catalog.src='src/debug/catalog.js';catalog.onload=boot;document.head.append(catalog);
+ const catalog=document.createElement('script');catalog.src='src/debug/catalog.js?v='+g.MXBuild;catalog.onload=boot;document.head.append(catalog);
  const ui=k=>lab.querySelector('#lab-'+k),value=k=>ui(k).value;
  let paused=false,frame=0,elapsed=0,damageStart=0,clock=0,last=0;
  function populate(id,choices){

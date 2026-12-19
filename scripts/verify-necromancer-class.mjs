@@ -212,7 +212,7 @@ includesAll(html,[
   'PAL_NECRO_DKNIGHT',
   'CADÁVER CAI → RESSUSCITA AUTOMATICAMENTE',
   'necro-army-temp',
-  'necromancer-system.js?v=20260825-reanimation',
+  'src/classes/necromancer/necromancer-system.js',
 ],'selecao, HUD, loop, desenho ou icones do Necromante nao estao conectados');
 includesAll(artPrep,[
   'Idle_walk_north.gif',
