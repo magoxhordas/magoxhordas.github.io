@@ -79,10 +79,10 @@ assert(html.includes('function reposicionarSeBloqueado()')&&html.includes('dimen
 // capturas: tetos, tendas, tocos, santuario e portal precisam estar bloqueados.
 const camp=html.slice(html.indexOf('window.CampV2 = (function(){'),html.indexOf('// [/CAMP-V2]'));
 assert(!camp.includes('const BLOQUEIOS = ['),'dados de colisao voltaram a ficar presos no index');
-assert(!camp.includes('function usarCanteiro(k)')&&!camp.includes('function desenharHorta(c,t)')&&!camp.includes('function desenharPlantas(c,t)'),
+assert(!camp.includes('function usarCanteiro(k)')&&!camp.includes('function desenharHorta(c,t)')&&!camp.includes('function camadasDasPlantas(c,t)'),
   'implementacao da horta voltou para o index');
 assert(farmingSystemSource.includes('function usarCanteiro(k)')&&farmingSystemSource.includes('function desenharHorta(c,t)')&&
-  farmingSystemSource.includes('function desenharPlantas(c,t)'),'farming-system nao contem o comportamento extraido');
+  farmingSystemSource.includes('function camadasDasPlantas(c,t)'),'farming-system nao contem o comportamento extraido');
 assert(html.includes('window.CampFarmingSystem.create({HORTA,SEMENTES,NOME_SEM,ACAO,S,px,dentro})'),
   'CampV2 nao injeta as dependencias no farming-system');
 assert(!camp.includes('function desenharAmbiente(c,t)')&&!camp.includes('function desenharAgua(c,t)')&&
@@ -164,7 +164,7 @@ for(let head=0;head<queue.length&&head<24000;head++){
 }
 for(const [name] of targets) assert(reached.has(name),`colisao isolou o ponto de interacao: ${name}`);
 assert(environmentSource.includes('function desenharAmbiente(c,t)')&&
-  html.includes('desenharAmbiente(c,t);\n    desenharHorta(c,t);\n    desenharPlantas(c,t);'),
+  html.includes('desenharAmbiente(c,t);\n    desenharHorta(c,t);')&&html.includes('{y:S.y,draw:hero},...camadasDasPlantas(c,t)'),
   'renderer ambiental e horta nao preservaram a ordem das camadas');
 assert(!camp.includes('function petAtivo()')&&!camp.includes('function atualizarPet(dt)')&&!camp.includes('function desenharPet(c,t)'),
   'implementacao do pet voltou para o index');

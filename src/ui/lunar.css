@@ -202,25 +202,16 @@ body #shop{overflow-y:auto!important;scrollbar-width:thin}
  body .coll-tab{padding:7px 5px}
 }
 /* Acampamento, menus secundários e controles táteis */
-body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
- --gold:#d3eeff;--accent:#8bd7ef;--metal:#769fb7;--dim:#a4bed1;color:var(--paper);background:#050c1ac9!important
-}
-body .rv-ledger>div.rv-book,body .gr-fundo .gr-caixa,body #fishing-overlay #fish-panel-wrap,body #crafting-panel,body #expedition-map-panel,body .cm-box{
+body #crafting-panel,body #expedition-map-panel,body .cm-box{
  background:radial-gradient(ellipse at 25% 0,#192e4a,transparent 60%),#091224!important;box-shadow:inset 0 0 0 4px #071323,inset 0 0 0 5px #36526f,0 14px 48px #030917a6!important;border:1px solid #8bb5cb!important;color:var(--paper);border-radius:0!important
 }
-body #camp-shortcuts button,body .rv-ledger .rv-book button,body .gr-fundo .gr-caixa button,body #fishing-overlay #fish-close-btn,body .rv-options label{
+body #camp-shortcuts button,body .rv-options label{
  color:#d3e7fb!important;border-color:#6086a1!important;background:#0d1c32!important;border-radius:0!important;box-shadow:none!important
 }
-body #camp-shortcuts button:hover,body .rv-ledger .rv-book button:not(:disabled):is([aria-pressed=true],:hover,:focus-visible),body .gr-fundo .gr-caixa button:hover,body .rv-ledger .rv-book button.rv-spend:not(:disabled){
+body #camp-shortcuts button:hover{
  color:white!important;border-color:var(--ice)!important;background:linear-gradient(105deg,#284e6c,#193352)!important;box-shadow:inset 3px 0 var(--ice)!important
 }
-body .rv-ledger .rv-book button:disabled{color:#8997ad!important;border-color:#364762!important}
-body .rv-ledger .rv-book :is(h2,h3,h4),body .gr-fundo .gr-caixa :is(.gr-titulo,.gr-cnome,.gr-nome),body .rv-guide h2,body #camp2-hint{color:#d3efff!important;letter-spacing:.02em}
-body .rv-ledger .rv-book :is(header,nav,footer,h4,.rv-item-head,.rv-list,.rv-filter,.rv-cost,.rv-detail,.rv-seal,input,select),body .gr-fundo .gr-caixa :is(.gr-cabeca,.gr-rodape,.gr-card,.gr-op,.gr-retrato){
- border-color:#3d5875!important;scrollbar-color:#587999 #0c1526;color:#dceefb;background-color:#0b192f!important
-}
-body .rv-ledger .rv-book :is(.rv-detail,.rv-seal),body .gr-fundo .gr-caixa .gr-card{background:linear-gradient(145deg,#172d49,#0b1528)!important;box-shadow:none!important}
-body .rv-ledger .rv-book :is(p,small),body .gr-fundo .gr-caixa :is(.gr-vazio,.gr-cdesc,.gr-dica,.gr-premio),body #fishing-overlay #fish-inv-row>div,body #fishing-overlay #fish-mg-info>div{color:#bbd2e6!important}
+body .rv-guide h2,body #camp2-hint{color:#d3efff!important;letter-spacing:.02em}
 body :is(#farm-panel,#cooking-panel,#pet-sanctuary).open{
  background:linear-gradient(145deg,#142a44,#091224)!important;color:#dbf2ff!important;border-color:#94c3de!important;box-shadow:inset 0 0 0 3px #0a1325,0 0 0 100vmax #030a17bd!important;scrollbar-color:#537294 #091525
 }

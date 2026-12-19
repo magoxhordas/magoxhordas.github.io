@@ -1,0 +1,107 @@
+/* Quadro de Contratos e a conversa do Guerreiro. Os dois usam a mesma caixa azul
+   ancorada embaixo; o quadro leva dentro uma tábua de madeira com os avisos pregados.
+   --um é o pixel da interface (ver vigil.js). A caixa mora dentro de #camp2-palco:
+   larguras e alturas em %, para nunca sair da moldura do acampamento. */
+.gr-fundo{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;pointer-events:auto;
+ background:linear-gradient(180deg,#03060c66 0,#03060cd9 100%);
+ font:normal calc(var(--um) * 8)/1.5 var(--vg-font);letter-spacing:0;color:#dbe5f0;-webkit-font-smoothing:none}
+.gr-fundo.solto{position:fixed}
+.gr-fundo *{box-sizing:border-box;min-width:0}
+.gr-fundo :is(h2,h3,p,ul,li,b,em,span,button){margin:0;padding:0;font:inherit;letter-spacing:0;list-style:none}
+.gr-caixa{width:min(calc(var(--um) * 500),96%);max-height:94%;margin:0 0 calc(var(--um) * 6);padding:calc(var(--um) * 4);
+ display:flex;flex-direction:column;gap:calc(var(--um) * 5);line-height:1.5;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch;
+ transform:translateY(120%);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}
+.gr-caixa.dentro{transform:none;opacity:1}
+.gr-fundo button{cursor:pointer;color:inherit}
+.gr-fundo button:focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:var(--um)}
+.gr-fundo button:disabled{cursor:default;filter:grayscale(.8) brightness(.7)}
+
+/* A caixa fica dentro de uma .screen, que pinta todo texto com sombra escura e dá corpo
+   de título a qualquer h3 (vigil.css). Aqui só os nomes são grandes, e papel não leva sombra. */
+:is(#contracts-overlay,#warrior-talk).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs2)!important}
+#contracts-overlay.gr-fundo .gr-caixa .gr-secao>h3{font-size:var(--fs1)!important}
+#contracts-overlay.gr-fundo .gr-card>:not(.gr-chips,.gr-pe),#contracts-overlay.gr-fundo .gr-premio>span{text-shadow:none!important}
+
+/* Cabeçalho: retrato, nome e fala. */
+.gr-cabeca{display:flex;align-items:center;gap:calc(var(--um) * 6);flex:none}
+.gr-retrato{position:relative;flex:none;width:calc(var(--um) * 48);height:calc(var(--um) * 48);overflow:hidden;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
+.gr-retrato img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--um) * 48);height:calc(var(--um) * 48);object-fit:contain;image-rendering:pixelated}
+.gr-dizeres{flex:1;display:grid;gap:calc(var(--um) * 2)}
+.gr-quem{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 calc(var(--um) * 6)}
+.gr-fundo .gr-nome{line-height:1.25;color:#eaf6ff;text-shadow:var(--um) var(--um) 0 #03060c}
+.gr-papel{color:#fbe7a6}
+.gr-fala{color:#c4d6ea}
+.gr-fundo .gr-x{align-self:flex-start;flex:none;margin:calc(var(--um) * -4);padding:calc(var(--um) * 6);line-height:0;background:none;border:0}
+.gr-x:hover{filter:brightness(1.35)}
+
+/* Opções da conversa e botões do quadro. */
+.gr-fundo :is(.gr-op,.gr-btn){display:flex;align-items:center;gap:calc(var(--um) * 4);min-height:calc(var(--um) * 24);padding:0 calc(var(--um) * 4);text-align:left;line-height:1.25;background:none;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch}
+.gr-op{width:100%}
+.gr-fundo .gr-btn{justify-content:center;text-align:center;color:#dbe5f0}
+.gr-fundo .gr-btn.ouro{border-image-source:var(--vk-gold);color:#fbe7a6}
+.gr-fundo :is(.gr-op,.gr-btn):is(:hover,:focus-visible):enabled{border-image-source:var(--vk-hot);color:#fff}
+.gr-dica{text-align:right;color:#8fadcc}
+.gr-rodape{display:flex;align-items:center;gap:calc(var(--um) * 4);flex:none}
+.gr-rodape .gr-dica{flex:1;order:-1;text-align:left}
+
+/* A tábua: moldura de madeira, ripas e os avisos por cima. */
+.gr-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ce8042 #2a1820;
+ display:grid;gap:calc(var(--um) * 6);align-content:start;padding:calc(var(--um) * 4) calc(var(--um) * 5) calc(var(--um) * 7);
+ background:repeating-linear-gradient(180deg,#24141c 0 var(--um),#5a3235 0 calc(var(--um) * 2),#4a2931 0 calc(var(--um) * 23),#3c2129 0 calc(var(--um) * 24)) padding-box local;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-wood) 4 fill / calc(var(--um) * 4) stretch}
+.gr-secao{display:grid;gap:calc(var(--um) * 4)}
+.gr-secao>h3{display:flex;align-items:center;gap:calc(var(--um) * 5);color:#ffe9bd;text-shadow:var(--um) var(--um) 0 #160a10}
+.gr-secao>h3::after{content:"";flex:1;height:var(--um);background:#8a4f3c;box-shadow:0 var(--um) 0 #24141c}
+.gr-secao>h3 b{color:#ffc862}
+.gr-lista{display:grid;gap:calc(var(--um) * 6);grid-template-columns:repeat(auto-fit,minmax(min(calc(var(--um) * 170),100%),1fr))}
+
+/* Aviso de papel, preso por um prego. */
+.gr-card{position:relative;display:flex;flex-direction:column;gap:calc(var(--um) * 4);padding:calc(var(--um) * 3);color:#54371f;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-paper) 4 fill / calc(var(--um) * 4) stretch;filter:drop-shadow(var(--um) calc(var(--um) * 2) 0 #1b0e15b3)}
+.gr-card::before{content:"";position:absolute;z-index:1;left:calc(50% - var(--um) * 2);top:calc(var(--um) * -5);width:calc(var(--um) * 4);height:calc(var(--um) * 4);
+ background:linear-gradient(#f4fbff,#f4fbff) 0 0/50% 50% no-repeat #93a6bd;box-shadow:0 0 0 var(--um) #100e21,0 calc(var(--um) * 2) 0 var(--um) #100e2180}
+.gr-chips{display:flex;align-items:center;justify-content:space-between;gap:0 calc(var(--um) * 4);flex-wrap:wrap;margin:calc(var(--um) * -3);margin-bottom:0;padding:calc(var(--um) * 1) calc(var(--um) * 5) calc(var(--um) * 2) calc(var(--um) * 3);
+ background:#1c1420;box-shadow:inset 0 calc(var(--um) * -1) 0 var(--cc)}
+.gr-cat{display:flex;align-items:center;gap:calc(var(--um) * 3);color:var(--cc)}
+.gr-cat svg{flex:none}
+.gr-tier{display:flex;align-items:center;gap:calc(var(--um) * 2);color:var(--tc)}
+.gr-tier i{width:calc(var(--um) * 5);height:calc(var(--um) * 5);background:#3a2c3f;transform:rotate(45deg) scale(.8)}
+.gr-tier i.on{background:var(--tc)}
+.gr-fundo .gr-tier em{margin-left:calc(var(--um) * 3)}
+.gr-fundo .gr-cnome{line-height:1.25;color:#35190f}
+.gr-cdesc{flex:1}
+.gr-barra{position:relative;height:calc(var(--um) * 8);padding:calc(var(--um) * 1);background:#2a1820;box-shadow:0 0 0 var(--um) #8a6a44}
+.gr-barra i{display:block;height:100%;background:linear-gradient(#ffe9a8 0 var(--um),#d9963a 0)}
+.gr-barra::after{content:"";position:absolute;inset:var(--um);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - var(--um)),#2a1820 0 10%)}
+.gr-prog{color:#7a4a20;text-align:right}
+.gr-pe{display:flex;align-items:center;gap:calc(var(--um) * 5);border-top:var(--um) solid #bd9a62;padding-top:calc(var(--um) * 4)}
+.gr-premio{flex:1;display:flex;align-items:center;gap:calc(var(--um) * 4);flex-wrap:wrap}
+.gr-premio ul{display:flex;flex-wrap:wrap;gap:calc(var(--um) * 3)}
+.gr-premio li{display:flex;align-items:center;gap:calc(var(--um) * 2);color:#fbe7a6;background:#1c1420;padding:0 calc(var(--um) * 4) 0 calc(var(--um) * 1)!important;box-shadow:0 0 0 var(--um) #8a6a44}
+.gr-fundo .gr-pe .gr-btn{flex:none;min-width:calc(var(--um) * 64);padding:0 calc(var(--um) * 6)}
+.gr-fundo .gr-selo{align-self:flex-start;color:#2c7a3c;padding:0 calc(var(--um) * 4);box-shadow:inset 0 0 0 var(--um) #2c7a3c}
+/* Vaga livre: a marca clara que um papel deixou na madeira. */
+.gr-vaga{position:relative;display:grid;place-items:center;text-align:center;min-height:calc(var(--um) * 40);padding:calc(var(--um) * 8);color:#e3b98a;background:#0000002e;box-shadow:inset 0 0 0 var(--um) #7a4636}
+.gr-vaga::before{content:"";position:absolute;left:calc(50% - var(--um));top:calc(var(--um) * 4);width:calc(var(--um) * 2);height:calc(var(--um) * 2);background:#1b0e15}
+
+/* Celular deitado: tudo em uma linha e avisos mais baixos. */
+@media(max-height:520px){
+ .gr-caixa{padding:calc(var(--um) * 1) calc(var(--um) * 2);gap:calc(var(--um) * 3);margin-bottom:calc(var(--um) * 2)}
+ .gr-retrato{width:calc(var(--um) * 32);height:calc(var(--um) * 32)}
+ :is(#contracts-overlay,#warrior-talk).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs1)!important;line-height:1.5}
+ .gr-dizeres{gap:0}
+ .gr-mais{display:none}
+ #contracts-overlay .gr-fala{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .gr-fundo .gr-x{align-self:center}
+ .gr-corpo{padding:calc(var(--um) * 2) calc(var(--um) * 4) calc(var(--um) * 5);gap:calc(var(--um) * 4)}
+ .gr-card,.gr-secao{gap:calc(var(--um) * 3)}
+ .gr-pe{border:0;padding:0}
+ .gr-premio>span{display:none}
+ .gr-vaga{min-height:calc(var(--um) * 28)}
+ .gr-rodape .gr-dica{display:none}
+ .gr-rodape .gr-btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.gr-caixa{transition:none}}

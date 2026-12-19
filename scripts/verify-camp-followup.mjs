@@ -3,13 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {telaFalsa,documentoFalso} from './lib/tela-falsa.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const sandbox={console,performance:{now:()=>1200}};
 sandbox.window=sandbox;
+sandbox.document=documentoFalso();
 vm.createContext(sandbox);
 vm.runInContext(read('src/camp/pet-system.js'),sandbox,{filename:'pet-system.js'});
+vm.runInContext(read('src/camp/crop-art.js'),sandbox,{filename:'crop-art.js'});
 vm.runInContext(read('src/camp/farming-system.js'),sandbox,{filename:'farming-system.js'});
 
 let checks=0;
@@ -77,30 +80,24 @@ const farmingSystem=sandbox.CampFarmingSystem.create({
   ACAO:{empty:'Arar',plowed:'Plantar',planted:'Regar',watered:'Regado',ready:'Colher'},
   S:farmState,px:farmPx,dentro:farmDentro,
 });
-const farmDrawCalls=[];
-const farmCtx={
-  canvas:{width:1447,height:1087},save(){},restore(){},
-  fillRect(...args){farmDrawCalls.push(['fillRect',...args]);},
-  strokeRect(...args){farmDrawCalls.push(['strokeRect',...args]);},
-  beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},
-  arc(){},ellipse(){},stroke(){},fill(){},
-};
+const farmCanvas=telaFalsa(1447,1087),farmCtx=farmCanvas.getContext(),farmDrawCalls=farmCanvas.chamadas;
 farmingSystem.desenharHorta(farmCtx,1200);
-ok(!farmDrawCalls.some(call=>call[0]==='fillRect'||call[0]==='strokeRect'),
+ok(farmDrawCalls.length===0&&farmingSystem.camadasDasPlantas(farmCtx,1200).length===0,
   'canteiros nao arados desenham camada fixa sobre a arte original');
-sandbox.farmCells[0].state='plowed';sandbox.farmCells[0].tilled=true;
-farmingSystem.desenharHorta(farmCtx,1200);
-const farmFills=farmDrawCalls.filter(call=>call[0]==='fillRect');
-ok(farmFills.length>0&&!farmDrawCalls.some(call=>call[0]==='strokeRect'),
-  'canteiro arado nao recebeu sulcos discretos ou voltou a desenhar borda artificial');
-ok(farmFills.every(([,x,y,w,h])=>w*h<=8),
-  'canteiro arado voltou a cobrir a arte original com retangulo opaco');
-sandbox.farmCells[0].state='watered';sandbox.farmCells[0].seed='semente_tomate';
-farmDrawCalls.length=0;
-farmingSystem.desenharHorta(farmCtx,1200);
-farmingSystem.desenharPlantas(farmCtx,1200);
-ok(!farmDrawCalls.some(([,x,y,w,h])=>Number(w)*Number(h)>16),
-  'parcela regada voltou a receber uma caixa grande durante o desenho das plantas');
+// A terra arada troca so o miolo do canteiro: nada pode cobrir as tabuas em volta.
+const plotBox=farmPx(farmingSystem.CANTEIROS[0]);
+const dentroDasTabuas=([tipo,...a])=>{
+  const [x,y,w,h]=tipo==='drawImage'?a.slice(1):a;
+  return x>=plotBox.x+4&&y>=plotBox.y+4&&x+w<=plotBox.x+plotBox.w-4&&y+h<=plotBox.y+plotBox.h-10;
+};
+for(const state of ['plowed','planted','watered','ready']){
+  Object.assign(sandbox.farmCells[0],{state,tilled:true,seed:state==='plowed'?null:'semente_tomate'});
+  farmDrawCalls.length=0;
+  farmingSystem.desenharHorta(farmCtx,1200);
+  ok(farmDrawCalls.some(call=>call[0]==='drawImage')&&!farmDrawCalls.some(call=>call[0]==='strokeRect'),
+    'canteiro '+state+' nao recebeu a terra arada ou voltou a desenhar borda artificial');
+  ok(farmDrawCalls.every(dentroDasTabuas),'a terra do canteiro '+state+' passou por cima das tabuas');
+}
 
 const runtime=read('src/campaign/campaign-runtime.js');
 new vm.Script(runtime,{filename:'campaign-runtime.js'});

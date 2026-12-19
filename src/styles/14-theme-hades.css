@@ -36,8 +36,8 @@
 }
 .s-card::before { background:linear-gradient(90deg, transparent, rgba(80,220,120,0.6), transparent) !important; }
 /* Painéis com moldura esmeralda + ouro interno */
-.menu-panel, #farm-panel, #crafting-panel, .shop-inv-panel, #meta-shop > div, #pet-sanctuary > div,
-#workshop-panel > div, #inventory-panel > div, #cooking-panel, #expedition-map-panel {
+.menu-panel, #farm-panel, #crafting-panel, .shop-inv-panel, #pet-sanctuary > div,
+#cooking-panel, #expedition-map-panel {
   border-color:rgba(60,200,100,0.5) !important;
   box-shadow:0 0 0 4px rgba(2,10,4,0.9), 0 0 0 5px rgba(60,200,100,0.18),
     0 0 60px rgba(0,0,0,0.95), 0 0 34px rgba(30,160,60,0.10), inset 0 0 70px rgba(0,0,0,0.55) !important;
@@ -129,42 +129,3 @@
 .farm-pixel-corner-right { right:16px; }
 .farm-grid { background:rgba(30,20,8,0.45); border:2px solid rgba(90,60,22,0.7); border-radius:10px; padding:12px !important; }
 .farm-seeds-row { background:rgba(8,16,8,0.55); border:1px solid rgba(80,140,50,0.35); border-radius:8px; padding:8px 10px !important; }
-
-/* ═══ PESCARIA v2 — painel de águas profundas ═══ */
-#fish-panel-wrap {
-  background:
-    repeating-radial-gradient(circle at 50% 120%, rgba(70,140,220,0.05) 0 14px, transparent 14px 30px),
-    linear-gradient(180deg, rgba(4,14,30,0.97) 0%, rgba(3,10,24,0.98) 60%, rgba(2,6,16,0.99) 100%) !important;
-  border:1px solid rgba(70,160,230,0.55) !important;
-  border-radius:12px !important;
-  box-shadow:
-    0 0 0 4px rgba(2,8,18,0.9), 0 0 0 5px rgba(70,160,230,0.22),
-    0 0 60px rgba(0,0,0,0.95), 0 0 34px rgba(40,120,220,0.14),
-    inset 0 0 60px rgba(10,40,90,0.25) !important;
-}
-.fish-loc-btn {
-  background:linear-gradient(170deg, rgba(10,26,48,0.96), rgba(5,14,30,0.98)) !important;
-  border:1px solid rgba(70,150,220,0.45) !important;
-  border-radius:10px !important;
-  position:relative; overflow:hidden;
-  transition:transform .15s, box-shadow .15s, border-color .15s !important;
-}
-.fish-loc-btn::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:3px;
-  background:linear-gradient(90deg, transparent, rgba(110,200,255,0.7), transparent);
-}
-.fish-loc-btn::after {
-  content:''; position:absolute; bottom:-6px; left:-10%; width:120%; height:16px;
-  background:repeating-radial-gradient(circle at 50% 100%, rgba(120,190,255,0.14) 0 6px, transparent 6px 13px);
-}
-.fish-loc-btn:hover {
-  transform:translateY(-4px);
-  border-color:rgba(140,220,255,0.9) !important;
-  box-shadow:0 8px 22px rgba(0,0,0,0.6), 0 0 20px rgba(80,180,255,0.25) !important;
-}
-#fish-status {
-  background:rgba(5,16,34,0.85); border:1px solid rgba(70,150,220,0.35);
-  border-radius:20px; padding:7px 20px !important; display:inline-block;
-  color:#9cc8ee !important;
-}
-.fish-chip { border-radius:8px !important; border:1px solid rgba(70,150,220,0.4) !important; }

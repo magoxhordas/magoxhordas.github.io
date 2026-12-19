@@ -66,170 +66,101 @@
     }
     function aviso(t){ S.aviso=t; S.avisoAte=performance.now()+1800; }
 
-    // ── Plantacao: cada semente tem desenho e movimento proprios ──
-    function plantaTrigo(c,cx,base,p,t,pronto){
-      const alt=8+p*20, bal=Math.sin(t*.0024+cx*.06)*(1.6+p*2.4);
-      for(let i=-1;i<=1;i++){
-        const bx=cx+i*4.5, h=alt*(i?.82:1), b=bal*(i?.8:1);
-        c.strokeStyle=pronto?'#c8a13c':'#6fa348'; c.lineWidth=1.8;
-        c.beginPath(); c.moveTo(bx,base);
-        c.quadraticCurveTo(bx+b*.5,base-h*.6,bx+b,base-h); c.stroke();
-        if(pronto){
-          c.fillStyle='#efc75a';
-          c.beginPath(); c.ellipse(bx+b,base-h-2,2.4,5,0,0,Math.PI*2); c.fill();
-          c.strokeStyle='#f7e08a'; c.lineWidth=.9;
-          for(let k=0;k<3;k++){ const y=base-h-5+k*3.2;
-            c.beginPath(); c.moveTo(bx+b,y); c.lineTo(bx+b-3,y-2.4); c.stroke();
-            c.beginPath(); c.moveTo(bx+b,y); c.lineTo(bx+b+3,y-2.4); c.stroke(); }
-        }
-      }
+    // ── Desenho: um pixel de arte vale dois de mundo, como no cenario ──
+    const arte=()=>global.CampCropArt;
+    // Canto do canteiro na grade da arte. assets/source/camp.js usa a mesma conta.
+    function cantoDe(k){ const b=px(k); return [Math.round(b.x/2),Math.round(b.y/2)]; }
+    function foraDaTela(c,x,y){
+      const ax=2*x-S.camX, ay=2*y-S.camY;
+      return ax>c.canvas.width+40||ay>c.canvas.height+60||ax<-130||ay<-110;
     }
-    function plantaTomate(c,cx,base,p,t,pronto){
-      const alt=7+p*15, bal=Math.sin(t*.0018+cx*.05)*1.4;
-      c.strokeStyle='#4d8a3a'; c.lineWidth=2.2;
-      c.beginPath(); c.moveTo(cx,base); c.lineTo(cx+bal*.5,base-alt); c.stroke();
-      c.fillStyle='#57a84c';
-      for(const f of [[-6,.55,5],[6,.42,5],[0,.8,5.5]]){
-        c.beginPath(); c.ellipse(cx+f[0]+bal*.6,base-alt*f[1],f[2],3.4,f[0]*.06,0,Math.PI*2); c.fill();
-      }
-      if(pronto){
-        const bob=Math.sin(t*.004+cx)*1.1;
-        for(const f of [[-5,.42],[5,.58],[0,.24]]){
-          const x=cx+f[0]+bal*.5, y=base-alt*f[1]+bob;
-          c.fillStyle='#d1372e'; c.beginPath(); c.arc(x,y,3.6,0,Math.PI*2); c.fill();
-          c.fillStyle='#ff6a55'; c.beginPath(); c.arc(x-1.1,y-1.1,1.3,0,Math.PI*2); c.fill();
-        }
-      }
-    }
-    function plantaErva(c,cx,base,p,t,pronto){
-      const alt=6+p*13;
-      for(let i=-2;i<=2;i++){
-        const bal=Math.sin(t*.0034+i*.9+cx*.04)*2.2, h=alt*(1-Math.abs(i)*.16);
-        c.strokeStyle=pronto?'#7fd06a':'#4f9a44'; c.lineWidth=2;
-        c.beginPath(); c.moveTo(cx+i*2.4,base);
-        c.quadraticCurveTo(cx+i*5+bal*.5,base-h*.6,cx+i*7+bal,base-h); c.stroke();
-      }
-      if(pronto){
-        const pul=.5+.5*Math.sin(t*.005+cx);
-        c.fillStyle='rgba(150,240,140,'+(.10+.10*pul)+')';
-        c.beginPath(); c.arc(cx,base-alt*.6,13,0,Math.PI*2); c.fill();
-        c.fillStyle='#eaf7c0';
-        for(let i=-1;i<=1;i++){
-          c.beginPath(); c.arc(cx+i*6,base-alt*(1-Math.abs(i)*.16)-1,1.8+pul*.5,0,Math.PI*2); c.fill();
-        }
-      }
-    }
-    function plantaCogumelo(c,cx,base,p,t,pronto){
-      const alt=5+p*11, pul=.5+.5*Math.sin(t*.0032+cx*.07);
-      if(pronto){
-        c.fillStyle='rgba(150,200,255,'+(.10+.12*pul)+')';
-        c.beginPath(); c.arc(cx,base-alt,15+pul*3,0,Math.PI*2); c.fill();
-      }
-      for(const f of [[0,1],[-6,.62],[5,.5]]){
-        const h=alt*f[1], x=cx+f[0];
-        c.fillStyle='#d8dcf0'; c.fillRect(x-1.4,base-h,2.8,h);
-        c.fillStyle=pronto?'#9fc4ff':'#6b7ba8';
-        c.beginPath(); c.ellipse(x,base-h,5.2*f[1]+2,3.4*f[1]+1.6,0,Math.PI,0); c.fill();
-        if(pronto){
-          c.fillStyle='#eaf2ff';
-          c.beginPath(); c.arc(x-1.6,base-h-1.4,.9,0,Math.PI*2); c.fill();
-          c.beginPath(); c.arc(x+2,base-h-.6,.7,0,Math.PI*2); c.fill();
-        }
-      }
-      if(pronto) for(let i=0;i<3;i++){
-        const f=(t*.00035+i*.33+cx*.01)%1;
-        c.fillStyle='rgba(200,225,255,'+(.55*(1-f))+')';
-        c.beginPath(); c.arc(cx+Math.sin(f*7+i)*5,base-alt-2-f*16,1.1,0,Math.PI*2); c.fill();
-      }
-    }
-    function plantaRaiz(c,cx,base,p,t,pronto){
-      const alt=6+p*14, pul=.5+.5*Math.sin(t*.0042+cx*.05);
-      if(pronto){
-        c.fillStyle='rgba(200,40,50,'+(.10+.14*pul)+')';
-        c.beginPath(); c.arc(cx,base-alt*.6,14+pul*3,0,Math.PI*2); c.fill();
-      }
-      c.strokeStyle=pronto?'#a4202c':'#6d3038'; c.lineWidth=2.6; c.lineCap='round';
-      for(let i=-1;i<=1;i++){
-        const tor=Math.sin(t*.0016+i*1.4)*2;
-        c.beginPath(); c.moveTo(cx+i*3,base);
-        c.bezierCurveTo(cx+i*7+tor,base-alt*.45,cx+i*2-tor,base-alt*.7,cx+i*5+tor*.6,base-alt);
-        c.stroke();
-      }
-      c.lineCap='butt';
-      if(pronto){
-        c.fillStyle='#e0303c';
-        for(let i=-1;i<=1;i++){ c.beginPath(); c.arc(cx+i*5,base-alt-1,2.2+pul*.6,0,Math.PI*2); c.fill(); }
-        const g=(t*.0006+cx*.01)%1;
-        c.fillStyle='rgba(190,30,40,'+(.8*(1-g))+')';
-        c.beginPath(); c.ellipse(cx,base-alt+g*alt,1.2,2,0,0,Math.PI*2); c.fill();
-      }
-    }
-    const DESENHO_CULTIVO = {
-      semente_trigo:plantaTrigo, semente_tomate:plantaTomate, semente_erva:plantaErva,
-      semente_cogumelo_lua:plantaCogumelo, semente_raiz_sangue:plantaRaiz,
-    };
+    function quieto(){ return typeof MXWorld!=='undefined'&&!!MXWorld.cfg.motion; }
 
     function desenharHorta(c,t){
-      const h=px(HORTA), x=Math.round(h.x-S.camX), y=Math.round(h.y-S.camY);
-      if(x>c.canvas.width+30||y>c.canvas.height+30||x+h.w<-30||y+h.h<-30) return;
+      const A=arte();
       c.save(); c.imageSmoothingEnabled=false;
-
-      // O solo original ja faz parte do camp_bg.png. Arar nao deve criar um
-      // segundo retangulo de terra: apenas acrescenta sulcos discretos dentro
-      // da celula correspondente, preservando integralmente a arte-base.
       for(const k of CANTEIROS){
-        const cell=celula(k); if(!estaArado(cell)) continue;
-        const b=px(k), rx=Math.round(b.x-S.camX)+3, ry=Math.round(b.y-S.camY)+3;
-        const rw=Math.max(8,Math.round(b.w)-6), rh=Math.max(8,Math.round(b.h)-6);
-        const molhada=cell.state==='watered';
-        const linhas=3;
-        for(let f=0;f<linhas;f++){
-          const fy=ry+Math.round((f+1)*rh/(linhas+1));
-          const passo=10;
-          for(let sx=rx+5;sx<rx+rw-5;sx+=passo){
-            const largura=Math.min(6,rx+rw-5-sx);
-            if(largura<=0)continue;
-            c.fillStyle=molhada?'rgba(24,18,13,.58)':'rgba(67,42,22,.62)';
-            c.fillRect(sx,fy,largura,1);
-            if(f<2&&sx+3<rx+rw-5){
-              c.fillStyle=molhada?'rgba(94,78,58,.28)':'rgba(151,96,45,.26)';
-              c.fillRect(sx+2,fy-1,Math.min(4,rx+rw-5-(sx+2)),1);
-            }
+        const cell=celula(k), [x,y]=cantoDe(k);
+        if(foraDaTela(c,x,y)) continue;
+        const sx=2*x-S.camX, sy=2*y-S.camY;
+        // O solo em descanso ja faz parte do cenario. Arar troca so a terra de
+        // dentro das tabuas por tres fileiras; a madeira continua a mesma.
+        if(estaArado(cell)){
+          const molhada=cell.state==='watered'||cell.state==='ready';
+          c.drawImage(A.solo(molhada,k.idx%3),sx+2*A.SOLO.x,sy+2*A.SOLO.y,2*A.SOLO.w,2*A.SOLO.h);
+          if(cell.state==='watered'&&!quieto()) for(let i=0;i<3;i++){
+            // Reflexo curto da agua correndo nos sulcos.
+            const u=(t*.00016+i*.37+k.idx*.21)%1, alfa=Math.sin(u*Math.PI);
+            c.fillStyle='rgba(150,214,232,'+(.55*alfa).toFixed(2)+')';
+            c.fillRect(sx+2*(6+Math.floor(u*26)),sy+2*(9+7*i),4,2);
           }
         }
-        if(molhada){
-          const brilho=.16+.08*Math.sin(t*.002+k.idx*.8);
-          c.fillStyle='rgba(110,170,190,'+brilho+')';
-          c.fillRect(rx+7+(k.idx%3)*5,ry+rh-8,7,1);
-        }
+        if(S.canteiro===k) marcarCanteiro(c,sx,sy,cell);
       }
       c.restore();
     }
-
-    function desenharPlantas(c,t){
-      for(const k of CANTEIROS){
-        const cell=celula(k); if(!cell||cell.state==='empty') continue;
-        const b=px(k), cx=b.x+b.w/2-S.camX, base=b.y+b.h*.78-S.camY;
-        if(cx<-40||cx>c.canvas.width+40) continue;
-        if(cell.state==='plowed') continue;
-        // O brilho/sulco de terra molhada ja e desenhado em `desenharHorta`.
-        // Nao cobrir a celula aqui: esse retangulo duplicado escondia a arte
-        // original do acampamento e recriava a grade grande da plantacao.
-        const prog=cell.state==='ready'?1:(cell.state==='watered'?.62:.32);
-        const pronto=cell.state==='ready';
-        const desenhar=DESENHO_CULTIVO[cell.seed]||plantaErva;
-        const quantidade=pronto?3:(cell.state==='watered'?2:1);
-        const espacamento=Math.min(17,b.w*.22);
-        for(let i=0;i<quantidade;i++){
-          const off=(i-(quantidade-1)/2)*espacamento;
-          desenhar(c,cx+off,base+(i%2)*2,prog,t+i*230+k.idx*17,pronto);
-        }
+    // Cantoneiras no canteiro que a tecla E vai usar.
+    function marcarCanteiro(c,sx,sy,cell){
+      c.fillStyle=cell&&cell.state==='ready'?'#b8f58c':'#ffd98a';
+      for(const [x,y,dx,dy] of [[-2,-4,1,1],[84,-4,-1,1],[-2,64,1,-1],[84,64,-1,-1]]){
+        c.fillRect(sx+x,sy+y,2,2);
+        for(let i=1;i<5;i++){ c.fillRect(sx+x+2*i*dx,sy+y,2,2); c.fillRect(sx+x,sy+y+2*i*dy,2,2); }
       }
+    }
+
+    // Cada fileira vira uma camada com a profundidade da propria raiz: o heroi
+    // passa atras do que esta na frente dele e na frente do que esta atras.
+    function camadasDasPlantas(c,t){
+      const A=arte(), camadas=[], parado=quieto();
+      for(const k of CANTEIROS){
+        const cell=celula(k);
+        if(!cell||cell.state==='empty'||cell.state==='plowed') continue;
+        const [x,y]=cantoDe(k); if(foraDaTela(c,x,y)) continue;
+        const semente=A.culturaDe(cell.seed), def=A.CULTURAS[semente], fase=A.faseDe(cell);
+        def.fileiras.forEach((f,ordem)=>{
+          const raiz=2*(y+A.FILEIRAS[f]);
+          camadas.push({y:raiz-8,draw(){
+            def.passos.forEach((passo,i)=>{
+              const n=k.idx*31+f*7+i, v=Math.floor(A.acaso(n)*4);
+              const ax=x+21+passo+(f%2?2:0), mx=2*ax;
+              let dobra=0;
+              if(!parado){
+                // O vento atravessa a horta inteira como uma onda so.
+                dobra=def.vento*(.5+.5*fase/4)*Math.sin(t*.0019-mx*.021+f*.6)*(.65+.35*Math.sin(t*.0007+n));
+                const dx=mx-S.x, d=Math.hypot(dx,(raiz-8-S.y)*1.6);
+                if(d<26) dobra+=(dx<0?-1:1)*3.4*(1-d/26);
+              }
+              dobra=Math.max(-A.DOBRA,Math.min(A.DOBRA,Math.round(dobra)))||0;
+              c.drawImage(A.muda(semente,fase,v,dobra),2*(ax-A.CX)-S.camX,raiz-2*A.BASE-S.camY,2*A.LARG,2*A.ALT);
+            });
+            if(fase===4&&!parado&&ordem===def.fileiras.length-1) brilhar(c,t,k,x,y,semente,def);
+          }});
+        });
+      }
+      return camadas;
+    }
+    // Pronta para colher: estrelinhas de pixel; o cogumelo tambem solta esporos.
+    function brilhar(c,t,k,x,y,semente,def){
+      if(typeof MXWorld!=='undefined'&&!MXWorld.cfg.particles) return;
+      const A=arte(), q=(ax,ay,w,h)=>c.fillRect(2*ax-S.camX,2*ay-S.camY,2*w,2*h);
+      for(let i=0;i<2;i++){
+        const ciclo=t*.00055+i*.5+k.idx*.173, u=ciclo%1, n=Math.floor(ciclo)*13+i*7+k.idx;
+        if(u>.5) continue;
+        const ax=x+6+Math.floor(A.acaso(n)*30), ay=y-4+Math.floor(A.acaso(n+3)*20), braco=u>.15&&u<.35?2:1;
+        c.fillStyle=def.brilho; q(ax-braco,ay,2*braco+1,1); q(ax,ay-braco,1,2*braco+1);
+        c.fillStyle='#ffffff'; q(ax,ay,1,1);
+      }
+      if(semente==='semente_cogumelo_lua') for(let i=0;i<5;i++){
+        const u=(t*.00022+i*.2+k.idx*.11)%1;
+        c.globalAlpha=1-u; c.fillStyle=i%2?'#c9a6ff':'#9ff6ff';
+        q(x+8+Math.floor(A.acaso(i+k.idx)*26+Math.sin(u*7+i)*2),y+12-Math.floor(u*18),1,1);
+      }
+      c.globalAlpha=1;
     }
 
     return {
       CANTEIROS, canteiroEm, celula, usarCanteiro, sementeAtual, trocarSemente, aviso,
-      desenharHorta, desenharPlantas
+      desenharHorta, camadasDasPlantas
     };
   }
 

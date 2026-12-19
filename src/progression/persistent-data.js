@@ -153,7 +153,7 @@ function spawnLootFlyAnim(fromX, fromY, item){
   const canvasEl = document.getElementById('canvas');
   if(!canvasEl) return;
   const rect = canvasEl.getBoundingClientRect();
-  const scaleX = rect.width/640, scaleY = rect.height/480;
+  const scaleX = rect.width/W, scaleY = rect.height/H;
   const pt=MXCamera.screen({x:fromX,y:fromY});
   const sx=rect.left+pt.x*scaleX, sy=rect.top+pt.y*scaleY;
 

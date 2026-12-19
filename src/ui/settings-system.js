@@ -40,7 +40,7 @@ const GameSettings = (function(){
   ].filter(([id])=>!soDungeon.has(id)
     ||typeof window.recursoLigado!=='function'||window.recursoLigado('dungeon'));
   const resolutions=[
-    ['auto','Automática','Ocupa o maior espaço disponível'],
+    ['auto','Automática','Ocupa o navegador todo'],
     ['1','640 × 480','Janela compacta'],
     ['2','960 × 720','Janela média'],
     ['3','1280 × 960','Janela grande']
@@ -78,6 +78,10 @@ const GameSettings = (function(){
       for(const campo of ['musicVolume','attackSoundVolume','sfxVolume']){
         if(campo in juntos && !Number.isFinite(Number(juntos[campo]))) juntos[campo]=base[campo];
       }
+      /* 'Janela grande' era a maior que existia. Agora a automática ocupa o navegador todo:
+         quem estava na grande passa para ela, uma vez só. Depois vale a escolha do jogador. */
+      if(!saved.telaCheia&&String(juntos.renderScale)==='3') juntos.renderScale='auto';
+      juntos.telaCheia=true;
       return juntos;
     }catch(_){ return base; }
   }
@@ -341,8 +345,12 @@ const GameSettings = (function(){
     if(typeof sizeHordeCanvas==='function') sizeHordeCanvas();
     if(typeof DNG!=='undefined'&&DNG.running&&typeof DNG._resize==='function') DNG._resize();
   }
+  // O modo automático ocupa o navegador inteiro (responsive-canvas.js). As janelas fixas são 4:3.
+  const ocupaTudo=()=>data.renderScale==='auto';
   function getRenderScale(displayWidth){
-    if(data.renderScale!=='auto') return Math.max(1,Math.min(2,Number(data.renderScale)||2));
+    // Janela fixa: o buffer cobre os pixels que a tela mostra, inclusive com o Windows em 125% ou 150%.
+    if(data.renderScale!=='auto')
+      return Math.max(1,Math.min(2,Math.ceil((Number(displayWidth)||960)*(Number(window.devicePixelRatio)||1)/640-.08)));
     // Quanto a tela REALMENTE mostra: a largura exibida vezes a densidade,
     // sobre a largura logica de 640. A conta antiga olhava so' para a
     // densidade e pedia escala 2 em qualquer celular, desenhando 1280x960
@@ -470,7 +478,7 @@ const GameSettings = (function(){
     toggleMusic,toggleSfx,setSfxVolume,toggleAttackSound,toggleAutoAttack,setMusicVolume,setAttackVolume,
     setSkin,
     listenForKey,resetControls,matchesAction,isActionDown,
-    setResolution,getRenderScale,getDisplaySize,
+    setResolution,getRenderScale,getDisplaySize,ocupaTudo,
     queueManualAttack,hasManualAttack,clearManualAttack,consumeManualAttack,playAttackSound,
     recordBossRushVictory,recordDungeonBoss,refreshSkinUnlocks,getSkinRequirementState,
     getProgressSnapshot(){return JSON.parse(JSON.stringify(skinProgress));},

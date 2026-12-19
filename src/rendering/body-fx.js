@@ -101,7 +101,7 @@ function estado(e){
  const preso=Boolean(e.frozen),teia=preso?0:nivelTeia(e);
  const ativos=preso?[]:ORDEM.filter(k=>on(k)
   ||(k==='fire'&&e.weaponBurn?.timer>0)
-  ||(k==='ice'&&e.slowed&&teia<2)  // a teia também deixa lento, mas não é gelo
+  ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2))  // a teia também deixa lento, mas não é gelo
   ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
  // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
  return {preso,teia,ativos:ativos.slice(0,leve?1:2)};
@@ -160,7 +160,7 @@ function caixaPadrao(e){
 function precisa(e){
  if(!e||e.dead)return false;
  if(e.frozen||e.slowed||e._golpe||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
- if(e._aro||e._furia||nivelTeia(e))return true;
+ if(e._aro||e._furia||e._campaignFrio||nivelTeia(e))return true;
  const fx=e.elementFx;
  if(fx)for(const k in fx)return true;
  return false;

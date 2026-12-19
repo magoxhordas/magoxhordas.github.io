@@ -5,7 +5,8 @@ const canvas = document.getElementById('canvas');
 // É let porque body-fx.js troca o destino por uma camada enquanto desenha só o corpo.
 let ctx    = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
-const W = 640, H = 480;
+// Tamanho da janela lógica. Quem muda é responsive-canvas.js, quando o navegador muda de tamanho.
+let W = 640, H = 480;
 
 let state='menu', raf=null;
 // O InputManager guarda uma referência a este objeto (campaign-input.js) e é nele que

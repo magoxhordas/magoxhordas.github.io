@@ -19,7 +19,7 @@ class Part {
   }
 }
 function spawnParts(x,y,c,n,spd){
-  if(x===W/2&&y===H/2&&globalThis.MXCamera&&MXWorld.arena){const p=MXCamera.point(320,240);x=p.x;y=p.y;}
+  if(x===W/2&&y===H/2&&globalThis.MXCamera&&MXWorld.arena){const p=MXCamera.point(W/2,H/2);x=p.x;y=p.y;}
   const MAX_PARTS=600;
   while(parts.length+n>MAX_PARTS&&parts.length) PART_POOL.release(parts.shift());
   for(let i=0;i<n;i++) parts.push(PART_POOL.acquire(x,y,c,spd));

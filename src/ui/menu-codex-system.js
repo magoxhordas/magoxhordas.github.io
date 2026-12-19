@@ -1187,6 +1187,9 @@ function codexArtIconHtml(path,size=46,extraClass='',ringColor='#c8a84b'){
   return `<span class="codex-art-medallion ${extraClass}" style="--codex-art-size:${px}px;--codex-art-ring:${ringColor||'#c8a84b'};" aria-hidden="true"><img class="codex-art-image" src="${path}" alt=""></span>`;
 }
 function gamePixelIconHtml(icon,size=26,pal,extraClass=''){
+  // 'peixe:truta' → o desenho daquele peixe, em múltiplos da grade quando couber.
+  if(typeof icon==='string'&&icon.startsWith('peixe:')&&typeof CampFishArt!=='undefined')
+    return CampFishArt.html(icon.slice(6),{largura:size>=30?Math.max(1,Math.round(size/CampFishArt.LARG))*CampFishArt.LARG:size,quadrado:true,classe:'game-pixel-icon '+extraClass});
   if(typeof icon==='string'&&!pal&&typeof LunarArt!=='undefined'){const svg=LunarArt.icon(icon,size,'game-pixel-icon '+extraClass);if(svg)return svg;}
   const data=typeof icon==='string'?collGameIcon(icon,pal):icon;
   if(!data||!data.spr)return '';
@@ -1627,11 +1630,11 @@ function renderCollClasses(grid){
 // ── BOSSES ──
 function renderCollBosses(grid){
   const BOSS_DATA=[
-    {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:2400,dmg:20.4,art:'assets/bosses/orc/icon.png',
+    {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:3800,dmg:20.4,art:'assets/bosses/orc/icon.png',
       story:'Antes da queda do castelo, o Brutamontes abria caminho para os exércitos do rei. Quando os portões ruíram, ele permaneceu entre os escombros, esperando uma ordem que nunca chegou. A corrupção transformou sua lealdade em fúria: agora, qualquer viajante é um invasor, e cada pedra da fortaleza se tornou uma arma.',
       powers:[['Pedras giratórias','Prepara a mira e arremessa três pedras em leque.'],['Salto Esmagador Triplo','Encadeia três saltos sobre áreas marcadas; o último impacto é maior e mais forte.'],['Soco brutal','Golpeia quem fica perto e à sua frente.'],['Fúria de guerra','Abaixo de 40% de vida, ganha 55% de velocidade e reduz os intervalos dos arremessos e saltos.']],
       statsNote:'Valores base da onda 4. A vida varia com a dificuldade e o cooperativo.'},
-    {id:'skeleton_king',name:'Rei Cadáver',wave:5,biome:'Castelo',color:'#ece4cc',hp:3000,dmg:43,art:'assets/bosses/skelking/icon.png',
+    {id:'skeleton_king',name:'Rei Cadáver',wave:5,biome:'Castelo',color:'#ece4cc',hp:4300,dmg:43,art:'assets/bosses/skelking/icon.png',
       story:'O último soberano do castelo jurou que a morte jamais tomaria seu trono. Para cumprir a promessa, condenou a própria guarda a uma vigília eterna. Restam ossos sob a coroa, mas a vontade de governar ainda percorre as criptas — e o rei continua convocando súditos que já não podem recusar.',
       powers:[['Guarda dos mortos','Invoca oito esqueletos arqueiros para cercar a arena.'],['Giro Mortal e espada bumerangue','Avisa antes de girar, atinge a área próxima e lança a espada, que volta para sua mão.'],['Lâmina real','Ataca de perto com a espada.'],['Ressurreição','Ao cair pela primeira vez, retorna com 30% da vida máxima e fica 50% mais veloz.']]},
     {id:'hunter_spider',name:'Aranha Caçadora',wave:9,biome:'Floresta',color:'#b98bd8',hp:2400,dmg:30,art:'assets/enemies/spider2/codex.png',
@@ -1717,7 +1720,7 @@ function renderCollPets(grid){
           <div style="font-size:12px;line-height:1.5;color:#ddc8fe">${globalThis.MXDuels?.names(def.id).join(' · ')||def.bossSpecial}</div>
         </div>
         <div class="coll-det-stats" style="margin-top:8px;">
-          ${collStatBar('HP Boss',def.bossHp,800,'#44cc66')}
+          ${collStatBar('HP Boss',def.bossHp,1750,'#44cc66')}
           ${def.passiveSpeedBonus?collStatBar('Bônus Vel.',Math.round(def.passiveSpeedBonus*100),20,'#44aaff','%'):''}
           ${def.tick?collStatBar('Intervalo',def.tick/1000,6,'#ffcc44','s'):''}
         </div>

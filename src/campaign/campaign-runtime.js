@@ -66,6 +66,7 @@ const campaignObjectives=CampaignObjectives.create({
   shake:(forca,ms)=>triggerScreenShake(forca,ms),
   sound:(tipo,de)=>Audio.reforged(tipo,de),
   damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
+  healPlayer:(pl,amount)=>healCampaignPlayer(pl,amount,pl.x,pl.y,false),
   addCoins:amount=>{totalCoins+=Math.max(0,Math.round(amount||0));},
   addXp:amount=>campaignSharedPlayers().forEach(pl=>pl.gainXP(Math.max(0,amount||0))),
   addCampResource:(id,amount)=>{globalInventory[id]=(globalInventory[id]||0)+Math.max(0,Math.round(amount||0));},

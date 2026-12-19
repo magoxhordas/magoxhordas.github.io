@@ -13,6 +13,7 @@
  };
  let mode,tab,root,selected,query='',owned=false,previous,paused=false;
  const icon=(name,size=32)=>gamePixelIconHtml(name,size);
+ const niche=name=>'<span class="rv-nicho">'+icon(name,48)+'</span>';
  const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const find=sel=>root.querySelector(sel);
  const stock=()=>[...Object.keys(LOOT_DEFS),...Object.keys(PET_MATERIALS),...LOOT_SEED_TYPES,...LOOT_SEED_RARE,...FISH_DEFS.map(v=>v.id),...Object.keys(P.ARTIFACT_DEFS)];
@@ -61,14 +62,14 @@
    for(const d of META_UPGRADE_DEFS)add('Merlin',d,upgrade(d,false).cost);
    for(const d of echoes())if(!d.unlocked)add('Eco',d,d.cost);
    for(const d of COOKING_RECIPES)add(P.recipeUnlocked(d)?'Cozinha':'Bloqueada',d,P.recipeCost(d));
-   return rows.length?'<h4>Usado em</h4><ul>'+rows.join('')+'</ul>':'';
+   return rows.length?'<h4>Usado em</h4><ul class="rv-usos">'+rows.join('')+'</ul>':'';
  }
  function ingredients(d){
    if(d.max||d.unlocked)return '';
-   return '<h4>Materiais <small>Estoque / custo</small></h4><ul>'+Object.entries(d.cost).map(([id,need])=>{
+   return '<h4>Materiais <small>Você tem / custa</small></h4><ul class="rv-custo">'+Object.entries(d.cost).map(([id,need])=>{
      const have=P.quantity(id),missing=need-have;
-     return '<li title="'+origin(id)+'">'+icon(P.ingredientPixelKind(id),22)+'<span>'+label(id)+'</span><small class="'+(missing>0?'low':'good')+'">'+
-       (missing>0?(missing===1?'Falta ':'Faltam ')+missing:'✓')+'</small><b>'+have+' / '+need+'</b></li>';
+     return '<li class="'+(missing>0?'falta':'')+'" title="'+origin(id)+'">'+niche(P.ingredientPixelKind(id))+'<span>'+label(id)+'</span><b>'+have+' / '+need+
+       (missing>0?' <em>'+(missing===1?'falta ':'faltam ')+missing+'</em>':'')+'</b></li>';
    }).join('')+'</ul>';
  }
  function points(d){
@@ -81,8 +82,8 @@
  }
  function tile(d){
    const status=mode==='bag'?'×'+d.qty:d.equipped?'Ativo':d.max||d.unlocked?'✓':d.ready?'Pronto':'';
-   return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+icon(d.kind,36)+
-     '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':'')+'">'+status+'</b></button>';
+   return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+niche(d.kind)+
+     '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':d.max||d.unlocked?'ouro':'')+'">'+status+'</b></button>';
  }
  function details(d){
    const bag=mode==='bag',forge=mode==='forge',seed=d?.group==='seed';
@@ -104,9 +105,10 @@
    const full=d.echo&&d.unlocked&&!d.equipped&&d.full;
    const action=bag?(atCamp&&seed&&d.qty?'Selecionar semente':''):d.echo&&d.unlocked?(d.equipped?'Desequipar':full?'Desequipe um Eco primeiro':'Equipar'):
      d.max?'Nível máximo':!d.ready?'Faltam materiais':d.echo?'Despertar Eco':forge?'Forjar nível '+(d.level+1):'Adquirir nível '+(d.level+1);
-   detail.innerHTML='<div class="rv-detail"><div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,64)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
+   detail.innerHTML='<div class="rv-detail">'+(forge?'<div class="rv-forja"><canvas aria-hidden="true"></canvas></div>':'')+'<div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,96)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
      '<p>'+description+'</p>'+(bag?uses(d.id):ingredients(d))+'</div>'+
      (action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'');
+   if(forge)scene={kind:d.kind,state:d.max?'maximo':d.ready?'pronto':'falta'};
    const button=detail.querySelector('button');
    if(button)button.onclick=e=>{
      if(e.detail>1||d.id!==selected)return;
@@ -119,11 +121,28 @@
      }else{
        ok=forge?buyWorkshop(d.id,tab):buyMetaUpgrade(d.id);
        verb='Nível '+(d.level+1);
+       if(forge&&ok)strike();
        if(!ok)refresh();
      }
      notice(ok?d.name+' · '+verb:'Confira o estoque e os espaços de Eco.');
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
+ }
+ // Oficina por dentro: a peça escolhida na bigorna e, ao forjar, as marteladas.
+ let scene,struck=-1e9,raf=0;
+ function strike(){
+   struck=performance.now();
+   for(let i=0;i<ForgeView.GOLPES;i++)setTimeout(()=>{if(mode==='forge')Audio.reforged('hit')},ForgeView.PASSO*(i+.45));
+ }
+ function paintForge(now){
+   if(mode!=='forge'){raf=0;return}
+   raf=requestAnimationFrame(paintForge);
+   const cv=root.querySelector('.rv-forja canvas'),box=cv?.parentElement.clientWidth;
+   if(!box||!scene)return;
+   const px=2*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--um'))||2),w=Math.ceil(box/px);
+   if(cv.width!==w||cv.height!==ForgeView.ALT){cv.width=w;cv.height=ForgeView.ALT;cv.style.width=w*px+'px';cv.style.height=ForgeView.ALT*px+'px'}
+   const still=document.body.classList.contains('rv-still');
+   ForgeView.cena(cv,{icone:scene.kind,estado:scene.state,golpe:still?-1:now-struck,t:now,parado:still});
  }
  function notice(msg){find('[role=status]').textContent=msg;}
  function refresh(reset=false){
@@ -138,7 +157,7 @@
    find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
    if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / 3');
    else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
-   else {const n=rows.filter(v=>v.ready).length;notice(n===1?'Uma melhoria disponível nesta aba':n+' melhorias disponíveis nesta aba');}
+   else {const n=rows.filter(v=>v.ready).length;notice(!n?'Faltam materiais para as melhorias desta aba':n===1?'Uma melhoria pronta nesta aba':n+' melhorias prontas nesta aba');}
  }
  function show(key,group='all'){
    const s=sections[key];
@@ -155,8 +174,8 @@
      g.releaseMobileControls?.();
    }
    mode=key;tab=group;root=$(s.root);query='';owned=false;selected=null;
-   root.innerHTML='<div class="rv-book"><header>'+icon(s.icon,46)+'<div><small>'+s.tag+'</small><h2>'+s.title+'</h2></div>'+
-     '<strong class="rv-count"></strong><button class="rv-exit" aria-label="Fechar">×</button></header>'+
+   root.innerHTML='<div class="rv-book"><header>'+icon(s.icon,48)+'<div><h2>'+s.title+'</h2><small>'+s.tag+'</small></div>'+
+     '<strong class="rv-count"></strong><button class="rv-exit" aria-label="Fechar">'+icon('cross',24)+'</button></header>'+
      '<nav aria-label="Categorias">'+Object.entries(s.tabs).map(([k,v])=>'<button data-group="'+k+'" id="'+(mode==='forge'?'ws-tab-':mode==='merlin'?'meta-tab-':'bag-tab-')+k+'">'+v+'</button>').join('')+'</nav>'+
      '<div class="rv-pages"><div class="rv-entries">'+(mode==='bag'?'<div class="rv-filter"><input type="search" placeholder="Buscar item" aria-label="Buscar item"><label><input type="checkbox"> Em estoque</label></div>':'')+
      '<div class="rv-list" id="'+s.grid+'"></div></div><article></article></div>'+
@@ -180,6 +199,7 @@
      find('[type=checkbox]').onchange=e=>{owned=e.target.checked;refresh(true)};
    }
    refresh(true);root.classList.add('open');
+   if(key==='forge'&&!raf){struck=-1e9;raf=requestAnimationFrame(paintForge)}
    find('[data-entry]')?.focus({preventScroll:true});
  }
  function close(key){

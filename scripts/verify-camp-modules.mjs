@@ -3,6 +3,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import { readGameHtml } from './lib/game-html.cjs';
+import {telaFalsa,documentoFalso} from './lib/tela-falsa.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
@@ -15,6 +16,7 @@ for(const file of [
   'src/camp/collision-map.js',
   'src/camp/layout-data.js',
   'src/camp/farming-data.js',
+  'src/camp/crop-art.js',
   'src/camp/farming-system.js',
   'src/camp/environment-renderer.js',
   'src/camp/pet-system.js',
@@ -23,6 +25,8 @@ for(const file of [
 ]){
   vm.runInContext(read(file),sandbox,{filename:file});
 }
+// Só depois de carregar: layout-data.js liga um painel se já houver página.
+sandbox.document=documentoFalso();
 
 function assert(condition,message){
   if(!condition) throw new Error(message);
@@ -159,36 +163,30 @@ assert(farmingSystem.CANTEIROS.length===13,'farming-system nao criou os 13 cante
 assert(farmingSystem.CANTEIROS.every((k,i)=>k.idx===i),'indices dos canteiros foram alterados');
 const firstPlot=farmingSystem.CANTEIROS[0], firstBox=farmPx(firstPlot);
 assert(farmingSystem.canteiroEm(firstBox.x+firstBox.w/2,firstBox.y+firstBox.h/2-6)===firstPlot,'deteccao do canteiro foi alterada');
-const farmDrawCalls=[];
-const farmCtx={
-  canvas:{width:1447,height:1087},save(){},restore(){},
-  fillRect(...args){farmDrawCalls.push(['fillRect',...args]);},
-  strokeRect(...args){farmDrawCalls.push(['strokeRect',...args]);},
-  beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},bezierCurveTo(){},
-  arc(){},ellipse(){},stroke(){},fill(){},
-};
+const farmCanvas=telaFalsa(1447,1087),farmCtx=farmCanvas.getContext(),farmDrawCalls=farmCanvas.chamadas;
 farmingSystem.desenharHorta(farmCtx,1200);
-assert(!farmDrawCalls.some(call=>call[0]==='fillRect'||call[0]==='strokeRect'),
+assert(farmDrawCalls.length===0&&farmingSystem.camadasDasPlantas(farmCtx,1200).length===0,
   'canteiros nao arados ainda desenham uma grade fixa sobre o cenario');
-sandbox.farmCells[0].state='plowed'; sandbox.farmCells[0].tilled=true;
-farmingSystem.desenharHorta(farmCtx,1200);
-const farmFills=farmDrawCalls.filter(call=>call[0]==='fillRect');
-assert(farmFills.length>0&&!farmDrawCalls.some(call=>call[0]==='strokeRect'),
-  'canteiro arado nao recebeu sulcos discretos ou voltou a desenhar borda artificial');
-assert(farmFills.every(([,x,y,w,h])=>w*h<=8),
-  'canteiro arado voltou a cobrir a arte original com retangulo opaco');
-sandbox.farmCells[0].state='watered';sandbox.farmCells[0].seed='semente_tomate';
-farmDrawCalls.length=0;
-farmingSystem.desenharHorta(farmCtx,1200);
-farmingSystem.desenharPlantas(farmCtx,1200);
-assert(!farmDrawCalls.some(([,x,y,w,h])=>Number(w)*Number(h)>16),
-  'parcela regada voltou a receber uma caixa grande durante o desenho das plantas');
+// A terra arada troca so o miolo do canteiro: nada pode cobrir as tabuas em volta.
+const plotBox=firstBox;
+const dentroDasTabuas=([tipo,...a])=>{
+  const [x,y,w,h]=tipo==='drawImage'?a.slice(1):a;
+  return x>=plotBox.x+4&&y>=plotBox.y+4&&x+w<=plotBox.x+plotBox.w-4&&y+h<=plotBox.y+plotBox.h-10;
+};
+for(const state of ['plowed','planted','watered','ready']){
+  Object.assign(sandbox.farmCells[0],{state,tilled:true,seed:state==='plowed'?null:'semente_tomate'});
+  farmDrawCalls.length=0;
+  farmingSystem.desenharHorta(farmCtx,1200);
+  assert(farmDrawCalls.some(call=>call[0]==='drawImage')&&!farmDrawCalls.some(call=>call[0]==='strokeRect'),
+    'canteiro '+state+' nao recebeu a terra arada ou voltou a desenhar borda artificial');
+  assert(farmDrawCalls.every(dentroDasTabuas),'a terra do canteiro '+state+' passou por cima das tabuas');
+}
 sandbox.farmCells[0].state='plowed';sandbox.farmCells[0].seed=null;
 farmingSystem.usarCanteiro(firstPlot);
 assert(sandbox.selectedSeed==='semente_tomate'&&sandbox.activeTool==='plant','semente/ferramenta nao foram preparadas como antes');
 assert(sandbox.farmCells[0].state==='planted'&&sandbox.farmCells[0].seed==='semente_tomate','transicao plowed -> planted foi alterada');
 assert(farmState.aviso==='Plantar ok'&&farmState.avisoAte===3000,'feedback de plantio foi alterado');
-assert(typeof farmingSystem.desenharHorta==='function'&&typeof farmingSystem.desenharPlantas==='function','renderizacao da horta nao foi exportada');
+assert(typeof farmingSystem.desenharHorta==='function'&&typeof farmingSystem.camadasDasPlantas==='function','renderizacao da horta nao foi exportada');
 assert(html.includes('tilled:false,    // o solo original permanece visivel ate a acao [E] Arar'),
   'parcelas novas nao comecam com tilled=false');
 assert(html.includes("cell.state='plowed'; cell.tilled=true;"),

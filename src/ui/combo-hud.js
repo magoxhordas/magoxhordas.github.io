@@ -116,9 +116,10 @@
     const coop=jogadores.length>1;
     // Fica logo acima do mapa (scene.js publica onde ele começa); sem mapa, no canto.
     const mapa=global.VigilCanvas&&global.VigilCanvas.map;
-    let y=mapa&&mapa.top&&performance.now()-mapa.at<400?mapa.top-3:H-6;
+    const temMapa=mapa&&mapa.top&&performance.now()-mapa.at<400,x=W-6-(temMapa?mapa.right||0:0);
+    let y=temMapa?mapa.top-3:H-6;
     for(let i=0;i<jogadores.length;i++){
-      const alt=linha(ctx,C,jogadores[i],W-6,y,coop?('P'+(i+1)):'');
+      const alt=linha(ctx,C,jogadores[i],x,y,coop?('P'+(i+1)):'');
       if(alt>0)y-=alt;
     }
     if(C.depurando())depuracao(ctx,C,jogadores[0],10,60);

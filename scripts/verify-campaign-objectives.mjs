@@ -82,7 +82,7 @@ ok(h.system.canEndWave(3),'escolha sombria não concluiu objetivo');
 h.setWave(4);h.system.startWave(4);
 const bruto=h.getMiniboss();
 ok(bruto&&!bruto.dead,'onda 4 não criou o Brutamontes');
-close(bruto.maxHp,2400,.001,'Brutamontes não veio com a vida reforçada da onda 4');
+close(bruto.maxHp,3800,.001,'Brutamontes não veio com a vida reforçada da onda 4');
 ok(h.system.getCombatTargets().length===0,'Brutamontes não deve virar alvo de objetivo: ele é o chefe do jogo');
 h.system.update(.1);
 ok(!h.system.canEndWave(4),'onda 4 liberou antes de o Brutamontes morrer');
@@ -163,6 +163,36 @@ close(h.system.cooldownDurationMultiplier(h.players[0]),1.1,.0001,'frio máximo 
 ok(h.hud.meters.length===2&&h.hud.meters[0].label==='P1 FRIO'&&h.hud.meters[1].label==='P2 FRIO','HUD de frio não separou P1/P2');
 h.players[0].x=145;h.players[0].y=286;h.system.update(2);close(h.system.movementMultiplier(h.players[0]),1,.0001,'fogueira não removeu penalidade ao reduzir o medidor');
 h.system.onWaveEnd(12);
+
+// Fogueiras apagadas tiram um pouco de vida; acender devolve metade do que o frio levou.
+{
+  const h=harness();h.setWave(13);h.system.startWave(13);
+  const [a,b]=h.players,vida=pl=>pl.hp/pl.maxHp,fogos=CampaignObjectives.POSITIONS.frostFires;
+  const longe=()=>{a.x=320;a.y=215;b.x=320;b.y=215;};
+  a.hp=a.maxHp;b.hp=b.maxHp;longe();
+  h.system.update(2);close(vida(a),1,1e-9,'o frio precisa dar um respiro no começo');
+  ok(!/AQUECIDO/.test(h.hud.meters[0].text),'ninguém está aquecido antes de acender o primeiro fogo');
+  h.system.update(1);const passo=()=>{const antes=a.hp;h.system.update(1);return (antes-a.hp)/a.maxHp;};
+  const com3=passo();ok(com3>.005&&com3<.02,'com três apagadas a perda é pequena, mas existe: '+com3);
+  for(let i=0;i<9;i++)h.system.update(1);
+  const perdido=a.maxHp-a.hp,antes=a.hp;ok(perdido>a.maxHp*.08,'o frio quase não tirou vida');
+  ok(/frio/i.test(h.hud.detail)&&h.hud.meters.length===2&&/^\+\d+ VIDA$/.test(h.hud.meters[0].text),'o aviso precisa dizer quanto volta: '+JSON.stringify(h.hud));
+  const acender=i=>{a.x=fogos[i][0];a.y=fogos[i][1];ok(h.system.handleActionDown(0),'não deu para segurar a fogueira');h.system.update(1.8);h.system.handleActionUp(0);};
+  const bAntes=b.maxHp-b.hp;acender(0);
+  const perdaAcendendo=a.maxHp*com3*1.8;
+  close(a.hp,antes-perdaAcendendo+(perdido+perdaAcendendo)*.5,a.maxHp*.002,'acender precisa devolver metade do que o frio tirou');
+  ok(b.maxHp-b.hp<bAntes,'o segundo jogador também recupera');
+  const quente=a.hp;h.system.update(3);close(a.hp,quente,1e-9,'perto do fogo aceso ninguém perde vida');
+  ok(h.hud.meters[0].text==='AQUECIDO','o aviso precisa mostrar que está aquecido');
+  longe();h.system.update(.01);ok(passo()<com3,'com menos fogueiras apagadas o frio precisa ser mais fraco');
+  for(let i=0;i<400;i++)h.system.update(1);
+  ok(vida(a)>=.199&&!a.dead,'o frio sozinho não pode matar: '+vida(a));
+  a.hp=a.maxHp*.1;h.system.update(1);close(vida(a),.1,1e-9,'quem já está abaixo do limite não perde nem ganha com o frio');
+  acender(1);acender(2);ok(h.system.canEndWave(13),'acender as três precisa concluir');
+  ok(!a._campaignFrio&&!b._campaignFrio,'o frio precisa sair do corpo na última fogueira');
+  longe();const fim=a.hp;h.system.update(5);close(a.hp,fim,1e-9,'missão concluída, o frio acaba');
+  h.system.onWaveEnd(13);ok(a._campaignFrio===undefined,'o efeito de frio ficou no herói');
+}
 
 h.setWave(13);h.system.startWave(13);
 for(const [x,y] of CampaignObjectives.POSITIONS.frostFires){h.players[0].x=x;h.players[0].y=y;ok(h.system.handleActionDown(0),'fogueira não iniciou ação segurada');h.system.update(1.8);h.system.handleActionUp(0);}

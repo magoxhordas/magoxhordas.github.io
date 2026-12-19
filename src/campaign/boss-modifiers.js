@@ -458,7 +458,7 @@
   function desenharRevelacao(ctx){
     if(!revelando())return;
     const restante=est.revelacaoAte-agora(),alfa=clamp(restante/600,0,1)*clamp((CONFIG.REVELACAO_MS-restante)/400,0,1);
-    const centro=globalThis.MXCamera?.point(320,0).x??(deps.getW?deps.getW():640)/2,largura=306,altura=36+est.mods.length*28,x=centro-largura/2,y=globalThis.MXCamera?.point(0,92).y??92;
+    const centro=globalThis.MXCamera?.point((globalThis.MXView?.w||640)/2,0).x??(deps.getW?deps.getW():640)/2,largura=306,altura=36+est.mods.length*28,x=centro-largura/2,y=globalThis.MXCamera?.point(0,92).y??92;
     ctx.save();ctx.globalAlpha=.9*alfa;ctx.fillStyle='#0b0810';ctx.fillRect(x,y,largura,altura);ctx.globalAlpha=alfa;ctx.strokeStyle='#c8702a';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,largura-2,altura-2);ctx.textAlign='center';ctx.font='bold 11px monospace';ctx.fillStyle='#ff9a4a';ctx.fillText('NIVEL DE AMEACA '+nivelAtual(),centro,y+18);ctx.textAlign='left';
     est.mods.forEach((mod,i)=>{const linha=y+32+i*28;glifo(ctx,mod.id,x+10,linha,2);ctx.font='bold 10px monospace';ctx.fillStyle='#efe0c0';ctx.fillText(mod.nome,x+34,linha+8);ctx.font='9px monospace';ctx.fillStyle='#9a8a72';ctx.fillText(mod.descricao,x+34,linha+19);});ctx.restore();
   }

@@ -100,7 +100,6 @@
 .ws-card-level { color:#e8cf90 !important; font-weight:bold !important; }
 .ws-close-btn { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
 .ws-close-btn:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
-#workshop-panel { border-color:rgba(60,200,100,0.5) !important; }
 
 /* ── MELHORIAS PERMANENTES (meta-shop) ── */
 .meta-title { color:#9fe8b4 !important; text-shadow:0 0 14px rgba(90,230,140,0.4) !important; }
@@ -119,7 +118,6 @@
 .meta-card-cost { color:#f0d080 !important; }
 .meta-close { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
 .meta-close:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
-#meta-shop { border-color:rgba(60,200,100,0.5) !important; }
 
 /* ═══════════════════════════════════════════════════════════════
    v53 — LEGIBILIDADE: Santuário, Inventário, Expedições, Modo Chefão
@@ -148,7 +146,6 @@
 .inv-qty { color:#f0d080 !important; }
 .inv-close { color:#8fd0a4 !important; background:rgba(6,20,12,0.9) !important; border-color:rgba(70,160,100,0.45) !important; }
 .inv-close:hover { color:#c8ffd8 !important; border-color:rgba(120,240,160,0.7) !important; }
-#inventory-panel { border-color:rgba(60,200,100,0.5) !important; }
 
 /* ── MAPA DAS EXPEDIÇÕES (o mais apagado: verde + alto contraste) ── */
 .expmap-sub { color:#6fbf8a !important; }

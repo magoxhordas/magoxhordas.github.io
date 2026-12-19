@@ -847,7 +847,7 @@ class BossSkeletonKing {
   constructor(wave){
     this.x=(globalThis.MXWorld?.w||W)/2; this.y=240; this.wave=wave;
     // Mais resistência no primeiro chefe; mantém o dano e a ressurreição de 30%.
-    this.hp=2200+wave*160; this.maxHp=this.hp;
+    this.hp=3200+wave*220; this.maxHp=this.hp;
     this.speed=28+wave*1.5; this.damage=28+wave*3;
     this.radius=36; this.xpVal=80+wave*15;
     this.dead=false; this.frameIdx=0; this.frameTick=0; this.dir='down';
@@ -3120,7 +3120,7 @@ class BossBalrog {
 class BossBrute {
   constructor(wave){
     this.x=(globalThis.MXWorld?.w||W)/2; this.y=230; this.wave=wave;
-    this.hp=1800+wave*190; this.maxHp=this.hp;
+    this.hp=2700+wave*270; this.maxHp=this.hp;
     this.speed=30+wave; this.damage=32+wave*2.5;
     this.radius=42; this.xpVal=150+wave*22;
     this.dead=false; this.frameIdx=0; this.frameTick=0; this.dir='down';

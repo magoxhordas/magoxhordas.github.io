@@ -167,9 +167,13 @@ class AcidShotProj {
   hitPlayer(pl){ const d=Math.hypot(pl.x-this.x,pl.y-this.y); if(d<pl.radius+this.radius){ pl.takeDmg(this.dmg); marcarElemento(pl,'poison',1400); this.dead=true; spawnParts(this.x,this.y,'#42f044',9,38); return true; } return false; }
 }
 
+/* A bola do Cultista persegue só no começo do voo e vira devagar: quem anda de lado
+   escapa. A curva é por segundo. Antes era por quadro, e num monitor de 120 Hz a bola
+   perseguia com o dobro da força. */
+const BOLA_CULTISTA=Object.freeze({velocidade:158,curva:2.3,persegue:1100,vida:2600});
 class HomingFireball {
-  constructor(x,y,target,dmg){ this.x=x; this.y=y; this.target=target; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.life=3000; this.radius=8; this.speed=190; const ang=Math.atan2(target.y-y,target.x-x); this.vx=Math.cos(ang)*this.speed; this.vy=Math.sin(ang)*this.speed; this.angle=ang; this.trail=[]; }
-  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); if(this.target&&!this.target.dead){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*0.08; this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<-20||this.x>MXWorld.w+20||this.y<-20||this.y>MXWorld.h+20) this.dead=true; }
+  constructor(x,y,target,dmg){ this.x=x; this.y=y; this.target=target; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.life=BOLA_CULTISTA.vida; this.voo=0; this.radius=8; this.speed=BOLA_CULTISTA.velocidade; const ang=Math.atan2(target.y-y,target.x-x); this.vx=Math.cos(ang)*this.speed; this.vy=Math.sin(ang)*this.speed; this.angle=ang; this.trail=[]; }
+  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); this.voo+=dt*1000; if(this.target&&!this.target.dead&&this.voo<BOLA_CULTISTA.persegue){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*(1-Math.exp(-BOLA_CULTISTA.curva*dt)); this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<-20||this.x>MXWorld.w+20||this.y<-20||this.y>MXWorld.h+20) this.dead=true; }
   // A bola do Cultista era um borrao radial laranja com um rastro de
   // quadradinhos — o mesmo desenho de qualquer outro projetil do jogo.
   // Agora tem fumaca soprando para tras, brasas no rastro, linguas de fogo

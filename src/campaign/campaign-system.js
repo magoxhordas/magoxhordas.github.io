@@ -246,7 +246,7 @@ function endWave(){
   // Auto-collect remaining coins — give XP to all players + count as currency
   const canvasEl=document.getElementById('canvas');
   const rect=canvasEl.getBoundingClientRect();
-  const scaleX=rect.width/640, scaleY=rect.height/480;
+  const scaleX=rect.width/W, scaleY=rect.height/H;
   const alive=coins.filter(c=>!c.dead);
   const activePlayers=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
   const BATCH=3, GAP=18;

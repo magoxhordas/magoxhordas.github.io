@@ -75,6 +75,10 @@ A marcação continua no `index.html` e o CSS base fica em [`styles/`](styles/RE
 - `camp/collision-map.js`: dados dos colliders e footprint do personagem no acampamento.
 - `camp/layout-data.js`: dados estaticos de layout do acampamento (horta, luzes e posicao do arqueiro).
 - `camp/farming-data.js`: catalogo puro de sementes, nomes, icones e rotulos de acao.
+- `camp/crop-art.js`: desenho da terra arada e das cinco culturas, fase por fase.
+- `camp/fish-art.js` e `camp/fishing-view.js`: desenho dos peixes e da tela de pesca (`camp/fishing.css`).
+- `camp/forge-view.js`: a bigorna e a cena da forja, no mapa e na Oficina.
+- `ui/ledger.css`: estilo único da Oficina, do Merlin e da Mochila; `camp/contracts.css`: Quadro de Contratos.
 - `camp/farming-system.js`: regras dos canteiros, troca/uso de sementes e renderizacao das culturas, com estado local do CampV2 injetado.
 - `camp/interaction-data.js`: geometria, texto e cor dos pontos de interacao; callbacks continuam injetados pelo CampV2.
 - `camp/environment-renderer.js`: agua, fogueira, luzes, vagalumes e portal, preservando desenho e timings.
@@ -110,6 +114,7 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 ### Regras para mexer daqui em diante
 
 - Código novo vai para um arquivo em `src/`, carregado com `<script src>` ou `<link rel="stylesheet">`. `scripts/verify-index-split.mjs` falha se voltar a existir `<script>` ou `<style>` com código dentro do `index.html`.
+- A arena ocupa a janela inteira, então a largura e a altura visíveis mudam de uma tela para outra. Use `W` e `H` (ou `MXView.w` e `MXView.h`), nunca 640 e 480 fixos. Quem mede é `MXView.medir`, em `camera/controller.js`; `core/responsive-canvas.js` aplica, e `scripts/verify-tela-cheia.mjs` confere.
 - Antes de publicar, rode `node scripts/marcar-versao.mjs`. Ele põe em cada `.js` e `.css` do `index.html` a marca do conteúdo (`?v=1a2b3c4d`), e o navegador do jogador baixa só o que mudou. `scripts/verify-versao-dos-arquivos.mjs` falha se alguma marca estiver velha. Arquivo carregado durante o jogo usa `'?v='+MXBuild`. O aviso de versão nova fica em `core/update-check.js`.
 - Uma função só pode ser **chamada durante o carregamento** se o arquivo dela vier antes. Chamadas feitas depois (num clique ou num quadro do jogo) funcionam em qualquer ordem.
 - Dois scripts clássicos não podem declarar o mesmo nome com `let`, `const` ou `class`; o verificador confere isso.

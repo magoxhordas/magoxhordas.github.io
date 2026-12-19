@@ -1,8 +1,8 @@
 /* Vigília · mede a arena e organiza a HUD em volta dela.
    - Publica o retângulo do canvas em variáveis CSS (--gl --gt --gw --gh --gr --gb)
      e a escala da HUD (--hk), usadas por vigil.css.
-   - Escolhe o layout: "frame" (HUD dentro da arena: PC e tablet) ou "band"
-     (celular deitado: HUD nas faixas laterais, fora da área de jogo).
+   - Escolhe o layout: "frame" (HUD nos cantos da arena: PC e tablet) ou "band"
+     (celular deitado: HUD em duas colunas, nas laterais).
    - Mantém cada ícone em múltiplo inteiro da grade de 24 px.
    - Mostra o aviso de girar o celular em qualquer tela, não só na partida. */
 (function(g){
@@ -55,7 +55,10 @@ const KIT={
  gold:{o:'#140c03',l:'#fbe7a6',k:'#664414',b:'#b88a33',i:'#1a1206',f:'#151006f2'},
  btn:{o:'#03060c',l:'#8fb0dc',k:'#1c2b47',b:'#34507e',i:'#0b1426',f:'#14213cf5'},
  hot:{o:'#03060c',l:'#d6f5ff',k:'#2c4a73',b:'#4f7fbf',i:'#10203c',f:'#1b3156f7'},
- red:{o:'#120308',l:'#ffa0b0',k:'#4c1123',b:'#8c2340',i:'#16050b',f:'#1a0810f2'}
+ red:{o:'#120308',l:'#ffa0b0',k:'#4c1123',b:'#8c2340',i:'#16050b',f:'#1a0810f2'},
+ // papel de aviso e madeira com miolo vazado, para o quadro e a forja
+ paper:{o:'#1a0f08',l:'#fff6d8',k:'#b08d57',b:'#ecd9a8',i:'#e6d19c',f:'#e6d19c'},
+ wood:{o:'#100e21',l:'#ce8042',k:'#3b2532',b:'#693936',i:'#1a0f16',f:'#0000'}
 };
 function frameSvg(c){
  let r='';
@@ -79,7 +82,7 @@ function unit(base,lo,hi){const dpr=g.devicePixelRatio||1;return Math.max(1,Math
 function icUnit(u){const dpr=g.devicePixelRatio||1;return Math.max(1,Math.round(u*dpr*16/24-.2))*24/dpr}
 
 /* ── Retângulo da arena e modo de layout ────────────────────────── */
-let frame=0;
+let frame=0,escala='';
 function layout(){
  frame=0;
  const W=innerWidth,H=innerHeight,st=root.style;
@@ -99,6 +102,9 @@ function layout(){
  st.setProperty('--hk',hk.toFixed(3));
  st.setProperty('--hk-top',Math.min(hk,(r.width-20)/650).toFixed(3));
  st.setProperty('--hk-party',(hk*.86).toFixed(3));
+ // A escala só muda depois que o canvas se ajusta à janela: os ícones são medidos de novo aqui.
+ const nova=u+'|'+innerWidth+'|'+innerHeight;
+ if(escala!==nova){escala=nova;resnap()}
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(layout)}
 
@@ -133,7 +139,7 @@ function start(){
  const party=$('#rv-party');
  if(party)new ResizeObserver(()=>root.style.setProperty('--vg-ph',party.getBoundingClientRect().height+'px')).observe(party);
  new MutationObserver(schedule).observe(d.body,{attributes:true,attributeFilter:['class']});
- addEventListener('resize',()=>{schedule();requestAnimationFrame(resnap)},{passive:true});
+ addEventListener('resize',schedule,{passive:true});
  addEventListener('orientationchange',schedule,{passive:true});
  // Painéis presos à arena só aparecem com a luta rolando (não na loja, pausa ou fim de partida).
  // "Ao vivo" = jogando e sem nenhuma tela por cima (configurações podem abrir durante a partida).

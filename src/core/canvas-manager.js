@@ -13,7 +13,8 @@
   function configure(id,canvas,context,logicalWidth,logicalHeight,options){
     if(!canvas||!context) return 1;
     const opts=options||{};
-    const scale=boundedScale(opts.scale);
+    // 'exata' é a conta de MXView.medir, que já considera a densidade da tela.
+    const scale=opts.exata?Math.max(1,Number(opts.scale)||1):boundedScale(opts.scale);
     const width=Math.max(1,Math.round(logicalWidth));
     const height=Math.max(1,Math.round(logicalHeight));
     const pixelWidth=Math.round(width*scale);

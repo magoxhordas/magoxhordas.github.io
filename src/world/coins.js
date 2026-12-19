@@ -63,8 +63,8 @@ class Coin {
     // Fly animation to coin HUD
     const canvasEl=document.getElementById('canvas');
     const rect=canvasEl.getBoundingClientRect();
-    const scaleX=rect.width/640;
-    const scaleY=rect.height/480;
+    const scaleX=rect.width/W;
+    const scaleY=rect.height/H;
     const pt=MXCamera.screen(this);
     const screenX=rect.left+pt.x*scaleX,screenY=rect.top+pt.y*scaleY;
     spawnCoinFlyAnim(screenX, screenY);

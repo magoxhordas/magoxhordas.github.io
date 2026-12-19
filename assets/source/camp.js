@@ -263,11 +263,54 @@
    for(let j=0;j<9;j++)block(468+int(-1,1),112+7*j,48,8,wood);
    for(const x of [466,512])for(const y of [109,158]){block(x,y,7,13,wood);box(x+2,y+1,3,3,'#c59859')}
    // Use only the playable beds. Three slots in the 4 × 4 layout are hidden by the cabin.
-   for(const bed of g.CampV2.CANTEIROS){
-     const x=R(bed.fx*1447/2),y=R(bed.fy*1087/2),cw=bed.fw*1447/2,ch=bed.fh*1087/2;
-     block(x,y,R(cw),R(ch),['#192828','#34272a','#52372c','#986443']);
-     box(x+2,y+3,cw-5,ch-6,'#3e2a2a');
-     for(let n=0;n<46;n++)box(x+int(3,35),y+int(4,26),int(1,3),1,pick(['#56392d','#2b2127']));
+   // The field keeps its own random stream; the old draws are still consumed so the
+   // rest of the valley stays exactly where it was.
+   for(let n=g.CampV2.CANTEIROS.length*46*4;n>0;n--)rand();
+   farmland(g.CampV2.CANTEIROS.map(bed=>[R(bed.fx*1447/2),R(bed.fy*1087/2)]));
+   function farmland(beds){
+     const q=g.MXWorld.random(4407),n=(a,b)=>a+Math.floor(q()*(b-a+1)),um=a=>a[n(0,a.length-1)];
+     const tabua=['#1a1220','#4b2b2d','#7c4a33','#b27647','#e2ad69'];
+     // Chão batido em volta, com borda irregular sobre a grama.
+     for(const [x,y] of beds)for(let i=0;i<46;i++){
+       const lado=i%4,u=lado<2?x+n(-2,43):x+(lado===2?n(-4,-1):n(42,45)),v=lado<2?y+(lado?n(31,35):n(-4,0)):y+n(-2,34);
+       oval(u,v,n(2,4),n(1,2),'#2c2527');
+     }
+     for(const [x,y] of beds){
+       box(x-2,y-2,46,37,'#3c2c2a');
+       for(let i=0;i<70;i++)box(x+n(-3,43),y+n(-3,34),n(1,4),1,um(['#4e3930','#33262a','#5e4637','#2a2026']));
+       for(let i=0;i<5;i++){const u=x+n(-2,42),v=um([y-2,y-1,y+32,y+33]);box(u,v,3,2,'#241c25');box(u,v-1,2,1,'#7d7480')}
+     }
+     for(const [x,y] of beds){
+       box(x+1,y,40,32,tabua[0]);
+       box(x+2,y+1,38,2,tabua[2]);box(x+2,y+1,38,1,tabua[3]);
+       box(x+2,y+3,2,22,tabua[2]);box(x+2,y+3,1,22,tabua[3]);box(x+38,y+3,2,22,tabua[1]);
+       // Terra em descanso: sombra das tábuas, torrões, pedrinhas e mato baixo.
+       box(x+4,y+3,34,22,'#3d262a');box(x+4,y+3,34,2,'#22151e');box(x+4,y+5,1,20,'#2b1a21');
+       for(let i=0;i<64;i++)box(x+n(5,35),y+n(5,23),n(1,3),1,um(['#4f322f','#2d1c23','#5f3e35','#472c2c']));
+       for(let i=0;i<4;i++){const u=x+n(7,33),v=y+n(8,22);box(u,v,2,1,'#6c6170');box(u,v-1,1,1,'#a39aa6')}
+       for(let i=0;i<5;i++){
+         const u=x+n(7,33),v=y+n(9,23);
+         line(u-1,v-2,u,v,'#2f6a4b');line(u+2,v-2,u+1,v,'#3f8354');box(u,v-3,1,3,'#5fa763');
+       }
+       // Tábua da frente, com emenda, veio e pregos.
+       const emenda=x+n(12,28);
+       box(x+2,y+25,38,6,tabua[1]);box(x+2,y+25,38,3,tabua[2]);box(x+2,y+25,38,1,tabua[4]);
+       box(emenda,y+25,1,6,tabua[0]);
+       for(let i=0;i<6;i++)box(x+n(6,33),y+n(26,29),n(2,5),1,um([tabua[1],'#8f5839','#5d3630']));
+       for(const u of [emenda-2,emenda+2])box(u,y+27,1,1,'#d8c3a0');
+       // Duas estacas na frente seguram as tábuas.
+       for(const [u,v,h] of [[x,y+22,10],[x+38,y+22,10]]){
+         box(u,v,4,h,tabua[0]);box(u+1,v+1,2,h-2,tabua[2]);box(u+1,v+1,1,h-2,tabua[3]);box(u+1,v,2,1,tabua[4]);
+       }
+     }
+     // Tufos de grama só do lado de fora da horta, para a madeira não flutuar.
+     const dentro=(u,v)=>beds.some(([x,y])=>u>=x-1&&u<=x+42&&v>=y-1&&v<=y+32);
+     for(const [x,y] of beds)for(let i=0;i<15;i++){
+       const lado=i%4,u=lado<2?x+n(0,42):x+(lado===2?-3:44),v=lado<2?y+(lado?35:-2):y+n(2,34);
+       if(dentro(u,v)||dentro(u,v-3)||dentro(u-3,v)||dentro(u+3,v))continue;
+       line(u-2,v-2,u-1,v+1,'#325943');line(u+2,v-3,u+1,v+1,'#477053');box(u,v-2-i%2,1,3+i%2,'#5c8d5c');
+       if(i%7===0)box(u,v-5,2,2,um(['#f4bb74','#e396ab','#aa9ade']));
+     }
    }
    function lantern(x,y,palette){
      block(x-5,y-6,11,13,wood);box(x-3,y-4,7,8,palette[2]);box(x-1,y-3,3,6,palette[3]);

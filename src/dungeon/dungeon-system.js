@@ -800,6 +800,8 @@ const DNG={
     const {W:nW,H:nH}=getDngCanvasSize();
     const cv=document.getElementById('canvas');
     if(!cv)return;
+    // A masmorra desenha em 640×480: sai do modo de tela cheia da campanha.
+    if(document.body.classList.contains('mx-tela-cheia')){document.body.classList.remove('mx-tela-cheia');applyHordeSupersample();}
     this.dW=nW;this.dH=nH;this.dScale=nW/640;
     cv.style.width=nW+'px';cv.style.height=nH+'px';
     // Update HUD font sizes

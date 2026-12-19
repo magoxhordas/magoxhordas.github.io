@@ -95,9 +95,10 @@ body.vg-frame #blessings-hud{
 body.vg-frame.campaign-hud-active #necromancer-resource-hud{
  left:calc(var(--gl) + var(--u) * 3)!important;bottom:calc(var(--gb) + var(--u) * 43 + var(--sl))!important;top:auto!important;transform:none!important}
 
-/* ── 2b. Celular deitado: a HUD mora na faixa esquerda, a arena fica livre ── */
+/* ── 2b. Celular deitado: a HUD fica em colunas nas laterais, por cima da arena ── */
 body.vg-band{--sl:max(4px,env(safe-area-inset-left));--sr:max(4px,env(safe-area-inset-right));--st:max(4px,env(safe-area-inset-top));
- --bw:max(calc(var(--gl) - var(--sl) - 4px),calc(var(--u) * 80));--bwr:max(calc(var(--gr) - var(--sr) - 4px),calc(var(--u) * 80))}
+ --bwm:max(calc(var(--u) * 80),min(calc(var(--u) * 104),19vw));
+ --bw:max(calc(var(--gl) - var(--sl) - 4px),var(--bwm));--bwr:max(calc(var(--gr) - var(--sr) - 4px),var(--bwm))}
 body.vg-band.vg-hud #vg-hud.on{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u) * 3);padding:var(--st) 0 0 var(--sl)}
 body.vg-band #vg-hud :is(.vh-wave,.vh-purse,.vh-party){position:static;width:var(--bw)}
 body.vg-band #vg-hud .vh-party{order:-1;flex-direction:column;align-items:stretch}
@@ -147,8 +148,10 @@ body #campaign-objective-title{color:#fbe7a6!important;margin:0 0 calc(var(--u) 
 body #campaign-objective-detail{color:#b6c6da!important;text-transform:none!important;margin:0 0 calc(var(--u) * 2)!important}
 body #campaign-objective-track{height:calc(var(--u) * 4)!important;padding:var(--u)!important;background:var(--vg-ink)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
 body #campaign-objective-fill{border-radius:0!important;box-shadow:none!important;background:linear-gradient(#fbe7a6 0 var(--u),#d9ad52 var(--u))!important}
-body #campaign-objective-meters{margin-top:calc(var(--u) * 2)!important;gap:calc(var(--u) * 2)!important}
+body #campaign-objective-meters{flex-direction:column;margin-top:calc(var(--u) * 2)!important;gap:calc(var(--u) * 2)!important}
 body #campaign-interact-prompt{font-family:var(--vg-font)!important;border-radius:0!important}
+/* Com dois heróis os painéis chegam ao meio da tela: o aviso sobe para não cobrir o segundo. */
+body.vg-frame.campaign-coop-active #campaign-interact-prompt{bottom:calc(var(--gb) + var(--u) * 48 + var(--sl))!important}
 body #blessings-hud .blessing-pip{width:calc(var(--u) * 20)!important;height:calc(var(--u) * 20)!important;box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
  border-image:var(--vk-slot) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;filter:none!important;
  font-size:calc(var(--u) * 10)!important}
@@ -342,6 +345,8 @@ body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-renderi
 body #shop .s-card-name{color:#fbe7a6!important}
 /* Pausa: painel na largura do texto mais longo, sem quebrar palavra. */
 body #pause-menu .menu-panel{width:auto!important;min-width:calc(var(--um) * 128)!important;max-width:92vw;padding:calc(var(--um) * 6)!important}
+/* Atalhos do acampamento: abaixo de 1050px sobra só o ícone; o nome fica no título do botão. */
+@media(max-width:1050px){body #camp2-palco #camp-shortcuts button{font-size:0!important;gap:0!important}}
 body #pause-menu .menu-btn{white-space:nowrap!important;justify-content:flex-start!important;width:100%}
 body :is(.screen,#post-run-screen,#victory-screen) .pixel-btn-content{gap:calc(var(--um) * 4)!important}
 body #pause-menu .menu-btn .pixel-btn-content{justify-content:flex-start!important}
@@ -350,6 +355,24 @@ body #settings-screen .settings-tabs{display:flex!important;flex-wrap:wrap;gap:c
 body #settings-screen .settings-tab{flex:1 1 calc(var(--um) * 56);min-width:0;white-space:nowrap}
 body #settings-screen .settings-card-copy h2{font-size:var(--fs2)!important}
 /* Códex: ícone da arma em 2× de pixel exato e texto que não se sobrepõe. */
+/* Ficha do Códex: larga o bastante para a palavra mais comprida do nome e para o rótulo
+   numa linha só. Se o nome não couber ao lado do retrato, desce inteiro em vez de partir. */
+body #collection-screen .coll-detail{width:min(calc(var(--um) * 194),38%)}
+body #collection-screen .coll-det-header{flex-wrap:wrap;gap:calc(var(--um) * 6)}
+body #collection-screen .coll-det-info{flex:1 1 0;min-width:min-content;max-width:100%}
+body #collection-screen .coll-det-name{overflow-wrap:break-word;hyphens:none}
+body #collection-screen .coll-stat-label{width:calc(var(--um) * 68);white-space:nowrap}
+body #collection-screen .coll-tab{padding-inline:calc(var(--um) * 4)!important}
+body #collection-screen :is(.coll-chart-title,.coll-chart-labels){color:#8fadcc}
+@media(max-width:767px){body #collection-screen .coll-detail{width:100%}}
+@media(min-width:768px){body #collection-screen .coll-grid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 78),1fr));grid-auto-rows:max-content}}
+/* No computador a lista e a ficha rolam por dentro, e o botão de voltar fica sempre à vista. */
+@media(min-width:768px) and (min-height:541px){
+ body #collection-screen{overflow:hidden}
+ body #collection-screen .coll-body{flex:1 1 0;min-height:0;align-items:stretch}
+ body #collection-screen :is(.coll-grid,.coll-detail){max-height:none}
+ body #collection-screen .coll-grid{align-content:start}
+}
 body #collection-screen .coll-card .vg-weapon{width:calc(var(--um) * 32)!important;height:calc(var(--um) * 32)!important}
 body #collection-screen .coll-card .vg-weapon svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
 body #collection-screen .coll-card{height:auto!important;min-height:0!important;gap:calc(var(--um) * 2)!important;padding:calc(var(--um) * 4) calc(var(--um) * 2)!important}

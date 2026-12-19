@@ -24,7 +24,7 @@ function statsInimigo(wave,type){
     wind_specter:     {hp:45+wave*7,  spd:55+wave*3,  dmg:8+wave,      r:13, xp:8,  sc:0.95, specter:true},
     // ── Bioma 4: Deserto ──
     sand_worm_small:  {hp:50+wave*8,  spd:0,          dmg:16+wave*2.5, r:14, xp:7,  sc:1.1,  burrower:true},
-    cultist:          {hp:35+wave*6,  spd:40+wave*2,  dmg:14+wave*1.5, r:12, xp:6,  sc:0.95, cultist:true},
+    cultist:          {hp:30+wave*5,  spd:38+wave*1.6,dmg:9+wave*1.1,  r:12, xp:6,  sc:0.95, cultist:true},
     obsidian_scorpion:{hp:60+wave*10, spd:62+wave*4,  dmg:11+wave*1.5, r:14, xp:8,  sc:1.1,  poison:true},
     // ── Bioma 5: Vulcão ──
     fire_imp:         {hp:20+wave*3,  spd:75+wave*5,  dmg:14+wave*1.6, r:11, xp:6,  sc:0.9,  kamikaze:true},
@@ -74,7 +74,7 @@ class Enemy {
     if(cfg.crystalSplit)  { this.crystalSplit=true; }
     if(cfg.specter)       { this.isSpecter=true; this.phaseTimer=3000; this.phased=false; }
     if(cfg.burrower)      { this.isBurrower=true; this.burrowState='surface'; this.burrowTimer=2000+Math.random()*1000; this.targetPx=0; this.targetPy=0; }
-    if(cfg.cultist)       { this.isCultist=true; this.shotCd=2000; this.shotTimer=Math.random()*1000; }
+    if(cfg.cultist)       { this.isCultist=true; this.shotCd=2900; this.shotTimer=900+Math.random()*1400; }
     if(cfg.poison)        { this.isScorpion=true; }
     if(cfg.kamikaze)      { this.isKamikaze=true; this.fuseTimer=-1; }
     if(cfg.shroom)        { this.isShroom=true; this.shotCd=1450; this.shotTimer=300+Math.random()*350; }
@@ -238,7 +238,7 @@ class Enemy {
         const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
         if(allPl.length){
           const tgt=allPl.reduce((a,b)=>Math.hypot(b.x-this.x,b.y-this.y)<Math.hypot(a.x-this.x,a.y-this.y)?b:a);
-          projs.push(new HomingFireball(this.x,this.y-6,tgt,this.damage*0.8));
+          projs.push(new HomingFireball(this.x,this.y-6,tgt,this.damage*0.7));
           spawnParts(this.x,this.y-6,'#ff6600',4,30);
         }
       }

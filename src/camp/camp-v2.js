@@ -78,7 +78,7 @@ window.CampV2 = (function(){
   const ACAO=window.CampFarmingData.ACAO;
   const {
     CANTEIROS,canteiroEm,celula,usarCanteiro,sementeAtual,trocarSemente,aviso,
-    desenharHorta,desenharPlantas
+    desenharHorta,camadasDasPlantas
   }=window.CampFarmingSystem.create({HORTA,SEMENTES,NOME_SEM,ACAO,S,px,dentro});
 
   // ── Vida do acampamento: animacoes discretas desenhadas sobre a arte. ──
@@ -103,7 +103,13 @@ window.CampV2 = (function(){
       hud.style.width=(w*Z)+'px'; hud.style.height=(h*Z)+'px';
     }
   }
-  window.addEventListener('resize', ()=>{ if(S.ativo) dimensionar(); });
+  // Com um painel aberto o laço está parado: a moldura acompanha a janela e a cena é pintada uma vez.
+  window.addEventListener('resize', ()=>{
+    if(document.getElementById('camp2-screen')?.style.display!=='flex') return;
+    dimensionar();
+    const cv=document.getElementById('camp2-canvas');
+    if(!S.ativo&&S.ultimo&&cv) desenhar(cv.getContext('2d'),S.ultimo);
+  });
 
   // ── Pet companheiro: anda atras do heroi pelo acampamento ──
   // Duas distancias, nao uma: com um limite so' o pet fica oscilando em cima
@@ -224,7 +230,6 @@ window.CampV2 = (function(){
     if(!MXWorld.cfg.classicCamp)window.MXCampUI?.insignia(c,S.camX,S.camY,t);
     desenharAmbiente(c,t);
     desenharHorta(c,t);
-    desenharPlantas(c,t);
     CampProgressionSystem.drawArtifacts(c,.835*MW,.590*MH,t,S.camX,S.camY);
     village.art.ground(c);
 
@@ -268,7 +273,7 @@ window.CampV2 = (function(){
       c.fillStyle='rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(hx,hy+7,11,4,0,0,Math.PI*2); c.fill();
       desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t);
     };
-    const layers=[{y:S.y,draw:hero}];
+    const layers=[{y:S.y,draw:hero},...camadasDasPlantas(c,t)];
     if(!MXWorld.cfg.classicCamp){
       layers.push({y:ARQ.fy*MH,draw:()=>desenharArqueiro(c,t)},
         {y:QUADRO.fy*MH,draw:()=>desenharQuadro(c,t)},

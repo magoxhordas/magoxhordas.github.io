@@ -16,7 +16,7 @@ const acaso=(s,n)=>{const v=sin(s*12.9898+n*78.233)*43758.5453;return v-F(v)};
 
 function vista(){
  const w=g.MXWorld,cam=g.MXCamera,b=w?.bounds||{l:30,r:610};
- return cam&&w?{l:max(b.l,cam.x-24),r:min(b.r,cam.x+640/cam.z+24)}:{l:b.l,r:b.r};
+ return cam&&w?{l:max(b.l,cam.x-24),r:min(b.r,cam.x+(g.MXView?.w||640)/cam.z+24)}:{l:b.l,r:b.r};
 }
 
 /* Uma fenda: linha quebrada escura com um fio de luz na borda de cima. */

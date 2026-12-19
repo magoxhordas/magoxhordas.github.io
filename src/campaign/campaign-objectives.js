@@ -166,6 +166,9 @@
     fissures:Object.freeze([[138,300],[320,238],[502,300]]),
   });
 
+  // Frio das Fogueiras Perdidas: parte da vida máxima por segundo, para cada fogueira apagada.
+  const FRIO=Object.freeze({folgaMs:2500,porFogueira:.004,devolve:.5,calor:96,piso:.2});
+
   class CampaignObjectiveTarget{
     constructor(config,runtime){
       Object.assign(this,config);
@@ -204,6 +207,7 @@
       getPlayers:()=>[],getEnemies:()=>[],getWave:()=>0,getArena:()=>'',
       isBossRush:()=>false,isDungeon:()=>false,isCampaignActive:()=>true,
       spawnEnemy:()=>null,spawnParts:()=>{},spawnNotice:()=>{},damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
+      healPlayer:(pl,amount)=>{if(pl)pl.hp=Math.min(pl.maxHp,pl.hp+amount);},
       addCoins:()=>{},addXp:()=>{},addCampResource:()=>{},setWaveTimer:()=>{},requestWaveEnd:()=>{},
       showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),shake:()=>{},sound:()=>{},
       ...dependencies,
@@ -312,11 +316,11 @@
       }else if(definition.id==='brute'){
         // O Brutamontes de verdade, e nao um alvo de objetivo: e' a mesma
         // classe da onda 30, com a vida ajustada ao mini-chefe da onda 4
-        // (2400 aqui, contra 1800+onda*190 la'). Assim ele
+        // (3800 aqui, contra 2700+onda*270 la'). Assim ele
         // chega com os golpes proprios — Salto Esmagador, pedra e furia —
         // e todo o maquinario de chefe do jogo (colisao, dano, desenho,
         // musica) ja' cuida dele sem precisar de nada novo.
-        const vida=Math.round(2400*hpScale);
+        const vida=Math.round(3800*hpScale);
         current.data.bruto=deps.spawnMiniboss?.(vida,14+Number(deps.getWave()||4)*1.6)||null;
         current.data.brutoVida=vida;
         // Se a classe nao existir, o objetivo se completa em vez de travar a onda.
@@ -343,7 +347,7 @@
         current.data.fires=POSITIONS.frostFires.map(([x,y])=>makeTarget({kind:'fire',label:'Fogueira acesa',x,y,radius:20,damageable:false,autoTarget:false,lit:true}));
         current.data.meters=new Map(players().map(pl=>[pl,{value:0,debuff:false}]));
       }else if(definition.id==='lost_fires'){
-        current.data.lit=0;
+        current.data.lit=0;current.data.frio=new Map();
         POSITIONS.frostFires.forEach(([x,y],index)=>makeTarget({kind:'fire',label:`Fogueira ${index+1}`,x,y,radius:20,damageable:false,autoTarget:false,lit:false,interactive:true,holdMs:1750,interactionText:'Acender fogueira'}));
       }else if(definition.id==='ancient_obelisks'){
         current.data.activated=0;
@@ -792,7 +796,32 @@
         pl._campaignFrozenMeter=meter.value;pl._campaignFrozenDebuff=meter.debuff;
       }
     }
-    function clearPlayerEnvironmentFlags(){for(const pl of deps.getPlayers()||[]){delete pl._campaignFrozenMeter;delete pl._campaignFrozenDebuff;delete pl._campaignWebSlow;delete pl._campaignSilkSlow;}}
+    /* FOGUEIRAS PERDIDAS. Enquanto houver fogueira apagada o frio tira um pouco de vida,
+       mais com três apagadas do que com uma. Acender devolve metade do que o frio levou
+       desde a última. Perto de fogo aceso ninguém perde nada, e o frio sozinho não mata. */
+    function updateLostFires(dt){
+      if(current.complete)return;
+      const folga=current.elapsed<FRIO.folgaMs;
+      const acesas=current.targets.filter(fire=>fire.lit),apagadas=current.targets.length-acesas.length;
+      for(const pl of players()){
+        const aquecido=acesas.some(fire=>distance(pl,fire)<FRIO.calor);
+        pl._campaignAquecido=aquecido;
+        pl._campaignFrio=!folga&&!aquecido&&apagadas>0;
+        if(!pl._campaignFrio)continue;
+        const perda=Math.min(pl.maxHp*FRIO.porFogueira*apagadas*dt,pl.hp-pl.maxHp*FRIO.piso);
+        if(perda<=0)continue;
+        pl.hp-=perda;current.data.frio.set(pl,(current.data.frio.get(pl)||0)+perda);
+      }
+    }
+    function aquecer(fire){
+      for(const pl of players()){
+        const volta=(current.data.frio.get(pl)||0)*FRIO.devolve;
+        current.data.frio.set(pl,0);pl._campaignFrio=false;
+        if(volta>0)deps.healPlayer(pl,volta);
+      }
+      runtime.parts(fire.x,fire.y-10,'#ffb45a',16,70);
+    }
+    function clearPlayerEnvironmentFlags(){for(const pl of deps.getPlayers()||[]){delete pl._campaignFrio;delete pl._campaignAquecido;delete pl._campaignFrozenMeter;delete pl._campaignFrozenDebuff;delete pl._campaignWebSlow;delete pl._campaignSilkSlow;}}
 
     /* TREMORES DO DEVORADOR. A arena é maior que a tela: um lugar sorteado quase
        sempre caía onde ninguém via. Agora a faixa abre onde um herói está pisando,
@@ -802,7 +831,7 @@
     function trechoVisivel(){
       const cam=global.MXCamera;
       if(!cam||!world)return {l:40,r:right(2)};
-      return {l:Math.max(world.bounds.l,cam.x),r:Math.min(world.bounds.r,cam.x+640/cam.z)};
+      return {l:Math.max(world.bounds.l,cam.x),r:Math.min(world.bounds.r,cam.x+(globalThis.MXView?.w||640)/cam.z)};
     }
     function mirarTremor(tremor){
       const {l,r}=trechoVisivel();
@@ -900,6 +929,7 @@
         }
       }
       if(current.id==='freezing_cold')updateFreezing(dt);
+      if(current.id==='lost_fires')updateLostFires(dt);
       if(current.id==='tremors')updateTremor(dt);
       if(current.id==='last_stand')updateLastStand(dt);
       for(const pl of players())if(pl.campaignWebTimer>0)pl.campaignWebTimer=Math.max(0,pl.campaignWebTimer-dt*1000);
@@ -912,7 +942,7 @@
         if(!pl||pl.dead||!target||target.dead||target.lit||distance(pl,target)>target.radius+58){heldActions.delete(pl);continue;}
         target.holdProgress=(target.holdProgress||0)+dt*1000;
         if(target.holdProgress>=target.holdMs){
-          heldActions.delete(pl);target.holdProgress=0;target.lit=true;target.interactive=false;current.data.lit++;
+          heldActions.delete(pl);target.holdProgress=0;target.lit=true;target.interactive=false;current.data.lit++;aquecer(target);
           runtime.parts(target.x,target.y,'#7deaff',18,65);deps.spawnNotice(target.x,target.y-32,`FOGUEIRA ${current.data.lit}/3`,0);
           if(current.data.lit===3){buffs.fireBlessing=true;complete('BÊNÇÃO DO FOGO: +8% VELOCIDADE · +10% VS CONGELADOS');}
         }
@@ -1026,7 +1056,13 @@
         if(current.data.stage==='defend')return {...base,detail:`Defenda o sobrevivente · ${Math.ceil(current.data.remaining/1000)}s`,progress:1-current.data.remaining/current.data.defenseMs,meters:[{label:'VIDA NPC',value:target.hp/target.maxHp,text:`${Math.ceil(target.hp)}/${target.maxHp}`,danger:target.hp/target.maxHp<.3}]};
       }
       if(current.id==='freezing_cold')return {...base,detail:'Fique perto das três fogueiras para reduzir o congelamento.',meters:players().map(pl=>{const meter=current.data.meters.get(pl)||{value:0,debuff:false};return {label:`P${Number(pl.idx||0)+1} FRIO`,value:meter.value/100,text:`${Math.round(meter.value)}%`,danger:meter.debuff};})};
-      if(current.id==='lost_fires')return {...base,detail:`Segure a interação para acender · ${current.data.lit}/3`,progress:current.data.lit/3};
+      if(current.id==='lost_fires')return {...base,detail:`O frio tira vida. Segure a interação para acender · ${current.data.lit}/3`,progress:current.data.lit/3,
+        meters:players().map(pl=>{
+          const perdido=current.data.frio.get(pl)||0,volta=Math.round(perdido*FRIO.devolve);
+          const quem=players().length>1?`P${Number(pl.idx||0)+1} `:'';
+          return {label:quem+(pl._campaignFrio&&volta>0&&!quem?'AO ACENDER':'FRIO'),value:clamp(perdido/(pl.maxHp*(1-FRIO.piso)),0,1),
+            text:pl._campaignAquecido?'AQUECIDO':volta>0?`+${volta} VIDA`:' ',danger:!!pl._campaignFrio};
+        })};
       if(current.id==='ancient_obelisks')return {...base,detail:current.data.activated<4?`Ative os obeliscos · ${current.data.activated}/4 · cada um chama uma emboscada`:'Abra o baú ancestral.',progress:current.data.activated/4};
       if(current.id==='sandstorm'){
         const aliado=current.data.aliado;
@@ -1076,7 +1112,7 @@
        da briga, e qualquer coisa mais longa vira parede de texto ilegivel. */
     const FALAS=Object.freeze({
       preso:   ['Me tira daqui!','Socorro!','Tem alguem ai?','Nao consigo me soltar!'],
-      solto:   ['Obrigado!','Voce me salvou!','Eu devia estar morto...'],
+      solto:   ['Obrigado!','Você me salvou!','Eu devia estar morto...'],
       defesa:  ['Cuidado atras!','Nao me deixa!','Eles vem de novo!'],
       chegada: ['Vim ajudar!','Nao te devo mais nada depois dessa!','Deixa comigo!'],
       briga:   ['Toma!','Vem!','Peguei um!'],

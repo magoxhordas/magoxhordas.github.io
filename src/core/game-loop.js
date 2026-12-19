@@ -250,7 +250,7 @@ function loop(ts){
     for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss]){
       if(!chefe||chefe.dead||BossModifierSystem.chefeOculto(chefe))continue;
       if(BossHUD.desenhar(ctx,chefe))break;
-      if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,320,86);break}
+      if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,W/2,86);break}
     }
   }
   if(!globalThis.MXUI&&(player.abilityTimer>0||player.berserkActive))drawAbilityHUD(t);

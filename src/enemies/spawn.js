@@ -13,8 +13,8 @@ function pickType(wave){
   // Bioma 4: Deserto das Cinzas (16-20)
   if(wave>=16){
     pool.push(...Array(3).fill('sand_worm_small'));
-    pool.push(...Array(4).fill('cultist'));
-    pool.push(...Array(3).fill('obsidian_scorpion'));
+    pool.push(...Array(3).fill('cultist'));
+    pool.push(...Array(4).fill('obsidian_scorpion'));
     return pool[Math.floor(Math.random()*pool.length)];
   }
   // Bioma 3: Picos Nevados (11-15)

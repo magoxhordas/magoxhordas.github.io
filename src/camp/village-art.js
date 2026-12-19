@@ -95,6 +95,33 @@
      }
      c.globalAlpha=1;
    }
+   // Espantalho da horta: o pano e o chapéu acompanham o vento.
+   function scarecrow(x,y){
+     const v=R(sin(t*1.7)*1.4)*2;
+     shadow(x+1,y+1,15,5);
+     rect(x-4,y-58,8,60,ink);rect(x-2,y-56,4,56,wood);rect(x-2,y-56,2,56,honey);
+     rect(x-28,y-44,56,8,ink);rect(x-26,y-42,52,4,wood);rect(x-26,y-42,52,2,honey);
+     for(const s of [-1,1]){
+       rect(x+s*28-4,y-46,8,12,gold);rect(x+s*28-(s<0?6:-2),y-42,4,2,ivory);rect(x+s*28-2,y-34,2,4,gold);
+     }
+     // Camisa remendada, com a barra rasgada.
+     for(let j=0;j<13;j++){
+       const w=R(14-abs(j-4)*.5),d=j>7?R(v*(j-7)/6/2)*2:0;
+       rect(x-w+d-2,y-46+j*2,2*w+4,2,ink);rect(x-w+d,y-46+j*2,2*w,2,j%6===5?'#2b5f78':cloth[1]);
+       rect(x-w+d,y-46+j*2,4,2,'#6fb7bd');
+     }
+     for(let i=-2;i<=2;i++)rect(x+i*6-2+v,y-20,4,i%2?6:3,cloth[1]);
+     rect(x-8,y-38,8,8,'#c58347');rect(x-6,y-36,4,4,gold);rect(x+4,y-30,6,6,cloth[0]);
+     rect(x-14,y-26,28,3,bark);rect(x-2,y-27,5,5,gold);
+     // Cabeça de saco, olhos de botão e chapéu de palha.
+     rect(x-10,y-66,20,20,ink);rect(x-8,y-66,16,18,'#d9a866');rect(x-8,y-66,4,16,'#f3cf8e');rect(x+4,y-62,4,14,'#a8743f');
+     rect(x-6,y-60,4,4,ink);rect(x+2,y-60,4,4,ink);rect(x-4,y-60,2,2,ivory);
+     rect(x-6,y-53,12,2,bark);for(const i of [-4,0,4])rect(x+i-1,y-54,2,4,bark);
+     rect(x-8,y-48,16,4,cloth[0]);rect(x-8,y-48,16,2,'#e0685a');
+     rect(x-18+v/2,y-70,36,6,ink);rect(x-16+v/2,y-70,32,4,'#c58a3a');rect(x-16+v/2,y-70,32,2,gold);
+     rect(x-10+v/2,y-82,20,12,ink);rect(x-8+v/2,y-80,16,10,'#c58a3a');rect(x-8+v/2,y-80,6,10,gold);
+     rect(x-8+v/2,y-73,16,3,cloth[0]);rect(x+8+v/2,y-84,4,10,cloth[3]);
+   }
    function greenery(x,y,count){
      // Touceiras assimétricas com uma pequena onda de vento.
      for(let i=0;i<count;i++){
@@ -112,20 +139,20 @@
      for(const [x,y,w] of [[499,547,123],[871,539,133],[196,617,128],[1107,639,151]]){
        add(y,()=>{post(x,y,88);post(x+w,y,88);festoon(x,y-83,w)});
      }
-     for(const [x,y,a] of [[594,830,1],[883,830,1],[445,644,0],[1042,620,2],[924,363,3],[407,468,3]]){
+     for(const [x,y,a] of [[594,830,1],[883,830,1],[445,644,0],[1042,620,2],[924,363,3],[398,494,3]]){
        add(y,()=>standard(x,y,cloth[a]));
      }
-     for(const [x,y] of [[677,752],[823,751],[515,870],[964,700],[928,470],[606,367],[178,600],[626,939],[874,938]]){
+     for(const [x,y] of [[677,752],[823,751],[515,870],[964,700],[928,470],[648,340],[178,600],[626,939],[874,938]]){
        add(y,()=>{post(x,y,39);lantern(x+1,y-42,phase>.8?'#ffad60':gold)});
      }
+     add(298,()=>scarecrow(334,298));
      add(578,()=>cauldron(178,578));
      add(987,()=>{
-       shadow(285,987,27,6);post(286,986,24);
-       rect(263,955,44,10,ink);rect(264,955,42,3,'#ccc0a7');rect(270,958,33,5,'#677798');
-       rect(277,964,18,8,'#444260');rect(272,970,29,4,'#83809c');rect(275,951,25,4,'#ff8a33');
-       const h=(t*1.03)%1;
-       if(cfg.particles)for(let i=-3;i<=3;i++)rect(286+i*h*11,950-sin(h*PI)*(24+5*i),2,3,h<.7?gold:'#ee5a32');
-       glow(286,950,34,'#ff732c',.32);
+       // a bigorna do ferreiro: a mesma da tela da Oficina, com o ferro em brasa e o martelo ao lado
+       const p=ForgeView.pincel(c,286,986,2),h=(t*.62)%1,bate=h<.5&&cfg.particles;
+       shadow(286,987,30,7);ForgeView.martelo(p,14,0,'encostado');ForgeView.bigorna(p,h<.6?1:.4);
+       if(bate)ForgeView.faiscas(p,0,-24,h*2,9,.8);
+       glow(286,940,38,'#ff732c',h<.6?.34:.22);
      });
      add(658,()=>{
        const x=1263,y=645;
