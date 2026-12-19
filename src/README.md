@@ -89,7 +89,7 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 
 | Pasta | Arquivos |
 | --- | --- |
-| `core/` | `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
+| `core/` | `update-check` (aviso de versão nova), `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
 | `player/` | `dash`, `player` (classe `Player`) |
 | `classes/` | `class-defs` (`CLASS_DEFS`), `hero-sprites`, `hero-visuals` (skins, retratos e efeitos de ataque), `necromancer/necromancer-summons` |
 | `enemies/` | `enemy` (classe `Enemy`), `spawn`, `enemy-projectiles`, `enemy-sprites`, `biome-enemy-sprites` |
@@ -110,6 +110,7 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 ### Regras para mexer daqui em diante
 
 - Código novo vai para um arquivo em `src/`, carregado com `<script src>` ou `<link rel="stylesheet">`. `scripts/verify-index-split.mjs` falha se voltar a existir `<script>` ou `<style>` com código dentro do `index.html`.
+- Antes de publicar, rode `node scripts/marcar-versao.mjs`. Ele põe em cada `.js` e `.css` do `index.html` a marca do conteúdo (`?v=1a2b3c4d`), e o navegador do jogador baixa só o que mudou. `scripts/verify-versao-dos-arquivos.mjs` falha se alguma marca estiver velha. Arquivo carregado durante o jogo usa `'?v='+MXBuild`. O aviso de versão nova fica em `core/update-check.js`.
 - Uma função só pode ser **chamada durante o carregamento** se o arquivo dela vier antes. Chamadas feitas depois (num clique ou num quadro do jogo) funcionam em qualquer ordem.
 - Dois scripts clássicos não podem declarar o mesmo nome com `let`, `const` ou `class`; o verificador confere isso.
 - Caminhos em `url()` dentro de um `.css` partem da pasta do próprio `.css` (por isso `styles/` usa `../../assets/…`).

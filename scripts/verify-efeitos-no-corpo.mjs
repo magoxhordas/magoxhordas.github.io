@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {readIndexHtml} from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
@@ -82,7 +83,7 @@ for(const [arquivo,n] of Object.entries(usos)){
 }
 for(const arquivo of ['src/rendering/body-fx.js','src/rendering/pixel-fx.js','src/combat/melee-anim.js'])
   exigir(!/\.(arc|ellipse|quadraticCurveTo|shadowBlur)\b/.test(ler(arquivo)),`${arquivo} usa forma lisa no meio do pixel art`);
-const html=ler('index.html'),pos=a=>html.indexOf(`src="${a}"`);
+const html=readIndexHtml(),pos=a=>html.indexOf(`src="${a}"`);
 exigir(pos('src/rendering/pixel-fx.js')>0&&pos('src/rendering/pixel-fx.js')<pos('src/rendering/body-fx.js'),'pixel-fx precisa carregar antes de body-fx');
 exigir(/(^|\n)let ctx\s*=/.test(ler('src/core/game-state.js')),'body-fx troca o ctx global: ele não pode ser const');
 console.log(`OK: golpe, gelo, fogo e os outros estados saem da silhueta (${checagens} checagens).`);

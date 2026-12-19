@@ -10,7 +10,7 @@
    ['camp','Vale da Fogueira','Siga as pedras até o píer. A lua ilumina o lago e as borboletas cruzam o prado.']
  ];
  const dlg=document.createElement('dialog');dlg.id='mx-atlas';
- const style=document.createElement('link');style.rel='stylesheet';style.href='src/ui/maps.css';document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href='src/ui/maps.css?v='+globalThis.MXBuild;document.head.append(style);
  dlg.innerHTML=`<div class="ma-page">
    <header><span>MAGO X HORDAS <i>✦</i> REFORGED</span><a href="./index.html">Voltar ao jogo</a></header>
    <nav aria-label="Cenários"></nav>

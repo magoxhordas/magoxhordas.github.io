@@ -8,7 +8,8 @@
 // continuam valendo para o código, esteja ele onde estiver.
 //
 // Para conferir as próprias tags (o que o navegador carrega), use
-// readIndexHtml(), que devolve o arquivo como está no disco.
+// readIndexHtml(), que devolve o arquivo do disco sem as marcas ?v= de versão.
+// Quem confere as marcas é verify-versao-dos-arquivos.mjs.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 
@@ -16,7 +17,8 @@ const ROOT=path.resolve(__dirname,'..','..');
 const MANIFEST=path.join(__dirname,'index-split.json');
 
 function readIndexHtml(root=ROOT){
- return fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
+ return fs.readFileSync(path.join(root,'index.html'),'utf8')
+  .replace(/\r\n/g,'\n').replace(/(\b(?:src|href)="(?:src|assets)\/[^"?]+\.(?:js|css))\?v=[^"]*/g,'$1');
 }
 
 function splitManifest(){

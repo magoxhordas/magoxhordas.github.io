@@ -32,7 +32,7 @@ assert(html.includes("MP_TODOS.filter(it=>!it.recurso||window.recursoLigado(it.r
 assert(html.includes('id="mode-menu"')&&html.includes('id="play-menu"'),'fluxo modo/dificuldade nao foi separado');
 assert(html.includes("background:url('assets/menu/bg-principal.jpg')"),'fundo principal nao foi integrado');
 assert(html.includes('const url=`assets/heroes/bg-${classe}.jpg`;'),'selecao de herois nao usa os fundos por classe');
-assert(html.includes('src/ui/menu-particles.js?v=20260905-menu1'),'particulas sem versao de cache');
+assert(html.includes('src/ui/menu-particles.js'),'particulas fora do index.html');
 
 assert(bossRush.includes("gameMode=1; difficulty='medium';"),'Boss Rush nao garante modo solo');
 assert(dungeon.includes("!window.recursoLigado('dungeon')"),'entrada direta da Dungeon nao esta bloqueada');

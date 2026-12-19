@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {readIndexHtml} from './lib/game-html.cjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
@@ -18,7 +19,7 @@ const exigir=(ok,m)=>{ if(!ok) throw new Error('FALHA: '+m); checagens++; };
 /* ── 1. Ordem de carga: elenco, cenas e só depois a tela ── */
 const ordem=['boss-voices.js','voices/mage.js','voices/warrior.js','voices/archer.js','voices/viking.js',
   'voices/necromancer.js','voices/bosses.js','boss-talk.js'].map(a=>'src/campaign/'+a);
-const html=ler('index.html'),lugares=ordem.map(a=>html.indexOf(`<script src="${a}"></script>`));
+const html=readIndexHtml(),lugares=ordem.map(a=>html.indexOf(`<script src="${a}"></script>`));
 exigir(lugares.every((p,i)=>p>0&&(!i||p>lugares[i-1])),'falas fora de ordem no index.html');
 
 const ctx=vm.createContext({console});
