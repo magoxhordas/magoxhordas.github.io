@@ -121,11 +121,10 @@ class BossOrc {
     const ag=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,60*pulse);
     ag.addColorStop(0,'rgba(255,60,0,0.22)'); ag.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=ag; ctx.fillRect(this.x-65,this.y-65,130,130);
-    // Flash on hit
-    if(this.flashTimer>0){ ctx.save(); ctx.globalAlpha=this.flashTimer/120*0.6; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fill(); ctx.restore(); }
     // Sprite — arte real em assets/bosses/orc/, com o grid antigo de reserva.
     const fi=this.frameIdx, fl=this.dir==='right';
     let desenhou=false;
+    const corpo=()=>{
     if(window.OrcSprites){
       // Ancora na linha da SOMBRA, nao em y+radius: o grid antigo tinha
       // linhas transparentes na base e ficava ~11px acima da propria
@@ -150,9 +149,11 @@ class BossOrc {
         desenhou=window.OrcSprites.desenhar(ctx,this.x,pes,this.dir,
                  andando?'walk':'idle',q,this.orcEscala,fl);
       }
-      this._ultimoX=this.x; this._ultimoY=this.y;
     }
     if(!desenhou) drawSpriteAt(ORC_DOWN[fi%3],PAL_ORC,this.x,this.y+this.radius,fl,this.scale);
+    };
+    MXBodyFx.paint(this,ctx,t,corpo);
+    this._ultimoX=this.x; this._ultimoY=this.y;
     // Boss HP bar (wide)
     drawHPBar(this.x,this.y-this.radius*this.scale-18,this.hp/this.maxHp,80);
     // BOSS label

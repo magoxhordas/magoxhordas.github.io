@@ -2,7 +2,8 @@
 // SETUP
 // ═══════════════════════════════════════════════════════
 const canvas = document.getElementById('canvas');
-const ctx    = canvas.getContext('2d');
+// É let porque body-fx.js troca o destino por uma camada enquanto desenha só o corpo.
+let ctx    = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const W = 640, H = 480;
 

@@ -1,75 +1,6 @@
 // ═══════════════════════════════════════════════
 // PLAYER CLASS — o herói: movimento, ataques, vida, níveis e desenho
 // ═══════════════════════════════════════════════
-function drawFrozenPlayerCube(pl,t,medidas){
-  const meia=Math.max(9,Math.round(medidas?.meia??23));
-  const alto=Math.round(medidas?.alto??34);
-  const baixo=Math.round(medidas?.baixo??19);
-  const x=Math.round(pl.x),top=Math.round(pl.y-alto),bottom=Math.round(pl.y+baixo);
-  const left=x-meia,right=x+meia,depth=Math.max(4,Math.round(meia*.39));
-  const pulse=0.72+0.18*Math.sin(t*0.012+(pl.idx||0));
-  const shimmer=((t*0.045)%58)-18;
-  ctx.save();
-  // Brilho frio atrás do personagem, mantendo o herói visível dentro do gelo.
-  const raioBrilho=meia*1.65;
-  const glow=ctx.createRadialGradient(x,pl.y-5,3,x,pl.y-5,raioBrilho);
-  glow.addColorStop(0,'rgba(205,250,255,0.24)');
-  glow.addColorStop(1,'rgba(80,205,255,0)');
-  ctx.fillStyle=glow;ctx.fillRect(x-raioBrilho,top-16,raioBrilho*2,(bottom-top)+depth+32);
-
-  // Face frontal translúcida.
-  ctx.globalAlpha=0.34;
-  ctx.fillStyle='#74dfff';
-  ctx.fillRect(left,top,right-left,bottom-top);
-  // Tampa e lateral dão volume de cubo, sem esconder o personagem.
-  ctx.globalAlpha=0.42;
-  ctx.fillStyle='#c9f8ff';
-  ctx.beginPath();
-  ctx.moveTo(left,top); ctx.lineTo(left+depth,top-depth);
-  ctx.lineTo(right+depth,top-depth); ctx.lineTo(right,top); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#45b9e8';
-  ctx.beginPath();
-  ctx.moveTo(right,top); ctx.lineTo(right+depth,top-depth);
-  ctx.lineTo(right+depth,bottom-depth); ctx.lineTo(right,bottom); ctx.closePath(); ctx.fill();
-
-  // Contorno luminoso e quinas pixeladas.
-  ctx.globalAlpha=0.8*pulse; ctx.strokeStyle='#dffcff'; ctx.lineWidth=2;
-  ctx.shadowBlur=10; ctx.shadowColor='#63dcff';
-  ctx.strokeRect(left,top,right-left,bottom-top);
-  ctx.beginPath();
-  ctx.moveTo(left,top); ctx.lineTo(left+depth,top-depth); ctx.lineTo(right+depth,top-depth);
-  ctx.lineTo(right,top); ctx.lineTo(right+depth,top-depth);
-  ctx.lineTo(right+depth,bottom-depth); ctx.lineTo(right,bottom); ctx.stroke();
-  ctx.shadowBlur=0;
-  ctx.globalAlpha=0.95; ctx.fillStyle='#efffff';
-  [[left-2,top-2],[right-2,top-2],[left-2,bottom-2],[right-2,bottom-2],
-   [left+depth-2,top-depth-2],[right+depth-2,top-depth-2]].forEach(([px,py])=>ctx.fillRect(px,py,5,5));
-
-  // Rachaduras e reflexo que percorre o cubo enquanto o tempo de gelo passa.
-  ctx.globalAlpha=0.58; ctx.strokeStyle='#eaffff'; ctx.lineWidth=1;
-  ctx.beginPath();
-  ctx.moveTo(left+4,top+11); ctx.lineTo(left+13,top+18); ctx.lineTo(left+8,top+27);
-  ctx.moveTo(right-5,bottom-9); ctx.lineTo(right-14,bottom-17); ctx.lineTo(right-9,bottom-27);
-  ctx.stroke();
-  ctx.globalAlpha=0.28;
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(left+shimmer,top+2); ctx.lineTo(left+shimmer+7,top+2);
-  ctx.lineTo(left+shimmer+25,bottom-2); ctx.lineTo(left+shimmer+18,bottom-2);
-  ctx.closePath(); ctx.fill();
-
-  // Gelo acumulado na base e pequenos fragmentos flutuantes.
-  ctx.globalAlpha=0.9; ctx.fillStyle='#a9efff';
-  ctx.fillRect(left-3,bottom-3,12,5); ctx.fillRect(left+10,bottom-5,9,7);
-  ctx.fillRect(right-18,bottom-4,10,6); ctx.fillRect(right-7,bottom-2,13,4);
-  for(let i=0;i<5;i++){
-    const a=t*0.0025+i*1.27;
-    const px=x+Math.cos(a)*(meia*1.17+i%2*5),py=pl.y-7+Math.sin(a)*(meia*1.09+i%3*3);
-    ctx.globalAlpha=0.45+0.1*(i%3); ctx.fillRect(Math.round(px),Math.round(py),i%2?3:2,i%2?3:2);
-  }
-  ctx.restore();
-}
-
 class Player {
   constructor(idx){
     this.idx=idx||0;
@@ -105,7 +36,7 @@ class Player {
     this.dmgReduce=0;
     this.shopEffects={lastDamageAt:performance.now()};
     this.instantFreeze=false;
-    this.frozen=false; this.frozenTimer=0; this.freezeFx=null;
+    this.frozen=false; this.frozenTimer=0;
     // Dash
     const dashCdByClass={mage:2200,warrior:2600,archer:1800,viking:2000,necromancer:2100};
     this._dashCd=0; this._dashMaxCd=dashCdByClass[this.classId]||2500;
@@ -124,7 +55,7 @@ class Player {
       this.frozenTimer=Math.max(0,(this.frozenTimer||0)-dt*1000);
       this.isMoving=false; this.isCasting=false; this._dashActive=false;
       if(this.frozenTimer<=0){
-        this.frozen=false; this.freezeFx=null;
+        this.frozen=false;
         spawnParts(this.x,this.y,'#bdefff',7,34);
       }else{
         if(this.idx===0) _updateDashBar(this);
@@ -440,19 +371,13 @@ class Player {
 
   draw(t){
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
-    if(this.inv&&!this.frozen&&MXWorld.cfg.flash){
-      ctx.save();ctx.strokeStyle='#ebf4ffa0';ctx.lineWidth=1.2;ctx.beginPath();
-      ctx.ellipse(this.x,this.y-6,21,26,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-    }
+    // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
+    const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');
+    this._aro=this.inv&&!this.frozen&&MXWorld.cfg.flash?'#ffffff':guarda?guarda.color:null;
+    this._furia=Boolean(this.berserkActive);
     // Shadow
     ctx.fillStyle='rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(this.x,this.y+14,16,5,0,0,Math.PI*2); ctx.fill();
-    // Berserk glow for viking
-    if(this.berserkActive){
-      ctx.save(); ctx.globalAlpha=0.35+0.15*Math.sin(t*0.01);
-      ctx.fillStyle='#ff6600'; ctx.beginPath(); ctx.arc(this.x,this.y,24,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
     // Direction + sprite set — IDENTICAL to original
     let direction='down', flipX=false;
     if(this.dir==='up') direction='up';
@@ -490,23 +415,14 @@ class Player {
     } else { sclY=1+0.018*Math.sin(t*0.004+(this.idx||0)*2); }
     ctx.save();
     ctx.translate(this.x, feetY); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
-    const heroRendered=MXAnimation.draw(ctx,this,feetY+bobY,pose,t,flipX,direction,heroArg)
-      ||drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX);
-    if(!heroRendered){
-      this._ultimoQuadroHeroi=null;
-      drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY+bobY,flipX,1);
-    }else{
-      const frameSize=heroVisual.imgFrame||HERO_IMG_FRAME;
-      this._ultimoQuadroHeroi={img:heroVisual.img,w:frameSize,h:frameSize,flip:flipX,
-        dx:Math.round(this.x-frameSize/2),dy:Math.round((feetY+bobY)-(heroVisual.imgFeet||HERO_IMG_FEET)),
-        cx:this.x,feetY,sclX,sclY};
-    }
+    const heroRendered=MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,feetY+bobY,pose,t,flipX,direction,heroArg)
+      ||drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX),{lado:84,cima:98,baixo:40,pe:14});
+    if(!heroRendered)drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY+bobY,flipX,1);
     ctx.restore();
     if(this.isCasting&&typeof drawHeroSkinAttackEffect==='function'){
       const attackProgress=Math.max(0,Math.min(1,1-this.castTimer/(this.castMaxTimer||280)));
       drawHeroSkinAttackEffect(ctx,this.x,this.y,{progress:attackProgress,direction:this.dir,scale:1});
     }
-    if(this.frozen&&this.freezeFx==='iceCube') drawFrozenPlayerCube(this,t);
     if(this.webbed){
       ctx.save(); ctx.translate(this.x,this.y-4);
       ctx.strokeStyle='rgba(225,242,236,0.9)'; ctx.lineWidth=1;
@@ -519,8 +435,7 @@ class Player {
     }
     // P2 indicator
     if(this.idx===1){
-      ctx.save(); ctx.globalAlpha=0.28; ctx.fillStyle='#0088ff';
-      ctx.beginPath(); ctx.arc(this.x,this.y,20,0,Math.PI*2); ctx.fill(); ctx.restore();
+      MXPixelFx.ring(ctx,this.x,this.y+13,20,7,'#44aaff',2,.4,t*.0012,8);
       ctx.fillStyle='#44aaff'; ctx.font='bold 8px Courier New'; ctx.textAlign='center';
       ctx.fillText('P2',this.x,this.y-40); ctx.textAlign='left';
     }

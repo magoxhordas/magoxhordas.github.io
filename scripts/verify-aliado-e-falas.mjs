@@ -219,26 +219,27 @@ exigir(/id:'leave',title:'Seguir viagem'[^\n]*neutral:true/.test(events),
   '"Seguir viagem" perdeu a marcacao neutra explicita');
 exigir(/#campaign-choice-title\{[^}]*letter-spacing/.test(ui),'o titulo perdeu a tipografia dos menus');
 
-/* ── 4. O efeito eletrico em corpo grande ── */
+/* ── 4. O efeito eletrico em corpo grande ──
+   O efeito roda de verdade sobre uma tela de mentira que anota cada bloco. Num
+   chefe, os raios correm pela borda e nao podem cruzar o corpo. */
 {
-  const i=html.indexOf("if(active('electric')){");
-  exigir(i>0,'o bloco eletrico sumiu');
-  const bloco=html.slice(i,i+2600);
-  exigir(/const grande=r>=30;/.test(bloco),'o efeito eletrico voltou a tratar chefe e inimigo igual');
-  exigir(/const alcance=Math\.min\(r\*\.42,24\);/.test(bloco),
-    'o comprimento da faisca voltou a acompanhar o tamanho do corpo — num chefe vira um X gigante');
-  exigir(/const quantas=Math\.min\(7,3\+Math\.round\(r\/18\)\);/.test(bloco),
-    'o corpo grande deixou de ganhar MAIS faiscas; so encolher deixa o chefe sem efeito nenhum');
-  exigir(/const lavagem=grande\?\.35:1;/.test(bloco),
-    'a lavagem branca voltou a ser cheia no chefe — era ela que apagava o corpo');
-  // o inimigo pequeno tem de continuar exatamente como era
-  exigir(/\}else\{[\s\S]{0,700}?ctx\.moveTo\(cx\+Math\.cos\(a\)\*r\*\.95, cy\+Math\.sin\(a\)\*r\*\.95\);/.test(bloco),
-    'o desenho antigo (dos inimigos pequenos) foi perdido junto');
-  // conferencia numerica do que muda entre um inimigo e um chefe
-  const alcance=r=>Math.min(r*.42,24), quantas=r=>Math.min(7,3+Math.round(r/18));
-  exigir(alcance(58)<=24,'a faisca do chefe passa de 24px');
-  exigir(alcance(58)<58*.95*2,'a faisca do chefe ainda cruza o corpo inteiro');
-  exigir(quantas(58)>quantas(30),'o corpo maior nao ganha mais faiscas');
+  const blocos=[];
+  const tela={save(){},restore(){},fillStyle:'',globalAlpha:1,fillRect(x,y,w,h){blocos.push([this.fillStyle,x+w/2,y+h/2]);}};
+  const caixa=vm.createContext({console,performance:{now:()=>1000}});
+  for(const a of ['pixel-fx','body-fx'])vm.runInContext(ler('src/rendering/'+a+'.js'),caixa);
+  const medir=raio=>{
+    let dentro=0,total=0;
+    for(let t=0;t<200;t++){
+      blocos.length=0;
+      caixa.MXBodyFx.front({x:0,y:0,radius:raio,_fxSeed:t*.37,elementFx:{electric:9e9}},tela,t*85);
+      for(const [cor,x,y] of blocos)if(cor==='#ffcf2e'||cor==='#fffef0'){total++;if(Math.hypot(x,y+Math.min(raio,54)*.25)<Math.min(raio,54)*.3)dentro++;}
+    }
+    return {dentro:dentro/total,total};
+  };
+  const chefe=medir(58),pequeno=medir(16);
+  exigir(chefe.total>0&&pequeno.total>0,'o efeito eletrico sumiu');
+  exigir(chefe.dentro<.02,'a faisca voltou a cruzar o corpo do chefe ('+(chefe.dentro*100).toFixed(1)+'%)');
+  exigir(chefe.total>pequeno.total*1.5,'o corpo grande deixou de ganhar mais faiscas');
 }
 
 /* ── 5. O projetil do aliado existe de verdade ── */

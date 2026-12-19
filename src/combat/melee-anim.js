@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // MELEE ANIMATIONS
 // ═══════════════════════════════════════════════════════
+// Rastros de golpe em blocos, no mesmo grão dos bonecos (src/rendering/pixel-fx.js).
 class MeleeAnim {
   constructor(type, x, y, angle, size, color, life=300){
     this.type=type; this.x=x; this.y=y; this.angle=angle;
@@ -8,91 +9,67 @@ class MeleeAnim {
     this.dead=false; this.born=Date.now();
   }
   update(){ this.life-=16; if(this.life<=0) this.dead=true; }
-  draw(t){
+  /* Lua de corte: cheia no fio, fina na cauda. `frente` e `cauda` são ângulos. */
+  _rastro(r,cauda,frente,grossura){
+    const passo=1.6/r,total=frente-cauda;
+    if(total<=0)return;
+    for(let a=cauda;a<frente;a+=passo){
+      const u=(a-cauda)/total,h=Math.max(1,Math.round(grossura*Math.pow(u,1.4)*Math.min(1,(1-u)*9+.35)));
+      const ca=Math.cos(a),sa=Math.sin(a);
+      for(let j=0;j<h;j+=2){
+        // Três tons por faixa: fio branco, corpo na cor da arma e sombra por dentro.
+        ctx.fillStyle=j<2?'#fffdf0':j<h*.62?this.color:'#2a1638';
+        ctx.globalAlpha=j<h*.62?1:.45;
+        ctx.fillRect(Math.round(this.x+ca*(r-j))-1,Math.round(this.y+sa*(r-j)*.86)-1,2,2);
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  draw(){
+    const P=globalThis.MXPixelFx;
+    if(!P)return;
     const prog=1-(this.life/this.maxLife);
     const ease=1-Math.pow(1-prog,3);            // ease-out cúbico
-    const alpha=Math.max(0, 1-prog*1.25);
-    ctx.save(); ctx.globalAlpha=alpha; ctx.lineCap='round';
+    const r=Math.max(12,this.size*.88);
+    ctx.save();
     if(this.type==='sword'){
-      // ── ESPADA: crescente com lâmina de luz + pós-imagens + fagulhas ──
-      const sweep=Math.PI*1.15;
-      const a0=this.angle - sweep/2 + ease*sweep*0.75;
-      const arcLen=sweep*0.5*(1-ease*0.3);
-      const R=this.size*0.9;
-      // pós-imagens (2 crescentes atrasados)
-      for(let g=2;g>=1;g--){
-        ctx.globalAlpha=alpha*0.16*g;
-        ctx.strokeStyle=this.color; ctx.lineWidth=(12-g*3)*(1-ease*0.5);
-        ctx.beginPath(); ctx.arc(this.x,this.y,R-g*5,a0-g*0.16,a0+arcLen-g*0.16); ctx.stroke();
+      // ── ESPADA: meia-lua que abre depressa e se desfaz pela cauda ──
+      const arco=Math.PI*.95,a0=this.angle-arco/2;
+      const frente=a0+arco*Math.min(1,ease*1.35),cauda=a0+arco*Math.max(0,prog-.3)/.7;
+      this._rastro(r,cauda,frente,Math.max(3,r*.2));
+      if(prog<.6){
+        const px=this.x+Math.cos(frente)*r,py=this.y+Math.sin(frente)*r*.86;
+        P.glint(ctx,Math.round(px),Math.round(py),prog<.3?4:2,'#fffdf0');
       }
-      ctx.globalAlpha=alpha;
-      // corpo do rastro
-      ctx.strokeStyle=this.color+'66'; ctx.lineWidth=15*(1-ease*0.55);
-      ctx.beginPath(); ctx.arc(this.x,this.y,R,a0,a0+arcLen); ctx.stroke();
-      // lâmina de luz (borda de ataque branca)
-      ctx.strokeStyle='#ffffff'; ctx.lineWidth=3.4*(1-ease*0.35);
-      ctx.shadowBlur=16; ctx.shadowColor=this.color;
-      ctx.beginPath(); ctx.arc(this.x,this.y,R,a0+arcLen*0.45,a0+arcLen); ctx.stroke();
-      ctx.shadowBlur=0;
-      // fagulhas voando da ponta
-      const tipA=a0+arcLen;
-      for(let s=0;s<4;s++){
-        const sr=R+4+s*5*ease, sa2=tipA+(s-1.5)*0.06;
-        ctx.globalAlpha=alpha*(1-s*0.2);
-        ctx.fillStyle=s%2?'#ffffff':this.color;
-        const px2=this.x+Math.cos(sa2)*sr, py2=this.y+Math.sin(sa2)*sr;
-        ctx.fillRect(px2-1.4,py2-1.4,2.8,2.8);
+      for(let i=0;i<5;i++){
+        const a=a0+arco*(.25+i*.17),d=r+4+ease*(9+i*2);
+        if(ease>.25+i*.1&&prog<.9)P.box(ctx,this.x+Math.cos(a)*d,this.y+Math.sin(a)*d*.86,prog<.6?3:2,prog<.6?3:2,i%2?this.color:'#fffdf0');
       }
     } else if(this.type==='axe'){
-      // ── MACHADO: giro 360° com faixas de arrasto + anel de choque ──
-      const spin=ease*Math.PI*2.15+this.angle;
-      const R=this.size*0.82;
-      // faixas de arrasto atrás do giro
-      for(let g=0;g<5;g++){
-        const trailA=spin-g*0.38;
-        ctx.globalAlpha=alpha*(0.42-g*0.075);
-        ctx.strokeStyle=g<2?'#ffffff':this.color;
-        ctx.lineWidth=(9-g*1.4);
-        ctx.beginPath(); ctx.arc(this.x,this.y,R,trailA-0.5,trailA); ctx.stroke();
+      // ── MACHADO: volta inteira, mais grossa, com terra levantada no fim ──
+      const giro=this.angle-Math.PI+ease*Math.PI*2.05;
+      this._rastro(r*.96,giro-Math.PI*(1.15-prog*.7),giro,Math.max(5,r*.3));
+      if(prog<.75){
+        const px=this.x+Math.cos(giro)*r*.96,py=this.y+Math.sin(giro)*r*.82;
+        P.star(ctx,px,py,7,.34,this.color);
       }
-      // cabeça do machado (cometa)
-      ctx.globalAlpha=alpha;
-      const hx=this.x+Math.cos(spin)*R, hy=this.y+Math.sin(spin)*R;
-      ctx.shadowBlur=18; ctx.shadowColor=this.color;
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.arc(hx,hy,5*(1-ease*0.3),0,Math.PI*2); ctx.fill();
-      ctx.shadowBlur=0;
-      // anel de choque no fim do giro
-      if(ease>0.55){
-        const ringP=(ease-0.55)/0.45;
-        ctx.globalAlpha=alpha*(1-ringP)*0.8;
-        ctx.strokeStyle=this.color; ctx.lineWidth=3*(1-ringP);
-        ctx.beginPath(); ctx.arc(this.x,this.y,R*(0.6+ringP*0.8),0,Math.PI*2); ctx.stroke();
-      }
-      // poeira no chão
-      for(let p2=0;p2<4;p2++){
-        const da=(p2/4)*Math.PI*2+ease*2;
-        ctx.globalAlpha=alpha*0.3*(1-ease);
-        ctx.fillStyle='#c8b088';
-        ctx.fillRect(this.x+Math.cos(da)*R*0.8-1.5, this.y+Math.sin(da)*R*0.8+6-1.5, 3,3);
+      if(ease>.5){
+        const k=(ease-.5)/.5;
+        P.ring(ctx,this.x,this.y+10,r*(.7+k*.5),r*(.7+k*.5)*.42,k<.55?this.color:'#8f7b68',k<.5?3:2,.3+.45*k,k);
+        for(let i=0;i<8;i++){
+          const a=i*.785+.3,d=r*(.75+k*.45);
+          P.box(ctx,this.x+Math.cos(a)*d,this.y+10+Math.sin(a)*d*.42-Math.sin(Math.PI*k)*12,k<.6?3:2,k<.6?3:2,i%2?'#cdb89a':'#8f7b68');
+        }
       }
     } else if(this.type==='arrow'){
-      // ── ARCO (flash de disparo): estrela de energia + linhas radiais ──
-      const R=10+ease*16;
-      for(let l=0;l<5;l++){
-        const la=this.angle+(l-2)*0.28;
-        ctx.globalAlpha=alpha*(1-l*0.12)*0.8;
-        ctx.strokeStyle=l===2?'#ffffff':this.color;
-        ctx.lineWidth=l===2?2.6:1.6;
-        ctx.beginPath();
-        ctx.moveTo(this.x+Math.cos(la)*4, this.y+Math.sin(la)*4);
-        ctx.lineTo(this.x+Math.cos(la)*R, this.y+Math.sin(la)*R);
-        ctx.stroke();
+      // ── ARCO: estalo curto na saída da flecha, com três riscos para a frente ──
+      const px=this.x+Math.cos(this.angle)*13,py=this.y-5+Math.sin(this.angle)*13;
+      if(prog<.75)P.star(ctx,px,py,9,prog/.75,this.color);
+      if(prog<.5)for(let i=-1;i<=1;i++){
+        const a=this.angle+i*.34,d=8+ease*18,fim=d+(i?6:11)*(1-prog);
+        P.line(ctx,px+Math.cos(a)*d,py+Math.sin(a)*d,px+Math.cos(a)*fim,py+Math.sin(a)*fim,i?2:3,i?this.color:'#fffdf0');
       }
-      ctx.globalAlpha=alpha*0.85;
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.arc(this.x,this.y,3.4*(1-ease*0.6),0,Math.PI*2); ctx.fill();
     }
-    ctx.restore(); ctx.globalAlpha=1;
+    ctx.restore();
   }
 }

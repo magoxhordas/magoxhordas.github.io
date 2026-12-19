@@ -203,14 +203,10 @@ class BossSpider {
     const ag=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,55*pulse);
     ag.addColorStop(0,'rgba(10,10,5,0.35)'); ag.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=ag; ctx.fillRect(this.x-60,this.y-60,120,120);
-    // Hit flash
-    if(this.flashTimer>0){
-      ctx.save(); ctx.globalAlpha=this.flashTimer/100*.55;
-      ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fill(); ctx.restore();
-    }
     // Draw spider pixel art manually (large)
     const fi=this.frameIdx%2, sc=this.scale, s=Math.round(2*sc);
     const ox=this.x, oy=this.y;
+    MXBodyFx.paint(this,ctx,t,()=>{
     // Body — two segments
     ctx.fillStyle='#0a0a0a';
     ctx.beginPath(); ctx.ellipse(ox,oy,22*sc/2.8,18*sc/2.8,0,0,Math.PI*2); ctx.fill();
@@ -244,6 +240,7 @@ class BossSpider {
     // Hourglass pattern on abdomen
     ctx.fillStyle='#cc1100';
     ctx.beginPath(); ctx.ellipse(ox,oy+2*sc/2.8,5*sc/2.8,8*sc/2.8,0,0,Math.PI*2); ctx.fill();
+    });
     // HP bar
     drawHPBar(this.x, this.y-this.radius*this.scale-20, this.hp/this.maxHp, 85);
     ctx.fillStyle='#888830'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';

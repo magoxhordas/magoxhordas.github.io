@@ -134,7 +134,10 @@
      }
      for(const ring of fx.rings){
        const f=Math.min(1,ring.life/.35),r=(1-f*.8)*ring.r;
-       c.save();c.globalAlpha=f;oval(c,ring.x,ring.y,r,r*.71,null,ring.col);c.restore();
+       c.save();c.globalAlpha=Math.min(1,f*1.6);
+       g.MXPixelFx.ring(c,ring.x,ring.y+8,r,r*.5,ring.col,f>.5?3:2,.3+.4*(1-f),(1-f)*.8);
+       for(let i=0;i<6;i++){const a=i*1.047+ring.x;g.MXPixelFx.box(c,ring.x+Math.cos(a)*r,ring.y+8+Math.sin(a)*r*.5-(1-f)*18,2,3,'#fffdf0')}
+       c.restore();
      }
      if(g.MXLab)MXLab.overlay(c);
    },

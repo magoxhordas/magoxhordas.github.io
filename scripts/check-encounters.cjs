@@ -16,19 +16,21 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   await page.goto(new URL('Ver-Chefes.html',url).href);
   await ready();
   report.lines=await ev(`(()=>{
-   const {book,heroes,classes,lines}=MXBossVoices;
+   const {book,heroes,classes,kinds,scene}=MXBossVoices;
    let count=0;
-   for(const [id,b] of Object.entries(book)){
-    const variants=classes.map(h=>lines(id,h)[0]);
+   for(const id of Object.keys(book)){
+    const variants=classes.map(h=>scene(id,h)[0].text);
     if(new Set(variants).size!==5||variants.some(v=>!v))throw Error(id);
-    for(const k of ['won','lost','again','duo','answer','high','low','long','hurt'])count+=b[k].length;
-    for(const h of classes)count+=b.call[h].length+heroes[h].says[id].length+heroes[h].cued[id].length;
-    for(const hero of classes)for(const outcome of ['won','lost','']){
-     let last='';const deck={};
-     for(let visits=0;visits<8;visits++){
-      const text=lines(id,hero,{deck,memory:{visits,outcome,last,hero}});
-      if(text.length!==3||text[0]===last||text.some(x=>!x||x.includes('{')))throw Error('Variação '+id+visits);
-      last=text[0];
+    for(const k of kinds)count+=book[id][k].length;
+    for(const hero of classes){
+     for(const list of Object.values(heroes[hero].scenes[id]))for(const s of list)count+=s.length;
+     for(const outcome of ['won','lost','']){
+      let last='';const deck={};
+      for(let visits=0;visits<8;visits++){
+       const said=scene(id,hero,{deck,memory:{visits,outcome,hero}});
+       if(said.length<4||said[0].text===last||said.some((x,i)=>!x.text||x.who!==(i%2?'hero':'boss')))throw Error('Variação '+id+visits);
+       last=said[0].text;
+      }
      }
     }
    }
@@ -46,7 +48,7 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   assert.equal(new Set(report.gallery).size,14);
   await page.locator('.meet-again').tap();await ready();await shot('revanche');
   await page.locator('.meet-hero').tap();await ready();
-  assert.equal(await ev("MXBossVoices.book[document.querySelector('#mx-meeting').dataset.boss].call.warrior.includes(document.querySelector('#meet-line').textContent)"),true);
+  assert.equal(await ev("Object.values(MXBossVoices.heroes.warrior.scenes[document.querySelector('#mx-meeting').dataset.boss]).flat().some(s=>s[0].text===document.querySelector('#meet-line').textContent)"),true);
   for(const [width,height] of [[390,844],[844,390],[320,568],[1280,720]]){
    await page.setViewportSize({width,height});await wait(140);
    const bounds=await ev(`['.meet-next','.meet-exit','#meet-line'].map(sel=>{const b=document.querySelector(sel).getBoundingClientRect();return [b.x,b.y,b.right,b.bottom]})`);
@@ -74,7 +76,8 @@ const report={gallery:[],campaign:[],replies:[],memory:[],errors:[]};
   await wait(360);
   assert.deepEqual(before,await ev('[MXWorld.elapsed,player.hp,waveTimer,bossMajor.hp,MXRun.time]'));
   await page.keyboard.press('Space');assert.equal(await ev("document.querySelector('#meet-name').textContent"),'Mago');
-  await page.locator('.meet-next').tap();await page.keyboard.press('Enter');
+  // A cena tem quatro ou cinco falas. Avança até a luta começar.
+  for(let i=0;i<12&&await ev("state==='boss-talk'");i++)i?await page.keyboard.press('Enter'):await page.locator('.meet-next').tap();
   await page.waitForFunction("state==='playing'");await wait(390);
   assert.ok(await ev("MXWorld.elapsed>"+before[0]));
   for(const fraction of [.64,.24]){

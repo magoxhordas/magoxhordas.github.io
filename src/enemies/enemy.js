@@ -406,7 +406,7 @@ class Enemy {
     ctx.beginPath(); ctx.ellipse(this.x,this.y+this.radius*0.8,this.radius,this.radius*0.35,0,0,Math.PI*2); ctx.fill();
 
     // Draw by type
-    MXActors.monster(ctx,this,t,fi,fl,sc);
+    MXBodyFx.paint(this,ctx,t,c=>MXActors.monster(c,this,t,fi,fl,sc));
 
     if(this.isSpecter && this.phased) ctx.restore();
     // HP bar

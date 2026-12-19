@@ -372,6 +372,7 @@ body #bossrush-screen .br-lock-pixel{width:calc(var(--um) * 12)!important;height
 body #bossrush-screen .br-boss-name{color:#fbe7a6!important;text-align:center;line-height:1.25!important;min-height:2.5em;display:flex;align-items:center}
 body #bossrush-screen .br-boss-wave{color:#8fadcc!important;line-height:1.25!important}
 /* Na faixa do celular o nome da zona pode ocupar duas linhas em vez de ser cortado. */
+body:not(.vg-band) #vg-hud .vh-zone.long{font-size:.83em}
 body.vg-band #vg-hud .vh-zone{white-space:normal;height:auto;max-height:calc(var(--u) * 20);overflow:hidden}
 /* Telas baixas (celular deitado): botões da pausa mais justos para caber em 360 px. */
 @media (max-height:520px){

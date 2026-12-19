@@ -39,7 +39,7 @@ function jewel(c,x,y,r,col){
  box(c,x,y-r*.6,1,r,'#fff8c5');
 }
 function ring(c,x,y,rx,ry,col,width=1){
- c.beginPath();c.ellipse(R(x),R(y),rx,ry,0,0,PI*2);c.strokeStyle=col;c.lineWidth=width;c.stroke();
+ MXPixelFx.ring(c,x,y,rx,ry,col,2,width>1?.12:.42);
 }
 function actor(c,id,x,y,t,p,echo=false){
  const q=F(t*8),hit=p>.46&&p<.95&&!echo,frame=min(8,F(unit((p-.46)/.49)*9));
@@ -60,41 +60,6 @@ function actor(c,id,x,y,t,p,echo=false){
   return true;
  }
  return g.MXFamiliars.sprite(c,id,true,x,y-(id==='zefiro'?14+3*sin(3*t):0),true,hit?3:p<.55?1:0,hit?min(7,frame):q,199);
-}
-// Pedra seca com luz recortada nas arestas da plataforma.
-function floor(c,t,color){
- box(c,0,170,512,70,'#101226');
- for(let j=0;j<7;j++){
-  for(let i=-1;i<15;i++){
-   const x=i*39+(j%2)*19,y=172+j*11,k=abs((i*77+j*21)%13);
-   box(c,x,y,38,10,k%3===0?'#1f2138':k%2?'#282a43':'#202039');
-   box(c,x+2,y,34,1,'#3d405c');
-   box(c,x+2+k,y+5,8+k,1,'#17172b');box(c,x+27-k,y+4,2,1,'#484561');
-  }
- }
- for(const s of [-1,1]){
-  const x=256+s*145;
-  for(const j of [0,5,10]){
-   const w=86-j;
-   poly(c,[x-w,211-j,x-w+21,190-j,x+w-21,190-j,x+w,211-j],ink);
-   box(c,x-w,211-j,2*w,6,'#141328');box(c,x-w,211-j,2*w,1,'#57516a');
-   box(c,x-w+4,211-j+2,2*w-8,1,'#30273d');
-  }
-  ring(c,x,193,65,9,color+'88');
-  for(let i=-2;i<=2;i++)jewel(c,x+i*27,210,i===0?5:3,color);
-  const u=256+s*229;
-  box(c,u-6,153,12,56,ink);box(c,u-4,157,3,43,'#64516c');
-  for(let j=0;j<3;j++)box(c,u-9,159+j*18,19,3,'#806247');
-  poly(c,[u-15,146,u+16,146,u+7,157,u-7,157],ink);
-  box(c,u-16,146,33,2,'#c99967');
-  for(let i=-6;i<=6;i++){
-   const h=R((9-abs(i))*(2+sin(8*t+i*.53)+sin(13*t+i*1.21)*.46));
-   box(c,u+i*2,146-h,2,h,color);box(c,u+i*2,146-h*.54,2,h*.54,'#fff7c8');
-  }
-  light(c,u,140,54,color,.6);
- }
- const shadow=c.createLinearGradient(0,198,0,239);
- shadow.addColorStop(0,'#05081900');shadow.addColorStop(1,'#060719');box(c,0,198,512,42,shadow);
 }
 function backdrop(c,scene,t){
  const {region,b}=scene,art=sky(region),col=b.color;
@@ -122,7 +87,9 @@ function backdrop(c,scene,t){
    box(c,u,v,4,4,ink);box(c,u,v,2,1,'#997a72');
   }
  }
- floor(c,t,col);
+ // O chão de cada região fica em meeting-ground.js. O pedestal de quem fala acende.
+ MXMeetingGround.paint(c,{regiao:region,heroi:MXAnimation.colors[scene.party[0]],chefe:col,t,fala:scene.fala});
+ for(const x of [27,485])light(c,x,140,54,col,.6);
 }
 function arrival(c,scene,p,t){
  const {id,b}=scene,col=b.color,X=401,Y=193;
@@ -228,12 +195,13 @@ function arrival(c,scene,p,t){
    ring(c,X,111,57,57,col,2);y-=107*k;alpha=f;
    break;
  }
- if(burst>0&&(id==='boss_brute'||id==='boss_sandworm')){
+ if(burst>.01&&(id==='boss_brute'||id==='boss_sandworm')){
   for(const d of [-1,1])for(let j=0;j<10;j++){
    const u=X+d*(22+j*7),v=Y-(10+cos(j*7.4)*9+j*4)*burst;
    box(c,u,v,5+j%3,4+j%5,ink);box(c,u,v,6,2,col);
   }
  }
+ MXMeetingGround.sombra(c,x,Y,R(46-18*k),.55*alpha*(1-min(1,abs(Y-y)/150)));
  c.save();c.beginPath();c.rect(0,0,512,198);c.clip();
  c.globalAlpha=alpha;
  const ready=actor(c,id,R(x),R(y),t,p);
@@ -255,10 +223,12 @@ function paint(canvas,scene,age){
  const {party,pet}=scene;
  for(let j=party.length-1;j>=0;j--){
   const x=R(133-j*51-32*(1-smooth(p*2))),y=193-j*4;
-  light(c,x,y-25,51,MXAnimation.colors[party[j]],scene.step===1?.54:.21);
+  light(c,x,y-25,51,MXAnimation.colors[party[j]],scene.voz===party[j]?.54:.21);
+  MXMeetingGround.sombra(c,x,y,22,.5);
   c.save();c.translate(x,y);c.scale(1.34,1.34);
   MXAnimation.camp(c,party[j],'side',true,0,0,p<.5,t*1000);c.restore();
  }
+ if(pet)MXMeetingGround.sombra(c,172,194,15,.45);
  if(pet)MXFamiliars.sprite(c,pet,false,172,194,false,0,t*7,44);
  return arrival(c,scene,p,t);
 }

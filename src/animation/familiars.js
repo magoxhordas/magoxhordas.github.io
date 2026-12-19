@@ -95,7 +95,7 @@
       c.fillStyle='#140e25dd';c.fillRect(x-40,y+54,80,6);
       c.fillStyle=col;c.fillRect(x-39,y+55,round(transform*78),4);
     }
-    sprite(c,id,!small,x,feet,row<7&&b.facingLeft,row,q);
+    MXBodyFx.paint(b,c,t,d=>sprite(d,id,!small,x,feet,row<7&&b.facingLeft,row,q),{lado:140,cima:190,baixo:76,pe:44});
     if(b.tamed&&abs(transform-.49)<.12){
       c.globalAlpha*=1-abs(transform-.49)/.12;star(c,x,y,38,col);arc(c,x,y,46,col,5);
     }
@@ -326,28 +326,6 @@
     c.restore();
   }
   // Os sinais de estado ficam abaixo do focinho, liberando as poses de ataque.
-  function status(c,b,colors){
-    c.save();
-    if(b.frozen){
-      const y=b.y+43;
-      for(const i of [-3,-2,-1,0,1,2,3]){
-        const x=b.x+i*14,h=16+5*abs(i)+9*(i%2===0);
-        c.fillStyle='#367bc1';c.beginPath();
-        c.moveTo(x-9,y);c.lineTo(x+i*4,y-h);c.lineTo(x+10,y);c.fill();
-        c.fillStyle='#adf5ff';c.beginPath();
-        c.moveTo(x-7,y-2);c.lineTo(x+i*4,y-h);c.lineTo(x-1,y-5);c.fill();
-        star(c,x+i*4,y-h,3,'#c9faff');
-      }
-    }
-    colors.forEach((col,i)=>{
-      const t=MXWorld.cfg.motion?0:b.clock*.002;
-      const y=b.y+43+i*4;
-      c.strokeStyle=col;c.lineWidth=2;
-      c.beginPath();c.ellipse(b.x,y,45+i*6,11+i*2,0,.1,PI-.1);c.stroke();
-      for(const j of [-1,1])star(c,b.x+j*(42+5*sin(t)),y-4+sin(2*t)*5,4,col);
-    });
-    c.restore();
-  }
   function block(player){
     const p=currentPet;
     if(!p||p.owner!==player||!(p.shield>0))return false;
@@ -356,6 +334,6 @@
     spawnLevelUpNotice(player.x,player.y-36,'AEGIS',player.idx);
     return true;
   }
-  g.MXFamiliars={Companion,advance,wild,camp,sprite,block,status,drawTrail,effects,
+  g.MXFamiliars={Companion,advance,wild,camp,sprite,block,drawTrail,effects,
     ready:()=>Promise.all(Object.values(atlas).map(img=>img.decode()))};
 })(globalThis);

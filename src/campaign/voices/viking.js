@@ -1,309 +1,505 @@
-// Falas do VIKING. Barulhento, festeiro e corajoso: mar, machado, hidromel, canções e apostas.
-// Uma fala por linha. heard = o que o chefe diz a ele · says = o que ele responde a cada chefe.
-// "deixa » fala": só responde quando o chefe acabou de dizer aquele trecho.
+// Viking: grita, come, ri alto e tem uma história da avó para tudo. Insulta com carinho.
 MXBossVoices.hero('viking',{
-heard:{
-boss_skel_king:`
-Viking, saqueaste o meu tesouro. Devolve ao menos o saca-rolhas.
-Cantas alto demais para uma casa de mortos.
-Viking, o rio que me afogou trouxe teus barcos. Nunca perdoei o rio.
-Teu povo queima os reis em barcos. Que desperdício de barco.
-Viking, cheiras a hidromel. Faz trezentos anos que tenho sede.`,
-boss_aracne:`
-Viking, tua barba daria um belo novelo.
-Tanto grito… a minha teia chega a desafinar.
-Viking, cortaste um fio. Agora três outros sabem teu nome.
-Gosto dos grandes. Duram um inverno inteiro.
-Vela de barco, corda de barco. Também sei tecer isso, Viking.`,
-boss_frost:`
-Viking, vieste do frio e fugiste dele. Eu fiquei.
-Teu avô gritou o mesmo grito aqui. O eco ainda não terminou.
-Viking, o teu hidromel congela antes da tua coragem?
-Filho do norte, ajoelha diante do norte.
-Teu machado lasca. Eu cresço de novo toda noite.`,
-boss_sandworm:`
-Viking… comi barcos no tempo em que aqui era mar.
-Pisas forte. Obrigado. Nem preciso procurar.
-Viking… carne salgada pelo oceano. Uma iguaria.
-Canta de novo. A canção desce fazendo cócegas.
-Teu machado parece um dente meu que caiu.`,
-boss_balrog:`
-Viking, teus deuses têm medo desta montanha. E tu?
-Bebes fogo numa caneca. Eu bebo num vulcão.
-Viking, vou fazer um barco das tuas costelas e queimá-lo.
-Ri enquanto há ar, homem do mar.
-Teu machado veio da minha forja. Veio roubado.`,
-boss_brute:`
-Viking! Até que enfim alguém que entende de bagunça!
-Quem quebrar mais coisa ganha, Viking. Valendo!
-Viking, trouxe uma pedra do teu tamanho. É presente.
-Ouvi que derrubaste uma porta com a testa. Respeito!
-Larga o machado e vem na mão! Não? Tá bom, com machado.`,
-ignis:`
-Viking, uma cabeça ri contigo. As outras contam teus ossos.
-Que barulho, Viking! Acordaste a cratera e dois vizinhos.
-Viking, joga o machado. A gente traz de volta. Mastigado.`,
-zefiro:`
-Viking, tua vela só enche quando eu deixo.
-Canta para o trovão. Ele canta de volta, e mais alto.
-Viking, teu barco voa? O meu céu não tem porto.`,
-aurora:`
-Viking, uivas pior que um filhote. Mas uivas com o coração.
-Vi teus barcos partirem. Nem todos voltaram.
-Viking, o teu riso derrete um palmo de neve. Só um.`,
-umbra:`
-Viking, és tão barulhento que a tua sombra pediu silêncio.
-Bato e sumo, Viking. Com quem vais brigar?
-Viking, teu machado cortou a noite. Errou o gato.`,
-aegis:`
-Viking, por trás do riso há um juramento. Quero ouvi-lo.
-Batizaste o machado. Um dia terás de merecer o nome.
-Viking, a coragem que faz barulho também conta. Mostra.`,
-boss_orc:`
-Viking, aposta é aposta! Cadê meu machado?
-Larga esse caneco e levanta a guarda!`,
-boss_skel:`
-Viking, teu povo me deve um enterro decente.
-Essa canção… tocava na noite em que caí.`,
-spider:`
-Viking, pisaste em dez irmãs no caminho.
-Que barba fofa. Dá um ninho.`
-},
-says:{
-boss_skel_king:`
-moedas » Três moedas? Cobre do barqueiro, eu já paguei a rodada!
-Um rei que não bebe, não canta e não morre. Que festa horrível!
-Na minha terra, rei morto ganha um barco e fogo. Vim trazer o fogo.
-Seu castelo tem eco! ESCUTA! Viu? Eco!
-saca-rolhas » Achei o saca-rolhas. Fica comigo.
-Osso de rei faz um belo cabo de caneca.
-Já sentei no seu trono enquanto você falava. É duro.
-Levanta da cova e cai de novo. Eu não me canso, e você?
-Meu povo canta para os mortos dormirem. Você vai ouvir o refrão.
-Coroa afogada, rei afogado, e nem uma gota de hidromel!
-Vim saquear a sua paz. Que, pelo visto, já estava em falta.
-O mar leva os reis sem perguntar o nome. Hoje eu sou o mar.`,
-boss_aracne:`
-quantos fios » Quantos fios eu corto de uma vez? TODOS!
-Teia na barba, teia na bota, teia no almoço. Agora é pessoal!
-Minha vela rasgou. Essa seda aí serve direitinho.
-Oito patas! Imagina você remando!
-Conheci uma polvo no mar do norte. Você tem o mesmo mau humor.
-desafinar » Desafinei a teia? Espera o segundo verso!
-Machado de um lado, floresta do outro. Vou abrir uma avenida.
-Destino eu não entendo. De lenha, entendo muito.
-Se eu virar casulo, quero com caneca dentro.
-Uma aranha desse tamanho e nenhum aquecimento. Cadê o fogo, gente?
-Cada fio que eu corto é um brinde. Saúde!
-Pode chamar as filhas! Jantar em família é comigo mesmo!`,
-boss_frost:`
-Isso é frio? Na minha aldeia isso é dia de praia!
-avô » Meu avô riu na sua cara. Vim repetir a piada.
-hidromel » Você congelou o meu hidromel. Agora é guerra.
-Gigante de gelo! Cabe muito peixe aí dentro?
-Nasci em cima de um lago congelado. Acordei o lago.
-lasca » Lasca, cresce, lasca, cresce. Vou encher o mundo de gelo picado!
-cantei teu nome » Cantou meu nome quando eu era pequeno? Agora canta o grande!
-ajoelha » O norte não se ajoelha nem para o norte!
-Sopra mais forte, que a minha vela está murcha!
-Meu machado se chama Verão. Muito prazer.
-Uma montanha me olhando torto. Já namorei gente assim.
-Quando você derreter, eu passo de barco por cima!`,
-boss_sandworm:`
-comi barcos » Barco no deserto! Você comeu mesmo? Tinha um com meu nome!
-salgada » Salgado, duro e teimoso. Você vai ter indigestão!
-pisas forte » Piso forte mesmo! Estou chamando você pro almoço!
-Já pesquei coisa feia. Nunca com um machado. Hoje estreio.
-Uma minhoca! Cadê o anzol desse tamanho?
-Engole o meu machado primeiro. Ele vai na frente, é educado.
-Areia é só mar com preguiça. Eu navego!
-Mil dentes e nenhuma escova. Que bafo!
-Vou fazer um barco com as suas costelas. Cabem trinta remadores!
-Tremeu o chão? Fui eu. Estava dançando.
-Se eu cair aí dentro, canto até você ficar com azia.
-O deserto não tem mar, mas tem monstro. Já me sinto em casa!
-Então você ouviu quando bati na pedra! Era um convite!`,
-boss_balrog:`
-Isso sim é uma fogueira! Alguém trouxe a carne?
-deuses » Meus deuses apostaram em mim. Um apostou em você, mas é o bobo.
-Fogo, corrente e gritaria. Parece o casamento do meu irmão!
-roubado » Roubado, não. Conquistado! E já passou da garantia.
-Se eu morrer aqui, morro quentinho. Mas não vou morrer!
-Vou apagar você com o mar. Só falta trazer o mar.
-Asa, chifre e mau hálito. Faltou um rabo bonito.
-Bebo fogo desde menino. Minha avó destilava.
-Essas correntes dão uma âncora danada de boa!
-Canta comigo, demônio! Não? Então eu canto por cima.
-Já escolhi a música que vão tocar quando você cair.
-barco » Meu barco queima só quando eu quiser. Ouviu? SÓ QUANDO EU QUISER!`,
-boss_brute:`
-apostei » Dá um passo para cá. Vamos acertar essa aposta!
-HAHA! Um amigo! Pena que eu vou ter que bater em você.
-era maior » Meu machado é maior, sim! Passa o elmo!
-testa » Derrubei a porta com a testa. A porta pediu desculpas.
-Você quebra a muralha, eu quebro você, e a gente bebe depois!
-do teu tamanho » Essa pedra é do meu tamanho? Então é pequena. Cresci!
-valendo » Valendo! Quem cair primeiro paga a rodada!
-Três pulos? Só três? Lá em casa a gente pula a noite toda!
-Que punho bonito! Vou sentir saudade dele!
-Escombro por escombro, o meu quarto é pior.
-Bate aqui, ó. Isso! Agora é a minha vez.
-Se você morresse na minha aldeia, faríamos três dias de festa.`,
-ignis:`
-Três cabeças para coçar! Só tenho duas mãos. Vamos dar um jeito!
-Cachorro que cospe fogo! Adeus, lenha molhada!
-Quem é o menino bravo? Vocês são! Vocês três!
-joga o machado » Joga o machado e você traz? Combinado, sem mastigar!
-Cabe no barco. Vocês três no remo, eu no tambor.
-Rosna mais alto! Esse está bom para o refrão.
-Uma linguiça para cada cabeça. Eu vim preparado!
-Se me morder, mordo de volta. É assim que se faz amizade.
-Há lugar junto à fogueira. Para os três!`,
-zefiro:`
-Passarinho! Sopra minha vela até a próxima aventura!
-noite sem lua » Foi você naquela noite sem lua? Te devo um barril!
-Canta, trovão! Eu faço a segunda voz!
-Uma galinha que solta raio. O almoço fugiu do controle!
-Não sei voar, mas sei cair com muito estilo.
-Segura o vento! Estou penteando a barba!
-No mar, quem tem vento amigo chega primeiro. Vem ser meu amigo!
-Um raio já me acertou. O raio pediu licença e foi embora.`,
-aurora:`
-AUUUU! Assim? Mais agudo? AUUUUU!
-Loba do norte, menino do norte. Já somos quase parentes!
-barcos » Nem todos os barcos voltaram. Por isso eu canto alto.
-Tenho peixe seco, cobertor e piada ruim. Vem comigo!
-Você corre, eu corro atrás. No fim a gente come junto.
-Minha avó tinha uma loba. Ou era a loba que tinha a minha avó.
-Pode morder o frio. A mim, só de brincadeira!
-palmo » Um palmo de neve? Espera eu contar a do urso!`,
-umbra:`
-Gato preto dá sorte lá em casa. Três caudas, sorte tripla!
-Cadê? Ali? Não. ALI! Também não. Estou adorando!
-sombra dança » Minha sombra dança porque eu danço. Dança com a gente!
-Some, aparece, some. Meu tio é igual na hora da conta.
-Sardinha! Vem, vem, vem! Funciona com todo gato!
-Bato em tudo. Uma hora é você!
-Silêncio nunca foi o meu forte. Vamos ver o seu!
-No meu barco tem rato. Pensa com carinho na proposta.`,
-aegis:`
-Meu juramento é curto: ninguém do meu barco afunda.
-Leão de armadura dourada! Isso sim é entrada!
-batizaste » O machado se chama Verão. Um dia eu mereço.
-Ruge! Agora eu! ROOOAR! Empate técnico?
-Rio alto para os outros não ouvirem o medo. Pronto, falei.
-Já remei por cima de gente chorando. Nunca larguei o remo.
-Quer ver quem eu protejo? Uma tripulação inteira de malucos.
-Um brinde ao sol! E outro a quem fica de pé com ele!`,
-boss_orc:`
-aposta » Paguei a aposta! Com juros e uma marreta!
-Seu portão contra a minha testa. Três, dois, um!
-Capitão, desce um caneco e a gente esquece tudo!
-Guarda alta, humor baixo. Precisa de férias.
-Grita você, grito eu. Vence quem tem mais pulmão!`,
-boss_skel:`
-canção » Amigo, a sua canção ainda é cantada. Todo inverno.
-enterro » Devo um barco e um fogo. Hoje eu pago.
-Vem, velho. A última dança é por minha conta.
-enterro » Enterro decente é com música. Segura aí!
-Você caiu de pé. Nem todo mundo consegue.`,
-spider:`
-dez irmãs » Dez? Eu contei doze! Desculpa pelas doze!
-ninho » Ninho na barba? Só se pagar aluguel!
-Teia de novo! A minha bota não merece isso!
-Pequenininha e brava. Parece a minha irmã.
-Machadada na seda! Ai, grudou. Espera. Pronto!`
-},
-any:`
-HAHA! Hoje vai render um refrão dos bons!
-Meu machado está com saudade de confusão!
-Quem cair por último apaga a fogueira!
-Comi bem, dormi mal e acordei com vontade de brigar.
-Segura a minha caneca. Não tem ninguém? Então eu bebo antes.
-Nunca perdi uma briga antes do almoço!
-Bate primeiro! Faço questão, sou anfitrião.
-Minha mãe brigava melhor. E ela cozinhava ao mesmo tempo!
-Tempestade eu atravesso rindo. Você eu atravesso cantando!
-Isso aí é ameaça ou você está com dor de barriga?
-Cada cicatriz tem uma música. Vamos compor!
-Vim remando, vim cantando, vim batendo!
-Se for para morrer, que seja com plateia! Mas não hoje!
-Esqueci o plano no barco. Vai no grito mesmo!
-Meu escudo quebrou semana passada. Melhor assim, sobra mão!
-Que cara feia, de perto e de longe. Parabéns pela constância!
-Gente do mar não conhece marcha à ré!
-Um gole pela sorte, um golpe pelo resto!
-Já briguei com urso. O urso manda lembranças.
-Vou contar esta na fogueira. Faz uma cara assustadora!
-A coragem é minha, o barulho é de brinde!
-Machado afiado, barba trançada, humor excelente!
-Tambores! Não trouxe tambores? Eu bato no peito!
-Grande assim? Ótimo! Mais lugar para acertar!
-Quem tem medo fica no porto. Eu queimei o porto!
-Os deuses estão olhando. Penteia esse cabelo!
-Perdi a bússola, achei você. Serve!
-Não sei o que é recuar. Sei o que é tomar distância!
-Hoje tem festa no Vale. Você é o assunto!
-Ri primeiro. Depois eu conto a piada com o machado.
-A maré subiu! Segura firme!
-Já naveguei por coisa mais feia. Uma vez, por coisa igual.
-Se eu cantar desafinado, é para doer mais.
-Meu povo tem quarenta palavras para briga. Vou usar todas!
-Dança comigo! Eu piso no pé, já aviso!
-Guarda um lugar no chão. É para você!
-Remei três dias só para dar esta machadada!
-Não trouxe paz. Trouxe lanche, mas paz não!
-Escuta esse silêncio. Horrível, né? Vou resolver!
-Meu machado fala pouco e vai direto ao ponto!
-Aposto o barco que você cai de costas!
-Quem ensinou você a rosnar? Está quase bom!
-O sol está alto, o sangue está quente, e eu estou adorando!
-Fiz uma trança da sorte. Olha só! Bonita, né?
-Vamos fazer tanto barulho que o inverno desiste!`,
-won:`
-Meu machado pediu uma revanche.
-Nossa luta ainda vai virar canção.
-Voltei! Saudade? Eu sabia!
-A canção sobre você tem só um verso. Vim fazer o segundo!
-Da última vez você caiu tão bonito que eu quis ver de novo!
-Contei a nossa história em três tavernas. Ganhei três jantares!
-Você outra vez? Então a festa continua!
-Guardei uma lasca sua. Virou palito de dente!
-Segunda rodada por minha conta!
-Já caiu uma vez, agora é só pegar o jeito!
-Trouxe a família toda na memória. Capricha!
-O refrão é a parte em que você apanha. Canta junto!
-Sem ressentimento pela última, né? Porque vem outra!`,
-lost:`
-Você me derrubou! HAHA! Que pancada linda! Minha vez!
-Acordei três dias depois com um galo e uma ideia.
-Perdi a briga, mas a canção ficou engraçada.
-Meu povo cai sete vezes e bebe oito!
-Pedi desculpa ao machado. Ele quer outra chance.
-Da outra vez eu estava de estômago vazio!
-Quebrei o machado em você. Fiz um maior!
-Ninguém canta sobre quem desiste. E eu adoro música!
-Bati a cabeça e lembrei como se ganha!
-Aquela derrota não conta. Eu pisquei!
-Voltei nadando, remando e xingando. Nessa ordem!
-Você ganhou uma. Coleciona, que é a única!
-Minha mãe soube que eu perdi. Agora não tenho escolha!`,
-duo:`
-{outro}! Quem bater mais paga menos!
-Somos dois e fazemos barulho por vinte!
-Nossa luta vai virar canção. {outro} fica com o refrão!
-{outro} é da minha tripulação. E tripulação não afunda!
-Vai pela esquerda, {outro}! Não, a outra esquerda!
-Você esqueceu de {outro}? Que falta de educação!
-Dois machados seriam melhor, mas {outro} também serve!
-Bebi com {outro} ontem. Hoje a gente quebra junto!
-Se {outro} cair, eu carrego nas costas e bato com os pés!
-{outro}, segura a risada. Agora é a parte séria. MENTIRA!`,
-pet:`
-{pet} já escolheu que pedaço vai morder!
-{pet} rema melhor do que metade da minha aldeia!
-Uiva comigo, {pet}! Isso! Que orgulho!
-Ensinei {pet} a brindar. Cuidado com a caneca!
-{pet} não morde. MENTIRA! Morde, sim!
-Eu bato em cima, {pet} bate embaixo!`
+ boss_skel_king:{
+  any:`
+   C: Um selvagem fedendo a peixe no meu salão! Tragam o incenso!
+   H: HAHA! Rei Magrelo! Você está precisando é de um ensopado!
+   C: Eu não como há seiscentos anos!
+   H: POR ISSO ESSA CARA! Senta, que a minha vó resolve!
+
+   C: Talheres à esquerda, guardanapo no colo, machado lá fora!
+   H: Na minha casa, o machado É o talher!
+   C: Bárbaro! Nem sei por onde começar a te corrigir!
+   H: Eu começo pelo pescoço, Magrelo!
+
+   C: Minha coroa foi forjada por doze mestres joalheiros!
+   H: A vó tem uma igual! Ela usa para assar bolo!
+   C: Uma FÔRMA de bolo?!
+   H: Sai com um furinho no meio que é uma beleza!
+
+   C: Fale mais baixo, animal. Meus ouvidos são reais.
+   H: QUE OUVIDOS?
+   C: ...É modo de dizer!
+   H: Só tem buraco aí, Majestade! Dá para ver a parede!`,
+  won:`
+   C: Você bebeu hidromel na minha coroa! NA MINHA COROA!
+   H: E vazou! Coroa ruim! Cheia de furo!
+   C: É o desenho dela, seu ogro!
+   H: Hoje eu trouxe uma rolha!
+
+   C: Você jogou boliche com o meu exército!
+   H: Foi lindo! Dez caveiras de uma vez só!
+   C: E usou a minha CABEÇA de bola!
+   H: Ela rola que é uma maravilha! Vamos de novo!`,
+  lost:`
+   C: O peixeiro voltou! Levei um mês para tirar o seu cheiro do tapete.
+   H: Morri em cima dele! Ótimo tapete! Bem macio!
+   C: Era uma relíquia!
+   H: Agora é uma relíquia com história!
+
+   C: Você perdeu cantando. Desafinado. Nem na derrota tem modos.
+   H: Era a canção do meu tio! Ele também morreu desafinado!
+   C: Que família notável.
+   H: OBRIGADO! Vou te matar em homenagem a ela!`
+ },
+ boss_aracne:{
+  any:`
+   C: Ai, que barba! Dá para criar umas duzentas netinhas aí dentro.
+   H: Já mora um passarinho, Dona Aranha! O nome dele é Olaf!
+   C: Despeja o passarinho. Vamos falar de casamento.
+   H: O OLAF FICA! Sai de mim, jararaca de oito pernas!
+
+   C: Quando foi o seu último banho, querido? Seja honesto.
+   H: No inverno!
+   C: Neste?
+   H: NÃO DISSE QUAL!
+
+   C: Come de boca aberta, grita e cospe. Um horror de genro.
+   H: A minha vó diz que é saúde!
+   C: Eu adoraria conhecer essa senhora.
+   H: Ela te matava com uma colher, Dona Aranha! Com carinho!
+
+   C: Esse machado está pingando na minha teia limpinha!
+   H: É molho! Eu vim almoçando!
+   C: Olhem bem, meninas. É isso que NÃO se traz para casa.
+   H: Sobrou costela! Quem quer?`,
+  won:`
+   C: Você usou a minha teia para PESCAR!
+   H: Peguei um salmão DESTE tamanho! Obrigado, Dona Aranha!
+   C: Levei cem anos tecendo aquilo!
+   H: Valeu cada ano! Faz outra, que eu trouxe o balde!
+
+   C: Vim cobrar. Você quebrou três patas e a minha cristaleira.
+   H: Desculpa pela cristaleira!
+   C: E as patas?!
+   H: As patas foram de propósito!`,
+  lost:`
+   C: Você foi o único que roncou dentro do casulo.
+   H: Dormi que nem um bebê! Melhor noite do ano!
+   C: As meninas não pregaram os olhos. Nenhum dos oito.
+   H: Hoje eu ronco em cima de você, jararaca!
+
+   C: Gastei três casulos em você. TRÊS. E ainda sobrou barriga.
+   H: É músculo! Coberto por outros músculos!
+   C: Coberto por torta, querido.
+   H: E que torta! Vem, que eu preciso gastar!`
+ },
+ boss_frost:{
+  any:`
+   C: SILÊNCIO! Recebi dezoito queixas de barulho! E você acabou de chegar!
+   H: BOM DIA, PICOLÉ!
+   C: Dezenove.
+   H: QUE PICOLÉ ZANGADO! Adorei! Vou te quebrar!
+
+   C: Sem camisa, com este frio? Tenha vergonha!
+   H: Isto é verão lá em casa! Estou suando!
+   C: Suor congela e vira risco de acidente!
+   H: Então segura no corrimão, Picolé!
+
+   C: Proibido cantar, proibido comer e proibido... isso é uma ovelha?
+   H: É a Gertrudes! Veio passear!
+   C: Animal, só com autorização por escrito!
+   H: A Gertrudes assina! Ela é mais educada que você!
+
+   C: Gente do norte é toda igual. Barulho, barba e prejuízo.
+   H: Obrigado! A vó vai chorar de orgulho!
+   C: NÃO FOI UM ELOGIO!
+   H: Agora já foi! Não aceito devolução!`,
+  won:`
+   C: Você usou um pedaço meu para gelar cerveja!
+   H: Hidromel! E ficou no PONTO, meu amigo!
+   C: Não sou seu amigo! Sou uma autoridade!
+   H: A autoridade mais refrescante que eu já bebi!
+
+   C: Meu braço esquerdo ainda está na sua aldeia. Exijo a devolução.
+   H: Virou escorregador! As crianças AMAM você!
+   C: ...Amam?
+   H: Muito! Vim buscar o outro!`,
+  lost:`
+   C: Mesmo congelado, você continuou gritando. Dava para ver a boca.
+   H: Eu estava contando uma piada!
+   C: Não achei graça.
+   H: Nem ouviu! Era sobre um síndico burro!
+
+   C: Para descongelar você, gastei três sacos de sal.
+   H: E um cobertor! Obrigado pelo cobertor!
+   C: Não foi gentileza! Foi norma de segurança!
+   H: Tem um coração aí dentro, Picolé! Vou achar com o machado!`
+ },
+ boss_sandworm:{
+  any:`
+   C: Marinado em hidromel, coberto de pelos. Um prato... corajoso.
+   H: HAHA! O Minhocão quer me comer! Entra na fila atrás do urso!
+   C: E o que houve com o urso?
+   H: Virou cueca!
+
+   C: Você não tem nenhuma sutileza, meu rapaz.
+   H: Comi a sutileza no café! Com ovo!
+   C: Que ingrediente bruto. Pede um vinho encorpado.
+   H: Abre a boca, que eu te sirvo um machado encorpado!
+
+   C: Qual é a especialidade da culinária da sua terra?
+   H: Peixe podre, enterrado por seis meses!
+   C: ...Eu achava que já tinha visto o fundo do poço.
+   H: No fundo do poço tem outro peixe! Ainda MELHOR!
+
+   C: Mastigar você vai exigir fio dental.
+   H: Usa a minha trança! Já puxei um barco com ela!
+   C: Estou, pela primeira vez, sem apetite.
+   H: Come sem vontade mesmo! A vó não deixa sair da mesa!`,
+  won:`
+   C: Você MORDEU de volta. Quem faz isso com um crítico?
+   H: Eu estava com fome! Você tem gosto de frango!
+   C: FRANGO?! Nem um cordeiro? Nem um robalo?
+   H: Frango seco! Duas estrelas, Minhocão!
+
+   C: Minha pele virou barraca na sua aldeia.
+   H: Cabe a família toda! Até o tio Björn!
+   C: Pelo menos ficou elegante?
+   H: Entra água! Preciso de mais um pedaço!`,
+  lost:`
+   C: Você fez uma FOGUEIRA no meu estômago.
+   H: Estava frio! E tinha lenha! Por que tem lenha aí dentro?
+   C: Era um navio! Eu estava digerindo!
+   H: Bom navio! Queima bem!
+
+   C: Repeti você três vezes. Voltava sempre, como alho.
+   H: A vó diz que homem bom não para no estômago!
+   C: Sua avó é uma sábia e uma ameaça.
+   H: Ela mandou lembranças! E este machado!`
+ },
+ boss_balrog:{
+  any:`
+   C: ESTREMEÇA DIANTE DA MINHA VOZ!
+   H: VOCÊ TAMBÉM GRITA! FINALMENTE ALGUÉM NORMAL!
+   C: EU NÃO GRITO! EU PROJETO!
+   H: EU TAMBÉM! VAMOS SER AMIGOS! DEPOIS EU TE MATO!
+
+   C: Meu fogo consome mundos inteiros!
+   H: Dá para assar um javali?
+   C: Eu sou o APOCALIPSE, não um forno!
+   H: Cinco minutinhos de cada lado! Ele já está temperado!
+
+   C: Quem ousa pisar no palco sagrado das trevas?
+   H: EU! E trouxe um tambor!
+   C: ...Você toca?
+   H: Com a CABEÇA! Dos outros!
+
+   C: Sofro há mil anos, e ninguém escuta a minha dor!
+   H: Vem cá, Esquentadinho! Toma um abraço!
+   C: Não me... SOLTA! Você está pegando fogo, seu louco!
+   H: ESTOU! E AINDA NÃO SOLTEI!`,
+  won:`
+   C: Você apagou a minha chama com um barril de hidromel!
+   H: Foi a coisa mais triste que eu já fiz!
+   C: Por ter me derrotado?
+   H: PELO HIDROMEL!
+
+   C: A crítica foi cruel: "um show barulhento e molhado"!
+   H: Quem escreveu? Eu bato nele também!
+   C: ...Faria isso por mim?
+   H: CLARO! Mas primeiro eu bato em você!`,
+  lost:`
+   C: Você queimou a barba e saiu correndo em círculos!
+   H: Foi a minha melhor dança!
+   C: Os mortos aplaudiram de pé!
+   H: Então hoje é a SUA vez de dançar, Esquentadinho!
+
+   C: Eu te cremei com pompa, fogo e sete tambores!
+   H: Enterro de REI! Chorei de emoção!
+   C: Você estava MORTO!
+   H: Por isso não deu para agradecer na hora!`
+ },
+ boss_brute:{
+  any:`
+   C: HOMEM DE BARBA GRITA ALTO!
+   H: HOMEM VERDE TAMBÉM!
+   C: BRUTAMONTE GOSTA DE HOMEM DE BARBA!
+   H: EU TAMBÉM GOSTEI! VAMOS BRIGAR!
+
+   C: Brutamonte aposta que come mais que homem de barba!
+   H: Eu comi um boi no almoço!
+   C: Brutamonte comeu... mesa. Achou que era boi.
+   H: HAHAHA! E estava boa?
+   C: Dura. Faltou sal.
+
+   C: Brutamonte forte porque mãe de Brutamonte é forte!
+   H: Minha vó levanta DOIS cavalos!
+   C: Mãe de Brutamonte levanta... um cavalo e meio.
+   H: COITADO DO MEIO CAVALO! A vó ganha!
+
+   C: Quem tem cabeça mais dura? Brutamonte ou barba?
+   H: Só tem um jeito de descobrir, cabeçudo!
+   C: Pensar?
+   H: NÃO! CABEÇADA!`,
+  won:`
+   C: Brutamonte levou cabeçada. Agora vê dois homem de barba.
+   H: DOIS DE MIM? Que sorte a sua!
+   C: Brutamonte bate em qual?
+   H: No da esquerda! Eu sou o da direita! HAHA!
+
+   C: Brutamonte contou para mãe que perdeu. Mãe bateu também.
+   H: Gostei dela! O que ela gosta de comer?
+   C: Filho que perde.
+   H: EITA! Então hoje você dorme na rua, grandão!`,
+  lost:`
+   C: Homem de barba dormiu no meio da briga! Brutamonte deu cobertor!
+   H: Eu DESMAIEI, grandão! Você me acertou com uma carroça!
+   C: Carroça bonita. Brutamonte pintou.
+   H: Estava linda! Hoje eu escolho a carroça!
+
+   C: Brutamonte fez música! "Ganhei, ganhei, muito ganhei!"
+   H: QUE MÚSICA BOA! Tem segunda parte?
+   C: "Ganhei."
+   H: GÊNIO! Vou te bater no ritmo!`
+ },
+ ignis:{
+  any:`
+   C: — Ele cheira a carne! — Ele cheira a peixe! — Ele cheira a BODE!
+   H: OS TRÊS ACERTARAM! Quem é o bom menino?
+   C: — Eu! — Eu! — Gente, a gente está em COMBATE!
+   H: TODOS SÃO BONS MENINOS! Vem brigar com o tio!
+
+   C: — Pede carinho! — Depois a gente mata ele! — Mas carinho antes!
+   H: Eu só tenho duas mãos, cachorrada!
+   C: — Então eu fico sem?! — Eu SEMPRE fico sem!
+   H: Na terceira eu uso a testa! CABEÇADA!
+
+   C: — Parece o vovô! — O vovô mordia a gente! — E tinha menos pelo!
+   H: Grande homem, o vovô de vocês!
+   C: — Ele era um LOBO! — E meio surdo.
+   H: IGUALZINHO AO MEU! Vem, que eu mordo também!`,
+  won:`
+   C: — Ele LATIU de volta! — Ninguém nunca latiu de volta! — Eu chorei!
+   H: AU AU! Voltei, cachorrada!
+   C: — Ele tem sotaque! — O que ele disse? — Xingou a mamãe!
+   H: Desculpa! Eu quis dizer "bom dia"!`,
+  lost:`
+   C: — A gente comeu a bota dele! — Passei mal! — Valeu a pena!
+   H: Tinha um queijo naquela bota! Eu estava guardando!
+   C: — ERA QUEIJO?! — Eu disse que era queijo!
+   H: Devolve, ou eu levo vocês três para a vó!`
+ },
+ zefiro:{
+  any:`
+   C: Que criatura peluda. É uma pessoa ou um tapete com raiva?
+   H: OLHA QUE GALINHA BONITA! Dá canja para a aldeia inteira!
+   C: Eu sou a ÁGUIA DA TEMPESTADE!
+   H: Uma águia gordinha! Duas canjas!
+
+   C: Não chegue perto. O seu cheiro desmancha a minha escova.
+   H: É perfume de arenque! A vó que faz!
+   C: Você cheira a NAUFRÁGIO!
+   H: E olha que hoje eu passei pouquinho!
+
+   C: Meus admiradores vão perguntar quem deixou o urso entrar.
+   H: QUEM ADMIRA UMA GALINHA? Os pintinhos?
+   C: Pessoas de bom gosto!
+   H: Bom gosto é você com batata!`,
+  won:`
+   C: Você me agarrou pelo rabo e GIROU. Isso nem tem nome!
+   H: TEM! Arremesso de frango! Esporte nacional!
+   C: Fui parar em outro reino!
+   H: RECORDE DO CAMPEONATO! Vamos bater de novo!`,
+  lost:`
+   C: Te joguei do céu e você caiu gritando "DE NOVO!".
+   H: FOI INCRÍVEL! Vi a casa da vó lá de cima!
+   C: Você tem algum problema.
+   H: Tenho fome! Hoje você me leva mais alto e depois vira canja!`
+ },
+ aurora:{
+  any:`
+   C: Por que você grita? Eu estou a dois passos.
+   H: PARA VOCÊ OUVIR COM O CORAÇÃO!
+   C: Ele é de gelo. E agora está com dor de cabeça.
+   H: QUE BICHO ENGRAÇADO! Vou te chamar de TINA!
+
+   C: Barba congelada, nariz vermelho, sem camisa. Azar ou escolha?
+   H: ORGULHO!
+   C: Azar, então.
+   H: Azar é o seu, peludinha! Hoje eu acordei animado!
+
+   C: Contei as suas ideias. Acabou rápido.
+   H: Tenho DUAS! Comer e bater!
+   C: Eu tinha arredondado para cima.
+   H: HAHA! Ela é boa! Vamos para a segunda!`,
+  won:`
+   C: Você me venceu e depois me abraçou. Eu preferia só a morte.
+   H: Você estava geladinha! Era verão!
+   C: Fiquei com cheiro de toucinho por um mês.
+   H: De NADA! Hoje tem outro abraço!`,
+  lost:`
+   C: Congelei a sua boca primeiro. Foi instinto.
+   H: Eu tentei reclamar! Saiu "mmmf"!
+   C: Foi a sua melhor frase.
+   H: Guardei as outras para hoje! A primeira é MACHADO!`
+ },
+ umbra:{
+  any:`
+   C: Fala baixo. Estou com sono desde que nasci.
+   H: GATINHO!
+   C: Não.
+   H: GATINHO GRANDE! Vem cá, que o tio trouxe peixe!
+   C: ...Que tipo de peixe?
+
+   C: Você tem pelo na cara. Eu tenho no corpo. Um de nós errou.
+   H: Eu tenho nos DOIS lugares!
+   C: Então você errou duas vezes.
+   H: HAHA! Gato debochado! Vou fazer um gorro de você!
+
+   C: Esse machado é barulhento. Igual ao dono.
+   H: O nome dele é Helga! Igual à minha tia!
+   C: E a tia reclama menos?
+   H: Reclama mais! Mas corta melhor!`,
+  won:`
+   C: Você me derrotou e depois me deu banho. UM BANHO.
+   H: Você fedia a cemitério, gatinho!
+   C: Eu moro num cemitério.
+   H: Hoje eu trouxe sabão de pinho! Luta e banho!`,
+  lost:`
+   C: Dormi na sua barriga depois que você caiu. Melhor colchão do reino.
+   H: A Gertrudes diz o mesmo!
+   C: Deita aí. Eu não terminei a soneca.
+   H: Hoje quem vira almofada é você, gatinho!`
+ },
+ aegis:{
+  any:`
+   C: Que energia, meu gigante! Agora canaliza isso em METAS!
+   H: Minha meta é comer um leão!
+   C: Ótima meta! Ousada! Mensurável! ...Espera.
+   H: HAHAHA! E tem prazo: ANTES DO JANTAR!
+
+   C: Olha esta juba! Disciplina, óleo de coco e fé!
+   H: Minha barba é óleo de baleia e briga!
+   C: Que... rústico. E que cheiro.
+   H: A baleia também reclamou!
+
+   C: Você precisa sair da mediocridade, amigo!
+   H: Eu vim de barco! Não passei por essa cidade!
+   C: É um estado de espírito!
+   H: Estado eu também não conheço! Só aldeia! VEM!`,
+  won:`
+   C: A última derrota me ensinou: desconfie de quem ri lutando!
+   H: Eu rio porque a sua cara é engraçada!
+   C: Esta é a minha cara de FOCO!
+   H: HAHAHAHA! Ela de novo! Faz mais!`,
+  lost:`
+   C: Você desistiu faltando um minuto para a vitória!
+   H: Você me mordeu na CABEÇA!
+   C: Obstáculos são degraus!
+   H: Dente não é degrau, gatão! Dente é DENTE!`
+ },
+ boss_orc:{
+  any:`
+   C: Bebida, só até cem mililitros. O que é isso nas suas costas?
+   H: Um barril!
+   C: Quantos mililitros?
+   H: TODOS!
+
+   C: Você não pode entrar com esse machado.
+   H: Está bom! Segura para mim!
+   C: Obrigado pela colabo... AI, MEU PÉ!
+   H: Ele é pesadinho! Puxou à família!
+
+   C: Assine aqui, aqui e aqui.
+   H: Eu assino com a TESTA!
+   C: Com a testa não tem valor legal!
+   H: Tem valor EMOCIONAL! Segura!`,
+  won:`
+   C: Você atravessou o portão fechado. FECHADO.
+   H: Achei que ele fosse só tímido!
+   C: Fiquei três dias preenchendo ocorrência!
+   H: Coitado! Toma um arenque e volta a apanhar!`
+ },
+ boss_skel:{
+  any:`
+   C: Por favor, sem gritar. Tenho enxaqueca e nem tenho cérebro.
+   H: TADINHO! QUER UMA SOPA?
+   C: ...Faz trezentos anos que ninguém me oferece sopa.
+   H: Primeiro eu te derrubo! Depois a gente janta!
+
+   C: Mais um dia, mais um barbudo.
+   H: Levanta esse ânimo, Vareta! Bate no peito!
+   C: Se eu bater, desmonta.
+   H: Então deixa que eu bato! HAHA!
+
+   C: Me mandaram te segurar. Olha o meu braço. OLHA.
+   H: Está fininho, Vareta! Tem que comer toucinho!
+   C: Cai pelo buraco.
+   H: A vó costura! A vó costura QUALQUER COISA!`,
+  won:`
+   C: Você me desmontou e montou de novo com a perna na cabeça.
+   H: Ficou mais ALTO! De nada!
+   C: Passei a semana tropeçando nas ideias.
+   H: HAHAHA! Vem, Vareta, que eu conserto!`
+ },
+ spider:{
+  any:`
+   C: Ai, que susto! Dá para avisar antes de existir?
+   H: OI, ARANHINHA!
+   C: Eu tenho ansiedade, moço!
+   H: A MINHA OVELHA TAMBÉM! Respira comigo! Agora APANHA!
+
+   C: A Aracne mandou eu ser assustadora. Buu?
+   H: AAAAH! ...Muito bom! Quase me pegou!
+   C: Sério?! Ai, vou contar para todo mundo!
+   H: Conta rápido, aranhinha! O machado já está vindo!
+
+   C: Posso te enrolar? É para a minha avaliação.
+   H: Pode! Faz um casaco! Com bolso!
+   C: Bolso eu ainda não aprendi.
+   H: Então volta para a escola! De CATAPULTA!`,
+  won:`
+   C: Você me matou e disse "boa tentativa, campeã". Eu chorei.
+   H: Você TENTOU muito bem!
+   C: Foi a coisa mais gentil que já me disseram no trabalho.
+   H: QUE EMPREGO HORRÍVEL! Vem, que hoje eu elogio mais!`
+ },
+ fight:{
+  high:`
+   É SÓ ISSO? A VÓ BATE MAIS FORTE!
+   HAHA! AGORA ESQUENTOU!
+   ESSA FOI PELO TIO BJÖRN!
+   DE NOVO! DE NOVO!
+   SEGURA ESSA, COISA FEIA!`,
+  low:`
+   NÃO CAI AINDA! ESTÁ DIVERTIDO!
+   JÁ ESTOU SENTINDO CHEIRO DE JANTAR!
+   A VÓ VAI ADORAR ESSA HISTÓRIA!
+   VOU CANTAR NO SEU ENTERRO! DESAFINADO!
+   MAIS UMA E EU TE ABRAÇO!`,
+  long:`
+   ESSA BRIGA VALE POR TRÊS CASAMENTOS!
+   ALGUÉM TEM UM LANCHE AÍ?
+   JÁ SUEI O INVERNO TODO!
+   NÃO CANSO! TOMEI DOIS CAFÉS!`,
+  hurt:`
+   ISSO É SÓ MOLHO!
+   PERDI UM DENTE! TENHO OUTROS!
+   AGORA EU FIQUEI ANIMADO!
+   A COLHER DA VÓ DÓI MAIS!
+   NÃO DÓI! DÓI! MAS NÃO DÓI!`
+ },
+ duo:{
+  mage:`
+   O MAGRINHO FALA BONITO! EU NÃO ENTENDI NADA!
+   Come alguma coisa, Chapéu! O vento vai te levar!
+   Ontem ele fez um feitiço e sumiu com a própria calça!
+   Eu carrego ele! Cabe debaixo do braço!`,
+  warrior:`
+   A LATINHA FALOU! ALGUÉM ANOTA!
+   Ele está rindo por dentro! Bem, BEM por dentro!
+   Bate no elmo dele! É afinado! Faz DÓ!
+   Meu irmão de briga! Nunca me contou o nome!`,
+  archer:`
+   O BONITINHO PASSA CREME! EU VI!
+   Fica atrás de mim, Franjinha! O vento despenteia!
+   Ele chorou porque quebrou a unha!
+   Ele se acha, mas cabe num barril! EU TESTEI!`,
+  necromancer:`
+   O COVEIRO ME DEU UM CAIXÃO DE ANIVERSÁRIO! COUBE!
+   Ele é simpático! Só não aceita o chá dele!
+   Faz um esqueleto dançar, Coveiro! Anima a festa!
+   Ele sussurra, eu grito! Na média, somos normais!`
+ }
 });

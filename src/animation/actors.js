@@ -191,8 +191,8 @@
    const sink=e.isWolf&&e.wolfState==='idle'?sat((e.wolfAimTimer-530)/470)*4:0;
    const detail=cfg.particles&&w.quality[2]>.3;
    c.save();c.translate(R(e.x),R(foot));
-   c.translate(R(aim*(lunge-impact*2)),R(sink+(light?-3+sin(f*1.5)*3:sin(f)*.83)-impact*2));
-   c.rotate((aim||1)*(.12*impact+.075*lunge/3+(id==='ice_zombie'?sin(f)*.075:0)));
+   c.translate(R(aim*lunge),R(sink+(light?-3+sin(f*1.5)*3:sin(f)*.83)));
+   c.rotate((aim||1)*(.075*lunge/3+(id==='ice_zombie'?sin(f)*.075:0)));
    if(e.isScorpion){
      // Five linked tail segments curl forward to deliver the sting on contact.
      const a=touch?.a??(fl?0:PI);
@@ -249,7 +249,6 @@
        box(c,cos(f+i*7)*(r*.87+k*5),-r*(1.15+z*1.35),2,1+R(2*k),hue);
      }
    }
-   if(impact>0&&detail)glint(c,-(aim||1)*r,-r*1.62,2+R(impact*3),ivory);
    c.restore();
  }
  function death(c,e,k){
@@ -333,12 +332,12 @@
    if(w.cfg.motion||b.frozen||b.jumpState==='jumping'||b.leapState==='air')return paint();
    if(b.type==='boss_skel_king'&&b.resurrectAnim>0&&rise(c,b))return true;
    const stagger=b._rvBroken>w.elapsed;
-   const impact=sin(sat(1-(w.elapsed-(b._rvImpact??-1))/.16)*PI);
+   // O tranco de apanhar vem de body-fx.js. Aqui fica só a pose do próprio golpe.
    // Os quadros já incluem braços, mandíbulas e asas. Mantenha o apoio dos pés.
    const wind=b.jumpState==='jumpWind'?1-b.jumpWindTimer/300:
      b.leapState==='wind'?1-b.leapWind/b.leapWindMax:b.spinWarning?1-b.spinWarnTimer/1200:0;
    const settle=b.impactTimer>0?sin(PI*sat(1-b.impactTimer/650)):0;
-   const height=R(stagger?5:wind*5+impact*2+settle*3);
+   const height=R(stagger?5:wind*5+settle*3);
    if(!height)return paint();
    c.save();
    try{

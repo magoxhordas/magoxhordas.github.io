@@ -1,0 +1,340 @@
+/* Reações no corpo: golpe, gelo, fogo, veneno e os outros elementos.
+
+   Tudo sai da SILHUETA do boneco. O corpo é desenhado numa camada à parte, e
+   dessa camada saem a cor, o contorno e as labaredas. Por isso o efeito serve
+   para inimigo, chefe, herói e ninho sem nenhum círculo ou cubo por cima.
+
+   paint(alvo,c,t,desenhar,caixa) envolve só o desenho do corpo. Sombra, barra de
+   vida e projéteis ficam de fora. front(alvo,c,t) põe as partículas na frente. */
+(function(g){
+'use strict';
+const {round:R,floor:F,ceil:C,sin,cos,PI,min,max,abs}=Math;
+const P=g.MXPixelFx,{unit,box}=P;
+const agora=()=>typeof performance!=='undefined'?performance.now():Date.now();
+const cfg=()=>g.MXWorld?.cfg||{};
+
+/* Cor do clarão, do contorno e da poeira de cada elemento. */
+const TOM={
+ physical:['#ffffff','#ffd9a0'],fire:['#ffe27a','#ff7a1c'],ice:['#eafaff','#58b6f2'],
+ electric:['#fffbd0','#ffd83d'],poison:['#d9ff9e','#4fc24a'],shadow:['#d8b8ff','#7a3cd0'],
+ arcane:['#f0d4ff','#a655ff'],solar:['#fff6c4','#ffb52e'],wind:['#e8fdff','#5fd8f0'],
+ blood:['#ffc2c2','#d8283a']
+};
+const ORDEM=['fire','ice','electric','poison','shadow','arcane','solar','wind','blood'];
+const LABAREDA={
+ fire:[['#8f1d16',1],['#ec4a1a',.76],['#ff9c2a',.52],['#ffe27a',.27]],
+ rage:[['#8f1d16',.8],['#ff5a24',.46]],
+ shadow:[['#1c0836',1],['#4b1a8c',.68],['#9255e0',.34]],
+ solar:[['#d9861c',.66],['#ffd65a',.38],['#fff6c4',.18]]
+};
+
+/* ── Modo leve ──
+   Com uma multidão marcada na tela, cada corpo mostra só o elemento principal e o
+   fogo usa menos tiras. A folga entre os dois limites evita ficar trocando. */
+let pintados=0,leve=false;
+function quadro(){
+ if(pintados>16)leve=true;else if(pintados<11)leve=false;
+ pintados=0;
+}
+
+/* ── O que está ativo no alvo ── */
+function estado(e){
+ const n=agora(),fx=e.elementFx;
+ if(fx)for(const k of Object.keys(fx))if(fx[k]<=n)delete fx[k];
+ const on=k=>(fx?.[k]||0)>n;
+ const preso=Boolean(e.frozen);
+ const ativos=preso?[]:ORDEM.filter(k=>on(k)
+  ||(k==='fire'&&e.weaponBurn?.timer>0)
+  ||(k==='ice'&&e.slowed)
+  ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
+ // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
+ return {preso,ativos:ativos.slice(0,leve?1:2)};
+}
+
+/* ── Golpe recebido ──
+   Golpes fracos em sequência não reiniciam o tranco. Um golpe mais forte, sim. */
+function golpe(e,info){
+ if(!e)return;
+ const n=agora(),f=Math.max(0,info.forca|0),antes=e._golpe;
+ if(antes&&f<=antes.f&&n-antes.em<antes.dur*.8)return;
+ e._golpe={em:n,f,dur:[150,190,270,340][min(3,f)],ang:Number.isFinite(info.ang)?info.ang:0,
+  el:TOM[info.el]?info.el:'physical',crit:Boolean(info.crit),
+  claro:!antes||n-antes.em>300||f>=2||info.crit};
+}
+function golpeAtual(e){
+ const h=e._golpe;
+ if(h){
+  const k=(agora()-h.em)/h.dur;
+  if(k<1)return {...h,k:max(0,k)};
+  e._golpe=null;
+ }
+ // Pets, veneno e armadilhas não passam pelo sistema de impacto: só piscam de leve.
+ if(e.flashTimer>0&&e.hp>0&&!(e.resurrectAnim>0)){
+  const k=1-min(1,e.flashTimer/110);
+  return {f:0,k:max(.42,k),ang:0,el:'physical',leve:true};
+ }
+ return null;
+}
+
+/* ── Camadas reaproveitadas ── */
+const camadas=[];
+function camada(i,w,h){
+ let a=camadas[i];
+ if(!a){
+  const el=document.createElement('canvas');a=camadas[i]={el,c:el.getContext('2d')};
+ }
+ if(a.el.width<w||a.el.height<h){
+  a.el.width=max(a.el.width,C(w/32)*32);a.el.height=max(a.el.height,C(h/32)*32);
+ }
+ const c=a.c;
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ c.clearRect(0,0,w+2,h+2);c.imageSmoothingEnabled=false;
+ return a;
+}
+function pintar(a,w,h,cor){
+ a.c.globalCompositeOperation='source-in';a.c.fillStyle=cor;a.c.fillRect(0,0,w,h);
+ a.c.globalCompositeOperation='source-over';
+}
+function caixaPadrao(e){
+ // Medida nos 19 inimigos, em todas as poses, com folga para o tranco e as chamas.
+ const r=max(10,e.radius||16);
+ return r<26?{lado:r*2.1+10,cima:r*1.6+30,baixo:r+11,pe:r}:{lado:r+74,cima:r+104,baixo:r+30,pe:r*.75};
+}
+
+function precisa(e){
+ if(!e||e.dead)return false;
+ if(e.frozen||e.slowed||e._golpe||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
+ if(e._aro||e._furia)return true;
+ const fx=e.elementFx;
+ if(fx)for(const k in fx)return true;
+ return false;
+}
+
+/* Labaredas em tiras: cada tira da silhueta sobe uma altura própria, em degraus. */
+function chamas(main,a,w,h,x0,y0,k,t,seed,cores,altura,ritmo){
+ const passo=max(3,R((leve?8:5)*k)),vez=F(t/ritmo);
+ for(let n=0;n<cores.length;n++){
+  if(leve&&n===1&&cores.length>3)continue;
+  const [cor,parte]=cores[n];
+  pintar(a,w,h,cor);
+  for(let x=0,i=0;x<w;x+=passo,i++){
+   const z=.5+.32*sin(vez*1.1+i*2.17+seed)+.28*sin(vez*.63+i*4.71);
+   const s=R(altura*parte*max(.12,z)*k);
+   if(s<1)continue;
+   const l=min(passo,w-x);
+   main.drawImage(a.el,x,0,l,h,x0+x,y0-s,l,h);
+   // Segura o vão entre a labareda e o corpo. Nas cores de dentro ele não aparece.
+   if(n<2&&s>4*k)main.drawImage(a.el,x,0,l,h,x0+x,y0-R(s*.5),l,h);
+  }
+ }
+}
+function contorno(main,a,w,h,x0,y0,cor,d,alfa=1){
+ pintar(a,w,h,cor);
+ const antes=main.globalAlpha;main.globalAlpha=antes*alfa;
+ for(const [x,y] of [[-d,0],[d,0],[0,-d],[0,d]])main.drawImage(a.el,0,0,w,h,x0+x,y0+y,w,h);
+ main.globalAlpha=antes;
+}
+function banho(c,w,h,de,ate,cima,baixo){
+ // Cor que muda de cima para baixo, em faixas, sem degradê liso.
+ const n=8;
+ for(let i=0;i<n;i++){
+  const a=cima+(baixo-cima)*i/(n-1);
+  if(a<=.01)continue;
+  c.globalAlpha=a;c.fillStyle=i<n/2?de:ate;
+  const y=F(h*i/n);c.fillRect(0,y,w,F(h*(i+1)/n)-y);
+ }
+ c.globalAlpha=1;
+}
+
+function paint(e,c,t,desenhar,caixa){
+ if(!precisa(e)||typeof document==='undefined'||!c.getTransform)return desenhar(c);
+ const op=cfg(),st=estado(e),h=golpeAtual(e),b=caixa||caixaPadrao(e);
+ const aro=e._aro,furia=e._furia;
+ if(!h&&!st.preso&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
+ pintados++;
+ const m=c.getTransform(),k=abs(m.a)||1;
+ const x0=F((e.x-b.lado)*m.a+m.e),y0=F((e.y-b.cima)*m.d+m.f);
+ const w=C(b.lado*2*k)+2,alt=C((b.cima+b.baixo)*k)+2;
+ const base=camada(0,w,alt),L=base.c;
+ L.setTransform(m.a,m.b,m.c,m.d,m.e-x0,m.f-y0);
+ // Tranco: o corpo sai do lugar, inclina para longe do golpe e volta. Os pés seguram.
+ if(h&&!h.leve&&!op.motion&&!st.preso){
+  const ida=h.k<.16?h.k/.16:(1-(h.k-.16)/.84)**2*cos((h.k-.16)/.84*PI*1.15);
+  const grande=(e.radius||0)>=28,a=[2,4,6,9][min(3,h.f)]*(grande?.85:1)*ida;
+  const px=e.x,py=e.y+b.pe,dx=cos(h.ang),dy=sin(h.ang);
+  L.translate(R(dx*a),R(dy*a*.5));
+  L.translate(px,py);
+  L.transform(1,0,-dx*a*(grande?.011:.028),1,0,0);
+  L.scale(1+abs(a)*.006,1-abs(a)*(grande?.006:.014));
+  L.translate(-px,-py);
+ }
+ const antigo=ctx;let ok;
+ ctx=L;
+ try{ok=desenhar(L)}finally{ctx=antigo}
+ if(ok===false)return false;
+ const forma=camada(1,w,alt);
+ forma.c.drawImage(base.el,0,0,w,alt,0,0,w,alt);
+ const seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283,quieto=op.motion;
+ c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+ const u=max(1,R(k)),r=max(10,e.radius||16),porte=min(1.5,.62+r/50);
+ if(quieto)t=0;
+
+ /* Por baixo do corpo */
+ if(furia)chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.rage,10*porte,95);
+ for(const q of st.ativos){
+  if(q==='fire')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.fire,17*porte,80);
+  else if(q==='shadow')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.shadow,14*porte,130);
+  else if(q==='solar')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.solar,12*porte,70);
+  else if(q==='ice'){contorno(c,forma,w,alt,x0,y0,'#3f9fe0',u,.9);pintar(forma,w,alt,'#f2fcff');c.drawImage(forma.el,0,0,w,alt,x0,y0-2*u,w,alt)}
+  else if(q==='poison')contorno(c,forma,w,alt,x0,y0,'#7be04a',u,.6+.3*sin(t*.008+seed));
+  else if(q==='electric')contorno(c,forma,w,alt,x0+(F(t/70)%3-1)*u,y0,F(t/70)%4?'#ffd83d':'#fffbd0',u,.9);
+  else if(q==='arcane')contorno(c,forma,w,alt,x0,y0,F(t/160)%2?'#d59bff':'#a655ff',u,.9);
+  else if(q==='wind')contorno(c,forma,w,alt,x0+R(sin(t*.02)*u),y0,'#a8f2ff',u,.7);
+  else if(q==='blood')contorno(c,forma,w,alt,x0,y0,'#7d1424',u,.75);
+ }
+ if(st.preso){
+  contorno(c,forma,w,alt,x0,y0,'#1f5f9c',3*u,1);
+  contorno(c,forma,w,alt,x0,y0,'#8fdcff',2*u,1);
+  contorno(c,forma,w,alt,x0,y0,'#e9fbff',u,1);
+ }
+ if(aro&&!h)contorno(c,forma,w,alt,x0,y0,aro,u,aro==='#ffffff'?.35+.45*(F(t/90)%2):.85);
+ if(h&&h.f>=2&&h.k<.42)contorno(c,forma,w,alt,x0,y0,TOM[h.el][1],u,1-h.k*1.6);
+
+ /* Cor no próprio corpo */
+ L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-atop';
+ for(const q of st.ativos){
+  if(q==='fire')banho(L,w,alt,'#ffb13c','#e8380f',.1,.5);
+  else if(q==='ice')banho(L,w,alt,'#bfeaff','#3f9fe0',.34,.5);
+  else if(q==='poison')banho(L,w,alt,'#7be04a','#1f7a2c',.2,.42);
+  else if(q==='shadow')banho(L,w,alt,'#5a22a8','#1c0836',.34,.6);
+  else if(q==='arcane')banho(L,w,alt,'#c98aff','#6d22c8',.24,.34);
+  else if(q==='solar')banho(L,w,alt,'#fff0a0','#ff9a1e',.42,.26);
+  else if(q==='wind')banho(L,w,alt,'#c4f6ff','#5fd8f0',.22,.16);
+  else if(q==='blood')banho(L,w,alt,'#d8283a','#6e0c1c',.1,.46);
+  else if(q==='electric'){L.globalAlpha=(op.flash!==false&&F(t/70)%5===0)?.6:.16;L.fillStyle='#fff3a0';L.fillRect(0,0,w,alt);L.globalAlpha=1}
+ }
+ if(st.preso){
+  banho(L,w,alt,'#a9e6ff','#2f86cc',.56,.74);
+  // Faixas de reflexo presas ao gelo, na diagonal.
+  L.fillStyle='#ffffff';
+  for(const [p,g0,a] of [[.2,.07,.5],[.31,.025,.4],[.62,.05,.34]]){
+   L.globalAlpha=a;
+   for(let y=0;y<alt;y+=2*u)L.fillRect(R(w*p+(alt-y)*.35-w*.06),y,R(w*g0),2*u);
+  }
+  L.globalAlpha=1;
+ }
+ if(h){
+  const forte=op.flash===false?.3:1,tom=TOM[h.el];
+  let a,cor=tom[1];
+  if(h.leve)a=.3*(1-h.k);
+  else if(h.k<.2&&h.claro){cor=h.crit?'#fff2b0':'#ffffff';a=h.f>=2||h.crit?.84:.6}
+  else a=(h.claro?.5:.34)*(1-h.k);
+  L.globalAlpha=a*forte;L.fillStyle=cor;L.fillRect(0,0,w,alt);L.globalAlpha=1;
+ }
+ L.globalCompositeOperation='source-over';
+ c.drawImage(base.el,0,0,w,alt,x0,y0,w,alt);
+ c.restore();
+ return true;
+}
+
+/* ── Partículas na frente do corpo ── */
+function front(e,c,t){
+ if(!e||e.dead)return;
+ const op=cfg();
+ // A quebra do gelo acontece uma vez, no quadro em que ele solta.
+ if(e._fxPreso&&!e.frozen){
+  e._fxPreso=false;
+  if(op.particles!==false&&typeof spawnParts==='function'){
+   spawnParts(e.x,e.y-(e.radius||14)*.4,'#eafaff',7,52);spawnParts(e.x,e.y,'#58b6f2',7,44);
+  }
+ }
+ if(!precisa(e)||op.particles===false)return;
+ const st=estado(e);
+ if(!st.preso&&!st.ativos.length)return;
+ if(op.motion)t=0;
+ const r=max(10,min(54,e.radius||16)),seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283;
+ const x=e.x,y=e.y,g2=r>=28,chao=y+r*(g2?.72:.9),n=g2?2:1;
+ const sobe=(cores,qtd,vel,alcance,tam)=>{
+  for(let i=0;i<qtd;i++){
+   const p=(t*vel+i/qtd+seed)%1,s=max(1,R(tam*(1-p*.7)));
+   c.globalAlpha=p>.8?(1-p)*5:1;
+   box(c,x+sin(seed+i*2.6)*r*.85+sin(p*7+i)*3,y+r*.3-p*r*alcance,s,s,cores[min(cores.length-1,F(p*cores.length))]);
+  }
+  c.globalAlpha=1;
+ };
+ c.save();
+ if(st.preso){
+  e._fxPreso=true;
+  // Cristais nascem colados no corpo, os altos por fora e os baixos na frente.
+  const h=r*(g2?.74:1),larg=r*(g2?.8:1);
+  for(const [dx,f,l] of [[-.98,1,-.3],[.96,.84,.3],[-.72,.62,-.16],[.7,.7,.18],[-.34,.4,-.06],[.3,.46,.08]])
+   P.crystal(c,x+dx*larg,chao+(abs(dx)<.5?5:abs(dx)<.9?3:0),h*f,max(2,h*f*.26),h*f*l);
+  for(let i=0;i<3;i++){
+   const q=(t*.0011+i*.37+seed)%1;
+   if(q<.35)P.glint(c,R(x+sin(seed+i*2.3)*r*.8),R(y-r*(.1+i*.42)),q<.18?1:2);
+  }
+ }
+ for(const q of st.ativos){
+  if(q==='fire'){
+   // Brasas subindo e o fogo pegando nos pés.
+   sobe(['#fff0a0','#ffb02e','#ff6a1c','#a8241a'],4+n*2,.0011,2.6,3);
+   if(g.MXLandscape?.fire)for(const [d,k] of g2?[[-.5,.62],[.06,.8],[.54,.56]]:[[-.45,.42],[.45,.5]])
+    g.MXLandscape.fire(c,x+d*r,chao+3,t+d*900,seed+d*5,['#d8381a','#ff8a24','#ffe27a'],k);
+  }
+  else if(q==='ice'){
+   for(let i=0;i<3+n;i++){
+    const p=(t*.0005+i*.29+seed)%1;
+    c.globalAlpha=p<.1?p*10:1-p;
+    const X=R(x+sin(seed+i*2.1+p*3)*r),Y=R(y-r*1.1+p*r*1.9);
+    box(c,X-1,Y,3,1,'#f2fcff');box(c,X,Y-1,1,3,'#f2fcff');
+   }
+   c.globalAlpha=1;
+   for(const s of [-1,1])for(const [d,f] of [[.74,1],[.5,.6]])P.crystal(c,x+s*r*d*(g2?.86:1),chao+(f<1?3:1),r*(g2?.34:.46)*f,max(2,r*.11*f),s*3*f);
+  }
+  else if(q==='poison')for(let i=0;i<3+n;i++){
+   const p=(t*.00055+i*.27+seed)%1;
+   c.globalAlpha=p>.85?(1-p)*6:.95;
+   P.bubble(c,x+sin(seed+i*1.9)*r*.75,y+r*.3-p*r*1.8,1+F(p*(g2?4:2.6)),'#63d63f','#efffd0');
+  }
+  else if(q==='electric'){
+   const passo=F(t/85);
+   for(let i=0;i<1+n;i++){
+    const a=seed+i*2.4+passo*1.7,b=a+.9+.5*sin(passo+i);
+    const l=g2?.74:.95,X=x+cos(a)*r*l,Y=y-r*.25+sin(a)*r*.9;
+    P.bolt(c,X,Y,x+cos(b)*r*(l+.2),y-r*.25+sin(b)*r*1.05,passo+i,'#ffcf2e','#fffef0',g2?3:2);
+   }
+  }
+  else if(q==='shadow')sobe(['#b98aff','#7a3cd0','#2a0d4a'],3+n,.0005,2.1,3);
+  else if(q==='arcane')for(let i=0;i<3;i++){
+   const a=t*.0026+i*PI*2/3+seed,Y=y-r*.2+sin(a)*r*.5;
+   c.globalAlpha=sin(a)<-.2?.4:1;
+   P.diamond(c,x+cos(a)*r*1.2,Y,g2?4:3,'#b45cff','#fbeaff');
+  }
+  else if(q==='solar')sobe(['#fffbe0','#ffd65a','#ff9a1e'],3+n,.0009,2.4,2);
+  else if(q==='wind')for(let i=0;i<2;i++){
+   const p=(t*.0013+i*.5+seed)%1,Y=y+r*(.5-p*1.4);
+   c.globalAlpha=sin(PI*p);
+   for(let j=0;j<14;j++){
+    const a=p*9+j*.16+i*PI;
+    box(c,x+cos(a)*r*1.15,Y+sin(a)*r*.32,j<5?1:2,1,j>9?'#ffffff':'#9beefa');
+   }
+  }
+  else if(q==='blood')for(let i=0;i<2+n;i++){
+   const p=(t*.0009+i*.36+seed)%1,X=R(x+sin(seed+i*2.2)*r*.6);
+   c.globalAlpha=1;
+   if(p<.86)box(c,X,y+r*.1+p*p*r*.9,2,3,'#d8283a');
+   else box(c,X-2,chao,6,1,'#8f1226');
+  }
+ }
+ c.restore();
+}
+// Postura rompida: três estrelas tontas em volta da cabeça.
+function tonto(e,c,t){
+ const r=max(12,e.radius||16),y=e.y-r*(r>=28?1.75:1.9);
+ for(let i=0;i<3;i++){
+  const a=t*.005+i*PI*2/3;
+  P.glint(c,R(e.x+cos(a)*r*.62),R(y+sin(a)*r*.2),sin(a)>0?2:1,'#ffe27a');
+ }
+}
+g.MXBodyFx={paint,front,golpe,tonto,estado,precisa,quadro,TOM};
+})(typeof window!=='undefined'?window:globalThis);
