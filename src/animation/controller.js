@@ -79,12 +79,25 @@
    }
    c.restore();
  }
- const sheets={};
+ /* A folha do heroi comeca a baixar junto com o jogo. Antes ela so era pedida no
+    primeiro desenho, que e a propria tela de capitulo: com a rede lenta a cena
+    passava vazia, e se o download falhasse ninguem tentava de novo. */
+ const folhas={};
+ function folha(id){
+   let f=folhas[id];
+   if(f&&!(f.erro&&performance.now()>=f.volta))return f.img;
+   const vez=f?f.vez+1:0,img=new Image();
+   f=folhas[id]={img,vez,erro:false,volta:0};
+   img.fetchPriority='high';
+   img.onerror=()=>{f.erro=true;f.volta=performance.now()+Math.min(8000,600*2**vez)};
+   img.src='assets/atlases/'+id+'.png'+(vez?'?r='+vez:'');
+   return img;
+ }
+ if(typeof Image!=='undefined')for(const id in colors)if(g.MXAtlas?.[id])folha(id);
  function draw(c,p,y,q,t,flip,dir,progress){
    const key=p.classId,spec=g.MXAtlas?.[key];
    if(!spec)return false;
-   let sheet=sheets[key];
-   if(!sheet){sheet=sheets[key]=new Image();sheet.src='assets/atlases/'+key+'.png'}
+   const sheet=folha(key);
    if(!sheet.naturalWidth)return false;
    const dash=q.state==='dash';
    const state=dash?'walk':p.isCasting?'atk':q.state==='walk'?'walk':'idle';
@@ -99,7 +112,17 @@
  }
  function camp(c,classId,dir,flip,x,y,walking,t){
    const p={x,classId},q={state:walking?'walk':'idle',frame:Math.floor(t/110)%6,age:t/1000};
-   return draw(c,p,y,q,t,flip,dir,0);
+   return draw(c,p,y,q,t,flip,dir,0)||reserva(c,classId,dir,flip,x,y,walking,q.frame);
+ }
+ // Enquanto a folha nao chega, o heroi aparece pelos quadros avulsos da arena.
+ function reserva(c,id,dir,flip,x,y,walking,frame){
+   const set=typeof HERO_IMG_SETS==='undefined'?null:HERO_IMG_SETS[id];
+   const im=set&&heroImg(id,dir,frame,walking?'walkFrame':'idle');
+   if(!im)return false;
+   const w=set.frame;
+   c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);
+   c.imageSmoothingEnabled=false;c.drawImage(im,-Math.round(w/2),-set.feet,w,w);
+   c.restore();return true;
  }
  g.MXAnimation={step,pose,colors,aura,mantle,draw,camp};
 })(globalThis);

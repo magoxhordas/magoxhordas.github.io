@@ -115,7 +115,7 @@ for(const contract of [
   "drawObject:(ctx2,nome,x,yBase,largura)=>CampaignObjectives.desenharObjeto",
 ])ok(runtime.includes(contract),`adaptador de evento ausente: ${contract}`);
 ok(source.includes("deps.drawObject?.(ctx,'santuario'"),'Altar dos Deuses não usa a quinta arte escolhida');
-ok(source.includes("deps.drawHero?.(ctx,'necromancer'"),'Espírito Errante da quinta fase não usa o Necromante');
+ok(source.includes("deps.drawHero?.(c,'necromancer'"),'Espírito Errante da quinta fase não usa o Necromante');
 ok(fs.existsSync(path.join(root,'assets/objects/santuario.png')),'arte transparente do Altar dos Deuses ausente');
 const templeScene=html.slice(html.indexOf('function drawTempleCampfire(){'),html.indexOf('function templeChoose(choice){'));
 ok(!templeScene.includes("desenharObjeto(c,'santuario'"),'altar do evento reapareceu na tela de descanso do Templo Antigo');

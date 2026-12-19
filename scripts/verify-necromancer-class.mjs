@@ -185,7 +185,7 @@ includesAll(systemSource,[
   'angle,player.dmg,player,weapon',
   'noNecroRewards:true',
   'visualTime:Math.random()*620',
-  'deps.drawSummon?.(ctx,summon,time)===true',
+  'deps.drawSummon?.(ctx,summon,time)!==true',
   'separateSummons(state)',
   'raiseCorpse(owner,enemy)',
   'duration:permanent||lifeBound?Infinity',

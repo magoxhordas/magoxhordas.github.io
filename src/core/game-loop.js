@@ -200,6 +200,7 @@ function loop(ts){
   const ents=[
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
+    ...NecromancerSystem.corpos(ctx,t),
     ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
     ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),

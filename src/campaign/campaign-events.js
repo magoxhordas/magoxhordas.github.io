@@ -27,6 +27,20 @@
       ...dependencies,
     };
     let active=null;
+    /* O tom espectral e tingido uma vez numa imagem pequena. Com ctx.filter direto
+       na arena, o navegador refazia o filtro da tela inteira a cada quadro. */
+    let aparicao=null;
+    function desenharAparicao(ctx,x,pe){
+      if(!aparicao){
+        const el=document.createElement('canvas');el.width=96;el.height=96;
+        const c=el.getContext('2d');c.filter='brightness(1.18) saturate(.78) hue-rotate(24deg)';
+        if(!deps.drawHero?.(c,'necromancer',48,80,'down','idle',0))return false;
+        aparicao=el;
+      }
+      ctx.save();ctx.globalAlpha=.78;ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(aparicao,Math.round(x)-48,Math.round(pe)-80);ctx.restore();
+      return true;
+    }
     let history=[];
     let completedCount=0;
     let eventSerial=0;
@@ -299,8 +313,7 @@
         const necromanteDaQuinta=deps.getArena()==='volcano'||active.wave>=21;
         let desenhado=false;
         if(necromanteDaQuinta){
-          ctx.save();ctx.globalAlpha=.78;ctx.filter='brightness(1.18) saturate(.78) hue-rotate(24deg)';
-          desenhado=!!deps.drawHero?.(ctx,'necromancer',x,y+23,'down','idle',0);ctx.restore();
+          desenhado=desenharAparicao(ctx,x,y+23);
           if(desenhado){ctx.globalAlpha=.42;ctx.strokeStyle='#9f6cff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+16,18,6,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
         }
         // Fora do capitulo 5 (onde o necromante e' a aparicao proposital),

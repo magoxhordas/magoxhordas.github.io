@@ -91,7 +91,7 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 | --- | --- |
 | `core/` | `update-check` (aviso de versão nova), `feature-flags` (recursos ligados/desligados), `event-bus`, `game-runtime` (relógio e pausa ao perder o foco), `canvas-manager`, `scene-manager`, `object-pool`, `spatial-hash`, `game-state` (canvas e estado central da partida), `game-flow` (menu, pausa e retomada), `game-loop`, `game-session` (início e fim da partida), `campaign-input` (teclas da campanha), `boot` (inicialização), `audio-hooks` (sons ligados aos eventos), `responsive-canvas` (tamanho da tela e supersampling), `touch-controls` (controles de toque) |
 | `player/` | `dash`, `player` (classe `Player`) |
-| `classes/` | `class-defs` (`CLASS_DEFS`), `hero-sprites`, `hero-visuals` (skins, retratos e efeitos de ataque), `necromancer/necromancer-summons` |
+| `classes/` | `class-defs` (`CLASS_DEFS`), `hero-sprites`, `hero-visuals` (skins, retratos e efeitos de ataque), `necromancer/necromancer-summons`, `necromancer/bone-totem-fx` (desenho do totem) |
 | `enemies/` | `enemy` (classe `Enemy`), `spawn`, `enemy-projectiles`, `enemy-sprites`, `biome-enemy-sprites` |
 | `bosses/` | `boss-state`, `boss-orc`, `boss-skeleton`, `boss-spider` |
 | `combat/` | `melee-anim`, `campaign-damage`, `projectile`, `fire-patches`, `class-combat`, `collision` |

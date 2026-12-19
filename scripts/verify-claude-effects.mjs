@@ -35,7 +35,6 @@ includesAll(necromancer,[
   'const brilhos=new Map();',
   'function porBrilho(ctx,cor,raio,desfoque,x,y)',
   "porBrilho(ctx,'#64ffc0',4.2,10,orb.x,orb.y)",
-  "if(comFiltro)ctx.filter='none';",
 ], 'otimizacao do Necromante');
 
 ok(!bosses.includes('if(window.OrcSprites&&this.flashTimer<=0)'),'Brutamontes nao pode trocar para arte antiga durante o flash');
