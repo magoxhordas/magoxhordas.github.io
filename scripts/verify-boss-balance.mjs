@@ -43,7 +43,7 @@ run(between(read('src/campaign/campaign-system.js'),'function updateCampaignBiom
 run(between(read('src/campaign/boss-rush-system.js'),'function spawnNextBossRush(){','let campaignCompletionPending='));
 const objectives=run('campaignObjectives'),difficulties=run('DIFF');
 const regular=[
-  {type:'BossSkeletonKing',wave:5,hp:3000,damage:43,speed:35.5},
+  {type:'BossSkeletonKing',wave:5,hp:4300,damage:43,speed:35.5},
   {type:'BossAracne',wave:10,hp:3600,damage:60,speed:38},
   {type:'BossFrostBehemoth',wave:15,hp:4075,damage:98,speed:30},
   {type:'BossSandworm',wave:20,hp:6300,damage:122,speed:50},
@@ -85,7 +85,7 @@ for(const gameMode of [1,2])for(const [difficulty,diff] of Object.entries(diffic
 
 // Os dois mini-chefes passam pelo adaptador real (não por cópias dos valores).
 for(const gameMode of [1,2])for(const [difficulty,diff] of Object.entries(difficulties)){
-  for(const spec of [{wave:4,hp:2400},{wave:9,hp:2400}]){
+  for(const spec of [{wave:4,hp:3800},{wave:9,hp:2400}]){
     objectives.resetRun();Object.assign(ctx,{gameMode,difficulty,wave:spec.wave,bossMajor:null});
     ok(objectives.startWave(spec.wave),'Mini-chefe deve iniciar');
     const boss=spec.wave===4?ctx.bossMajor:objectives.getCombatTargets()[0];
@@ -132,7 +132,7 @@ for(const [key,base] of Object.entries({eggCd:9000,jumpCd:10000,coneCd:7000})){
 
 // Boss Rush usa as mesmas classes, sem aplicar novamente a escala da campanha.
 ctx.bossRushMode=true;ctx.bossRushQueue=ctx.MagoCampaignBossData.BOSS_RUSH_LIST;ctx.bossRushCurrent=0;
-for(const spec of [...regular,{type:'BossBrute',wave:12,hp:4080,damage:62}]){
+for(const spec of [...regular,{type:'BossBrute',wave:12,hp:5940,damage:62}]){
   ctx.spawnNextBossRush();
   equal(ctx.bossMajor.constructor.name,spec.type,'Boss Rush deve preservar a ordem');
   equal(ctx.bossMajor.hp,spec.hp,'Boss Rush deve usar o HP base sem dupla escala');

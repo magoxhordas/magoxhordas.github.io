@@ -10,6 +10,7 @@
 const {round:R,max,min,abs,floor:F}=Math;
 const NORMAL=112,GRANDE=224,MARGEM=6,BORDA=4;
 const ESCURO='#03060c';
+const V=g.MXView||{w:640,h:480};
 const DIRECAO={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 
 /* Ícones 5×5 ou 7×7: cada letra é uma cor da paleta ao lado. */
@@ -91,18 +92,25 @@ function cantos(c,x,y,w,h){
 
 /* O painel dos heróis é DOM e ocupa mais da arena em tela pequena ou a dois:
    o mapa ampliado vai só até onde ele termina. Medido poucas vezes por segundo. */
-let livre=GRANDE,medidoEm=-1e6;
+let livre=GRANDE,medidoEm=-1e6,reserva=0;
 function espaco(agora){
  if(agora-medidoEm<350)return livre;
- medidoEm=agora;
+ medidoEm=agora;reserva=0;
  const tela=document.getElementById('canvas')?.getBoundingClientRect();
  if(!tela?.width)return livre=GRANDE;
+ // No celular os botões e o objetivo ficam por cima da arena: o mapa e o combo param antes deles.
+ if(document.body.classList.contains('mobile-gameplay-active')){
+  for(const el of document.querySelectorAll('#mobile-controls .mobile-action-btn,#campaign-objective-panel')){
+   const r=el.getBoundingClientRect();
+   if(r.width&&r.left>tela.left+tela.width*.5&&r.bottom>tela.top+tela.height*.55)reserva=max(reserva,R((tela.right-r.left)*V.w/tela.width));
+  }
+ }
  let direita=0;
  for(const el of document.querySelectorAll('#vg-hud .vh-card')){
   const r=el.getBoundingClientRect();
-  if(r.width&&r.bottom>tela.top+tela.height*.5)direita=max(direita,(r.right-tela.left)*640/tela.width);
+  if(r.width&&r.bottom>tela.top+tela.height*.5)direita=max(direita,(r.right-tela.left)*V.w/tela.width);
  }
- return livre=min(GRANDE,max(NORMAL+24,F((640-MARGEM-BORDA*2-direita-6)/2)*2));
+ return livre=min(GRANDE,max(NORMAL+24,F((V.w-reserva-MARGEM-BORDA*2-direita-6)/2)*2));
 }
 
 function soterrado(e){return e.isBurrower&&e.burrowState==='burrowing'||e._campaignEmergingMs>0}
@@ -112,11 +120,11 @@ function desenhar(c,t){
  if(!w?.bounds)return;
  const parado=w.cfg.motion,agora=performance.now();
  // Abre e fecha em passos curtos em vez de trocar de tamanho num estalo.
- const maior=ampliado?espaco(agora):GRANDE,alvo=ampliado?maior:NORMAL,dt=min(64,agora-ultimo);ultimo=agora;
+ const cabe=espaco(agora),maior=ampliado?cabe:GRANDE,alvo=ampliado?maior:NORMAL,dt=min(64,agora-ultimo);ultimo=agora;
  larga=parado||abs(alvo-larga)<2?alvo:larga+(alvo-larga)*(1-Math.exp(-dt/55));
  esc=larga>170?2:1;
  const mw=R(larga/2)*2,k=mw/w.w,mh=R(w.h*k);
- const fx=640-MARGEM-mw-BORDA*2,fy=480-MARGEM-mh-BORDA*2,x=fx+BORDA,y=fy+BORDA;
+ const fx=V.w-reserva-MARGEM-mw-BORDA*2,fy=V.h-MARGEM-mh-BORDA*2,x=fx+BORDA,y=fy+BORDA;
  area={x:fx,y:fy,w:mw+BORDA*2,h:mh+BORDA*2};
 
  const vivos=campaignSharedPlayers().filter(p=>p&&!p.dead);
@@ -129,7 +137,7 @@ function desenhar(c,t){
 
  c.save();
  if(atras)c.globalAlpha=.38;
- if(VC){VC.frame(c,fx,fy,area.w,area.h,alerta&&pisca?'gold':chefe?'fury':'plate');VC.map.top=fy;VC.map.at=agora}
+ if(VC){VC.frame(c,fx,fy,area.w,area.h,alerta&&pisca?'gold':chefe?'fury':'plate');VC.map.top=fy;VC.map.right=reserva;VC.map.at=agora}
  else{c.fillStyle='#051328d2';c.fillRect(fx,fy,area.w,area.h)}
  c.save();c.beginPath();c.rect(x,y,mw,mh);c.clip();
  const px=v=>x+v*k,py=v=>y+v*k;
@@ -159,7 +167,7 @@ function desenhar(c,t){
   if(tremor.phase==='action'){ponto(c,px(tremor.x),py(tremor.y),4,'#ffd27a');ponto(c,px(tremor.x-tremor.sentido*46),py(tremor.y),3,'#b7702c')}
  }
 
- cantos(c,R(px(cam.x)),R(py(cam.y)),R(640*k/cam.z),R(480*k/cam.z));
+ cantos(c,R(px(cam.x)),R(py(cam.y)),R(V.w*k/cam.z),R(V.h*k/cam.z));
 
  // Na tempestade de areia o mapa também perde quem está longe do herói.
  const tempestade=campaignObjectives.getCurrentDefinition?.()?.id==='sandstorm';
@@ -228,7 +236,7 @@ function alternar(){
 function dentro(e){
  if(!area||performance.now()-ultimo>400||e.target?.id!=='canvas')return false;
  const r=e.target.getBoundingClientRect();
- const x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*480/r.height;
+ const x=(e.clientX-r.left)*V.w/r.width,y=(e.clientY-r.top)*V.h/r.height;
  return x>=area.x&&x<=area.x+area.w&&y>=area.y-4&&y<=area.y+area.h;
 }
 

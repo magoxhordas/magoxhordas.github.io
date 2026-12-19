@@ -19,7 +19,8 @@ function applyLevelUpBuff(pl){
 // Floating level-up text on canvas
 let levelNotices = [];
 function spawnLevelUpNotice(x, y, level, pidx){
-  if((x===W/2&&y<=H/2+5)||(x===MXWorld.w/2&&y<=MXWorld.h/2)){const p=MXCamera.point(320,184);x=p.x;y=p.y;}
+  // Avisos gerais chegam no meio da tela, da arena antiga (320) ou do mapa: todos vão para o alto da tela.
+  if((x===W/2&&y<=H/2+5)||(x===320&&y<=245)||(x===MXWorld.w/2&&y<=MXWorld.h/2)){const p=MXCamera.point(W/2,H*.383);x=p.x;y=p.y;}
   // Avisos no mesmo ponto se empilham em vez de se sobrepor.
   const near=levelNotices.filter(n=>n.life>0.35&&Math.abs(n.x-x)<90&&Math.abs(n.y-y)<16);
   if(near.length) y=Math.min(...near.map(n=>n.y))-16;

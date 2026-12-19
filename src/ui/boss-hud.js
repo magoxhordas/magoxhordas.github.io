@@ -133,7 +133,7 @@
     const broken=chefe._rvBroken>global.MXWorld?.elapsed;
     const guarda=chefe._rvGuard>0||broken;
     const W=CX.w,PH=38+(temEscudo?5:0)+(guarda?4:0);
-    const px=global.MXCamera?Math.round(320-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
+    const px=global.MXCamera?Math.round((global.MXView?.w||640)/2-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
     const py=global.MXCamera?4:Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
     const bx=px+BX,by=py+17,bh=9,sy=by+bh+1;
     ctx.save();ctx.imageSmoothingEnabled=false;

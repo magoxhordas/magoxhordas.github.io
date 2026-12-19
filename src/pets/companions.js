@@ -10,7 +10,7 @@ const PET_DEFS = {
     ability:'Três brasas',
     abilityDesc:'A cada 2 s, lança três brasas de 12 de dano. Se a presa cair, elas procuram outra perto.',
     shortAbility:'3 brasas de 12 de dano a cada 2 s.',
-    bossHp:700, bossName:'Cérbero Vulcânico',
+    bossHp:1550, bossName:'Cérbero Vulcânico',
     bossSpecial:'Mandíbulas de lava',
     passiveSpeedBonus:0,
     tick:2000,
@@ -23,7 +23,7 @@ const PET_DEFS = {
     ability:'Arco da tempestade',
     abilityDesc:'A cada 4 s, uma descarga salta entre até três inimigos e causa 28 de dano em cada um.',
     shortAbility:'+5% de velocidade e raios em até 3 alvos.',
-    bossHp:600, bossName:'Roc da Tempestade',
+    bossHp:1350, bossName:'Roc da Tempestade',
     bossSpecial:'Mergulho do trovão',
     passiveSpeedBonus:0.05,
     tick:4000,
@@ -36,7 +36,7 @@ const PET_DEFS = {
     ability:'Jardim de cristal',
     abilityDesc:'A cada 3,5 s, ergue cristais ao redor da presa. Causa 24 de dano em área e lentidão por 2,5 s.',
     shortAbility:'Cristais causam dano e lentidão em área.',
-    bossHp:650, bossName:'Loba do Inverno Eterno',
+    bossHp:1450, bossName:'Loba do Inverno Eterno',
     bossSpecial:'Uivo do inverno',
     passiveSpeedBonus:0,
     tick:3500,
@@ -49,7 +49,7 @@ const PET_DEFS = {
     ability:'Rasgo do eclipse',
     abilityDesc:'A cada 3 s, salta até um alvo. Executa inimigos comuns abaixo de 30% de vida ou causa 25 de dano. Contra chefes, causa 43.',
     shortAbility:'Executa feridos ou causa 43 de dano em chefes.',
-    bossHp:550, bossName:'Pantera do Eclipse',
+    bossHp:1250, bossName:'Pantera do Eclipse',
     bossSpecial:'Garras da meia-noite',
     passiveSpeedBonus:0,
     tick:3000,
@@ -62,7 +62,7 @@ const PET_DEFS = {
     ability:'Guarda do sol',
     abilityDesc:'A cada 6 s, bloqueia um golpe por até 3,2 s. Ao ativar, causa 23 de dano ao redor do herói e repele inimigos comuns.',
     shortAbility:'Escudo de 1 golpe e onda de luz a cada 6 s.',
-    bossHp:800, bossName:'Leão Solar Blindado',
+    bossHp:1750, bossName:'Leão Solar Blindado',
     bossSpecial:'Juba radiante',
     passiveSpeedBonus:0,
     tick:6000,
@@ -439,7 +439,7 @@ class PetWildBoss {
     this.def = PET_DEFS[petId];
     this.x = MXWorld.w/2; this.y = MXWorld.h/2-30;
     const campaignBossScale=(typeof bossRushMode!=='undefined'&&bossRushMode)?1:(DIFF[difficulty]?.bossHp||1);
-    this.hp = Math.round((this.def.bossHp + wave*50)*campaignBossScale);
+    this.hp = Math.round((this.def.bossHp + wave*110)*campaignBossScale);
     this.maxHp = this.hp;
     this.dead = false;
     this.tamed = false;

@@ -59,6 +59,17 @@ canvas, img {
   object-fit:contain;
   transform-origin:center;
 }
+/* Tela cheia: responsive-canvas.js calcula largura, altura e posição em pixels exatos. */
+body.mx-tela-cheia #canvas {
+  position:fixed;
+  z-index:0;
+  max-width:none;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:fill;
+  border:0;
+  box-shadow:none;
+}
 #hub-canvas, #temple-canvas, #hd-hero, .cs-preview canvas,
 .pet-canvas-wrap canvas, #dng-avatar-canvas {
   max-width:100%;

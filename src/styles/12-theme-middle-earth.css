@@ -136,15 +136,15 @@
 /* ═══ LEGIBILIDADE v5.2 — zoom responsivo nos painéis (telas grandes) ═══ */
 @media (min-width:1280px){
   #workshop-panel, #inventory-panel, #meta-shop, #pet-sanctuary,
-  #fish-panel-wrap, #records-panel, #crafting-panel { zoom:1.18; }
+  #records-panel, #crafting-panel { zoom:1.18; }
 }
 @media (min-width:1600px){
   #workshop-panel, #inventory-panel, #meta-shop, #pet-sanctuary,
-  #fish-panel-wrap, #records-panel, #crafting-panel { zoom:1.38; }
+  #records-panel, #crafting-panel { zoom:1.38; }
 }
 @media (min-width:1900px){
   #workshop-panel, #inventory-panel, #meta-shop, #pet-sanctuary,
-  #fish-panel-wrap, #records-panel, #crafting-panel { zoom:1.55; }
+  #records-panel, #crafting-panel { zoom:1.55; }
 }
 
 /* Painel de ações do acampamento — sem cortes de texto, espaçado */

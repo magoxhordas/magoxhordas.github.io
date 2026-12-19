@@ -1,0 +1,148 @@
+/* Pescaria. Uma moldura azul à direita da cena; --um é o pixel da interface (ver vigil.js)
+   e tudo aqui mede em múltiplos dele, para texto, moldura e peixe terem o mesmo grão.
+   O atributo data-fase diz quais peças aparecem. */
+#fishing-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:flex-end;
+ box-sizing:border-box;padding:calc(var(--um) * 8);pointer-events:none;opacity:0;transition:opacity .25s;
+ font:normal calc(var(--um) * 8)/1.5 var(--vg-font);font-synthesis:none;-webkit-font-smoothing:none;color:#dbe5f0;letter-spacing:0}
+#fishing-overlay.open{opacity:1;pointer-events:all;background:#03060c}
+#fish-scene-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#fish-panel-wrap{position:relative;width:min(calc(var(--um) * 236),46vw);max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#58759a #0b1426;
+ padding:calc(var(--um) * 4);display:flex;flex-direction:column;gap:calc(var(--um) * 5);
+ transform:translateY(calc(var(--um) * 24));transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+#fishing-overlay.open #fish-panel-wrap{transform:none}
+#fishing-overlay *{box-sizing:border-box;letter-spacing:0}
+#fishing-overlay :is(h2,h3,p,ol,dl,dd,dt){margin:0;padding:0;font:inherit}
+#fishing-overlay :is(h2,h3,p,span,b,small,strong,li,dt,dd,em){text-shadow:var(--um) var(--um) 0 #03060c;font-weight:normal;font-style:normal}
+#fishing-overlay button{font:inherit;color:inherit;cursor:pointer;margin:0}
+#fishing-overlay button:focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:var(--um)}
+#fishing-overlay svg.fish-art{display:block;width:calc(var(--um) * 40);height:calc(var(--um) * 26)}
+
+/* Cabeçalho e os três passos da pescaria. */
+.fp-topo{display:flex;align-items:center;gap:calc(var(--um) * 4)}
+.fp-topo svg{flex:none}
+.fp-topo>svg{margin:calc(var(--um) * -4) calc(var(--um) * -2) calc(var(--um) * -4) 0}
+#fishing-overlay .fp-topo h2{font-size:calc(var(--um) * 16);line-height:1;color:#eaf6ff}
+#fish-where{margin-left:auto;color:#8fd0ee}
+#fishing-overlay #fish-close-btn{margin:calc(var(--um) * -4) calc(var(--um) * -4) calc(var(--um) * -4) auto;padding:calc(var(--um) * 6);min-width:0;min-height:0;line-height:0;background:none!important;border:0!important;box-shadow:none!important}
+#fish-where:not(:empty)+#fish-close-btn{margin-left:0!important}
+#fish-close-btn:hover{filter:brightness(1.35)}
+.fp-passos{display:flex;gap:calc(var(--um) * 2);list-style:none}
+.fp-passos li{flex:1;text-align:center;color:#5a79a8;border-bottom:calc(var(--um) * 2) solid #1a2843}
+.fp-passos li.feito{color:#8fadcc;border-color:#3683b4}
+.fp-passos li.agora{color:#fbe7a6;border-color:#d9ad52}
+#fish-status{text-align:center;color:#eaf6ff;min-height:calc(var(--um) * 12)}
+
+/* Escolha da água. */
+#fish-loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--um) * 4)}
+#fishing-overlay .fish-loc-btn{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 calc(var(--um) * 4);min-width:0;padding:0 0 calc(var(--um) * 1);text-align:left;
+ background:none;border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch}
+#fishing-overlay .fish-loc-btn:is(:hover,:focus-visible){border-image-source:var(--vk-gold);outline:0}
+.fish-loc-btn canvas{grid-column:1/-1;width:100%;height:calc(var(--um) * 58);image-rendering:pixelated;display:block;margin-bottom:calc(var(--um) * 2)}
+.flb-label,.flb-fish{white-space:nowrap;overflow-wrap:normal}
+.flb-label{color:#fbe7a6;padding-left:calc(var(--um) * 2)}
+.flb-fish{color:#8fadcc;padding-right:calc(var(--um) * 2)}
+
+/* Cesto: as dez espécies lado a lado. */
+#fish-inv-row{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--um) * 2)}
+.fish-chip{position:relative;display:grid;place-items:center;padding:calc(var(--um) * 3) 0 calc(var(--um) * 5);background:#08101e;
+ box-shadow:inset 0 calc(var(--um) * -1) 0 var(--cor),inset 0 0 0 var(--um) #16223a}
+.fish-chip.falta{box-shadow:inset 0 0 0 var(--um) #16223a}
+#fishing-overlay .fish-chip b{position:absolute;right:calc(var(--um) * 3);bottom:calc(var(--um) * 1);line-height:1.25;color:#fbe7a6}
+#fishing-overlay .fish-chip.falta b{color:#5a79a8}
+
+/* Botões da pescaria. */
+.fp-acoes{display:flex;white-space:nowrap;gap:calc(var(--um) * 3);width:100%}
+#fishing-overlay :is(.fp-btn,#fish-touch-btn){flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:calc(var(--um) * 4);min-height:calc(var(--um) * 24);line-height:1.25;
+ padding:0 calc(var(--um) * 3);background:none;color:#dbe5f0;border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch}
+#fishing-overlay .fp-acoes .fp-btn{flex:1 1 auto}
+/* Sem teclado não há o que ensinar: a tecla some no toque. */
+@media(hover:none),(max-height:520px){#fishing-overlay kbd{display:none}}
+#fishing-overlay :is(.fp-btn.ouro,[data-fase=bite] #fish-touch-btn),#fishing-overlay[data-fase=bite] #fish-touch-btn{border-image-source:var(--vk-gold);color:#fbe7a6}
+#fishing-overlay :is(.fp-btn,#fish-touch-btn):hover{border-image-source:var(--vk-hot);color:#fff}
+#fishing-overlay kbd{font:inherit;color:#8fadcc;border:var(--um) solid #34507e;padding:0 calc(var(--um) * 2);line-height:1.25}
+#fishing-overlay #fish-touch-btn{flex:none;min-height:calc(var(--um) * 28);touch-action:none;user-select:none;-webkit-user-select:none}
+#fishing-overlay #fish-touch-btn.apertado{border-image-source:var(--vk-hot);color:#fff;transform:translateY(var(--um))}
+
+/* Força do lançamento: 25 dentes, os cinco últimos são de ouro. */
+.fish-power{display:grid;gap:calc(var(--um) * 4);justify-items:center}
+.fish-power small{font-size:inherit;color:#8fadcc}
+.fp-forca{position:relative;width:100%;height:calc(var(--um) * 14);padding:calc(var(--um) * 2);background:linear-gradient(90deg,#0b1426 80%,#4a3312 80%) content-box,#03060c;
+ box-shadow:0 0 0 var(--um) #34507e}
+.fp-forca i{display:block;height:100%;width:16%;background:linear-gradient(#d6f5ff 0 calc(var(--um) * 1),#3683b4 0)}
+.fp-forca i.ouro{background:linear-gradient(90deg,#3683b4 0,#d9ad52 80%,#fbe7a6)}
+.fp-forca::after{content:"";position:absolute;inset:calc(var(--um) * 2);background:repeating-linear-gradient(90deg,transparent 0 calc(4% - var(--um)),#03060c 0 4%)}
+
+/* Mordida: o prazo para fisgar vai esvaziando. */
+#fishing-overlay .fp-mordeu{display:block;font-size:calc(var(--um) * 16);line-height:1.5;color:#ffc23d;animation:fpMordeu .36s steps(2,jump-none) infinite alternate}
+.fp-prazo{display:block;height:calc(var(--um) * 6);padding:var(--um);background:#03060c;box-shadow:0 0 0 var(--um) #664414}
+.fp-prazo i{display:block;height:100%;background:linear-gradient(#fbe7a6 0 var(--um),#d9ad52 0);transform-origin:left;animation:fpPrazo linear forwards}
+@keyframes fpPrazo{to{transform:scaleX(0)}}
+@keyframes fpMordeu{to{transform:translateY(calc(var(--um) * -2))}}
+
+/* Briga: coluna de água à esquerda, ficha do peixe à direita. */
+#fish-mg-wrap{display:flex;gap:calc(var(--um) * 6);justify-content:center}
+#fish-mg-canvas{flex:none;image-rendering:pixelated;touch-action:none;cursor:pointer}
+#fish-mg-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--um) * 4)}
+#fishing-overlay :is(#fish-mg-info,.fp-carta) h3{color:#fbe7a6}
+.fp-prato{display:flex;align-items:center;justify-content:center;gap:calc(var(--um) * 2);padding:calc(var(--um) * 4) 0;--a:#4793cf;--b:#25568d;--c:#122a4c;
+ background:linear-gradient(var(--a) 0 24%,var(--b) 0 64%,var(--c) 0);box-shadow:0 0 0 var(--um) #03060c,0 0 0 calc(var(--um) * 2) #34507e;margin:calc(var(--um) * 2)}
+.fp-rio{--a:#4fb0c8;--b:#27678e;--c:#143353}.fp-abismo{--a:#7a4fb0;--b:#3d2566;--c:#180d2e}.fp-noite{--a:#3f63ad;--b:#20376c;--c:#0e1a38}
+#fishing-overlay .fp-prato svg.fish-art{width:calc(var(--um) * 80);height:calc(var(--um) * 52)}
+#fishing-overlay .fp-prato svg.fish-art+svg{margin-left:calc(var(--um) * -44);margin-top:calc(var(--um) * 14)}
+.fp-raro{display:flex;align-items:center;gap:calc(var(--um) * 2);color:var(--cor)}
+.fp-raro i{width:calc(var(--um) * 5);height:calc(var(--um) * 5);background:#16223a;box-shadow:0 0 0 var(--um) #03060c;transform:rotate(45deg) scale(.8)}
+.fp-raro i.on{background:var(--cor)}
+.fp-raro em{margin-left:calc(var(--um) * 3);text-transform:capitalize}
+.fp-desc{color:#8fadcc}
+#fishing-overlay dl{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--um) * 1) calc(var(--um) * 6);align-items:center}
+#fishing-overlay dt{color:#8fadcc}
+#fishing-overlay dd{text-align:right;color:#eaf6ff}
+#fishing-overlay dd.fp-moeda{display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--um) * 2);color:#fbe7a6}
+#fishing-overlay dd.fp-moeda svg{width:calc(var(--um) * 12);height:calc(var(--um) * 12)}
+#fishing-overlay .fp-dupla{color:#fbe7a6}
+
+/* Carta da captura. */
+.fp-carta{position:relative;width:100%;display:grid;gap:calc(var(--um) * 5);animation:fpCarta .3s steps(5,end)}
+.fp-carta .fp-prato{padding:calc(var(--um) * 8) 0;box-shadow:0 0 0 var(--um) #03060c,0 0 0 calc(var(--um) * 2) var(--cor)}
+.fp-ficha{display:grid;gap:calc(var(--um) * 4);justify-items:center}
+#fishing-overlay .fp-carta h3{font-size:calc(var(--um) * 16);line-height:1.25;text-align:center}
+.fp-ficha dl{width:100%}
+.fp-estrelas{display:flex;gap:calc(var(--um) * 2)}
+.fp-estrelas span{line-height:0}
+.fp-estrelas span:not(.on){filter:grayscale(1) brightness(.35)}
+#fishing-overlay .fp-selo{position:absolute;left:0;top:calc(var(--um) * 6);padding:0 calc(var(--um) * 4);line-height:1.75;background:#cf4a62;color:#fff;box-shadow:0 0 0 var(--um) #03060c,0 calc(var(--um) * 2) 0 var(--um) #4c1123}
+@keyframes fpCarta{from{transform:translateY(calc(var(--um) * 16))}}
+
+/* O que aparece em cada fase. */
+#fishing-overlay:not([data-fase=idle]) :is(#fish-loc-grid,#fish-inv-row){display:none}
+#fishing-overlay:not([data-fase=minigame],[data-fase=success]) #fish-mg-wrap{display:none}
+#fishing-overlay:is([data-fase=walking],[data-fase=casting],[data-fase=waiting]) #fish-status{padding:calc(var(--um) * 6) 0}
+
+/* Em pé (tablet): cena em cima, painel embaixo na largura toda. */
+@media(max-width:900px) and (orientation:portrait){
+ #fishing-overlay{justify-content:center}
+ #fish-panel-wrap{width:100%;max-height:64%}
+}
+/* Celular deitado: cabeçalho e passos numa linha só, cartões baixos, sem cesto. */
+@media(max-height:520px){
+ #fishing-overlay{padding:calc(var(--um) * 4);align-items:stretch}
+ #fish-panel-wrap{width:min(calc(var(--um) * 290),56vw);gap:calc(var(--um) * 3);padding:calc(var(--um) * 2);justify-content:center}
+ #fishing-overlay .fp-topo h2{font-size:inherit;color:#fbe7a6}
+ .fp-topo>svg,#fish-inv-row{display:none!important}
+ .fp-passos{position:absolute;left:34%;right:calc(var(--um) * 30);top:calc(var(--um) * 3)}
+ #fish-where{display:none}
+ #fish-where:not(:empty)+#fish-close-btn{margin-left:auto!important}
+ #fishing-overlay #fish-close-btn{margin-right:calc(var(--um) * -2)}
+ .fp-topo{position:absolute;left:calc(var(--um) * 4);right:calc(var(--um) * 2);top:0}
+ #fish-panel-wrap{padding-top:calc(var(--um) * 23)}
+ .fish-loc-btn canvas{height:calc(var(--um) * 42)}
+ .fp-desc,.fp-uso,#fishing-overlay .fp-dupla{display:none}
+ #fish-mg-info{gap:calc(var(--um) * 1)}
+ #fishing-overlay #fish-touch-btn{min-height:calc(var(--um) * 24);height:calc(var(--um) * 24);padding-block:0}
+ #fish-mg-info .fp-prato{padding:calc(var(--um) * 2) 0;margin-bottom:calc(var(--um) * 3)}
+ #fishing-overlay #fish-mg-info dl{row-gap:0}
+ .fp-carta{grid-template-columns:1fr 1fr;align-items:center;gap:calc(var(--um) * 4)}
+ .fp-carta .fp-acoes{grid-column:1/-1}
+ #fishing-overlay .fp-carta h3{font-size:inherit}
+}
+@media(prefers-reduced-motion:reduce){.fp-mordeu,.fp-carta{animation:none!important}}

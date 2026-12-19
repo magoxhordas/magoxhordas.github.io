@@ -17,6 +17,7 @@ const html=readGameHtml();
 const dados=ler('src/camp/contracts-data.js');
 const sistema=ler('src/camp/contracts-system.js');
 const ui=ler('src/camp/contracts-ui.js');
+const estilo=ler('src/camp/contracts.css');
 const quadro=ler('src/camp/contract-board-renderer.js');
 const interacao=ler('src/camp/interaction-data.js');
 const layout=ler('src/camp/layout-data.js');
@@ -351,37 +352,35 @@ const retrato=(extra={})=>({
   for(const acao of ['aceitar','abandonar','atualizar','coletar','fechar'])
     exigir(ui.includes(`function ${acao}(`),`a interface nao tem a acao ${acao}`);
   exigir(ui.includes('CONCLUÍDO'),'a interface nao marca contrato concluido');
-  exigir(ui.includes('.gr-cnome{font-size:calc(18px * var(--gr-k))'),'o nome do contrato voltou a usar fonte pequena');
-  exigir(ui.includes('.gr-cdesc{margin:0;font-size:calc(14px * var(--gr-k))'),'a descricao do contrato voltou a usar fonte pequena');
-  exigir(ui.includes('grid-template-columns:repeat(auto-fit,minmax(calc(280px * var(--gr-k)),1fr))'),
+  exigir(/:is\(\.gr-nome,\.gr-cnome\)\{font-size:var\(--fs2\)!important\}/.test(estilo),'o nome do contrato voltou a usar fonte pequena');
+  exigir(/\.gr-fundo\{[^}]*font:normal calc\(var\(--um\) \* 8\)/.test(estilo),'os textos do quadro sairam do tamanho da interface');
+  exigir(/\.gr-lista\{[^}]*repeat\(auto-fit,minmax\(min\(calc\(var\(--um\) \* \d+\),100%\),1fr\)\)/.test(estilo),
     'a grade nao distribui as ofertas igualmente por toda a largura');
 
   /* A interface segue o MOLDE DA CONVERSA DO ARQUEIRO — foi pedido assim.
      Estes itens sao o que define aquele molde; se sumirem, o Guerreiro
      volta a falar um idioma proprio. */
   exigir(ui.includes("assets/heroes/warrior/idle_south.png"),'a conversa nao mostra o retrato do Guerreiro');
-  exigir(/translateY\(120%\)/.test(ui),'o painel nao entra deslizando de baixo, como o do Arqueiro');
+  exigir(/translateY\(120%\)/.test(estilo),'o painel nao entra deslizando de baixo, como o do Arqueiro');
   exigir(ui.includes("e.key==='Escape'"),'ESC nao fecha o painel');
   exigir(/e\.target===el/.test(ui),'clique fora nao fecha o painel');
   exigir(ui.includes('ESC / clique fora para sair'),'falta a dica de saida do molde do Arqueiro');
   exigir(/'▸ '/.test(ui)||ui.includes('▸ '),'as opcoes nao usam o marcador ▸ do Arqueiro');
-  exigir(ui.includes('align-items:flex-end'),'o painel nao esta ancorado embaixo');
+  exigir(estilo.includes('align-items:flex-end'),'o painel nao esta ancorado embaixo');
 
   /* O PAINEL TEM DE CABER NA MOLDURA DO ACAMPAMENTO.
      Preso ao viewport (position:fixed + vw/vh) ele passava por fora do
      palco: numa janela larga a caixa ficava mais larga e mais alta que a
-     propria tela do jogo. Agora mora dentro de #camp2-palco e as medidas
-     saem de --gr-k, uma escala calculada da largura dele. */
+     propria tela do jogo. Agora mora dentro de #camp2-palco, com largura e
+     altura em % e os tamanhos em --um, o pixel da interface (vigil.js). */
   exigir(ui.includes("getElementById('camp2-palco')"),'o painel nao se ancora na moldura do acampamento');
-  exigir(/\.gr-fundo\{position:absolute;inset:0/.test(ui),'o painel voltou a se prender ao viewport');
-  exigir(ui.includes('--gr-k'),'as medidas do painel nao acompanham o tamanho do palco');
-  exigir(ui.includes('escalaDoPalco'),'falta o calculo de escala a partir do palco');
-  exigir(/max-height:94%/.test(ui),'a caixa nao esta limitada a altura do palco');
-  exigir(/addEventListener\('resize'/.test(ui),'a escala nao acompanha o redimensionamento da janela');
+  exigir(/\.gr-fundo\{position:absolute;inset:0/.test(estilo),'o painel voltou a se prender ao viewport');
+  exigir((estilo.match(/var\(--um\)/g)||[]).length>40,'as medidas do painel nao acompanham o pixel da interface');
+  exigir(/\.gr-caixa\{width:min\([^;]*,96%\);max-height:94%/.test(estilo),'a caixa nao esta limitada ao tamanho do palco');
+  exigir(html.indexOf('src/camp/contracts.css')>0,'o index.html nao carrega o estilo do quadro');
   {
     // nenhuma medida do painel pode depender do viewport
-    const bloco=ui.slice(ui.indexOf('.gr-fundo{'),ui.indexOf('`;',ui.indexOf('.gr-fundo{')));
-    const viewport=bloco.match(/\d+(\.\d+)?v[wh]\b/g)||[];
+    const viewport=estilo.match(/\d+(\.\d+)?v[wh]\b/g)||[];
     exigir(viewport.length===0,
       `o CSS do painel ainda usa medidas de viewport (${viewport.slice(0,4).join(', ')}) — elas ignoram o tamanho do palco`);
   }

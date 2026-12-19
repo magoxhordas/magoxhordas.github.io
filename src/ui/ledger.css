@@ -1,0 +1,133 @@
+/* Oficina, Merlin e Mochila: três painéis com o mesmo molde (src/ui/camp.js).
+   Molduras de pixel do vigil.js; --um é o pixel da interface e todo tamanho sai dele.
+   Os !important do contêiner vencem as regras antigas de posição e zoom por id
+   (05-camp, 12, 15 e 17); os de texto, a regra geral de menus do vigil.css. */
+body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
+ position:fixed!important;inset:0!important;z-index:1200!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:calc(var(--um) * 8)!important;overflow:hidden!important;zoom:1!important;transform:none!important;animation:none!important;
+ align-items:center;justify-content:center;background:#03060cd9!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ text-align:left;letter-spacing:0;color:#dbe5f0;box-sizing:border-box}
+.rv-ledger .rv-book,.rv-ledger .rv-book *{box-sizing:border-box;min-width:0;min-height:0}
+.rv-ledger .rv-book{display:flex;flex-direction:column;gap:calc(var(--um) * 5);width:min(calc(var(--um) * 500),100%);height:min(calc(var(--um) * 430),100%);padding:calc(var(--um) * 4);
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch;text-shadow:var(--um) var(--um) 0 #03060c}
+.rv-book :is(h2,h3,h4,p,ul,li){margin:0;padding:0;list-style:none}
+.rv-ledger.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel) .rv-book h2{font-size:var(--fs2)!important;line-height:1.25!important;color:#eaf6ff}
+.rv-ledger .rv-book :focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:0}
+
+/* Botões do molde: pedra azul; o escolhido e o que gasta ficam em ouro. */
+.rv-ledger .rv-book button{display:flex;align-items:center;gap:calc(var(--um) * 4);color:#dbe5f0;cursor:pointer;text-align:left;touch-action:manipulation;
+ min-height:calc(var(--um) * 24);padding:0 calc(var(--um) * 5);background:none;box-shadow:none;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch}
+.rv-ledger .rv-book button:is(:hover,:focus-visible):enabled{border-image-source:var(--vk-hot);color:#fff}
+.rv-ledger .rv-book button[aria-pressed=true]{border-image-source:var(--vk-gold);color:#fbe7a6}
+.rv-ledger .rv-book button:disabled{cursor:default;color:#8fadcc;filter:grayscale(.7) brightness(.75)}
+.rv-ledger .rv-book button.rv-spend{justify-content:center;flex:none;min-height:calc(var(--um) * 28)}
+.rv-ledger .rv-book button.rv-spend:enabled{border-image-source:var(--vk-gold);color:#fbe7a6}
+.rv-ledger .rv-book button.rv-spend:enabled:hover{filter:brightness(1.2);color:#fff}
+/* O X tem 12 da arte, mas a área de toque vai a 24 sem empurrar o cabeçalho. */
+.rv-ledger .rv-book button.rv-exit{flex:none;min-height:0;padding:calc(var(--um) * 6);margin:calc(var(--um) * -4);line-height:0;border:0}
+.rv-exit:hover{filter:brightness(1.35)}
+
+.rv-book header{display:flex;align-items:center;gap:calc(var(--um) * 6);flex:none}
+.rv-book header>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 calc(var(--um) * 6)}
+.rv-book header svg{flex:none}
+.rv-book header small{color:#8fadcc}
+.rv-book .rv-count{margin-left:auto;color:#fbe7a6;white-space:nowrap}
+.rv-book nav{display:flex;flex:none;gap:calc(var(--um) * 2)}
+.rv-ledger .rv-book nav button{flex:1;justify-content:center;white-space:nowrap;padding:0 calc(var(--um) * 2)}
+
+.rv-pages{flex:1;display:grid;grid-template-columns:42% minmax(0,1fr);gap:calc(var(--um) * 5)}
+.rv-entries,.rv-pages article{display:flex;flex-direction:column;gap:calc(var(--um) * 4)}
+.rv-book :is(.rv-list,.rv-detail){flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#58759a #0b1426}
+
+/* Lista: ícone num nicho, nome e o nível em pedras. */
+.rv-list{display:flex;flex-direction:column;gap:calc(var(--um) * 2);padding-right:calc(var(--um) * 1)}
+.rv-ledger .rv-book .rv-list button{flex:none;width:100%;min-height:calc(var(--um) * 38);padding:0 calc(var(--um) * 4) 0 calc(var(--um) * 1);border-image-source:var(--vk-plate)}
+.rv-ledger .rv-book .rv-list button:is(:hover,:focus-visible){border-image-source:var(--vk-hot)}
+.rv-ledger .rv-book .rv-list button[aria-pressed=true]{border-image-source:var(--vk-gold)}
+.rv-nicho{flex:none;display:grid;place-items:center;width:calc(var(--um) * 30);height:calc(var(--um) * 30);line-height:0;background:#060b16;box-shadow:inset 0 0 0 var(--um) #223351}
+.rv-list button>span:not(.rv-nicho){flex:1}
+.rv-list small{display:flex;align-items:center;flex-wrap:wrap;gap:0 calc(var(--um) * 4);color:#8fadcc}
+.rv-list b{flex:none;color:#8fd0ee}
+.rv-list b.empty{color:#5a79a8}
+.rv-list b.ouro{color:#fbe7a6}
+.rv-points{display:inline-flex;gap:calc(var(--um) * 2)}
+.rv-points i{width:calc(var(--um) * 5);height:calc(var(--um) * 5);background:#22314f;transform:rotate(45deg) scale(.8)}
+.rv-points i.lit{background:#ffc862}
+
+/* Detalhe: cena ou ícone em cima, texto e materiais, e o botão que gasta. */
+.rv-pages article{padding:calc(var(--um) * 2);border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
+.rv-detail{display:flex;flex-direction:column;gap:calc(var(--um) * 5)}
+.rv-detail>*{flex:none}
+.rv-item-head{display:flex;align-items:center;gap:calc(var(--um) * 6)}
+.rv-item-head>div:last-child{display:grid;gap:calc(var(--um) * 1)}
+.rv-item-head small{color:#8fd0ee}
+.rv-item-head h3{color:#fbe7a6}
+.rv-ledger.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel) .rv-book h3{font-size:var(--fs2)!important;line-height:1.25!important}
+.rv-seal{flex:none;display:grid;place-items:center;width:calc(var(--um) * 56);height:calc(var(--um) * 56);line-height:0;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-plate) 4 fill / calc(var(--um) * 4) stretch}
+.rv-forja{position:relative;height:calc(var(--um) * 104);overflow:hidden;background:#0e1830;box-shadow:inset 0 0 0 var(--um) #03060c}
+.rv-forja canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
+.rv-forja+.rv-item-head .rv-seal{display:none}
+.rv-detail p{color:#c4d6ea}
+.rv-detail p small{display:block;color:#8fd0ee}
+.rv-book h4{display:flex;justify-content:space-between;color:#fbe7a6;border-bottom:var(--um) solid #223351;padding-bottom:calc(var(--um) * 2)}
+.rv-book h4 small{color:#8fadcc}
+
+/* Materiais: um nicho para cada, com o que há e o que custa. */
+.rv-custo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(var(--um) * 108),100%),1fr));gap:calc(var(--um) * 3)}
+.rv-custo li{display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--um) * 4);align-items:center;background:#0b1426;box-shadow:inset 0 0 0 var(--um) #1a2843}
+.rv-custo li .rv-nicho{grid-row:1/3}
+.rv-custo li span:not(.rv-nicho){padding-top:calc(var(--um) * 2)}
+.rv-custo li b{padding-bottom:calc(var(--um) * 2);color:#8ff0a8}
+.rv-custo li.falta{box-shadow:inset 0 0 0 var(--um) #4c1123}
+.rv-custo li.falta b{color:#ff8f9f}
+.rv-custo li b em{color:#8fadcc}
+.rv-usos li{display:flex;justify-content:space-between;gap:calc(var(--um) * 6);padding:calc(var(--um) * 3) 0;border-bottom:var(--um) solid #16223a}
+.rv-usos li small{color:#8fadcc;text-align:right}
+
+.rv-filter{display:flex;align-items:center;gap:calc(var(--um) * 4);flex:none}
+.rv-filter input[type=search]{flex:1;height:calc(var(--um) * 22);padding:0 calc(var(--um) * 5);user-select:text;color:#eaf6ff;background:#060b16;border:var(--um) solid #34507e;border-radius:0}
+.rv-filter input::placeholder{color:#8fadcc}
+.rv-filter label{display:flex;align-items:center;gap:calc(var(--um) * 3);cursor:pointer;white-space:nowrap}
+.rv-filter input[type=checkbox]{appearance:none;width:calc(var(--um) * 10);height:calc(var(--um) * 10);margin:0;background:#060b16;border:var(--um) solid #34507e;cursor:pointer}
+.rv-filter input[type=checkbox]:checked{background:linear-gradient(#ffc862,#ffc862) center/60% 60% no-repeat #060b16}
+.rv-book footer{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--um) * 6);flex:none;color:#8fadcc}
+.rv-book footer [role=status]{padding-left:calc(var(--um) * 2)}
+.rv-ledger .rv-book .rv-back{flex:none}
+.rv-ledger .rv-book .rv-back kbd{color:#8fadcc}
+
+/* Celular deitado: sem subtítulo nem cena da forja; o aviso do rodapé sobe para o cabeçalho e o X fecha. */
+@media(max-height:520px){
+ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){padding:calc(var(--um) * 2)!important}
+ .rv-ledger .rv-book{gap:calc(var(--um) * 2);padding:calc(var(--um) * 1) calc(var(--um) * 2);width:100%}
+ .rv-ledger.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel) .rv-book :is(h2,h3){font-size:var(--fs1)!important;line-height:1.5!important}
+ .rv-book header small,.rv-ledger .rv-book .rv-back,.rv-forja{display:none}
+ .rv-ledger .rv-book{position:relative}
+ .rv-book footer{position:absolute;top:calc(var(--um) * 7);left:calc(var(--um) * 74);right:calc(var(--um) * 104);justify-content:center;pointer-events:none}
+ .rv-book footer [role=status]{padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rv-ledger .rv-book nav button{flex:1 1 auto}
+ .rv-list small{flex-wrap:nowrap;white-space:nowrap}
+ .rv-points{gap:calc(var(--um) * 1)}
+ .rv-points i{width:calc(var(--um) * 4);height:calc(var(--um) * 4)}
+ .rv-detail p small{display:inline}
+ .rv-detail p small::before,.rv-detail p small::after{content:" "}
+ .rv-forja+.rv-item-head .rv-seal{display:grid}
+ .rv-seal{width:calc(var(--um) * 32);height:calc(var(--um) * 32)}
+ .rv-seal svg.vg-icon{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+ .rv-ledger .rv-book :is(button,button.rv-spend){min-height:calc(var(--um) * 20)}
+ .rv-ledger .rv-book .rv-list button{min-height:calc(var(--um) * 32)}
+ .rv-nicho{width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
+ .rv-detail{gap:calc(var(--um) * 3)}
+ .rv-item-head>div:last-child{gap:0}
+ .rv-custo li span:not(.rv-nicho),.rv-custo li b{padding:0}
+ .rv-filter input[type=search]{height:calc(var(--um) * 18)}
+}
+/* Em pé: a lista em cima, o detalhe embaixo. */
+@media(max-width:640px) and (orientation:portrait){
+ .rv-pages{display:flex;flex-direction:column}
+ .rv-entries{flex:0 1 41%}
+ .rv-pages article{flex:1}
+ .rv-book nav{flex-wrap:wrap}
+ .rv-ledger .rv-book nav button{flex-basis:29%}
+}

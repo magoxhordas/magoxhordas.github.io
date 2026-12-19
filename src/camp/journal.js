@@ -123,7 +123,7 @@
      const fish=el('div','vale-species');
      for(const f of FISH_DEFS){
        const k=btn('',()=>close(()=>request('lago',true)));
-       k.append(icon('fish'),el('strong','',f.name),el('small','',(FISH_LOC_INFO[f.loc]?.label||'Todos')+' · '+(data.records[f.id]?data.records[f.id]+' cm':'Sem registro')));fish.append(k);
+       k.append(icon('peixe:'+f.id),el('strong','',f.name),el('small','',(FISH_LOC_INFO[f.loc]?.label||'Todos')+' · '+(data.records[f.id]?data.records[f.id]+' cm':'Sem registro')));fish.append(k);
      }
      modal.append(fish);
    }

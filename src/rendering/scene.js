@@ -144,11 +144,12 @@
    hud(c,t){
      g.MXMiniMapa?.desenhar(c,t);
      c.save();
+     const mx=g.MXView.w/2,my=g.MXView.h/2;
      // Setas na borda da tela para o chefe e os avisos que ficaram fora da vista.
      for(const s of [...d.signals,bossMajor,petBoss]){
        if(!s||s.dead||cam.visible(s,-9))continue;
-       const pt=cam.screen(s),dx=pt.x-320,dy=pt.y-240,f=Math.min(303/Math.abs(dx),187/Math.abs(dy));
-       c.save();c.translate(320+dx*f,240+dy*f);c.rotate(Math.atan2(dy,dx));c.beginPath();c.moveTo(4,0);c.lineTo(-4,-4);c.lineTo(-4,4);c.fillStyle='#ff9763';c.fill();c.restore();
+       const pt=cam.screen(s),dx=pt.x-mx,dy=pt.y-my,f=Math.min((mx-17)/Math.abs(dx),(my-53)/Math.abs(dy));
+       c.save();c.translate(mx+dx*f,my+dy*f);c.rotate(Math.atan2(dy,dx));c.beginPath();c.moveTo(4,0);c.lineTo(-4,-4);c.lineTo(-4,4);c.fillStyle='#ff9763';c.fill();c.restore();
      }
      c.restore();g.MXUI?.update(t);
    }

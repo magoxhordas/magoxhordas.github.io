@@ -23,13 +23,13 @@
   });
 
   const FISH_RECIPES=Object.freeze([
-    {id:'truta_ervas',pixelIcon:'fish',name:'Truta com Ervas',rarity:'comum',duration:'1 expedição',
+    {id:'truta_ervas',pixelIcon:'peixe:truta',name:'Truta com Ervas',rarity:'comum',duration:'1 expedição',
       desc:'Restaura 40 HP na largada e regenera 5% da vida por onda.',
       cost:{truta:1,erva:2,tomate:1},effect:{hp_restore:40,regen_per_wave:.05}},
-    {id:'carpa_assada',pixelIcon:'fish',name:'Carpa Dourada Assada',rarity:'comum',duration:'1 expedição',
+    {id:'carpa_assada',pixelIcon:'peixe:carpa',name:'Carpa Dourada Assada',rarity:'comum',duration:'1 expedição',
       desc:'+10% de velocidade e +20 HP ao iniciar.',
       cost:{carpa:1,trigo:2,tomate:1},effect:{speed_mult:1.10,hp_restore:20}},
-    {id:'caldeirada_perca',pixelIcon:'fish',name:'Caldeirada de Perca',rarity:'comum',duration:'1 expedição',
+    {id:'caldeirada_perca',pixelIcon:'peixe:perca',name:'Caldeirada de Perca',rarity:'comum',duration:'1 expedição',
       desc:'+10% de XP durante toda a expedição.',
       cost:{perca:1,tomate:2,trigo:1},effect:{xp_mult:1.10}},
     {id:'enguia_eletrificada',pixelIcon:'electric',name:'Enguia Eletrificada',rarity:'rara',duration:'1 expedição',
@@ -209,7 +209,7 @@
       return ARTIFACT_DEFS[id]?.name||FISH_NAMES[id]||d.itemName?.(id)||id;
     }
     function ingredientPixelKind(id){
-      return ARTIFACT_DEFS[id]?.pixelKind||(Object.hasOwn(FISH_NAMES,id)?'fish':d.itemPixelKind?.(id)||'spark');
+      return ARTIFACT_DEFS[id]?.pixelKind||(Object.hasOwn(FISH_NAMES,id)?'peixe:'+id:d.itemPixelKind?.(id)||'spark');
     }
     function canAfford(cost){ return Object.entries(cost||{}).every(([id,amount])=>quantity(id)>=nonNegativeInt(amount)); }
     function consume(cost){

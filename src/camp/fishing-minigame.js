@@ -1,4 +1,6 @@
-// SISTEMA DE PESCA — Estilo Stardew Valley
+// SISTEMA DE PESCA
+// As regras e o andamento ficam aqui; a água e os peixes são pintados por
+// fishing-view.js e fish-art.js, e a mira e o movimento por fishing.js.
 // ═══════════════════════════════════════════════════════
 const FISH_DEFS = [
   {id:'truta',      name:'Truta Arco-Íris', pixelIcon:'fish', rarity:'comum',    spd:1.1, sz:0.38, loc:'rio',      desc:'Peixe de rio comum usado na cozinha do acampamento.',      value:6,   use:'Truta com Ervas'},
@@ -23,18 +25,13 @@ const FISH_DIFFICULTY = {
   épico:    {label:'Muito difícil', zone:0.52, speed:0.84, targetMin:290, targetMax:520,  gain:0.00086, loss:0.00063},
   lendário: {label:'Lendário',      zone:0.44, speed:0.90, targetMin:235, targetMax:440,  gain:0.00078, loss:0.00074},
 };
-function _fishPixelPal(fish){
-  return {B:FISH_RARITY_COL[fish?.rarity]||'#62bce8',W:'#e8f8ff'};
-}
-function _fishPixelHtml(fish,size=28){
-  return gamePixelIconHtml(fish?.pixelIcon||'fish',size,_fishPixelPal(fish));
-}
 const FISH_LOC_INFO = {
-  rio:    {pixelIcon:'river', label:'Rio',    fish:'Truta, Lampreia',  col:'#2255aa', bg:'rgba(10,30,80,0.92)'},
-  lago:   {pixelIcon:'wave',  label:'Lago',   fish:'Carpa, Perca',     col:'#2288cc', bg:'rgba(5,25,60,0.92)'},
-  abismo: {pixelIcon:'abyss', label:'Abismo', fish:'Lanterna, Dragão', col:'#5533aa', bg:'rgba(15,5,50,0.95)'},
-  noite:  {pixelIcon:'moon',  label:'Noite',  fish:'Bagre, Fantasma',  col:'#443388', bg:'rgba(8,5,30,0.95)'},
+  rio:    {pixelIcon:'river', label:'Rio',    col:'#4fb0c8'},
+  lago:   {pixelIcon:'wave',  label:'Lago',   col:'#4793cf'},
+  abismo: {pixelIcon:'abyss', label:'Abismo', col:'#9a6bd0'},
+  noite:  {pixelIcon:'moon',  label:'Noite',  col:'#7d9be0'},
 };
+const FISH_RARITY_RANK = ['comum','incomum','raro','épico','lendário'];
 
 let fishInventory = {};
 try{ fishInventory=SaveSystem.readJSON('mvh_fish',{}); }catch(e){}
@@ -42,189 +39,58 @@ function saveFishInventory(){ SaveSystem.writeJSON('mvh_fish',fishInventory); }
 
 let fishingState = null;
 
-// ── CSS injection for fishing ──
-(function injectFishCSS(){
-  if(document.getElementById('fish-style')) return;
-  const s = document.createElement('style');
-  s.id = 'fish-style';
-  s.textContent = `
-  #fishing-overlay {
-    position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;
-    background:rgba(0,0,0,0);transition:background .5s;
-    display:flex;align-items:flex-end;justify-content:flex-end;padding-right:3vw;
-    font-family:'Courier New',monospace;pointer-events:none;
-  }
-  #fishing-overlay.open { background:rgba(0,5,15,0.88);pointer-events:all; }
-  /* Scene canvas — full screen */
-  #fish-scene-canvas { position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;image-rendering:pixelated; }
-  /* Main fishing panel — bottom center */
-  #fish-panel-wrap {
-    --fish-panel-scale:1;
-    position:relative;z-index:10;width:100%;max-width:680px;
-    background:linear-gradient(180deg,rgba(4,12,28,0.0),rgba(4,12,28,0.97) 30%);
-    padding:0 20px 18px;transform-origin:bottom center;
-    transform:translateY(110%) scale(var(--fish-panel-scale));
-    transition:transform .45s cubic-bezier(.22,.68,.4,1.1);
-  }
-  #fishing-overlay.open #fish-panel-wrap { transform:translateY(0) scale(var(--fish-panel-scale)); }
-  /* Location selector */
-  #fish-loc-grid {
-    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;
-  }
-  .fish-loc-btn {
-    background:rgba(8,20,50,0.92);border:1px solid rgba(40,100,200,0.35);
-    border-radius:6px;padding:12px 8px;cursor:pointer;text-align:center;
-    font-family:'Courier New',monospace;transition:all .18s;position:relative;overflow:hidden;
-  }
-  .fish-loc-btn::before { content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.04),transparent);transition:left .3s; }
-  .fish-loc-btn:hover::before { left:100%; }
-  .fish-loc-btn:hover { border-color:rgba(80,180,255,0.7);transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,0.5); }
-  .fish-loc-btn.active { border-color:rgba(80,200,255,0.8);box-shadow:0 0 14px rgba(40,160,255,0.25); }
-  .flb-icon { min-height:30px;margin-bottom:5px;display:flex;align-items:center;justify-content:center; }
-  .flb-label { font-size:17px;font-weight:bold;letter-spacing:1px;display:block;margin-bottom:2px; }
-  .flb-fish { font-size:11.5px;letter-spacing:.5px;display:block;opacity:0.95; }
-  /* Fish inventory row */
-  #fish-inv-row { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:32px;align-items:center; }
-  .fish-chip {
-    background:rgba(5,14,35,0.95);border:1px solid;border-radius:4px;
-    padding:4px 9px;font-size:13px;cursor:default;
-    display:flex;align-items:center;gap:5px;transition:transform .15s;
-  }
-  .fish-chip:hover { transform:translateY(-1px); }
-  /* Status bar */
-  #fish-status {
-    height:44px;display:flex;align-items:center;justify-content:center;
-    font-size:20px;letter-spacing:2px;color:#88ccff;margin-bottom:10px;
-  }
-  /* Minigame layout */
-  #fish-mg-wrap { display:flex;align-items:center;gap:20px;justify-content:center; }
-  #fish-mg-left { text-align:center; }
-  #fish-mg-canvas { display:block;border-radius:6px;image-rendering:pixelated;cursor:none; }
-  #fish-mg-info { text-align:left;max-width:200px; }
-  /* Progress bar */
-  #fish-prog-wrap {
-    width:100%;height:12px;background:rgba(0,0,0,0.6);
-    border:1px solid rgba(255,255,255,0.08);border-radius:6px;overflow:hidden;margin-top:10px;
-  }
-  #fish-prog-bar {
-    height:100%;background:linear-gradient(90deg,#1a8830,#33dd66);
-    border-radius:6px;width:0%;transition:none;
-    box-shadow:0 0 8px rgba(40,200,80,0.5);
-  }
-  /* Touch button for mobile */
-  #fish-touch-btn {
-    width:100%;padding:16px;margin-top:10px;
-    background:rgba(30,80,160,0.8);border:2px solid rgba(60,150,255,0.6);
-    border-radius:6px;color:#88ddff;font-family:'Courier New',monospace;
-    font-size:20px;letter-spacing:2px;cursor:pointer;
-    display:none;text-transform:uppercase;
-  }
-  @media (hover:none) { #fish-touch-btn { display:block; } }
-  @media (min-width:901px) {
-    #fishing-overlay { align-items:flex-end;justify-content:flex-end;padding-right:0; }
-    #fish-panel-wrap {
-      --fish-panel-scale:1;
-      transform-origin:bottom right;
-      margin:0 2vw 2vh 0;
-    }
-  }
-  @media (max-width:900px) {
-    #fishing-overlay { justify-content:center;padding-right:0; }
-  }
-  @media (max-width:767px) {
-    #fishing-overlay {
-      justify-content:center;padding-right:0;
-      padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0)
-        env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
-    }
-    #fish-panel-wrap {
-      width:100%;max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0) - env(safe-area-inset-bottom,0));
-      overflow-y:auto;overscroll-behavior:contain;
-      padding:10px max(10px,env(safe-area-inset-right,0))
-        max(10px,env(safe-area-inset-bottom,0)) max(10px,env(safe-area-inset-left,0));
-      background:linear-gradient(180deg,rgba(4,12,28,0.82),rgba(4,12,28,0.98) 24%);
-    }
-    #fish-loc-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px; }
-    .fish-loc-btn { min-width:0;min-height:44px;padding:8px 6px; }
-    .flb-icon { font-size:22px;margin-bottom:2px; }
-    .flb-label { font-size:14px; }
-    .flb-fish { font-size:10px;overflow-wrap:anywhere; }
-    #fish-inv-row { margin-bottom:7px;max-height:76px;overflow-y:auto; }
-    .fish-chip { font-size:11px;padding:3px 6px; }
-    #fish-status { min-height:40px;height:auto;font-size:clamp(14px,4.2vw,18px);margin-bottom:6px;text-align:center; }
-    #fish-mg-wrap { flex-direction:column;gap:8px; }
-    #fish-mg-left,#fish-mg-info { width:100%;max-width:100%;text-align:center; }
-    #fish-mg-canvas { max-width:100%;height:auto;margin:0 auto; }
-    #fish-touch-btn,#fish-close-btn { min-height:44px; }
-  }
-  @media (orientation:landscape) and (max-height:540px) and (max-width:1023px) {
-    #fish-panel-wrap { max-width:min(780px,92vw);padding:6px 12px; }
-    #fish-loc-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .fish-loc-btn { padding:5px 4px; }
-    .flb-icon { font-size:18px; }
-    #fish-inv-row { max-height:44px;margin-bottom:4px; }
-    #fish-status { min-height:30px;font-size:14px;margin-bottom:3px; }
-    #fish-mg-wrap { flex-direction:row; }
-    #fish-mg-left,#fish-mg-info { width:auto;max-width:46%; }
-    #fish-touch-btn { padding:8px;margin-top:5px;font-size:15px; }
-  }
+// Quem mora em cada água, na ordem da tabela. Já visto = há registro de tamanho ou um no cesto.
+const _fishPool = loc=>FISH_DEFS.filter(f=>f.loc===loc||f.loc==='qualquer');
+const _fishSeen = id=>!!(CampBonds.data.records[id]||fishInventory[id]);
 
-  @keyframes fishRipple {
-    0%{transform:scale(1);opacity:0.8} 100%{transform:scale(3);opacity:0}
-  }
-  @keyframes fishCastAnim {
-    0%{transform:rotate(-20deg) translateY(0)} 40%{transform:rotate(30deg) translateY(-12px)}
-    70%{transform:rotate(-5deg) translateY(-4px)} 100%{transform:rotate(0deg) translateY(0)}
-  }
-  @keyframes fishReelIn {
-    0%,100%{transform:rotate(0deg)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-20deg)}
-  }
-  @keyframes fishCaught {
-    0%{transform:scale(0) rotate(-20deg);opacity:0}
-    60%{transform:scale(1.3) rotate(5deg);opacity:1}
-    100%{transform:scale(1) rotate(0);opacity:1}
-  }
-  `;
-  document.head.appendChild(s);
-})();
-
-// ── Build overlay DOM once ──
+// ── A tela é montada uma vez por visita ──
 function _buildFishOverlay(){
   if(document.getElementById('fishing-overlay')) return;
   const ov = document.createElement('div');
   ov.id = 'fishing-overlay';
+  ov.dataset.fase = 'idle';
   ov.innerHTML = `
     <canvas id="fish-scene-canvas"></canvas>
-    <div id="fish-panel-wrap">
-      <div style="text-align:center;margin-bottom:8px;">
-        <div style="font-size:22px;font-weight:bold;color:#88ccff;letter-spacing:5px;display:flex;align-items:center;justify-content:center;gap:10px;">${gamePixelIconHtml('fishing',30,{B:'#88ccff'})} PESCARIA</div>
-        <div style="font-size:12px;color:#7fb0e0;letter-spacing:3px;margin-top:2px;">Escolha a água e acerte a faixa dourada</div>
-      </div>
-      <div id="fish-inv-row"></div>
+    <section id="fish-panel-wrap" class="vk-panel" role="dialog" aria-label="Pescaria">
+      <header class="fp-topo">${gamePixelIconHtml('fishing',48)}<h2>Pescaria</h2><span id="fish-where"></span>
+        <button id="fish-close-btn" type="button" aria-label="Fechar pescaria" title="Fechar (Esc)">${gamePixelIconHtml('cross',24)}</button></header>
+      <ol class="fp-passos"><li>Lançar</li><li>Fisgar</li><li>Puxar</li></ol>
+      <div id="fish-status" role="status" aria-live="polite"></div>
       <div id="fish-loc-grid"></div>
-      <div id="fish-status">Escolha um local para pescar</div>
-      <div id="fish-mg-wrap" style="display:none;"></div>
-      <div id="fish-touch-btn" style="display:none;"></div>
-      <div style="text-align:center;margin-top:8px;">
-        <button id="fish-close-btn" onclick="closeFishing()" style="background:rgba(5,14,35,0.9);border:1px solid rgba(40,80,140,0.5);border-radius:4px;padding:8px 28px;cursor:pointer;font-family:'Courier New',monospace;font-size:14px;color:#3a6090;letter-spacing:2px;text-transform:uppercase;transition:all .15s;"><span class="pixel-btn-content">${gamePixelIconHtml('cross',18,{R:'#4f79aa'})} Fechar Pescaria</span></button>
-      </div>
-    </div>`;
+      <div id="fish-mg-wrap"></div>
+      <button id="fish-touch-btn" type="button"></button>
+      <div id="fish-inv-row"></div>
+    </section>`;
   document.body.appendChild(ov);
+  document.getElementById('fish-close-btn').onclick=closeFishing;
 }
 
-// ── Scene canvas animation ──
-let _fishSceneRaf = null;
-function _fishCastPlayerX(){
-  const vw=Math.max(320,window.innerWidth||320);
-  if(vw<=900){
-    const panelW=Math.min(680,vw);
-    return Math.max(64,(vw-panelW)/2-92)/vw;
-  }
-  return 0.28;
+// Cada fase mostra só as suas peças (ver fishing.css) e acende um dos três passos.
+const _FISH_STEP = {idle:0,aim:0,walking:0,casting:0,waiting:1,bite:1,minigame:2,success:3};
+function _setFishPhase(fase){
+  const ov=document.getElementById('fishing-overlay'); if(!ov) return;
+  ov.dataset.fase=fase;
+  ov.querySelectorAll('.fp-passos li').forEach((li,i)=>{
+    li.className=i<_FISH_STEP[fase]?'feito':i===_FISH_STEP[fase]?'agora':'';
+  });
+  const loc=fishingState&&(fishingState.location||_fishSceneState.region);
+  document.getElementById('fish-where').textContent=fase==='idle'||!loc?'':FISH_LOC_INFO[loc].label;
+  document.getElementById('fish-touch-btn').style.display=fase==='bite'||fase==='minigame'?'':'none';
 }
-function _fishStartPlayerX(){ return Math.max(40,_fishCastPlayerX()*window.innerWidth-82)/window.innerWidth; }
-let _fishSceneState = { phase:'idle', playerX:0.12, rodAngle:0, lineX:0, lineY:0, bobberY:0, bobberActive:false, rippleAnim:0, catchAnim:0, catchFish:null, camShake:0 };
+function _setFishStatus(html){ const el=document.getElementById('fish-status'); if(el) el.innerHTML=html; }
+function _fishIdle(msg){
+  fishingState={phase:'idle'};
+  _fishSceneState.phase='idle'; _fishSceneState.bobberActive=false; _fishSceneState.catchFish=null;
+  _setFishPhase('idle');
+  _setFishStatus(msg||'Escolha uma água para pescar');
+  _renderFishLocGrid(); _renderFishInventory();
+}
+
+// ── Cena do píer ──
+let _fishSceneRaf = null;
+function _fishCastPlayerX(){ return ValleyFishing.cais(innerWidth,innerHeight)-.055; }
+function _fishStartPlayerX(){ return Math.max(40,_fishCastPlayerX()*innerWidth-82)/innerWidth; }
+let _fishSceneState = { phase:'idle', playerX:0.12, rodAngle:0, lineX:0, lineY:0, bobberY:0, bobberActive:false, catchAnim:0, catchFish:null, camShake:0 };
 
 function _animFishScene(){
   _fishSceneRaf = requestAnimationFrame(_animFishScene);
@@ -234,36 +100,34 @@ function _animFishScene(){
   const c = cv.getContext('2d');
   const W2 = cv.width, H2 = cv.height;
   const now = Date.now();
-  const fss = _fishSceneState;
+  const fss = _fishSceneState, V = FishingView;
 
   const bankY=ValleyFishing.scene(c,W2,H2,now,fss.region);
+  if(fishingState?.phase==='idle') _animFishCards(now);
 
-  // Fireflies
+  // Vaga-lumes
   for(let f=0;f<10;f++){
     const fx=50+((f*137+now*0.006*(f%2?1:-1))%(W2*0.4-50));
     const fy=bankY-10-((f*89+now*0.004*(f%3?1:-1))%50);
-    const fa=0.3+0.7*Math.abs(Math.sin(now*0.002+f*0.9));
-    const fgr=c.createRadialGradient(fx,fy,0,fx,fy,4);
-    fgr.addColorStop(0,`rgba(180,255,120,${fa*0.9})`); fgr.addColorStop(1,'rgba(0,0,0,0)');
-    c.globalAlpha=fa; c.fillStyle=fgr; c.fillRect(fx-4,fy-4,8,8);
-    c.fillStyle='#ccff88'; c.fillRect(Math.round(fx),Math.round(fy),2,2);
+    const fa=Math.abs(Math.sin(now*0.002+f*0.9));
+    c.globalAlpha=.35+.65*fa; V.ponto(c,fx,fy,'#e6ff9a');
+    if(fa>.7){c.globalAlpha=.35; V.ponto(c,fx-2,fy,'#b4ff78',3,1); V.ponto(c,fx,fy-2,'#b4ff78',1,3);}
     c.globalAlpha=1;
   }
 
-  // Camera shake
+  // Tremor da câmera
   if(fss.camShake>0){ fss.camShake-=0.016; }
-  const sk = fss.camShake>0 ? Math.sin(now*0.05)*(fss.camShake*6) : 0;
+  const sk = fss.camShake>0 ? Math.round(Math.sin(now*0.05)*(fss.camShake*6)) : 0;
   c.save(); c.translate(sk,0);
 
-  // ── Personagem: a MESMA arte do acampamento (nao mais a grade antiga) ──
-  const px = W2*fss.playerX, py = bankY + 1;      // pe assentado na margem
+  // ── Personagem: a mesma arte do acampamento ──
+  const px = W2*fss.playerX, py = bankY + 1;      // pé assentado na margem
   const walkBob = fss.phase==='walking' ? Math.sin(now*0.01)*3 : 0;
-  c.fillStyle='rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(px,py,14,4,0,0,Math.PI*2); c.fill();
+  for(let j=-2;j<=2;j++){const l=14-Math.abs(j)*4;c.fillStyle='#0007';c.fillRect(Math.round(px)-l,Math.round(py)+j*2,l*2,2)}
 
   const PX=W2>=1500?5:(W2>=900?4:3);
-  // anda de lado avancando ate a margem e pesca de lado, virado para a agua
-  const deLado=(fss.phase==='walking'||fss.phase==='casting'||fss.phase==='waiting'
-              ||fss.phase==='bite'||fss.phase==='minigame'||fss.phase==='success');
+  // anda de lado avançando até a margem e pesca de lado, virado para a água
+  const deLado=fss.phase!=='idle'&&fss.phase!=='aim';
   const classId=(typeof selectedClass!=='undefined'&&selectedClass.p1)||'mage';
   let alturaHeroi=0;
 
@@ -297,7 +161,7 @@ function _animFishScene(){
       alturaHeroi=cjt.feet*esc;
     }
   }
-  if(!alturaHeroi){                       // arte ainda nao carregou: grade antiga
+  if(!alturaHeroi){                       // arte ainda não carregou: grade antiga
     const fv=getHeroVisual(classId,deLado?'side':'down',deLado?1:0);
     const wiz=fv.sprite, pal=fv.pal, wizW=wiz[0].length*PX;
     c.save();
@@ -312,195 +176,90 @@ function _animFishScene(){
     alturaHeroi=wiz.length*PX;
   }
 
-  // ── Vara + linha + boia (visual novo) ──
-  if(fss.phase==='casting'||fss.phase==='waiting'||fss.phase==='bite'||fss.phase==='minigame'||fss.phase==='success'){
-    const rodBase = {x:px+PX*3, y:py-Math.max(38,alturaHeroi*0.62)};
-    const rodTip  = {x:rodBase.x+Math.cos(fss.rodAngle)*74, y:rodBase.y+Math.sin(fss.rodAngle)*74};
-    // Vara com curva (verga sob tensão no minigame/bite)
-    const tension = (fss.phase==='bite'||fss.phase==='minigame') ? Math.sin(now*0.02)*6 : 0;
-    const midX=(rodBase.x+rodTip.x)/2, midY=(rodBase.y+rodTip.y)/2+tension;
-    c.strokeStyle='#4a2808'; c.lineWidth=4; c.lineCap='round';
-    c.beginPath(); c.moveTo(rodBase.x,rodBase.y); c.quadraticCurveTo(midX,midY,rodTip.x,rodTip.y+tension*0.8); c.stroke();
-    c.strokeStyle='#9a5a20'; c.lineWidth=2;
-    c.beginPath(); c.moveTo(rodBase.x,rodBase.y); c.quadraticCurveTo(midX,midY,rodTip.x,rodTip.y+tension*0.8); c.stroke();
-    c.fillStyle='#c8a84b'; c.beginPath(); c.arc(rodTip.x,rodTip.y+tension*0.8,2.2,0,Math.PI*2); c.fill();
-
+  // ── Vara, linha e boia ──
+  const maos={x:px+PX*3, y:py-Math.max(38,alturaHeroi*0.62)};
+  if(['casting','waiting','bite','minigame'].includes(fss.phase)){
+    const puxa=fss.phase==='bite'||fss.phase==='minigame';
+    const ponta=V.vara(c,maos,{x:maos.x+Math.cos(fss.rodAngle)*76,y:maos.y+Math.sin(fss.rodAngle)*76},puxa?10+Math.sin(now*0.02)*5:0);
     if(fss.bobberActive){
-      const bobberX = fss.lineX;
-      const bobberY2 = fss.bobberY + (fss.phase==='bite'?Math.sin(now*0.015)*6:Math.sin(now*0.003)*2.5);
-      // Linha com balanço
-      const sway=Math.sin(now*0.0012)*8;
-      c.strokeStyle='rgba(210,215,225,0.65)'; c.lineWidth=1;
-      c.beginPath(); c.moveTo(rodTip.x,rodTip.y+tension*0.8);
-      c.quadraticCurveTo((rodTip.x+bobberX)/2+sway,(rodTip.y+bobberY2)/2-24,bobberX,bobberY2-6);
-      c.stroke();
-
-      // Sombra de peixe rondando a boia (enquanto espera)
-      if(fss.phase==='waiting'){
-        const fAng=now*0.0012;
-        const fshX=bobberX+Math.cos(fAng)*34, fshY=bobberY2+10+Math.sin(fAng)*9;
-        c.save(); c.globalAlpha=0.30+0.10*Math.sin(now*0.004);
-        c.fillStyle='#04121e';
-        c.beginPath(); c.ellipse(fshX,fshY,13,4.5,Math.sin(fAng)*0.4,0,Math.PI*2); c.fill();
-        c.beginPath(); c.moveTo(fshX+(Math.cos(fAng)>0?-13:13),fshY);
-        c.lineTo(fshX+(Math.cos(fAng)>0?-20:20),fshY-4);
-        c.lineTo(fshX+(Math.cos(fAng)>0?-20:20),fshY+4); c.closePath(); c.fill();
-        c.restore();
-      }
-
-      // Ondulações contínuas em anel
-      if(fss.phase==='waiting'||fss.phase==='bite'){
-        for(let ri=0;ri<3;ri++){
-          const rp=((now*0.0006)+ri*0.33)%1;
-          c.strokeStyle=`rgba(120,190,255,${(1-rp)*0.30})`; c.lineWidth=1.4;
-          c.beginPath(); c.ellipse(bobberX,bobberY2+3,6+rp*26,2.2+rp*9,0,0,Math.PI*2); c.stroke();
-        }
-      }
-
-      // Boia nova: listrada com brilho
-      const dunk = fss.phase==='bite' ? Math.abs(Math.sin(now*0.012))*9 : 0;
-      const bY=bobberY2+dunk;
-      c.fillStyle='#0d0a12'; c.beginPath(); c.ellipse(bobberX,bY,6.4,7.4,0,0,Math.PI*2); c.fill();
-      c.fillStyle='#e8e8ee'; c.beginPath(); c.arc(bobberX,bY-2.4,5.4,Math.PI,0); c.fill();
-      c.fillStyle=fss.phase==='bite'?'#ffd21a':'#e03024';
-      c.beginPath(); c.arc(bobberX,bY+2.2,5.4,0,Math.PI); c.fill();
-      c.fillStyle='rgba(255,255,255,0.85)'; c.fillRect(bobberX-2.4,bY-4.6,2,2);
-      c.strokeStyle='#0d0a12'; c.lineWidth=1;
-      c.beginPath(); c.moveTo(bobberX-5.4,bY); c.lineTo(bobberX+5.4,bY); c.stroke();
-      c.fillStyle='#c8a84b'; c.fillRect(bobberX-1,bY-9.6,2,4);
-
-      // FISGADA: splash de gotas + exclamacao
-      if(fss.phase==='bite'){
-        for(let d=0;d<7;d++){
-          const dp=((now*0.003)+d*0.14)%1;
-          const dx2=bobberX+(d%2?1:-1)*(4+d*2.4)*dp;
-          const dy2=bY+2-Math.sin(dp*Math.PI)*(11+d*1.6);
-          c.globalAlpha=(1-dp)*0.85;
-          c.fillStyle=d%3===0?'#cfe8ff':'#7ab8e8';
-          c.fillRect(dx2-1.2,dy2-1.2,2.4,2.4);
-        }
-        c.globalAlpha=1;
-        const exY=bY-30-Math.abs(Math.sin(now*0.01))*5;
-        c.font='bold 22px Courier New'; c.textAlign='center';
-        c.fillStyle='#0d0a12'; c.fillText('!',bobberX+1.5,exY+1.5);
-        c.fillStyle='#ffd21a'; c.fillText('!',bobberX,exY);
-      }
-
-      // Minigame: agua agitada
-      if(fss.phase==='minigame'){
-        for(let d=0;d<5;d++){
-          const dp=((now*0.004)+d*0.2)%1;
-          c.globalAlpha=(1-dp)*0.5;
-          c.strokeStyle='#9ad0f2'; c.lineWidth=1.2;
-          c.beginPath(); c.ellipse(bobberX,bY+3,4+dp*18,1.6+dp*6,0,0,Math.PI*2); c.stroke();
-        }
-        c.globalAlpha=1;
-      }
+      const bx=fss.lineX, by=fss.bobberY+Math.sin(now*0.003)*2.5;
+      const afunda=fss.phase==='bite'?Math.abs(Math.sin(now*0.012))*9:fss.phase==='minigame'?12:0;
+      if(fss.phase==='waiting'&&fishingState?.fish) V.sombra(c,fishingState.fish.id,bx,by,now);
+      V.ondas(c,bx,by+3,now,puxa?3:2,puxa?2.2:1);
+      V.fio(c,ponta,{x:bx,y:by-14+afunda},puxa?2:24+Math.sin(now*0.0012)*6);
+      V.boia(c,bx,by,afunda);
+      if(puxa) V.respingo(c,bx,by,now,fss.phase==='bite'?10:6);
+      if(fss.phase==='bite') V.aviso(c,bx,by-54-Math.abs(Math.sin(now*0.01))*6);
     }
   }
-
-  // ── Celebracao do peixe (arco com gotas + cartela) ──
-  if(fss.phase==='success'&&fss.catchFish){
-    const prog=Math.min(1,fss.catchAnim/800);
-    const arcX=px+26+prog*46, arcY=py-34-Math.sin(prog*Math.PI)*72;
-    // gotas d'agua seguindo o peixe
-    for(let d=0;d<6;d++){
-      const dp=Math.max(0,prog-d*0.09);
-      if(dp<=0) continue;
-      c.globalAlpha=(1-dp)*0.7;
-      c.fillStyle='#8ac4ee';
-      c.fillRect(px+26+dp*46-1, py-34-Math.sin(dp*Math.PI)*72+6, 2.4, 2.4);
-    }
-    c.globalAlpha=1;
-    c.save();
-    c.translate(arcX,arcY); c.rotate(Math.sin(prog*Math.PI*2)*0.35);
-    drawGamePixelIconToCanvas(c,'fish',0,0,Math.round(30+prog*14),_fishPixelPal(fss.catchFish));
-    c.restore();
-    // brilhos
-    for(let s2=0;s2<6;s2++){
-      const sa=now*0.008+s2*Math.PI/3;
-      const sr=(26+prog*22);
-      c.globalAlpha=0.5+0.5*Math.sin(now*0.01+s2);
-      const sx=Math.round(arcX+Math.cos(sa)*sr), sy=Math.round(arcY+Math.sin(sa)*sr*0.5);
-      c.fillStyle='#e8f8ff';
-      c.fillRect(sx-1,sy-4,2,8);
-      c.fillRect(sx-4,sy-1,8,2);
-    }
-    c.globalAlpha=1;
-  }
+  // ── O peixe salta da água até as mãos ──
+  if(fss.phase==='success'&&fss.catchFish)
+    V.salto(c,fss.catchFish.id,{x:fss.lineX,y:fss.bobberY},{x:px+34,y:py-alturaHeroi-34},Math.min(1,fss.catchAnim/760),now);
 
   c.restore();
 }
 
 function openFishing(){
   if(fishingState) return;
+  document.getElementById('fishing-overlay')?.remove();   // uma saída ainda sumindo não pode levar a visita nova
   _buildFishOverlay();
   fishingState = {phase:'idle'};
-  _fishSceneState = {phase:'idle',playerX:_fishStartPlayerX(),rodAngle:-0.6,lineX:0,lineY:0,bobberY:0,bobberActive:false,rippleAnim:0,catchAnim:0,catchFish:null,camShake:0};
+  _fishSceneState = {phase:'idle',playerX:_fishStartPlayerX(),rodAngle:-0.6,lineX:0,lineY:0,bobberY:0,bobberActive:false,catchAnim:0,catchFish:null,camShake:0};
 
-  // Start scene animation
   if(_fishSceneRaf) cancelAnimationFrame(_fishSceneRaf);
   _animFishScene();
 
   const ov = document.getElementById('fishing-overlay');
-  ov.style.display='flex';
   requestAnimationFrame(()=>{ if(fishingState&&ov.isConnected)ov.classList.add('open'); });
-
-  _renderFishLocGrid();
-  _renderFishInventory();
-  document.getElementById('fish-mg-wrap').style.display='none';
+  _fishIdle();
 }
 
+// ── Cartões das quatro águas ──
 function _renderFishLocGrid(){
   const grid = document.getElementById('fish-loc-grid');
   if(!grid) return;
   grid.innerHTML='';
   Object.entries(FISH_LOC_INFO).forEach(([loc,info])=>{
+    const especies=_fishPool(loc), vistos=especies.filter(f=>_fishSeen(f.id));
     const btn=document.createElement('button');
-    btn.className='fish-loc-btn';
-    btn.style.cssText=`color:${info.col};`;
-    btn.innerHTML=`<span class="flb-icon">${gamePixelIconHtml(info.pixelIcon,38,{B:info.col,P:info.col})}</span><span class="flb-label" style="color:${info.col}">${info.label}</span><span class="flb-fish" style="color:#a8ccec">${info.fish}</span>`;
-    btn.onclick=()=>{ if(fishingState?.phase!=='idle')return;document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');ValleyFishing.aim(loc); };
+    btn.type='button'; btn.className='fish-loc-btn'; btn.dataset.loc=loc;
+    btn.title=especies.map(f=>_fishSeen(f.id)?f.name:'???').join(' · ');
+    btn.innerHTML=`<canvas aria-hidden="true"></canvas><span class="flb-label">${info.label}</span><span class="flb-fish" title="Peixes já vistos aqui">${vistos.length} de ${especies.length}</span>`;
+    btn.onclick=()=>{ if(fishingState?.phase==='idle')ValleyFishing.aim(loc); };
     grid.appendChild(btn);
   });
 }
+const _fishUnit = ()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--um'))||2;
+function _animFishCards(now){
+  const um=_fishUnit();
+  for(const btn of document.querySelectorAll('.fish-loc-btn')){
+    const cv=btn.firstElementChild, w=Math.round(cv.clientWidth/um), h=Math.round(cv.clientHeight/um);
+    if(!w||!h) continue;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    FishingView.cartao(cv,btn.dataset.loc,_fishPool(btn.dataset.loc).map(f=>({id:f.id,visto:_fishSeen(f.id)})),now);
+  }
+}
 
+// ── Cesto: as dez espécies, com as que faltam em sombra ──
 function _renderFishInventory(){
   const row = document.getElementById('fish-inv-row');
   if(!row) return;
-  row.innerHTML='';
-  let any=false;
-  FISH_DEFS.forEach(f=>{
-    const qty=fishInventory[f.id]||0;
-    if(!qty) return;
-    any=true;
-    const chip=document.createElement('div');
-    chip.className='fish-chip';
-    const col=FISH_RARITY_COL[f.rarity];
-    chip.style.borderColor=col+'55';
-    chip.title=f.desc+'\nUso: '+f.use;
-    chip.innerHTML=`${_fishPixelHtml(f,22)} <span style="color:${col};font-weight:bold">${f.name}</span> <span style="color:#88aacc">×${qty}</span>`;
-    row.appendChild(chip);
-  });
-  if(!any) row.innerHTML='<div style="font-size:14px;color:#1a3a5a;letter-spacing:1px;font-style:italic;">Nenhum peixe ainda — lance sua linha!</div>';
+  row.innerHTML=FISH_DEFS.map(f=>{
+    const qty=fishInventory[f.id]||0, visto=_fishSeen(f.id);
+    return `<div class="fish-chip${visto?'':' falta'}" style="--cor:${FISH_RARITY_COL[f.rarity]}" title="${visto?f.name+' · usado em '+f.use:'Ainda não pescado'}">${CampFishArt.html(f.id,{sombra:visto?'':'#22314f'})}<b>${qty?'×'+qty:visto?'0':'?'}</b></div>`;
+  }).join('');
 }
-
-function _setFishStatus(html){ const el=document.getElementById('fish-status'); if(el) el.innerHTML=html; }
 
 function _startFishCast(location){
   if(fishingState?.phase!=='idle')return;
-  const trip=fishingState;trip.phase='walking';
-  _setFishStatus(`<span class="pixel-inline" style="color:#88ccff;letter-spacing:2px;">${gamePixelIconHtml('boots',20,{B:'#88ccff'})} Indo até a beira d'água...</span>`);
-  document.getElementById('fish-mg-wrap').style.display='none';
-
-  // Animate player walking to spot
-  const info=FISH_LOC_INFO[location];
+  const trip=fishingState;trip.phase='walking';trip.location=location;
   _fishSceneState.phase='walking';
-  const startX=_fishStartPlayerX();
+  _setFishPhase('walking');
+  _setFishStatus("Indo até a beira d'água...");
+
+  const startX=_fishStartPlayerX(), targetX=_fishCastPlayerX();
   _fishSceneState.playerX=startX;
-  const targetX=_fishCastPlayerX();
-  const walkStart=Date.now();
-  const walkDur=800;
+  const walkStart=Date.now(), walkDur=800;
 
   function walkStep(){
     if(trip!==fishingState)return;
@@ -511,139 +270,122 @@ function _startFishCast(location){
     else {
       _fishSceneState.phase='casting';
       _fishSceneState.playerX=targetX;
-      _doCast(location, info);
+      _doCast(location);
     }
   }
   requestAnimationFrame(walkStep);
 }
 
-function _doCast(location, info){
-  _setFishStatus(`<span class="pixel-inline" style="color:${info.col};letter-spacing:2px;">${gamePixelIconHtml('fishing',20,{B:info.col})} Lançando a linha...</span>`);
-
-  // Animate cast
-  const power=fishingState.power||.5;
-  const waterX = innerWidth*(innerWidth<901?.55+power*.32:.39+power*.115);
-  const waterY = innerHeight*(innerWidth<901?.33:.67);
-  _fishSceneState.rodAngle = -1.0;
-
-  const castStart=Date.now();
-  const castDur=700;
+function _doCast(location){
   const trip=fishingState;trip.phase='casting';
+  _setFishPhase('casting');
+  _setFishStatus('Lançando a linha...');
+
+  const alvo=ValleyFishing.alvo(trip.power||.5);
+  _fishSceneState.rodAngle = -1.0;
+  const castStart=Date.now(), castDur=700;
   function castAnim(){
     if(trip!==fishingState)return;
     const t=Math.min(1,(Date.now()-castStart)/castDur);
-    _fishSceneState.rodAngle = -1.0 + t*0.9;  // swing forward
+    _fishSceneState.rodAngle = -1.0 + t*0.9;
     if(t<1){ requestAnimationFrame(castAnim); }
     else {
-      // Line lands in water
       _fishSceneState.bobberActive=true;
-      _fishSceneState.lineX=waterX;
-      _fishSceneState.bobberY=waterY;
+      _fishSceneState.lineX=alvo.x;
+      _fishSceneState.bobberY=alvo.y;
       _fishSceneState.camShake=0.4;
-      _waitForBite(location, info);
+      _waitForBite(location);
     }
   }
   requestAnimationFrame(castAnim);
 }
 
-function _waitForBite(location, info){
-  fishingState={phase:'waiting',location,power:fishingState.power};
-  _fishSceneState.phase='waiting';
-  // Vara de pesca nível 3 reduz espera 30%
-  const varaLv = workshopUpgrades.vara_pesca||0;
-  const waitReduction = varaLv>=3 ? 0.7 : 1.0;
-  const waitTime = (1900+Math.random()*2200) * waitReduction*(1-.35*(fishingState.power||0));
-  _setFishStatus(`<span class="pixel-inline" style="color:#3a6080;letter-spacing:2px;">${gamePixelIconHtml('fishing',20,{B:'#4f82b8'})} Aguardando... <span style="font-size:14px;">(${info.label}${varaLv>=3?' · Vara Máx.':''}</span>)</span>`);
-
-  const biteTimeout = setTimeout(()=>{
-    if(!fishingState||fishingState.phase!=='waiting') return;
-    _triggerBite(location);
-  }, waitTime);
-  fishingState.biteTimeout=biteTimeout;
+// O peixe é sorteado quando a boia cai: a sombra que ronda a linha é dele.
+function _pickFish(location,power){
+  const pool=_fishPool(location);
+  const weights={comum:50,incomum:25,raro:12,épico:4,lendário:1};
+  const fishWeight=f=>CampProgressionSystem.fishWeight(f.rarity,weights[f.rarity]||1)*
+    (f.rarity!=='comum'&&power>=.8?1.5:1);
+  let r=Math.random()*pool.reduce((a,f)=>a+fishWeight(f),0);
+  for(const f of pool){ r-=fishWeight(f); if(r<=0)return f; }
+  return pool[0];
 }
 
+function _waitForBite(location){
+  const power=fishingState.power||.5;
+  const trip=fishingState={phase:'waiting',location,power,fish:_pickFish(location,power)};
+  _fishSceneState.phase='waiting';
+  // Vara de pesca nível 3 reduz a espera em 30%
+  const varaLv = workshopUpgrades.vara_pesca||0;
+  const waitTime = (1900+Math.random()*2200) * (varaLv>=3?0.7:1)*(1-.35*power);
+  _setFishPhase('waiting');
+  _setFishStatus('Silêncio... tem uma sombra rondando a boia.');
+  trip.biteTimeout=setTimeout(()=>{ if(fishingState===trip)_triggerBite(location); }, waitTime);
+}
+
+const _FISH_HOOK_MS = 6500; // Janela para fisgar no teclado e no toque.
 function _triggerBite(location){
-  fishingState={phase:'bite',location,power:fishingState.power};
+  const trip=fishingState={phase:'bite',location,power:fishingState.power,fish:fishingState.fish};
   Audio.reforged('level');
   _fishSceneState.phase='bite';
   _fishSceneState.camShake=0.3;
 
-  _setFishStatus(`<div style="font-size:18px;color:#ffdd22;font-weight:bold;text-shadow:0 0 20px rgba(255,220,0,0.7);animation:fishReelIn .4s ease-in-out infinite;">Mordeu! Fisgue agora</div>`);
-
-  const spaceH=e=>{ if(e.code==='Space'){e.preventDefault();document.removeEventListener('keydown',spaceH);clearTimeout(missTimeout);_startMinigame(location);} };
-  document.addEventListener('keydown',spaceH);
-  fishingState.off=()=>document.removeEventListener('keydown',spaceH);
-
-  // Touch button
   const tb=document.getElementById('fish-touch-btn');
-  if(tb){ tb.textContent='Fisgar · Espaço'; tb.style.display='block'; tb.style.background='rgba(180,140,0,0.9)'; tb.onclick=()=>{ clearTimeout(missTimeout);document.removeEventListener('keydown',spaceH);tb.style.display='none';_startMinigame(location); }; }
+  const fisga=()=>{ if(trip!==fishingState)return; trip.off(); clearTimeout(trip.missTimeout); _startMinigame(location); };
+  const tecla=e=>{ if(e.code==='Space'){ e.preventDefault(); fisga(); } };
+  trip.off=()=>{ document.removeEventListener('keydown',tecla); tb.onclick=null; };
+  document.addEventListener('keydown',tecla);
+  tb.onclick=fisga;
+  tb.innerHTML='<span>Fisgar!</span><kbd>Espaço</kbd>';
+  _setFishPhase('bite');
+  _setFishStatus(`<strong class="fp-mordeu">Mordeu!</strong><span class="fp-prazo"><i style="animation-duration:${_FISH_HOOK_MS}ms"></i></span>`);
 
-  const missTimeout=setTimeout(()=>{
-    document.removeEventListener('keydown',spaceH);
-    if(tb) tb.style.display='none';
-    if(!fishingState||fishingState.phase!=='bite') return;
-    fishingState={phase:'idle'};
-    _fishSceneState.phase='idle'; _fishSceneState.bobberActive=false;
-    _setFishStatus('<span style="color:#884422;">A fisgada demorou. O peixe escapou.</span>');
-    const trip=fishingState;setTimeout(()=>{ if(fishingState!==trip||trip.phase!=='idle')return; _setFishStatus('Escolha um local para pescar'); document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active')); }, 2000);
-  }, 6500); // Janela de 6,5 segundos para fisgar no teclado e no toque.
-  fishingState.missTimeout=missTimeout;
+  trip.missTimeout=setTimeout(()=>{
+    if(trip!==fishingState) return;
+    trip.off();
+    _fishIdle('Demorou para fisgar. O peixe escapou.');
+  }, _FISH_HOOK_MS);
+}
+
+// Cinco pedras de raridade, acesas até o nível do peixe.
+function _fishRarityHtml(fish){
+  const n=FISH_RARITY_RANK.indexOf(fish.rarity);
+  return `<span class="fp-raro" style="--cor:${FISH_RARITY_COL[fish.rarity]}">${FISH_RARITY_RANK.map((_,i)=>`<i${i<=n?' class="on"':''}></i>`).join('')}<em>${fish.rarity}</em></span>`;
 }
 
 function _startMinigame(location){
-  const tb=document.getElementById('fish-touch-btn');
-  if(tb) tb.style.display='none';
-
-  // Vara de pesca bônus
   const varaLv = workshopUpgrades.vara_pesca||0;
   const dblChance = varaLv>=3 ? 0.25 : 0; // nível 3: 25% de captura dupla
-
-  // Pick fish
-  const pool=FISH_DEFS.filter(f=>f.loc===location||f.loc==='qualquer');
-  const weights={comum:50,incomum:25,raro:12,épico:4,lendário:1};
   const power=fishingState.power||.5;
-  const fishWeight=f=>CampProgressionSystem.fishWeight(f.rarity,weights[f.rarity]||1)*
-    (f.rarity!=='comum'&&power>=.8?1.5:1);
-  let total=pool.reduce((a,f)=>a+fishWeight(f),0);
-  let r=Math.random()*total; let fish=pool[0];
-  for(const f of pool){ r-=fishWeight(f); if(r<=0){fish=f;break;} }
+  const fish=fishingState.fish||_pickFish(location,power);
   const fishDifficulty=FISH_DIFFICULTY[fish.rarity]||FISH_DIFFICULTY.raro;
   // A barra começa pequena; cada melhoria da oficina a aproxima da antiga barra ampla.
   const zoneMult=fishDifficulty.zone*(1+varaLv*0.22)*(CampBonds.level('lago')===5?1.12:1);
   const spdMult=fishDifficulty.speed*(1-varaLv*0.08);
 
-  fishingState={phase:'minigame',location,fish,dblChance,power};
+  const trip=fishingState={phase:'minigame',location,fish,dblChance,power};
   _fishSceneState.phase='minigame';
 
-  const fishCol=FISH_RARITY_COL[fish.rarity];
-  const MG_W=70, MG_H=280;
-
+  // As regras usam uma régua de 280; a coluna desenhada cresce ou encolhe com a tela.
+  const MG_H=280, um=_fishUnit();
+  const altura=Math.max(96,Math.min(150,Math.floor((innerHeight-(innerHeight<520?192:330))/um)));
   const mgWrap=document.getElementById('fish-mg-wrap');
-  mgWrap.style.display='flex';
-  const varaHint = varaLv>=3 ? `<div class="pixel-inline" style="font-size:11px;color:#ddcc44;margin-top:3px;">${gamePixelIconHtml('fishing',16,{B:'#ddcc44'})} Vara Max — captura dupla possível!</div>` : '';
   mgWrap.innerHTML=`
-    <div id="fish-mg-left">
-      <canvas id="fish-mg-canvas" width="${MG_W}" height="${MG_H}" style="border:2px solid ${fishCol}66;border-radius:6px;box-shadow:0 0 16px ${fishCol}33;"></canvas>
-      <div class="pixel-inline" style="font-size:14px;color:#3a6080;margin-top:6px;text-align:center;">${gamePixelIconHtml('keyboard',18,{G:'#4f82b8'})} SEGURE ESPAÇO</div>
-    </div>
+    <canvas id="fish-mg-canvas" width="${FishingView.COL.w}" height="${altura}" style="width:${FishingView.COL.w*um}px;height:${altura*um}px" aria-label="Coluna de captura"></canvas>
     <div id="fish-mg-info">
-      <div style="margin-bottom:8px;animation:fishCaught .4s ease-out">${_fishPixelHtml(fish,44)}</div>
-      <div style="font-size:21px;font-weight:bold;color:${fishCol};margin-bottom:2px;">${fish.name}</div>
-      <div style="font-size:12px;color:${fishCol};letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;">${fish.rarity}</div>
-      <div style="font-size:12px;color:#88b8d8;letter-spacing:1px;margin:-5px 0 8px;">Dificuldade: ${fishDifficulty.label}</div>
-      <div style="font-size:13px;color:#4a7a9a;line-height:1.7;margin-bottom:10px;">${fish.desc}</div>
-      <div class="pixel-inline" style="font-size:14px;color:#3a7a5a;">${gamePixelIconHtml('spark',15,{Y:'#44cc88'})} Ingrediente: ${fish.use}</div>
-      <div class="pixel-inline" style="font-size:14px;color:#aa8830;margin-top:4px;">${gamePixelIconHtml('coin',17)} ${fish.value} moedas</div>
-      ${varaHint}
-      <div id="fish-prog-wrap" style="margin-top:12px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.08);border-radius:6px;height:12px;overflow:hidden;">
-        <div id="fish-prog-bar" style="height:100%;background:linear-gradient(90deg,#1a8830,#33dd66);width:0%;border-radius:6px;"></div>
-      </div>
-      <div style="font-size:11px;color:#2a5a3a;margin-top:4px;letter-spacing:1px;">PROGRESSO DE CAPTURA</div>
+      <div class="fp-prato fp-${location}">${CampFishArt.html(fish.id)}</div>
+      <h3>${fish.name}</h3>
+      ${_fishRarityHtml(fish)}
+      <p class="fp-desc">${fish.desc}</p>
+      <dl><dt>Luta</dt><dd>${fishDifficulty.label}</dd><dt>Vale</dt><dd class="fp-moeda">${gamePixelIconHtml('coin',24)}${fish.value}</dd><dt class="fp-uso">Prato</dt><dd class="fp-uso">${fish.use}</dd></dl>
+      ${dblChance?'<p class="fp-dupla">Vara máxima: pode vir em dobro!</p>':''}
     </div>`;
+  const tb=document.getElementById('fish-touch-btn');
+  tb.innerHTML='<span>Segure para subir</span><kbd>Espaço</kbd>';
+  _setFishPhase('minigame');
+  _setFishStatus('Mantenha o peixe dentro da faixa');
 
   const cv=document.getElementById('fish-mg-canvas');
-  const c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
-
   const mg={
     fishY:MG_H*0.5, fishVY:0,
     barY:MG_H*0.5,velocity:0,elapsed:0,inside:0,
@@ -653,122 +395,58 @@ function _startMinigame(location){
     difficulty:fishDifficulty,
     raf:null,
   };
+  trip.meter=mg;
 
-  // Input
   const kd=e=>{ if(e.code==='Space'){mg.pressing=true;e.preventDefault();} };
-  const ku=e=>{ if(e.code==='Space') mg.pressing=false; };
+  const solta=()=>{ mg.pressing=false; };
+  const ku=e=>{ if(e.code==='Space') solta(); };
   document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
-
-  fishingState.meter=mg;
-  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);mg.pressing=true};
-  cv.onpointerup=cv.onpointercancel=()=>mg.pressing=false;
-  const blur=()=>mg.pressing=false;
-  window.addEventListener('blur',blur);
-  const tb2=document.getElementById('fish-touch-btn');
-  if(tb2){ tb2.innerHTML=`<span class="pixel-btn-content">${gamePixelIconHtml('target',20,{B:'#88ddff'})} Segure para subir · Solte para descer</span>`; tb2.style.display='block'; tb2.style.background='rgba(20,70,150,0.9)';
-    tb2.onpointerdown=e=>{tb2.setPointerCapture(e.pointerId);mg.pressing=true};
-    tb2.onpointerup=tb2.onpointercancel=()=>mg.pressing=false;
-    tb2.onclick=null;
+  window.addEventListener('blur',solta);
+  for(const el of [cv,tb]){
+    el.onclick=null;
+    el.onpointerdown=e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}mg.pressing=true};
+    el.onpointerup=el.onpointercancel=solta;
   }
-
-  fishingState.off=()=>{
+  trip.off=()=>{
     mg.active=false;cancelAnimationFrame(mg.raf);
-    window.removeEventListener('blur',blur);
-    cv.onpointerdown=cv.onpointerup=cv.onpointercancel=null;
+    window.removeEventListener('blur',solta);
     document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);
-    if(tb2)tb2.onpointerdown=tb2.onpointerup=tb2.onpointercancel=null;
+    for(const el of [cv,tb])el.onpointerdown=el.onpointerup=el.onpointercancel=null;
+    tb.classList.remove('apertado');
   };
-  let last2=performance.now();
-  function tick(now2){
+
+  let antes=performance.now();
+  function tick(agora){
     if(!mg.active) return;
     mg.raf=requestAnimationFrame(tick);
-    const dt=Math.min(now2-last2,50); last2=now2;
-
-    const catching=ValleyFishing.move(mg,fish,Math.max(0,dt),MG_H,varaLv);
+    const dt=Math.min(agora-antes,50); antes=agora;
+    const dentro=ValleyFishing.move(mg,fish,Math.max(0,dt),MG_H,varaLv);
     if(!mg.progress){ValleyFishing.escape();return}
-    const pb=document.getElementById('fish-prog-bar');
-    if(pb){ pb.style.width=(mg.progress*100)+'%'; pb.style.background=mg.progress>0.66?'linear-gradient(90deg,#11aa33,#44ffaa)':mg.progress>0.33?'linear-gradient(90deg,#1a8830,#33dd66)':'linear-gradient(90deg,#aa4411,#dd6633)'; }
-
-    // ── Draw ──
-    const now3=Date.now();
-    c.fillStyle='#010a18'; c.fillRect(0,0,MG_W,MG_H);
-    // Depth gradient
-    const dg=c.createLinearGradient(0,0,0,MG_H);
-    dg.addColorStop(0,'rgba(10,50,100,0.4)'); dg.addColorStop(1,'rgba(0,10,30,0.6)');
-    c.fillStyle=dg; c.fillRect(0,0,MG_W,MG_H);
-    // Wave lines
-    for(let i=0;i<MG_H;i+=14){
-      c.fillStyle=i%28===0?'rgba(20,70,140,0.2)':'rgba(10,50,110,0.1)';
-      c.fillRect(0,i,MG_W,7);
-    }
-    // Bubbles
-    for(let b=0;b<8;b++){
-      const bx=8+((b*37+now3*0.018*(b%2?1:-1))%54);
-      const by=MG_H-((b*47+now3*0.012*(b%3?1:-1))%(MG_H-10));
-      c.globalAlpha=0.15+b%3*0.08; c.strokeStyle='#3080c0'; c.lineWidth=1;
-      c.beginPath(); c.arc(bx,by,1.5+b%2,0,Math.PI*2); c.stroke();
-    }
-    c.globalAlpha=1;
-
-    // Capture bar
-    const bAlpha=catching?0.9:0.55;
-    const barG=c.createLinearGradient(0,mg.barY-mg.barH/2,0,mg.barY+mg.barH/2);
-    barG.addColorStop(0,`rgba(60,210,120,${bAlpha*0.5})`);
-    barG.addColorStop(0.5,`rgba(40,180,100,${bAlpha})`);
-    barG.addColorStop(1,`rgba(60,210,120,${bAlpha*0.5})`);
-    c.fillStyle=barG;
-    c.fillRect(5,mg.barY-mg.barH/2,MG_W-10,mg.barH);
-    // Bar top shine
-    c.fillStyle=`rgba(120,255,180,${bAlpha*0.4})`;
-    c.fillRect(5,mg.barY-mg.barH/2,MG_W-10,3);
-
-    // Peixe em pixel art, com a cor da raridade
-    drawGamePixelIconToCanvas(c,'fish',MG_W/2,mg.fishY,catching?24:20,_fishPixelPal(fish));
-
-    // Left bar — depth indicator
-    const barPct=(mg.barY-mg.barH/2)/MG_H;
-    const fishPct=mg.fishY/MG_H;
-    c.fillStyle='rgba(20,60,120,0.6)'; c.fillRect(0,0,5,MG_H);
-    c.fillStyle=catching?'rgba(60,220,120,0.9)':'rgba(220,100,60,0.9)';
-    c.fillRect(0,mg.barY-mg.barH/2,5,mg.barH);
-    c.fillStyle='rgba(255,230,60,0.9)'; c.fillRect(0,mg.fishY-2,5,4);
-
-    // Progress glow when close
-    if(mg.progress>0.6){
-      c.fillStyle=`rgba(40,200,100,${(mg.progress-0.6)*0.3})`;
-      c.fillRect(0,0,MG_W,MG_H);
-    }
-
+    tb.classList.toggle('apertado',mg.pressing);
+    FishingView.coluna(cv,mg,fish,dentro,agora,location,MG_H);
     if(mg.progress>=1){
-      fishingState.off();
-      if(tb2) tb2.style.display='none';
+      trip.off();
       _onFishCaught(fish);
     }
   }
   mg.raf=requestAnimationFrame(tick);
-  _setFishStatus(`<span class="pixel-inline" style="color:${fishCol}88;font-size:15px;">${gamePixelIconHtml('fish',20,_fishPixelPal(fish))} Mantenha o peixe na faixa verde</span>`);
 }
 
 function _onFishCaught(fish){
   if(fishingState?.phase==='success'||!fishingState)return;
   const {meter,location,power}=fishingState;
   const dblChance = fishingState?.dblChance||0;
-  fishingState={phase:'success',fish};
-  _fishSceneState.phase='success';
-  _fishSceneState.catchFish=fish;
-  _fishSceneState.catchAnim=0;
-  _fishSceneState.camShake=0.6;
-  _fishSceneState.bobberActive=false;
+  const trip=fishingState={phase:'success',fish,location};
+  Object.assign(_fishSceneState,{phase:'success',catchFish:fish,catchAnim:0,camShake:0.6,bobberActive:false});
 
-  // Animate catchAnim counter
   const start=Date.now();
-  const trip=fishingState;
   function animCatch(){if(trip!==fishingState)return; _fishSceneState.catchAnim=Date.now()-start; if(_fishSceneState.catchAnim<1200) requestAnimationFrame(animCatch); }
   requestAnimationFrame(animCatch);
 
   // Captura dupla (vara nível 3)
   const isDouble = dblChance>0 && Math.random()<dblChance;
   const qty = isDouble ? 2 : 1;
+  const primeira = !_fishSeen(fish.id);
 
   CampProgressionSystem.recordFishCatch(fish.id,qty);
   if(typeof AchievementSystem!=='undefined')AchievementSystem.notify('fishCaught',{quantity:qty,fishId:fish.id});
@@ -778,23 +456,29 @@ function _onFishCaught(fish){
   campCoins+=earned;totalCoins=campCoins;savePersistentData(true);
   const cd=document.getElementById('coin-display'); if(cd) cd.innerHTML=`<span class="pixel-inline">${gamePixelIconHtml('coin',18)} ${totalCoins}</span>`;
 
-  const fishCol=FISH_RARITY_COL[fish.rarity];
-  document.getElementById('fish-mg-wrap').style.display='none';
-  _setFishStatus(`
-    <div style="animation:fishCaught .5s ease-out;text-align:center;">
-      <div class="pixel-inline" style="margin-bottom:4px;justify-content:center;">${_fishPixelHtml(fish,40)}${isDouble?_fishPixelHtml(fish,40):''}</div>
-      <div class="pixel-inline" style="font-size:24px;font-weight:bold;color:${fishCol};text-shadow:0 0 20px ${fishCol}88;letter-spacing:2px;justify-content:center;">${isDouble?gamePixelIconHtml('fishing',24,{B:fishCol}):''}${isDouble?'CAPTURA DUPLA!':'CAPTURADO!'}</div>
-      <div class="pixel-inline" style="font-size:17px;color:#f0d080;margin-top:3px;justify-content:center;">${fish.name}${isDouble?' ×2':''} · ${gamePixelIconHtml('coin',17)} ${earned}</div>
-      <div class="fish-quality">${['Comum','★ Prata','★★ Ouro'][trophy.quality]} · ${trophy.cm} cm ${trophy.record?' · Novo recorde!':''}</div>
-      <div class="pixel-inline" style="font-size:14px;color:#44cc88;margin-top:2px;justify-content:center;">${gamePixelIconHtml('spark',15,{Y:'#44cc88'})} Guardado para: ${fish.use}</div>
-    </div>`);
-  _renderFishInventory();
-  setTimeout(()=>{
-    if(fishingState!==trip)return;
-    _setFishStatus('Escolha um local para pescar');
-    _fishSceneState.phase='idle'; fishingState={phase:'idle'};
-    document.querySelectorAll('.fish-loc-btn').forEach(b=>b.classList.remove('active'));
-  }, 2800);
+  const selo=primeira?'Espécie nova!':trophy.record?'Novo recorde!':'';
+  document.getElementById('fish-mg-wrap').innerHTML=`
+    <div class="fp-carta" style="--cor:${FISH_RARITY_COL[fish.rarity]}">
+      <div class="fp-prato fp-${location}">${CampFishArt.html(fish.id)}${isDouble?CampFishArt.html(fish.id):''}</div>
+      <div class="fp-ficha">
+        <h3>${fish.name}${isDouble?' ×2':''}</h3>
+        ${_fishRarityHtml(fish)}
+        <div class="fp-estrelas" role="img" aria-label="Qualidade ${['comum','prata','ouro'][trophy.quality]}">${[0,1,2].map(i=>`<span${i<=trophy.quality?' class="on"':''}>${gamePixelIconHtml('star',24)}</span>`).join('')}</div>
+        <dl><dt>Tamanho</dt><dd>${trophy.cm} cm</dd><dt>Ganhou</dt><dd class="fp-moeda">${gamePixelIconHtml('coin',24)}${earned}</dd><dt class="fp-uso">Prato</dt><dd class="fp-uso">${fish.use}</dd></dl>
+      </div>
+      ${selo?`<strong class="fp-selo">${selo}</strong>`:''}
+      <div class="fp-acoes"><button type="button" class="fp-btn ouro" data-de-novo><span>Pescar de novo</span><kbd>Espaço</kbd></button><button type="button" class="fp-btn" data-trocar>Trocar de água</button></div>
+    </div>`;
+  _setFishPhase('success');
+  _setFishStatus(isDouble?'Captura dupla!':'Captura!');
+
+  const volta=denovo=>{ if(trip!==fishingState)return; trip.off(); _fishIdle(); if(denovo)ValleyFishing.aim(location); };
+  const pronta=Date.now()+500;      // quem ainda segura o Espaço da captura não pula a carta
+  const tecla=e=>{ if(e.code!=='Space')return; e.preventDefault(); if(!e.repeat&&Date.now()>pronta)volta(true); };
+  trip.off=()=>document.removeEventListener('keydown',tecla);
+  document.addEventListener('keydown',tecla);
+  document.querySelector('[data-de-novo]').onclick=()=>volta(true);
+  document.querySelector('[data-trocar]').onclick=()=>volta(false);
 }
 
 function closeFishing(){
@@ -803,15 +487,9 @@ function closeFishing(){
   if(fishingState&&fishingState.biteTimeout) clearTimeout(fishingState.biteTimeout);
   if(fishingState&&fishingState.missTimeout) clearTimeout(fishingState.missTimeout);
   fishingState=null;
-  _fishSceneState={phase:'idle',playerX:0.12,rodAngle:-0.6,lineX:0,lineY:0,bobberY:0,bobberActive:false,rippleAnim:0,catchAnim:0,catchFish:null,camShake:0};
   const ov=document.getElementById('fishing-overlay');
   if(ov){
     ov.classList.remove('open');
-    setTimeout(()=>{
-      if(fishingState)return;
-      ov.style.display='none';
-      // Remove so _buildFishOverlay can recreate it fresh next time
-      ov.remove();
-    },450);
+    setTimeout(()=>ov.remove(),300);
   }
 }

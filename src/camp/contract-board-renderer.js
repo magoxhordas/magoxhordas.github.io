@@ -1,17 +1,20 @@
 /* ══════════════════════════════════════════════════════
    QUADRO DE CONTRATOS — DESENHO NO ACAMPAMENTO
 
-   Mesma forma do CampArcherSystem: uma fabrica create(deps) que devolve a
-   funcao de desenho, sem estado proprio e sem tocar em gameplay. O CampV2
-   decide QUANDO chamar (antes ou depois do heroi, pela profundidade em Y).
+   Fabrica create(deps) que devolve as funcoes de desenho, sem mexer em
+   gameplay. O CampV2 decide QUANDO chamar (antes ou depois do heroi, pela
+   profundidade em Y).
 
-   Nao ha' arte em arquivo para o quadro: ele e' desenhado com primitivas,
-   como o resto da cena. Madeira, papeis pregados e um selo vermelho bastam
-   para ler "mural de ordens" a essa distancia — arte grande demais poluiria
-   a margem do lago, que ja' tem o pier e a tenda do Merlin por perto.
+   O mural e' pintado em pixels de 2, com as cores do resto da vila
+   (village-art.js), e conta o estado do quadro: um papel para cada contrato
+   a' disposicao, com o selo na cor da categoria; a marca clara de cada papel
+   que o jogador levou; e uma moeda quicando quando ha' pagamento parado.
    ══════════════════════════════════════════════════════ */
 (function(global){
   'use strict';
+
+  const TINTA='#100e21',MADEIRA='#693936',CASCA='#3b2532',MEL='#ce8042',OURO='#ffc862',MARFIM='#fff4bb';
+  const PAPEL='#ecd9a8',PAPEL_LUZ='#fff6d8',PAPEL_SOMBRA='#b08d57',LETRA='#7a5634';
 
   function create(deps){
     const {S,QUADRO,GUERREIRO,getWorldSize,getHeroImageSets,getHeroImage}=deps||{};
@@ -19,87 +22,91 @@
        typeof getHeroImageSets!=='function'||typeof getHeroImage!=='function')
       throw new TypeError('CampContractBoard.create recebeu dependencias invalidas.');
 
+    // O estado do quadro muda so' quando o jogador mexe nele: basta olhar duas vezes por segundo.
+    let visto=-1e9,quadro={selos:['#ff7a5c','#7cc4ff'],levados:0,premio:false};
+    function estado(t){
+      if(t-visto<500&&t>=visto) return quadro;
+      visto=t;
+      const C=global.ContractsSystem,D=global.ContractsData;
+      if(C&&D) try{
+        const e=C.estado(),cor=id=>D.CATEGORIAS[D.CONTRATOS.find(c=>c.id===id)?.categoria]?.cor||MEL;
+        quadro={selos:e.oferta.map(cor),levados:e.ativos.length,premio:e.concluidos.length>0};
+      }catch(_){}
+      return quadro;
+    }
+
     function desenharQuadro(c,t){
       const world=getWorldSize(), MW=world.width, MH=world.height;
       const bx=QUADRO.fx*MW, by=QUADRO.fy*MH;
       const x=Math.round(bx-S.camX), y=Math.round(by-S.camY);
-      if(x<-80||x>c.canvas.width+80||y<-80||y>c.canvas.height+80) return;
+      if(x<-80||x>c.canvas.width+80||y<-90||y>c.canvas.height+80) return;
+      const e=estado(t);
+      // u,v em pixels de 2 a partir do pe' do mural
+      const p=(u,v,w,h,cor)=>{ c.fillStyle=cor; c.fillRect(x+u*2,y+v*2,w*2,h*2); };
 
       c.save();
       c.imageSmoothingEnabled=false;
 
-      /* Luz quente fraca atras da tabua. Numa cena escura como o
-         acampamento a noite, sem isso o mural sumia no mato — e faze-lo
-         MAIOR para aparecer seria pior, porque brigaria com o pier e a
-         tenda do Merlin ali do lado. */
-      const brilho=c.createRadialGradient(x,y-38,2,x,y-38,34);
-      brilho.addColorStop(0,'rgba(224,176,96,.16)');
-      brilho.addColorStop(1,'rgba(224,176,96,0)');
-      c.fillStyle=brilho;
-      c.fillRect(x-36,y-72,72,72);
+      // luz da lanterna: numa cena escura, sem ela o mural some no mato
+      const luz=c.createRadialGradient(x,y-40,2,x,y-40,52);
+      luz.addColorStop(0,e.premio?'rgba(255,200,98,.34)':'rgba(255,176,96,.2)');
+      luz.addColorStop(1,'rgba(255,176,96,0)');
+      c.fillStyle=luz; c.fillRect(x-52,y-92,104,104);
 
-      // sombra no chao, como os demais objetos da cena
-      c.fillStyle='rgba(0,0,0,.34)';
-      c.beginPath(); c.ellipse(x,y+1,21,5,0,0,Math.PI*2); c.fill();
+      c.fillStyle='rgba(9,7,30,.56)';
+      c.beginPath(); c.ellipse(x,y+1,34,6,0,0,Math.PI*2); c.fill();
 
-      // dois postes fincados, com base mais escura (assenta no chao)
-      for(const px of [-17,13]){
-        c.fillStyle='#4a2f18'; c.fillRect(x+px,y-30,4,30);
-        c.fillStyle='#2e1c0e'; c.fillRect(x+px,y-4,4,4);
-        c.fillStyle='rgba(255,214,150,.16)'; c.fillRect(x+px,y-30,1,26);   // luz na quina esquerda
+      // dois postes com pedra no pe'
+      for(const u of [-14,11]){
+        p(u-1,-31,5,31,TINTA); p(u,-31,3,30,MADEIRA); p(u,-31,1,30,MEL); p(u+2,-31,1,30,CASCA);
+        p(u-2,-3,7,4,TINTA); p(u-1,-3,5,3,'#55516d'); p(u-1,-3,4,1,'#8d8aa6');
       }
 
-      // tabua de fundo, com quina clara em cima e sombra embaixo
-      c.fillStyle='#6b4423'; c.fillRect(x-21,y-53,42,27);
-      c.fillStyle='#8a5c30'; c.fillRect(x-21,y-53,42,2);
-      c.fillStyle='#3a2413'; c.fillRect(x-21,y-28,42,2);
-      c.fillStyle='rgba(58,36,19,.5)';
-      c.fillRect(x-21,y-46,42,1); c.fillRect(x-21,y-38,42,1);
-      // cantoneiras de metal
-      c.fillStyle='#7d838a';
-      c.fillRect(x-21,y-53,3,3); c.fillRect(x+18,y-53,3,3);
-      c.fillRect(x-21,y-29,3,3); c.fillRect(x+18,y-29,3,3);
+      // tabua emoldurada: aro claro em cima, ripas escuras no fundo
+      p(-18,-28,36,21,TINTA);
+      p(-17,-27,34,19,MADEIRA); p(-17,-27,34,1,MEL); p(-17,-9,34,1,CASCA);
+      p(-15,-25,30,15,'#2d1a24');
+      for(const v of [-24,-19,-14]) p(-15,v,30,3,'#4a2931');
+      for(const [u,v] of [[-17,-27],[15,-27],[-17,-10],[15,-10]]){ p(u,v,2,2,'#93a6bd'); p(u,v,1,1,'#e6f0fa'); }
 
-      /* Telhadinho de duas aguas: e' o que faz ler como "mural" e nao como
-         caixote. Duas fileiras bastam nessa escala. */
-      c.fillStyle='#553318';
-      c.fillRect(x-24,y-58,48,3);
-      c.fillStyle='#6e4522';
-      c.fillRect(x-22,y-61,44,3);
-      c.fillStyle='#3a2413';
-      c.fillRect(x-24,y-56,48,1);
-
-      /* Papeis pregados: dois envelhecidos, um recente e um solto na
-         diagonal — a assimetria e' o que tira o ar de tabela. */
-      const papeis=[
-        {dx:-18,dy:-50,w:12,h:16,cor:'#d8cba6',inc:0},
-        {dx:-4, dy:-48,w:11,h:14,cor:'#c9b98e',inc:0},
-        {dx:8,  dy:-51,w:12,h:17,cor:'#efe6c8',inc:0},
-        {dx:-13,dy:-33,w:9, h:7, cor:'#bfae84',inc:-0.16},   // rasgado, meio solto
-      ];
-      for(const p of papeis){
-        c.save();
-        if(p.inc){ c.translate(x+p.dx+p.w/2,y+p.dy+p.h/2); c.rotate(p.inc); c.translate(-(x+p.dx+p.w/2),-(y+p.dy+p.h/2)); }
-        c.fillStyle='rgba(0,0,0,.4)'; c.fillRect(x+p.dx+1,y+p.dy+1,p.w,p.h);
-        c.fillStyle=p.cor;            c.fillRect(x+p.dx,y+p.dy,p.w,p.h);
-        c.fillStyle='rgba(255,255,255,.22)'; c.fillRect(x+p.dx,y+p.dy,p.w,1);
-        c.fillStyle='rgba(70,52,30,.5)';
-        for(let i=3;i<p.h-2;i+=4) c.fillRect(x+p.dx+2,y+p.dy+i,p.w-4,1);
-        c.fillStyle='#9aa0a8';        c.fillRect(x+p.dx+Math.floor(p.w/2),y+p.dy+1,1,1);
-        c.restore();
+      // telhado de ardosia em tres fiadas, com cumeeira de madeira
+      for(let i=0;i<3;i++){
+        const w=42-i*6, v=-31-i*3;
+        p(-w/2-1,v-1,w+2,4,TINTA); p(-w/2,v,w,2,'#34507e'); p(-w/2,v,w,1,'#5c86bd');
+        for(let u=-w/2+2+i%2*2;u<w/2-1;u+=4) p(u,v,1,2,'#22345a');
       }
-      // selo de cera vermelho no papel novo: a marca de "ordem de batalha"
-      c.fillStyle='#a8302a';
-      c.beginPath(); c.arc(x+14,y-38,2.6,0,Math.PI*2); c.fill();
-      c.fillStyle='#d4423a';
-      c.beginPath(); c.arc(x+13.4,y-38.7,1.1,0,Math.PI*2); c.fill();
+      p(-13,-41,26,2,TINTA); p(-12,-41,24,1,MEL);
 
-      // brasao de espada cravada no topo do telhado
-      c.fillStyle='#c9ad63';
-      c.fillRect(x-1,y-70,2,9);
-      c.fillRect(x-4,y-66,8,1);
-      c.fillStyle='#f0d89a';
-      c.fillRect(x-1,y-70,1,9);
+      // lanterna pendurada na ponta do beiral
+      p(18,-28,1,3,TINTA); p(16,-25,5,7,TINTA); p(17,-24,3,5,OURO);
+      p(18,-23-(Math.floor(t/180)%2),1,2,MARFIM);
+
+      /* Os papeis. Os dois primeiros lugares sao os contratos a' disposicao;
+         os dois ultimos, os que o jogador levou: fica a marca clara e o prego. */
+      const vento=Math.floor(t/420)%5;
+      const folha=(u,v,w,h,selo,solto)=>{
+        p(u,v+1,w+1,h,'#1b0e15');
+        p(u,v,w,h,PAPEL); p(u,v,w,1,PAPEL_LUZ); p(u+w-1,v+1,1,h-1,PAPEL_SOMBRA);
+        for(let i=3;i<h-2;i+=2) p(u+1,v+i,w-(i%4===1?4:3),1,LETRA);
+        if(solto) p(u+w-2,v+h-1,2,1,'#2d1a24');          // a ponta de baixo levanta com o vento
+        p(u+(w>>1),v,1,1,'#93a6bd');
+        if(selo){ p(u+w-4,v+h-4,3,3,TINTA); p(u+w-4,v+h-4,2,2,selo); }
+      };
+      const marca=(u,v,w,h)=>{ p(u,v,w,h,'#6d4640'); p(u,v,w,1,'#86594c'); p(u+(w>>1),v,1,1,'#e6f0fa'); };
+      const lugares=[[-14,-24,8,12],[-5,-25,8,12]], vagas=[[5,-24,5,7],[5,-16,5,6]];
+      lugares.forEach(([u,v,w,h],i)=>e.selos[i]?folha(u,v,w,h,e.selos[i],vento===i*2):marca(u,v,w,h));
+      vagas.forEach(([u,v,w,h],i)=>{ if(i<e.levados) marca(u,v,w,h); else folha(u,v,w,h,'',vento===3+i); });
+      p(11,-23,3,4,PAPEL_SOMBRA); p(11,-23,3,1,PAPEL); p(12,-22,1,1,LETRA);      // um bilhete velho
+
+      // pagamento parado: a moeda quica em cima do telhado e solta faiscas
+      if(e.premio){
+        const q=t*.004, v=-51-Math.round(Math.abs(Math.sin(q))*4), w=[5,3,1,3][Math.floor(t/140)%4];
+        const m=w>>1, r=w>3?1:0;                          // moeda de cantos cortados, girando
+        p(-m-1+r,v-1,w+2-2*r,8,TINTA); p(-m-1,v-1+r,w+2,8-2*r,TINTA);
+        p(-m+r,v,w-2*r,6,OURO); p(-m,v+r,w,6-2*r,OURO); p(-m,v+1,1,4,MARFIM); p(-m+r,v,w-2*r,1,MARFIM);
+        if(w>3) p(0,v+2,1,2,'#b06a24');
+        for(let i=0;i<4;i++){ const f=(t*.0012+i*.25)%1; if(f<.8) p(Math.round(Math.sin(i*2.4)*13),Math.round(-42-f*14),1,1,f<.4?MARFIM:OURO); }
+      }
       c.restore();
     }
 
