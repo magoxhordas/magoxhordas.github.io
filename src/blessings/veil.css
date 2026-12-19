@@ -43,15 +43,15 @@ body #blessings-hud .blessing-pip{width:26px;height:26px;pointer-events:auto;fil
 #deity-intro-dialogue{max-width:23em;margin:0 auto 4vh;color:#f2f0e9;font:italic clamp(19px,1.9vw,33px)/1.48 var(--l-face);text-wrap:balance}
 .veil button{cursor:pointer}
 .veil button:focus-visible{outline:2px solid var(--pale);outline-offset:2px}
+/* O fundo e a moldura vêm de vigil.css. Aqui só o texto, sempre claro sobre a moldura escura. */
 body #deity-intro-screen.veil .deity-dialogue-continue,body #card-screen.veil .v-bottom button{
- min-height:46px;padding:12px 24px;color:var(--divine)!important;
- background:linear-gradient(10deg,#090e20,var(--dim))!important;
- box-shadow:inset 0 0 0 3px #070a17!important;border-color:var(--divine)!important;
+ min-height:46px;padding:12px 24px;color:#fff3cf!important;
 }
 body #deity-intro-screen.veil .deity-dialogue-continue:is(:hover,:focus-visible),
 body #card-screen.veil .v-bottom button:is(:hover,:focus-visible):enabled{
- color:#050f1c!important;text-shadow:none!important;background:var(--divine)!important;
+ color:#ffffff!important;border-image-source:var(--vk-hot)!important;
 }
+body #deity-intro-screen.veil .deity-dialogue-continue:disabled{color:#fff3cf!important;opacity:.75}
 .deity-dialogue-continue span{font-size:19px;margin-left:14px}
 .v-tour:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2vh;font-size:11px;color:var(--divine)}
 .v-tour button{font:25px var(--l-face);color:inherit;background:#102036;border:1px solid #628193;width:42px;height:36px;clip-path:var(--l-bevel)}

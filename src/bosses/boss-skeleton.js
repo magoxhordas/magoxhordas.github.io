@@ -78,14 +78,9 @@ class BossSkeleton {
       ring.addColorStop(0,'rgba(200,200,230,0.0)'); ring.addColorStop(0.7,'rgba(200,200,230,0.25)'); ring.addColorStop(1,'rgba(200,200,230,0.0)');
       ctx.fillStyle=ring; ctx.fillRect(this.x-90,this.y-90,180,180);
     }
-    // Hit flash
-    if(this.flashTimer>0){
-      ctx.save(); ctx.globalAlpha=this.flashTimer/110*.6;
-      ctx.fillStyle='#bbccff'; ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fill(); ctx.restore();
-    }
     // Sprite — use SKL_DOWN with PAL_SKELETON at bigger scale
     const fi=this.frameIdx, fl=this.dir==='right';
-    drawSpriteAt(SKL_DOWN[fi%3], PAL_SKELETON, this.x, this.y+this.radius, fl, this.scale);
+    MXBodyFx.paint(this,ctx,t,()=>drawSpriteAt(SKL_DOWN[fi%3], PAL_SKELETON, this.x, this.y+this.radius, fl, this.scale));
     // ── Machado (axe) pixel art drawn around boss ──
     const axeR = this.isSpinning ? 62 : 28;
     const axeAng = this.axeAngle;

@@ -56,10 +56,10 @@
 .meet-progress{display:flex;gap:.75em;position:absolute;left:50%;transform:translateX(-50%)}
 .meet-progress i{background:#161627}.meet-progress .lit{background:var(--voice);box-shadow:0 0 6px var(--voice)}
 .meet-count{font-size:13px;white-space:nowrap;color:var(--brass)}
-#meet-aside:not([hidden]){position:fixed;z-index:55;top:20%;left:50%;transform:translateX(-50%);max-width:85vw;
+#meet-aside:not([hidden]){position:fixed;z-index:55;top:20%;left:50%;transform:translateX(-50%);box-sizing:border-box;max-width:min(85vw,34em);
  pointer-events:none;background:#050719ee;border-inline:2px solid var(--voice);width:max-content;text-align:center;
  padding:6px 16px;box-shadow:0 4px 16px #01011378;font:clamp(14px,2vh,19px)/1.2 var(--l-face,Georgia);color:white}
-#meet-aside b{color:var(--voice);margin-right:.35em}
+#meet-aside b{display:block;color:var(--voice);font-size:.82em;margin-bottom:3px}#meet-aside span{display:block;text-wrap:balance}
 @media(max-aspect-ratio:1/1){
  .meet-frame{padding-block:1vh}
  #mx-meeting canvas{height:auto;aspect-ratio:512/240}

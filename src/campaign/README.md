@@ -17,17 +17,27 @@ Esta pasta contém a extração incremental da progressão da campanha e do Modo
 
 ## Falas dos chefes
 
-Cada herói tem mais de 200 falas próprias, com personalidade própria. Em `voices/<herói>.js`, uma fala por linha:
+Cada conversa é uma **cena escrita inteira**: o chefe provoca, o herói devolve, e os dois se respondem até o desfecho. O jogo sorteia a cena, nunca frases soltas, então uma fala sempre responde à anterior.
 
-- `heard`: aberturas que cada chefe diz só àquele herói.
-- `says`: respostas por chefe. Uma linha no formato `deixa » fala` só entra quando a abertura contém a deixa.
-- `any`, `won`, `lost`, `duo`, `pet`: servem para qualquer chefe, conforme o último encontro, a dupla e o pet. Como há chefes femininos, evite adjetivos com gênero nelas.
+Em `voices/<herói>.js`, uma cena por bloco, separada por linha em branco. `C:` é o chefe e `H:` é o herói:
 
-Marcadores: `{nome}` (herói, só nas falas dos chefes), `{outro}` (parceiro) e `{pet}`.
+```
+C: Esta coroa vale mais que a sua vida!
+H: Quanto?
+C: Como assim, quanto?
+H: Estou juntando para um cavalo.
+```
 
-O sorteio funciona como um baralho: nenhuma fala volta antes de as outras do grupo saírem, nem de uma partida para outra. As já ditas ficam no save `boss-lines-v1`; o histórico dos encontros continua em `boss-encounters-v1`.
+- `any`: serve para qualquer encontro. Não fale de lutas anteriores aqui.
+- `won` e `lost`: só entram quando aquele herói venceu ou perdeu a última luta contra o chefe. Saem antes das outras.
+- `fight`: o que o herói responde às provocações no meio da luta.
+- `duo`: o que ele solta sobre o parceiro quando a conversa acaba.
 
-Para acrescentar falas, basta escrever mais linhas. `scripts/verify-falas-chefes.mjs` confere repetição, tamanho, marcadores, deixas e o sorteio.
+O jeito de cada chefe está escrito em `boss-voices.js`, na linha `voice(...)`. O de cada herói, no topo do arquivo dele. A graça vem de manter o jeito.
+
+O sorteio funciona como um baralho: nenhuma cena volta antes de as outras saírem, nem de uma partida para outra. As já vistas ficam no save `boss-scenes-v1`; o histórico dos encontros continua em `boss-encounters-v1`.
+
+Para acrescentar, basta escrever mais um bloco. `scripts/verify-falas-chefes.mjs` confere alternância, tamanho, repetição e o sorteio.
 
 ## Limites intencionais
 

@@ -8,6 +8,8 @@
  function ring(c,x,y,r,col,s=0,end=tau){
   c.strokeStyle=col;c.beginPath();c.arc(x,y,r,s,end);c.stroke();
  }
+ // No mundo, o anel é feito de blocos e fica deitado no chão.
+ const floorRing=(c,x,y,r,col,w,gap,spin,n)=>g.MXPixelFx.ring(c,x,y,r,r*.45,col,w,gap,spin,n);
  function jewel(c,x,y,r,col){
   c.fillStyle=col;c.beginPath();c.moveTo(x,y-r*1.55);c.lineTo(x+r,y);
   c.lineTo(x,y+r*1.55);c.lineTo(x-r,y);c.closePath();c.fill();
@@ -99,7 +101,6 @@
   Audio.reforged(card.isAscension?'ascend':'pact',card.deityId);
  }
  // Brilhos, traços de impacto e selos têm duração limitada pelo relógio da partida.
- const hudLabels={ward:'BLOQUEIO',power:'DANO',rhythm:'RITMO',guard:'DEFESA',luck:'CRÍTICO',spur:'PASSO'};
  // Um carimbo por patrono. Cada poder herda a cor e o símbolo do seu portador.
  const sigils=new Map();
  function sigil(c,x,y,d,size){
@@ -124,19 +125,18 @@
    jewel(c,m.target.x,m.target.y-25,2,'#171127');
   }
   if(s.buffs.length){
-   const b=s.buffs[Math.floor(s.t*1.3)%s.buffs.length],t=motion?s.t*2:0;
-   c.save();c.translate(pl.x,pl.y+12);c.scale(1,.45);
-   ring(c,0,0,24,b.color+'9f');
-   for(let j=0;j<4;j++)ring(c,0,0,28,b.color,t+j*tau/4,t+j*tau/4+.8);
-   c.restore();
-   if(s.buffs.some(e=>e.key==='ward'))ring(c,pl.x,pl.y-4,29,b.color+'af');
-   c.font='bold 10px monospace';c.textAlign='center';c.textBaseline='middle';
-   const text=hudLabels[b.key]+' '+Math.ceil(b.until-s.t)+'s'+(s.buffs.length>1?' +'+(s.buffs.length-1):'');
-   const w=c.measureText(text).width+9;
-   c.fillStyle='#030a1fec';c.fillRect(pl.x-w/2,pl.y-53,w,14);
-   c.fillStyle=b.color;c.fillRect(pl.x-w/2,pl.y-40,w*Math.min(1,(b.until-s.t)/(b.key==='ward'?4:3)),1.5);
-   c.fillText(text,pl.x,pl.y-46);
-   sigil(c,pl.x-w/2-7,pl.y-46,DEITIES.find(d=>d.id===b.card.deityId),12);
+   // Um selo por bênção ativa, acima da cabeça, com o tempo escorrendo embaixo.
+   // O texto do efeito fica na carta: aqui ele tampava a luta.
+   const show=s.buffs.slice(0,4),lado=15,x0=Math.round(pl.x-(show.length*(lado+2)-2)/2),y0=Math.round(pl.y-66);
+   floorRing(c,pl.x,pl.y+13,25,show[0].color,2,.55,motion?s.t*1.6:0,8);
+   show.forEach((b,i)=>{
+    const x=x0+i*(lado+2),vida=Math.max(0,Math.min(1,(b.until-s.t)/(b.key==='ward'?4:3)));
+    c.fillStyle='#03060c';c.fillRect(x,y0,lado,lado+4);
+    c.fillStyle=b.color;c.fillRect(x+1,y0+1,lado-2,lado-2);
+    c.fillStyle='#0d1730';c.fillRect(x+2,y0+2,lado-4,lado-4);
+    sigil(c,x+lado/2,y0+lado/2,DEITIES.find(d=>d.id===b.card.deityId),11);
+    c.fillStyle=b.color;c.fillRect(x+1,y0+lado+1,Math.round((lado-2)*vida),2);
+   });
   }
   for(const f of s.fx){
    const a=Math.max(0,(s.t-f.t)/.56),t=motion?a:.65,col=f.color,x=f.x,y=f.y;
@@ -144,39 +144,26 @@
    if(f.x2!=null){
     const dx=f.x2-x,dy=f.y2-y;
     c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));const len=Math.hypot(dx,dy);
-    c.beginPath();c.moveTo(0,0);
-    if(f.kind==='arc'){
-     for(let i=1;i<8;i++)c.lineTo(len*i/8,Math.sin(i*13+f.seed+t*10)*12);
-    }else if(f.kind==='echo')c.quadraticCurveTo(len/2,-40*(1-t),len,0);
-    c.lineTo(len,0);c.strokeStyle=col+'74';c.lineWidth=6;c.stroke();
-    c.strokeStyle=col;c.lineWidth=1.6;c.stroke();
+    if(f.kind==='arc')g.MXPixelFx.bolt(c,0,0,len,0,Math.floor(t*9)+f.seed,col,'#fffef0',3);
+    else for(let i=0,n=Math.ceil(len/5);i<=n;i++){
+     // Traço em blocos, com o miolo claro correndo na frente.
+     const u=i/n,v=f.kind==='echo'?-40*(1-t)*4*u*(1-u)*.5:0,k=2+Math.round(2*(1-t));
+     c.fillStyle=Math.abs(u-t)<.16?'#fffef0':col;c.fillRect(Math.round(len*u),Math.round(v-k/2),3,k);
+    }
     jewel(c,len*(f.kind==='drain'?1-t:t),0,4,'#ffebce');c.restore();
-    ring(c,f.x2,f.y2,6+t*16,col);continue;
+    g.MXPixelFx.star(c,f.x2,f.y2,10,Math.min(.99,t),col);continue;
    }
    const r=f.r*(f.kind==='well'?1-t*.8:.45+.55*(1-(1-t)**3));
    if(f.kind==='well'||f.kind==='nova'||f.kind==='thorn'||f.kind==='seal'){
-    ring(c,x,y,r,col+'ac');
-    if(motion){
-     sigil(c,x,y,DEITIES[f.seed],f.asc?29:20);
-     c.save();c.translate(x,y);c.strokeStyle=col+'8b';
-     for(let k=0;k<6;k++){
-      c.rotate(tau/6);
-      c.beginPath();
-      if(f.kind==='well'){
-       c.moveTo(0,r);c.quadraticCurveTo(r,0,6,4);
-      }else if(f.kind==='thorn'){
-       c.moveTo(-6,r);c.lineTo(4,r*.6);c.lineTo(2,r*.3);c.lineTo(-8,r*.54);
-      }else{
-       c.moveTo(0,r);c.lineTo(-.866*r,.5*r);
-      }
-      c.stroke();
-     }
-     c.restore();
-    }
-    for(let i=0;i<8;i++){
-     const angle=i*tau/8+f.seed+(f.kind==='well'?t*3:0);
-     ring(c,x,y,r*.84,col,angle,angle+.43);
-     jewel(c,x+r*Math.cos(angle),y+r*Math.sin(angle),f.kind==='thorn'?7:3,col);
+    const P=g.MXPixelFx,base=y+10,giro=f.seed+(f.kind==='well'?t*3:t*.6);
+    floorRing(c,x,base,r,col,3,.3+.4*t,giro);
+    floorRing(c,x,base,r*.72,'#fffdf0',2,.6,-giro,10);
+    if(motion)sigil(c,x,y-18-t*16,DEITIES[f.seed],f.asc?29:20);
+    for(let i=0;i<10;i++){
+     const a=i*tau/10+giro,px=x+r*Math.cos(a),py=base+r*.45*Math.sin(a),sobe=Math.sin(Math.PI*Math.min(1,t*1.25));
+     if(f.kind==='thorn')P.crystal(c,px,py,8+20*sobe,4,-Math.cos(a)*7,['#14210f',col,col,'#fffdf0']);
+     else if(f.kind==='well')P.box(c,px,py-12*sobe,2,5,i%2?col:'#fffdf0');
+     else P.diamond(c,px,py-22*sobe,3,col,'#fffdf0');
     }
    }else if(motion){
     sigil(c,x,y-26-t*28,DEITIES[f.seed],f.asc?24:16);

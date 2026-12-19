@@ -95,8 +95,12 @@ for(const snippet of [
   'updateFrozen,updateEnemy',
 ]) assert(statusSource.includes(snippet),`Contrato elemental ausente do módulo: ${snippet}`);
 assert(combatSource.includes("markEnemyStatus(linkedEnemy,'electric');"),'Contrato elemental ausente: Elo de Plasma elétrico.');
+// O desenho de cada elemento vive em body-fx.js: todos precisam de cor, e cada estado, de corpo e partícula.
+const bodyFx=fs.readFileSync(path.join(root,'src','rendering','body-fx.js'),'utf8');
+const tons=bodyFx.match(/const TOM=\{([\s\S]*?)\};/)[1];
 for(const element of ['fire','ice','electric','poison','shadow','arcane','solar','wind','blood','physical']){
-  assert(html.includes(`active('${element}')`)||html.includes(`const ${element}=`),`Feedback visual ausente: ${element}`);
+  assert(new RegExp(`\\b${element}:\\[`).test(tons),`Feedback visual ausente: ${element}`);
+  if(element!=='physical')assert(bodyFx.split(`q==='${element}'`).length>=4,`Elemento sem contorno, cor ou partícula: ${element}`);
 }
 
 console.log(`OK: ${ids.length} ícones 320x320, círculos manuais no HUD/Códex/loja e feedback elemental em inimigos e chefes.`);

@@ -1,13 +1,13 @@
 // Falas da campanha e do Modo Chefão. O ensaio não toca no progresso.
 (function(g){
 'use strict';
-const {book,classes,names,lines,taunt}=g.MXBossVoices,ids=Object.keys(book);
+const {book,classes,names,scene:write,taunt,retort}=g.MXBossVoices,ids=Object.keys(book);
 const icons={boss_skel_king:'skelking',boss_aracne:'aracne',boss_frost:'icegolem',boss_sandworm:'sandworm',
  boss_balrog:'balrog',boss_brute:'orc',boss_orc:'orc',boss_skel:'skelking',spider:'aracne'};
 const record=a=>a&&typeof a==='object'&&!Array.isArray(a);
 const slot='boss-encounters-v1',history=SaveSystem.readJSON(slot,{},{validate:record});
-// Falas já ditas, para nenhuma voltar antes das outras. O ensaio da galeria tem o próprio baralho.
-const deckSlot='boss-lines-v1',deck=SaveSystem.readJSON(deckSlot,{},{validate:record}),rehearsal={};
+// Conversas já tidas, para nenhuma voltar antes das outras. O ensaio da galeria tem o próprio baralho.
+const deckSlot='boss-scenes-v1',deck=SaveSystem.readJSON(deckSlot,{},{validate:record}),rehearsal={};
 const stage=document.createElement('dialog');
 stage.id='mx-meeting';
 stage.setAttribute('aria-labelledby','meet-name');
@@ -26,7 +26,7 @@ stage.innerHTML=`
   </div>
   <footer>
    <button class="meet-skip">Pular <kbd>Esc</kbd></button>
-   <div class="meet-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="meet-progress" aria-hidden="true"></div>
    <button class="meet-next">Avançar</button>
   </footer>
   <nav aria-label="Galeria dos chefes">
@@ -50,16 +50,17 @@ let scene=null,animation=0,combat=null,seen=new WeakSet(),heroIndex=0;
 const key=b=>b.petId||b.type||(b.constructor.name==='BossSpider'?'spider':'');
 function speak(){
  stage.classList.remove('entering');
- const s=scene,h=s.step===1?s.hero:null;
+ const s=scene,{who,text}=s.lines[s.step],h=who==='hero'?s.hero:who==='other'?s.other:null;
+ s.fala=h?0:1;s.voz=h;
  const icon=icons[s.id],name=h?names[classes.indexOf(h)]:s.b.name;
  $('.meet-portrait img').src='assets/'+(h?'heroes/'+h:icon?'bosses/'+icon:'pets/'+s.id)+'/icon.png';
  $('#meet-name').textContent=name;
  $('.meet-speech span').textContent=h?(s.party.length>1?'Companheiro de jornada':'Do Vale da Fogueira'):s.b.title;
  stage.style.setProperty('--voice',h?MXAnimation.colors[h]:s.b.color);
- s.text=s.lines[s.step];s.spoken=performance.now();s.full=s.still;
+ s.text=text;s.spoken=performance.now();s.full=s.still;
  $('#meet-line').setAttribute('aria-label',s.text);
  $('#meet-line').textContent=s.full?s.text:'';
- const next=s.step<2?'Avançar':s.gallery?'Próximo chefe':'Lutar';
+ const next=s.step<s.lines.length-1?'Avançar':s.gallery?'Próximo chefe':'Lutar';
  $('.meet-next').textContent=next+'  ›';
  stage.querySelectorAll('.meet-progress i').forEach((el,j)=>el.classList.toggle('lit',j<=s.step));
 }
@@ -87,18 +88,18 @@ function open(id,party,memory,pet,region,gallery=false){
  const hero=party[Math.floor(Math.random()*party.length)],other=party.length>1?party[1-party.indexOf(hero)]:'';
  cancelAnimationFrame(animation);aside.hidden=true;
  const start=performance.now();
- scene={id,b,party,hero,pet,region,step:0,visits:memory.visits||0,gallery,still:brief(),
-  ready:false,spoken:0,full:false,last:-Infinity,start,lines:lines(id,hero,{other,memory,pet:pet&&PET_DEFS[pet]?.name||'',deck:gallery?rehearsal:deck})};
+ scene={id,b,party,hero,other,pet,region,step:0,visits:memory.visits||0,gallery,still:brief(),
+  ready:false,spoken:0,full:false,last:-Infinity,start,lines:write(id,hero,{other,memory,deck:gallery?rehearsal:deck})};
  stage.dataset.boss=id;stage.dataset.gallery=String(gallery);
  stage.classList.add('entering');stage.style.setProperty('--hue',b.color);
  stage.style.setProperty('--voice',b.color);
  $('.meet-arrival strong').textContent=b.name;
  $('.meet-arrival span').textContent=b.title;
- stage.querySelectorAll('.meet-progress i').forEach(el=>el.classList.remove('lit'));
+ $('.meet-progress').replaceChildren(...scene.lines.map(()=>document.createElement('i')));
  $('.meet-place span').textContent=MXWorld.names[region]+'   ·   '+(scene.visits?'Reencontro '+scene.visits:'Primeiro encontro');
  $('.meet-count').textContent=String(ids.indexOf(id)+1).padStart(2,'0')+' / '+ids.length;
  $('.meet-hero').textContent=names[heroIndex];
- $('#meet-name').textContent=b.name;$('#meet-line').textContent='';
+ $('#meet-name').textContent=b.name;$('#meet-line').textContent='';$('#meet-line').removeAttribute('aria-label');
  $('.meet-next').textContent='Avançar  ›';
  if(!stage.open)stage.showModal();
  $('.meet-next').focus({preventScroll:true});
@@ -129,7 +130,7 @@ function advance(){
  }
  if(!s.full){s.full=true;$('#meet-line').textContent=s.text;return}
  Audio.reforged('hover');
- if(s.step<2){s.step++;speak()}
+ if(s.step<s.lines.length-1){s.step++;speak()}
  else if(s.gallery)browse(1);
  else close();
 }
@@ -189,9 +190,9 @@ function check(){
  if(!Number.isSafeInteger(memory.visits)||memory.visits<0)memory.visits=0;
  state='boss-talk';freeHands();campaignClock.reset();
  open(id,party,memory,currentPet?.petId,MXWorld.arena||book[id].region);
- history[id]={visits:memory.visits+1,hero:party[0],party,outcome:'',last:scene.lines[0]};
+ history[id]={visits:memory.visits+1,hero:party[0],party,outcome:''};
  SaveSystem.writeJSON(slot,history);SaveSystem.writeJSON(deckSlot,deck);
- combat={boss,id,phase:0,since:MXWorld.elapsed,until:0};
+ combat={boss,id,hero:scene.hero,phase:0,since:MXWorld.elapsed,until:0};
  return true;
 }
 function tick(){
@@ -199,27 +200,48 @@ function tick(){
  const {boss,id}=combat;
  if(boss.dead||boss.tamed){finish();return}
  const now=MXWorld.elapsed,voice=book[id];
- if(now>=combat.until)aside.hidden=true;
+ if(now>=combat.until){
+  // Depois da provocação, o herói devolve.
+  if(combat.reply){
+   const {hero,kind}=combat.reply;combat.reply=null;
+   shout(names[classes.indexOf(hero)],MXAnimation.colors[hero],retort(hero,kind,deck),now);
+   return;
+  }
+  aside.hidden=true;
+ }
  if(now<combat.until+.75)return;
  const hp=boss.hp/boss.maxHp;
  const phase=hp<=.3?2:hp<=.68?1:0;
- let words;
+ let kind='';
  if(phase>combat.phase){
   combat.phase=phase;
-  words=taunt(id,phase===1?'high':'low',deck);
+  kind=phase===1?'high':'low';
  }else if(now-combat.since>=6&&now>combat.until+3){
   if(!combat.wounded&&campaignSharedPlayers().some(hero=>hero.hp>0&&hero.hp<hero.maxHp*.3)){
-   combat.wounded=true;words=taunt(id,'hurt',deck);
+   combat.wounded=true;kind='hurt';
   }else if(!combat.long&&now-combat.since>=24&&phase<2){
-   combat.long=true;words=taunt(id,'long',deck);
+   combat.long=true;kind='long';
   }
  }
- if(!words)return;
+ if(!kind)return;
+ const party=campaignSharedPlayers().filter(hero=>hero.hp>0).map(hero=>hero.classId);
+ if(party.length)combat.reply={kind,hero:party.includes(combat.hero)?combat.hero:party[0]};
+ shout(voice.name,voice.color,taunt(id,kind,deck),now);
+}
+function shout(name,color,words,now){
  combat.until=now+2.65;
- aside.style.setProperty('--voice',voice.color);
- aside.firstChild.textContent=voice.name;
+ aside.style.setProperty('--voice',color);
+ aside.firstChild.textContent=name;
  aside.lastChild.textContent=words;
  aside.hidden=false;
+ // A fala não pode ficar atrás do painel de objetivo: estreita até ele ou desce para baixo.
+ aside.style.maxWidth=aside.style.top='';
+ const panel=document.getElementById('campaign-objective-panel')?.getBoundingClientRect();
+ const box=aside.getBoundingClientRect();
+ if(!panel?.width||box.right<=panel.left||box.top>=panel.bottom)return;
+ const room=2*(panel.left-10-innerWidth/2);
+ if(room>=300)aside.style.maxWidth=room+'px';
+ else aside.style.top=panel.bottom+8+'px';
 }
 g.MXEncounters={check,tick,reset,show:()=>gallery(0)};
 const preview=Number(new URLSearchParams(location.search).get('encontros'));

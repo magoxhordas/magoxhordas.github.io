@@ -26,21 +26,18 @@ function updateFirePatches(dt){
   }
 }
 function drawFirePatches(t){
+  const paleta=MXGround.themes.volcano.flame,parado=MXWorld.cfg.motion;
   for(const fp of firePatches){
-    const life=fp.timer/2200;
-    const flicker=0.55+0.45*Math.sin(t*0.02+fp.x);
-    // Outer glow
-    const g=ctx.createRadialGradient(fp.x,fp.y,0,fp.x,fp.y,fp.r);
-    g.addColorStop(0,`rgba(255,120,0,${0.45*life*flicker})`);
-    g.addColorStop(0.5,`rgba(255,60,0,${0.25*life})`);
-    g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g; ctx.fillRect(fp.x-fp.r,fp.y-fp.r,fp.r*2,fp.r*2);
-    // Sparks
-    for(let s=0;s<3;s++){
-      const sa=(t*0.015+s*2.1)%(Math.PI*2);
-      const sr=fp.r*0.4*Math.random();
-      ctx.fillStyle=`rgba(255,${160+Math.floor(80*Math.random())},0,${0.7*life})`;
-      ctx.fillRect(fp.x+Math.cos(sa)*sr, fp.y+Math.sin(sa)*sr-2, 2, 4);
+    const life=Math.min(1,fp.timer/500),seed=(fp.x*.37+fp.y*.71)%6.283,x=Math.round(fp.x),y=Math.round(fp.y);
+    // Chão queimado em degraus, com a borda ainda em brasa.
+    ctx.save();ctx.globalAlpha=.62*life;
+    for(const [k,cor] of [[1,'#1b0b10'],[.74,'#4a1511']]){
+      ctx.fillStyle=cor;
+      for(let j=-4;j<=4;j++){const w=Math.round(fp.r*k*Math.sqrt(1-j*j/25)/2)*2;ctx.fillRect(x-w,y+Math.round(j*fp.r*k*.1),w*2,Math.ceil(fp.r*k*.1)+1);}
     }
+    ctx.globalAlpha=life;
+    // Três línguas de fogo com a raiz presa no chão.
+    for(let i=0;i<3;i++)MXLandscape.fire(ctx,x+(i-1)*fp.r*.52,y+(i===1?3:-1),parado?0:t+i*170,seed+i*2.1,paleta,(i===1?.82:.6)*(.55+.45*life));
+    ctx.restore();
   }
 }

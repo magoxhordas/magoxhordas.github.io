@@ -330,7 +330,7 @@
     const p=prefs();
     if(p.reduzirMovimento&&forca<3)return;
     if(aneis.length>=CONFIG.MAX_ANEIS)aneis.shift();
-    aneis.push({x,y,r:6,rMax:raio*p.intensidade,cor:cor||'#ffffff',vida:1,nasceu:agora()});
+    aneis.push({x,y,r:6,rMax:raio*p.intensidade,cor:cor||'#ffffff',vida:1,nasceu:agora(),giro:(x+y)%6.28});
   }
 
   /* Shake graduado com teto. O triggerScreenShake original SOBRESCREVIA o
@@ -360,7 +360,7 @@
     if(t+d>pausaAte){ pausaAte=t+d; pausaForca=forca||1; }
   }
 
-  function flashAlvo(alvo,perfil,elemento,critico){
+  function flashAlvo(alvo,perfil,elemento,critico,angulo){
     if(!alvo)return;
     const p=prefs();
     const chefe=!!(typeof deps.ehChefe==='function'&&deps.ehChefe(alvo));
@@ -373,6 +373,8 @@
     if(p.reduzirFlashes)forca*=0.45;
     alvo._juiceFlash={ate:t+CONFIG.FLASH_MS[perfil]*(chefe?0.7:1),forca:clamp(forca,0,1),
                       elemento:elemento||'physical',critico:!!critico};
+    // O tranco, o clarão e o contorno saem na silhueta, em src/rendering/body-fx.js.
+    if(typeof deps.reagir==='function')deps.reagir(alvo,{forca:ORDEM.indexOf(perfil),ang:angulo,el:elemento||'physical',crit:!!critico});
   }
 
   /* Numero de dano. Agrupa acertos proximos no tempo e no espaco para
@@ -428,20 +430,24 @@
     if(ag){ ag.alvos++; }
 
     // ── feedback LOCAL: sempre, por alvo ──
-    flashAlvo(info.alvo,perfil,elemento,critico);
+    flashAlvo(info.alvo,perfil,elemento,critico,num(info.angulo));
+    // A marca nasce do lado de onde veio o golpe, e não no centro do corpo.
+    const raio=clamp(num(info.alvo?.radius),0,60)*.62;
+    const mx=x-Math.cos(num(info.angulo))*raio, my=y-Math.sin(num(info.angulo))*raio*.7-raio*.3;
     /* Assinatura da familia da arma. E' o que faz espada, machado, martelo
        e arco nao parecerem a mesma coisa com cor diferente. */
     if(origem!=='dot'&&origem!=='pet'){
-      marcaDeArma(x,y,info.categoria||categoriaDaArma(info.arma),
-        num(info.angulo),ORDEM.indexOf(perfil),corDoElemento(elemento));
+      marcaDeArma(mx,my,info.categoria||categoriaDaArma(info.arma),
+        num(info.angulo),ORDEM.indexOf(perfil),corDoElemento(elemento),critico);
     }
     {
       const assin=ASSINATURAS[info.categoria||categoriaDaArma(info.arma)]||ASSINATURAS.generico;
-      particulas(x,y,elemento,Math.round(CONFIG.PERFIS[perfil].particulas*assin.fragmentos),ORDEM.indexOf(perfil));
+      particulas(mx,my,elemento,Math.round(CONFIG.PERFIS[perfil].particulas*assin.fragmentos),ORDEM.indexOf(perfil));
     }
     if(info.dano>0){
       const classe=origem==='dot'?'dot':(critico?'critico':(perfil==='heavy'||perfil==='massive'?'pesado':'normal'));
-      numero(x,y-14,info.dano,classe);
+      // O número sobe por cima da cabeça, para não tampar o corpo.
+      numero(x,y-Math.max(14,num(info.alvo?.radius)*1.15),info.dano,classe);
     }
 
     /* ── feedback CARO: uma vez por ciclo ──
@@ -464,15 +470,15 @@
 
   /* Marca da familia no ponto de contato. Curta (140-190ms) e sempre
      ATRAS dos numeros e da HUD: assinatura, nao poluicao. */
-  function marcaDeArma(x,y,categoria,angulo,forca,cor){
+  function marcaDeArma(x,y,categoria,angulo,forca,cor,critico){
     const p=prefs();
     const a=ASSINATURAS[categoria]||ASSINATURAS.generico;
     if(!a.marca)return;
     if(marcas.length>=CONFIG.MAX_MARCAS)marcas.shift();
     marcas.push({tipo:a.marca,x,y,ang:num(angulo),
       arco:a.arco,comp:a.comprimento*(0.8+forca*0.12)*p.intensidade,
-      esp:a.espessura,cor:cor||'#ffffff',nasceu:agora(),
-      dur:a.marca==='poeira'?190:150});
+      esp:a.espessura,cor:cor||'#ffffff',nasceu:agora(),forca,critico:!!critico,
+      dur:(a.marca==='poeira'?230:200)+forca*30});
   }
 
   function corDoElemento(el){
@@ -700,7 +706,7 @@
     }
     for(let i=aneis.length-1;i>=0;i--){
       const a=aneis[i];
-      const prog=(t-a.nasceu)/220;
+      const prog=(t-a.nasceu)/260;
       a.r=6+(a.rMax-6)*Math.min(1,prog);
       a.vida=1-prog;
       if(a.vida<=0)aneis.splice(i,1);
@@ -715,23 +721,6 @@
     const p=prefs();
     if(p.reduzirMovimento)return 0;
     return clamp((pausaAte-t)/CONFIG.PAUSA_MAX_MS,0,1)*clamp(pausaForca/3,0.3,1);
-  }
-
-  /* Tintura do alvo que acabou de apanhar. Reaproveita o mesmo caminho
-     dos efeitos elementais: source-atop no quadro que a entidade acabou
-     de desenhar, entao a cor cai so' onde ha pixel e o contorno continua
-     nitido. Nada de retangulo por cima. */
-  function desenharFlash(ctx,alvo){
-    if(!alvo||!alvo._juiceFlash)return false;
-    const f=alvo._juiceFlash;
-    const t=agora();
-    if(t>=f.ate){ alvo._juiceFlash=null; return false; }
-    const resta=(f.ate-t)/CONFIG.FLASH_MS.medium;
-    const forca=clamp(f.forca*Math.min(1,resta),0,1);
-    if(forca<=0.02)return false;
-    const cor=f.critico?'#fff2c0':(f.elemento==='physical'?'#ffffff':corDoElemento(f.elemento));
-    if(typeof deps.tingirAlvo==='function')return deps.tingirAlvo(ctx,alvo,cor,forca);
-    return false;
   }
 
   /* Fantasmas de morte. Desenhados NO MEIO do mundo (junto das entidades),
@@ -762,76 +751,65 @@
 
   function desenhar(ctx){
     if(!ctx)return;
-    // marcas de arma primeiro, bem atras de tudo
-    const tm=agora();
-    for(let i=marcas.length-1;i>=0;i--){
-      const m=marcas[i];
-      const prog=(tm-m.nasceu)/m.dur;
-      if(prog>=1){ marcas.splice(i,1); continue; }
-      const a=1-prog;
-      ctx.save();
-      ctx.globalAlpha=a*0.8;
-      ctx.strokeStyle=m.cor; ctx.fillStyle=m.cor;
-      ctx.lineWidth=Math.max(1,m.esp*a);
-      ctx.translate(m.x,m.y); ctx.rotate(m.ang);
-      if(m.tipo==='corte'){
-        // arco de corte que se abre: espada fino, machado largo
-        ctx.beginPath();
-        ctx.arc(0,0,m.comp*(0.55+prog*0.45),-m.arco/2,m.arco/2);
-        ctx.stroke();
-      }else if(m.tipo==='linha'||m.tipo==='crava'){
-        // perfuracao: risco reto no eixo do golpe
-        ctx.beginPath();
-        ctx.moveTo(-m.comp*0.3,0); ctx.lineTo(m.comp*(0.4+prog*0.6),0);
-        ctx.stroke();
-      }else if(m.tipo==='risco'){
-        ctx.beginPath();
-        ctx.moveTo(-m.comp*0.5,0); ctx.lineTo(m.comp*0.5,0);
-        ctx.stroke();
-      }else if(m.tipo==='poeira'){
-        // martelo: poeira baixa se abrindo no chao
-        ctx.globalAlpha=a*0.45;
-        ctx.beginPath();
-        ctx.ellipse(0,4,10+prog*20,3+prog*6,0,0,Math.PI*2);
-        ctx.stroke();
-      }else if(m.tipo==='energia'){
-        ctx.globalAlpha=a*0.7;
-        for(let k=0;k<3;k++){
-          const ang=prog*3+k*2.1;
-          ctx.fillRect(Math.cos(ang)*(6+prog*12)-1,Math.sin(ang)*(6+prog*12)-1,2,2);
-        }
-      }else if(m.tipo==='espectro'){
-        ctx.globalAlpha=a*0.55;
-        ctx.beginPath();
-        ctx.arc(0,-prog*8,7+prog*9,0,Math.PI*2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    // aneis depois, ainda atras dos numeros
-    for(const a of aneis){
-      ctx.save();
-      ctx.globalAlpha=Math.max(0,a.vida)*0.75;
-      ctx.strokeStyle=a.cor;
-      ctx.lineWidth=Math.max(1,2.5*a.vida);
-      ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
-    }
+    const P=global.MXPixelFx;
+    if(P)desenharMarcas(ctx,P);
     for(const n of numeros){
       const cfg=CONFIG.NUMEROS[n.classe]||CONFIG.NUMEROS.normal;
+      // Salta maior e assenta em 120 ms. O critico salta mais.
+      const idade=agora()-n.nasceu,pulo=clamp(1-idade/120,0,1);
+      const fonte=Math.round(cfg.fonte*(1+pulo*(n.classe==='critico'?.7:.35)));
+      const x=Math.round(n.x),y=Math.round(n.y);
       ctx.save();
-      ctx.globalAlpha=clamp(n.vida*1.6,0,1);
-      ctx.font=`bold ${cfg.fonte}px "Press Start 2P", monospace`;
+      ctx.globalAlpha=clamp(n.vida*1.8,0,1);
+      ctx.font=`bold ${fonte}px "Press Start 2P", monospace`;
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      const texto=n.acertos>1?`${n.valor}`:`${n.valor}`;
-      // contorno em vez de shadowBlur: shadowBlur e' a operacao mais cara
-      // do canvas e isto aqui desenha dezenas de vezes por quadro
-      ctx.fillStyle='#000000';
-      ctx.fillText(texto,n.x+1,n.y+1);
-      ctx.fillStyle=cfg.cor;
-      ctx.fillText(texto,n.x,n.y);
+      const texto=n.classe==='critico'?`${n.valor}!`:`${n.valor}`;
+      // Contorno em vez de shadowBlur, que e' a operacao mais cara do canvas.
+      ctx.fillStyle='#12081a';
+      for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,2]])ctx.fillText(texto,x+dx,y+dy);
+      ctx.fillStyle=pulo>.5?'#ffffff':cfg.cor;
+      ctx.fillText(texto,x,y);
       ctx.restore();
     }
+  }
+
+  /* Marcas de golpe em pixel: a forma diz a familia da arma, a cor diz o elemento.
+     A estrela de impacto aparece em todas, no ponto de contato. */
+  function desenharMarcas(ctx,P){
+    const tm=agora();
+    for(let i=marcas.length-1;i>=0;i--){
+      const m=marcas[i],k=(tm-m.nasceu)/m.dur;
+      if(k>=1){ marcas.splice(i,1); continue; }
+      const c=Math.cos(m.ang),s=Math.sin(m.ang),tam=[8,10,14,18][clamp(m.forca,0,3)]+(m.critico?4:0);
+      const cor=m.critico?'#ffcf3f':m.cor;
+      if(m.tipo==='corte')P.slash(ctx,m.x-c*m.comp*.55,m.y-s*m.comp*.55,m.comp,m.ang,m.arco+.5,m.esp*2+1,k,cor);
+      else if(m.tipo==='linha'||m.tipo==='crava'){
+        // Perfuracao: a ponta entra rapido e o rastro afina atras dela.
+        const ponta=m.comp*(.2+.8*Math.min(1,k*2.4)),cauda=m.comp*(k>.4?(k-.4)*1.5:0)-m.comp*.5;
+        if(ponta>cauda){
+          P.line(ctx,m.x+c*cauda,m.y+s*cauda,m.x+c*ponta,m.y+s*ponta,m.tipo==='crava'?4:3,cor);
+          P.line(ctx,m.x+c*cauda,m.y+s*cauda,m.x+c*ponta,m.y+s*ponta,1,'#fffdf0');
+        }
+      }else if(m.tipo==='poeira'){
+        for(const lado of [-1,1])for(let j=0;j<4;j++){
+          const u=Math.min(1,k*1.4),t=Math.max(1,Math.round((5-j)*(1-k)));
+          P.box(ctx,m.x+lado*(6+j*6+u*(14+j*4)),m.y+14-u*(3+j*3),t+1,t,j%2?'#cdb89a':'#8f7b68');
+        }
+      }else if(m.tipo==='espectro'){
+        for(let j=0;j<3;j++){
+          const a=j*2.1+k*2,u=8+k*14;
+          P.diamond(ctx,m.x+Math.cos(a)*u,m.y+Math.sin(a)*u*.6-k*12,Math.max(1,Math.round(4*(1-k))),cor,'#eafff2');
+        }
+      }else if(m.tipo==='energia'){
+        for(let j=0;j<5;j++){
+          const a=j*1.257+k*1.6,u=6+k*16;
+          P.box(ctx,m.x+Math.cos(a)*u,m.y+Math.sin(a)*u,k<.5?3:2,k<.5?3:2,j%2?cor:'#fffdf0');
+        }
+      }
+      P.star(ctx,m.x,m.y,tam,k,cor);
+    }
+    for(const a of aneis)
+      P.ring(ctx,a.x,a.y,a.r,a.r*.72,a.cor,a.vida>.55?3:2,.25+.45*(1-a.vida),a.giro+(1-a.vida)*.7);
   }
 
   // ═══════════════════════════════════════════════════════
@@ -887,7 +865,7 @@
     configurar,impacto,morte,morteDeChefe,danoNoChefe,multikillAtual,desenharFantasmas,
     danoNoJogador,checarVidaCritica,cura,dash,desenharVinheta,
     particulas,anel,shake,enfase,numero,som,
-    atualizar,desenhar,desenharFlash,enfaseAtual,
+    atualizar,desenhar,enfaseAtual,
     limpar,
     definirDepuracao,estadoDepuracao,depurar,GALERIA,
     _forcaDoAtaque:forcaDoAtaque,_subir:subir,_categoriaDaArma:categoriaDaArma,ASSINATURAS,

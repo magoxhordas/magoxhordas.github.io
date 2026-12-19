@@ -17,11 +17,11 @@ const includesAll=(source,needles,scope)=>needles.forEach(needle=>ok(source.incl
 for(const [name,source] of Object.entries({objectives,enemies,necromancer,bosses,dungeon}))new vm.Script(source,{filename:name});
 
 includesAll(objectives,[
-  'function tingirObjeto(ctx,reg,cor,forca)',
-  'if(recorte)auxObjCtx.drawImage(im,recorte.x,recorte.y,recorte.w,recorte.h,0,0,w,h);',
+  'function noCorpo(ctx,dono,caixa,desenhar)',
+  'return global.MXBodyFx.paint(dono,ctx,performance.now(),desenhar,caixa);',
   'function getTodosAlvos(){return alive(current.targets);}',
   'getCombatTargets,getSolidTargets,getTodosAlvos,getCurrentDefinition',
-  'POSITIONS,desenharObjeto,tingirObjeto',
+  'POSITIONS,desenharObjeto',
 ], 'objetivos tingidos');
 ok((objectives.match(/desenharObjeto\([^\n]+,target\)/g)||[]).length>=4,'altares, ninhos e fogueiras devem registrar a arte desenhada');
 
@@ -39,7 +39,8 @@ includesAll(necromancer,[
 ], 'otimizacao do Necromante');
 
 ok(!bosses.includes('if(window.OrcSprites&&this.flashTimer<=0)'),'Brutamontes nao pode trocar para arte antiga durante o flash');
-includesAll(bosses,['if(window.OrcSprites){','if(usouArte){','Math.min(1,this.flashTimer/100)*.5'], 'flash do Brutamontes');
+includesAll(bosses,['if(window.OrcSprites){','if(usouArte){','MXBodyFx.paint('], 'flash do Brutamontes');
+ok(!bosses.includes('claraoChefe'),'o clarao redondo nao pode voltar para cima dos chefes');
 
 includesAll(dungeon,[
   "_CORES_EL:{fire:'#ff3a10',poison:'#3ac24d',ice:'#7fd4ff'",
@@ -56,9 +57,8 @@ includesAll(html,[
   "txtSeMudou(document.getElementById('wav'),bossRushMode?bossRushCurrent+'/'+bossRushQueue.length:wave);",
   'function marcarElemento(alvo,elemento,dur=700)',
   'function tingirHeroi(ctx2,q,cor,forca)',
-  'function drawLegacyEnemyStatusFx(e,t)',
   'function drawEnemyStatusFx(e,t)',
-  'this._ultimoQuadroHeroi={img:heroVisual.img',
+  'MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,',
   'this._ultimoQuadro={tipo:this.type',
   "marcarElemento(pl,'poison',1400)",
   "marcarElemento(pl,'fire',900)",
@@ -75,7 +75,7 @@ includesAll(html,[
 ], 'integracao sem regressoes');
 ok(!fs.existsSync('src/blessings/blessing-affinity-system.js'),'o motor antigo de afinidade nao deve voltar apos consolidar as Ascensoes');
 
-// Exercita os dois caminhos de source-atop com imagens prontas e canvas falso.
+// Exercita o recorte dos objetos e a tintura dos inimigos com imagens prontas e canvas falso.
 class FakeImage{
   constructor(){this.complete=true;this.naturalWidth=48;this.naturalHeight=48;this.src='';}
 }
@@ -90,8 +90,12 @@ const objectiveContext={console,Image:FakeImage,document};objectiveContext.windo
 vm.createContext(objectiveContext);vm.runInContext(objectives,objectiveContext);
 const owner={};const renderedCtx=fakeContext();
 ok(objectiveContext.CampaignObjectives.desenharObjeto(renderedCtx,'ninho_east',100,80,48,owner),'recorte do casulo deve desenhar');
-ok(owner._ultimoObjeto?.nome==='ninho_east','objeto deve registrar o recorte usado');
-ok(objectiveContext.CampaignObjectives.tingirObjeto(renderedCtx,owner._ultimoObjeto,'#00ff00',.4),'recorte do casulo deve aceitar tintura');
+ok(renderedCtx.draws.length===1&&renderedCtx.draws[0].length===9,'o casulo deve sair do recorte da folha');
+// Com o módulo de efeitos, o mesmo desenho passa pela camada do corpo, levando o dono junto.
+let recebido=null;
+objectiveContext.performance={now:()=>0};
+objectiveContext.MXBodyFx={paint(alvo,c,t,desenhar){recebido=alvo;return desenhar(c);}};
+ok(objectiveContext.CampaignObjectives.desenharObjeto(renderedCtx,'ninho_east',100,80,48,owner)&&recebido===owner,'o casulo deve aceitar os efeitos do corpo');
 
 const enemyContext={console,Image:FakeImage,document};enemyContext.window=enemyContext;
 vm.createContext(enemyContext);vm.runInContext(enemies,enemyContext);

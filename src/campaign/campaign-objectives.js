@@ -25,48 +25,29 @@
   }
   /* Tinge o mesmo recorte usado no desenho do objeto. O canvas auxiliar e
      reaproveitado para evitar alocacoes durante o loop de renderizacao. */
-  let auxObj=null,auxObjCtx=null;
-  function tingirObjeto(ctx,reg,cor,forca){
-    if(!reg||typeof document==='undefined')return false;
-    const im=arteObjeto(reg.nome);
-    if(!im)return false;
-    const recorte=ARTE_RECORTES[reg.nome];
-    const largura=recorte?recorte.w:im.naturalWidth,altura=recorte?recorte.h:im.naturalHeight;
-    const k=reg.largura/largura;
-    const w=Math.round(largura*k),h=Math.round(altura*k);
-    if(!(w>0&&h>0))return false;
-    if(!auxObj){auxObj=document.createElement('canvas');auxObjCtx=auxObj.getContext('2d');}
-    if(auxObj.width!==w||auxObj.height!==h){auxObj.width=w;auxObj.height=h;}
-    auxObjCtx.clearRect(0,0,w,h);
-    auxObjCtx.imageSmoothingEnabled=false;
-    auxObjCtx.globalCompositeOperation='source-over';
-    if(recorte)auxObjCtx.drawImage(im,recorte.x,recorte.y,recorte.w,recorte.h,0,0,w,h);
-    else auxObjCtx.drawImage(im,0,0,w,h);
-    auxObjCtx.globalCompositeOperation='source-atop';
-    auxObjCtx.fillStyle=cor;auxObjCtx.fillRect(0,0,w,h);
-    auxObjCtx.globalCompositeOperation='source-over';
-    ctx.save();ctx.globalAlpha=forca;ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(auxObj,Math.round(reg.x-w/2),Math.round(reg.yBase-h));
-    ctx.restore();
-    return true;
-  }
-
   /* Desenha ancorado pela base em (x, yBase). `larguraAlvo` diz quantos
      pixels o objeto deve ocupar na tela; a altura acompanha a proporcao. */
   function desenharObjeto(ctx,nome,x,yBase,larguraAlvo,dono){
     const im=arteObjeto(nome);
     if(!im)return false;
-    if(dono)dono._ultimoObjeto={nome,x,yBase,largura:larguraAlvo};
     const recorte=ARTE_RECORTES[nome];
     const largura=recorte?recorte.w:im.naturalWidth,altura=recorte?recorte.h:im.naturalHeight;
     const k=larguraAlvo/largura;
     const w=Math.round(largura*k), h=Math.round(altura*k);
-    ctx.save();
-    ctx.imageSmoothingEnabled=false;
-    if(recorte)ctx.drawImage(im,recorte.x,recorte.y,recorte.w,recorte.h,Math.round(x-w/2),Math.round(yBase-h),w,h);
-    else ctx.drawImage(im,Math.round(x-w/2),Math.round(yBase-h),w,h);
-    ctx.restore();
-    return true;
+    return noCorpo(ctx,dono,{lado:w/2+26,cima:(dono?.y||0)-yBase+h+40,baixo:yBase-(dono?.y||0)+16,pe:yBase-(dono?.y||0)},c=>{
+      c.save();
+      c.imageSmoothingEnabled=false;
+      if(recorte)c.drawImage(im,recorte.x,recorte.y,recorte.w,recorte.h,Math.round(x-w/2),Math.round(yBase-h),w,h);
+      else c.drawImage(im,Math.round(x-w/2),Math.round(yBase-h),w,h);
+      c.restore();
+      return true;
+    });
+  }
+  /* Golpe, gelo e fogo saem da silhueta (src/rendering/body-fx.js). Fora do jogo,
+     ou sem dono, desenha direto. */
+  function noCorpo(ctx,dono,caixa,desenhar){
+    if(!dono||!global.MXBodyFx)return desenhar(ctx);
+    return global.MXBodyFx.paint(dono,ctx,performance.now(),desenhar,caixa);
   }
 
   function desenharObjetoCentrado(ctx,nome,x,yCentro,larguraAlvo,dono){
@@ -77,7 +58,6 @@
     const altura=recorte?recorte.h:im.naturalHeight;
     const escala=larguraAlvo/largura;
     const w=Math.round(largura*escala),h=Math.round(altura*escala);
-    if(dono)dono._ultimoObjeto={nome,x,yBase:yCentro+h/2,largura:larguraAlvo};
     ctx.save();ctx.imageSmoothingEnabled=false;
     if(recorte)ctx.drawImage(im,recorte.x,recorte.y,recorte.w,recorte.h,Math.round(x-w/2),Math.round(yCentro-h/2),w,h);
     else ctx.drawImage(im,Math.round(x-w/2),Math.round(yCentro-h/2),w,h);
@@ -1169,7 +1149,6 @@
       if(!ctx||target.dead)return;const x=target.x,y=target.y,pulse=['bone_altar','dark_altar'].includes(target.kind)?.5:.5+.5*Math.sin(time*.006+target.phase);
       if(target.kind==='hunter_spider')drawHunterGround(ctx,target);
       ctx.save();
-      if(target.flashTimer>0){ctx.shadowBlur=18;ctx.shadowColor='#fff';}
       ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
       if(target.kind==='bone_altar'){
         const altarY=y+14;
@@ -1354,13 +1333,9 @@
         const estado=aliado?(target.atacando>0?'atk':(target.andando?'walk':'idle')):'idle';
         const prog=target.atacando>0?1-target.atacando/340:0;
         ctx.save();
-        if(!aliado&&target.flashTimer>0){
-          ctx.translate(Math.sin(time*.12)*2.2,0);
-          ctx.filter='brightness(1.65) sepia(.8) saturate(5) hue-rotate(315deg)';
-        }
         if(aliado&&target.olhando==='right'){ctx.translate(x*2,0);ctx.scale(-1,1);}
         const px=(aliado&&target.olhando==='right')?x:x;
-        if(!desenharHeroi(ctx,target.heroi?.id||'mage',px,y+13,lado,estado,prog)){
+        if(!noCorpo(ctx,target,{lado:56,cima:84,baixo:30,pe:13},c=>desenharHeroi(c,target.heroi?.id||'mage',px,y+13,lado,estado,prog))){
           ctx.fillStyle='#77533d';ctx.fillRect(x-6,y-10,12,24);ctx.fillStyle='#d8b08a';ctx.fillRect(x-5,y-18,10,9);ctx.fillStyle='#e8d378';ctx.fillRect(x-7,y+9,5,9);ctx.fillRect(x+2,y+9,5,9);
         }
         ctx.restore();
@@ -1386,7 +1361,7 @@
         if(prepara){ctx.translate(x,y+34);ctx.scale(1,.84);ctx.translate(-x,-y-34);}
         // Corpo visivel ~122px: o mesmo porte da Aracne (42px * 2.9).
         // A Caçadora preserva sua arte, cujo corpo ocupa 26px no quadro.
-        const sprite=global.InimigosNormais?.desenhar?.(ctx,'spitting_spider',x,y+34,dir,estado,quadro,flip,3.2);
+        const sprite=noCorpo(ctx,target,null,c=>Boolean(global.InimigosNormais?.desenhar?.(c,'spitting_spider',x,y+34,dir,estado,quadro,flip,3.2)));
         if(!sprite){ctx.fillStyle='#262231';ctx.beginPath();ctx.ellipse(x,y,50,37,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805296';ctx.beginPath();ctx.arc(x,y-15,27,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         ctx.globalAlpha=1;
@@ -1541,5 +1516,5 @@
   }
 
   // O evento Altar dos Deuses compartilha o cache de arte dos objetivos.
-  global.CampaignObjectives=Object.freeze({create,CampaignObjectiveTarget,OBJECTIVE_WAVES,POSITIONS,desenharObjeto,tingirObjeto});
+  global.CampaignObjectives=Object.freeze({create,CampaignObjectiveTarget,OBJECTIVE_WAVES,POSITIONS,desenharObjeto});
 })(typeof window!=='undefined'?window:globalThis);

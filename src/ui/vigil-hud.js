@@ -104,6 +104,7 @@ function update(){
  let zone=(w&&w.names&&w.names[w.arena])||'Arena';
  if(br&&typeof bossRushQueue!=='undefined'){const b=bossRushQueue[Math.max(0,(bossRushCurrent||1)-1)];if(b&&b.name)zone=b.name}
  text(parts.zone,zone.toUpperCase());
+ parts.zone.classList.toggle('long',zone.length>17);
  text(parts.gold,num($('#coin-display')?.textContent)||'0');
  text(parts.kills,num($('#kiv')?.textContent)||'0');
 

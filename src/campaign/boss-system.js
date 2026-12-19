@@ -534,15 +534,6 @@ function danoChefe(chefe,jogador,dano,continuo=false){
   return jogador.takeDmg(dano,continuo)||0;
 }
 
-function claraoChefe(x,y,raio,cor,forca){
-  if(!(forca>0))return;
-  const r=Math.max(1,raio*1.15),a=Math.max(0,Math.min(1,forca))*.34;
-  const grad=ctx.createRadialGradient(x,y,0,x,y,r);
-  grad.addColorStop(0,cor);grad.addColorStop(.55,cor);grad.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=grad;
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
-}
-
 function pagarAmeacaDoChefe(chefe){
   if(typeof BossModifierSystem==='undefined'||!chefe)return false;
   return BossModifierSystem.pagarBonus(chefe.xpVal,chefe.x,chefe.y);
@@ -1048,7 +1039,6 @@ class BossSkeletonKing {
       }
       ctx.restore();
     }
-    if(this.flashTimer>0)claraoChefe(this.x,this.y,this.radius,this.resurrected?'#cc44ff':'#bbccff',this.flashTimer/800*.7);
     // Arte real do chefe, com o grid antigo de reserva.
     // A arte de perfil olha para a esquerda, entao espelha quando ele vai
     // para a direita. O giro nao usa direcao: as 8 rotacoes da arte sao o
@@ -1340,7 +1330,6 @@ function drawAracneAncestralBoss(b,t){
     ctx.restore();
   }
   for(const eg of b.eggs){ if(!eg.hatched){ drawAracneEgg(eg,t); eg.drawn=true; } else eg.drawn=true; }
-  if(b.flashTimer>0)claraoChefe(drawX,drawY,b.radius,'#b05bd0',b.flashTimer/100*.5);
   // O sprite novo e mais alto que o grid antigo: a barra acompanha, senao
   // ela cai em cima do corpo.
   const spriteTop=b._usouArte ? drawY+34-Math.round(33*b.aracneEscala)
@@ -1591,7 +1580,6 @@ class BossAracne {
     for(const eg of this.eggs){
       if(!eg.hatched){ const pct=1-(eg.timer/eg.maxTimer); ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle='#888840'; ctx.beginPath(); ctx.ellipse(eg.x,eg.y,12,9,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#aaaa60'; ctx.beginPath(); ctx.ellipse(eg.x-4,eg.y-3,5,4,0,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=pct>0.7?'#ff3300':'#888840'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(eg.x,eg.y,14,0,Math.PI*2*pct); ctx.stroke(); ctx.restore(); eg.drawn=true; } else { eg.drawn=true; }
     }
-    if(this.flashTimer>0)claraoChefe(this.x,this.y,this.radius,'#888840',this.flashTimer/100*.5);
     drawHPBar(this.x,this.y-this.radius*this.scale-20,this.hp/this.maxHp,95);
     ctx.fillStyle='#cc66ff'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
     if(typeof BossHUD!=='undefined') BossHUD.ancorar(this,this.x,this.y-this.radius*this.scale-24); if(typeof bossHudCobrindo==='undefined'||!bossHudCobrindo) ctx.fillText('🕷 ARACNE ANCESTRAL',this.x,this.y-this.radius*this.scale-24); ctx.textAlign='left';
@@ -1763,6 +1751,28 @@ const FROST_GIANT_BACK=[makeFrostGiantBack(0),makeFrostGiantBack(1),makeFrostGia
 const FROST_GIANT_SIDE=[makeFrostGiantSide(0),makeFrostGiantSide(1),makeFrostGiantSide(2)];
 const FROST_GIANT_CAST=[makeFrostGiantFront(0,true),makeFrostGiantFront(1,true),makeFrostGiantFront(2,true)];
 
+/* Barreira glacial: dez placas de cristal girando em volta do corpo. Elas quebram
+   uma a uma conforme o escudo cede, então dá para ler quanto falta sem olhar a barra. */
+function drawIceBarrier(b,x,y,t,frente){
+  const P=globalThis.MXPixelFx;
+  if(!b.shieldActive||!P)return;
+  const meia=b.shieldPhase==='half',total=10,vida=Math.max(0,Math.min(1,b.shieldHp/b.shieldMax));
+  const inteiras=Math.ceil(total*vida),giro=MXWorld.cfg.motion?0:t*(meia?.0011:.0007);
+  ctx.save();
+  P.ring(ctx,x,y+36,84,24,meia?'#e9fbff':'#72e8ff',2,.4,-giro*.6,14);
+  for(let i=0;i<total;i++){
+    const a=giro+i*Math.PI*2/total,s=Math.sin(a);
+    if((s>=0)!==frente)continue;
+    const px=x+Math.cos(a)*82,py=y+36+s*24;
+    if(i<inteiras){
+      const alto=(meia?58:48)+6*Math.sin(t*.003+i*1.7);
+      P.crystal(ctx,px,py,alto,9,Math.cos(a)*-5,frente?['#1b5f94','#4fb8ee','#b5f0ff','#ffffff']:['#173f68','#2f7fb6','#5fb4de','#a6dcf2']);
+    }else{
+      P.crystal(ctx,px,py,9,5,2,['#173f68','#2f7fb6','#7fc9ec','#d9f5ff']);
+    }
+  }
+  ctx.restore();
+}
 function drawFrostGiantBoss(b,t){
   const x=b.x,y=b.y,bob=Math.sin(t*0.0035+b.phase)*2;
   // Avisos e raios ativos da erupção.
@@ -1891,56 +1901,9 @@ function drawFrostGiantBoss(b,t){
   const aura=ctx.createRadialGradient(x,y,4,x,y,90);
   aura.addColorStop(0,'rgba(78,233,255,0.25)');aura.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=aura;ctx.fillRect(x-95,y-95,190,190);
-  // Escudo esférico: o segundo estágio é mais brilhante e pulsa.
-  if(b.shieldActive){
-    const pulse=0.82+0.18*Math.sin(t*0.006),r=b.shieldPhase==='half'?82:77;
-    const int=Math.max(0,Math.min(1,b.shieldHp/b.shieldMax));   // quanto ainda aguenta
-    ctx.save();
-    ctx.globalAlpha=0.07+0.05*int;ctx.fillStyle='#72e8ff';
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-    // Facetas: a barreira e cristalina, nao uma bolha lisa. Elas escurecem
-    // conforme o escudo cede, entao da para ler a vida dele sem olhar a barra.
-    ctx.lineWidth=1.5;
-    for(let i=0;i<12;i++){
-      const a1=i*Math.PI/6, a2=a1+Math.PI/6;
-      ctx.globalAlpha=(0.10+0.22*int)*(0.6+0.4*Math.sin(t*0.004+i));
-      ctx.fillStyle=i%2?'#9fe9ff':'#5fd0f0';
-      ctx.beginPath();
-      ctx.moveTo(x+Math.cos(a1)*r,y+Math.sin(a1)*r);
-      ctx.lineTo(x+Math.cos(a2)*r,y+Math.sin(a2)*r);
-      ctx.lineTo(x,y); ctx.closePath(); ctx.fill();
-    }
-    ctx.globalAlpha=0.55+0.25*pulse;
-    ctx.strokeStyle=b.shieldPhase==='half'?'#ecfbff':'#72e8ff';
-    ctx.lineWidth=b.shieldPhase==='half'?7:5;
-    ctx.shadowBlur=22;ctx.shadowColor='#4ee9ff';
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
-    ctx.shadowBlur=0;
-    // Rachaduras: aparecem conforme o escudo cai. Angulos fixos, para elas
-    // nao dancarem entre quadros.
-    const trincas=Math.floor((1-int)*7);
-    ctx.strokeStyle='#eafaff'; ctx.lineWidth=2; ctx.globalAlpha=0.5+0.3*(1-int);
-    for(let i=0;i<trincas;i++){
-      const a=i*2.399, r0=r*0.24;
-      const bx=x+Math.cos(a)*r0, by=y+Math.sin(a)*r0;
-      ctx.beginPath(); ctx.moveTo(bx,by);
-      let cx2=bx, cy2=by;
-      for(let seg=0;seg<3;seg++){
-        const da=a+((i+seg)%3-1)*0.22, passo=(r-r0)/3;
-        cx2+=Math.cos(da)*passo; cy2+=Math.sin(da)*passo;
-        ctx.lineTo(cx2,cy2);
-      }
-      ctx.stroke();
-    }
-    // lascas orbitando
-    for(let i=0;i<5;i++){
-      const a=t*0.0018+i*1.26,px=x+Math.cos(a)*(r+9),py=y+Math.sin(a)*(r+9);
-      ctx.globalAlpha=0.5;ctx.fillStyle='#bcefff';
-      ctx.fillRect(Math.round(px-2),Math.round(py-7),4,14);
-      ctx.fillRect(Math.round(px-7),Math.round(py-2),14,4);
-    }
-    ctx.restore();
-  }
+  // A metade de trás da barreira entra antes do corpo. A da frente, depois.
+  b._aro=b.shieldActive?'#8fe9ff':null;
+  drawIceBarrier(b,x,y,t,false);
   // Arte real do chefe, com o grid antigo de reserva. O perfil da arte
   // olha para a ESQUERDA, entao espelha quando ele vai para a direita —
   // ao contrario do grid antigo, que era o inverso.
@@ -1968,11 +1931,11 @@ function drawFrostGiantBoss(b,t){
     drawSpriteAt(sprites[b.frameIdx%3],PAL_FROST_GIANT,x,y+42+bob,flip,b.scale);
   }
   b._usouArte=usouArte;
+  drawIceBarrier(b,x,y,t,true);
   // Núcleo glacial pulsante.
   const core=ctx.createRadialGradient(x,y+8+bob,1,x,y+8+bob,22);
   core.addColorStop(0,'rgba(236,251,255,0.85)');core.addColorStop(0.45,'rgba(78,233,255,0.35)');core.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=core;ctx.beginPath();ctx.arc(x,y+8+bob,22,0,Math.PI*2);ctx.fill();
-  if(b.flashTimer>0)claraoChefe(x,y,b.radius,'#bcefff',b.flashTimer/100*.5);
   // O topo muda com a arte: a barra de vida acompanha, senao ela invade
   // a cabeca do boneco novo, que e mais alto que o grid antigo.
   const spriteTop=b._usouArte ? y+42-Math.round(42*b.golemEscala)
@@ -2052,7 +2015,7 @@ class BossFrostBehemoth {
             if(Math.abs(da)>1.1) continue;
           }
           danoChefe(this,pl,this.damage*.7);
-          pl.frozen=true; pl.frozenTimer=600; pl.freezeFx='iceCube';
+          pl.frozen=true; pl.frozenTimer=600;
         }
         triggerScreenShake(6,170);
         spawnParts(this.x+Math.cos(face)*34,this.y+Math.sin(face)*34,'#bfe9ff',12,60);
@@ -2083,7 +2046,7 @@ class BossFrostBehemoth {
         const cy=il.y1+dy*Math.max(0,Math.min(1,t2));
         if(Math.hypot(pl.x-cx,pl.y-cy)<28){
           danoChefe(this,pl,this.damage*.6);
-          pl.frozen=true; pl.frozenTimer=1000; pl.freezeFx='iceCube';
+          pl.frozen=true; pl.frozenTimer=1000;
           this.eruptionHitPlayers.add(playerKey);
           spawnParts(pl.x,pl.y,'#88eeff',6,40);
         }
@@ -2099,7 +2062,7 @@ class BossFrostBehemoth {
       if(this.blizzardDur<=0){
         this.blizzardActive=false;
         for(const pl of allPl){
-          pl.frozen=true; pl.frozenTimer=600; pl.freezeFx='iceCube';
+          pl.frozen=true; pl.frozenTimer=600;
           spawnParts(pl.x,pl.y,'#bdefff',8,36);
         }
         spawnLevelUpNotice((globalThis.MXWorld?.w||W)/2,(globalThis.MXWorld?.h||H)/2-40,'❄ FRIO FINAL — 0,6s!',0);
@@ -2255,7 +2218,6 @@ class BossFrostBehemoth {
       ctx.beginPath(); ctx.arc(x+(f2%2?6:-6)*sc*fp*2, y+bob-4*sc+fp*16, 1.8+fp*3.2, 0, Math.PI*2); ctx.fill();
     }
     ctx.globalAlpha=1;
-    if(this.flashTimer>0)claraoChefe(x,y,this.radius,'#aaddff',this.flashTimer/100*.5);
     drawHPBar(x,y-this.radius*this.scale/1.4-18,this.hp/this.maxHp,98);
     ctx.fillStyle='#88ddff'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
     if(typeof BossHUD!=='undefined') BossHUD.ancorar(this,x,y-this.radius*this.scale/1.4-22); if(typeof bossHudCobrindo==='undefined'||!bossHudCobrindo) ctx.fillText('❄ GIGANTE DE GELO',x,y-this.radius*this.scale/1.4-22); ctx.textAlign='left';
@@ -2527,7 +2489,6 @@ function drawDevourerBoss(b,t){
   const headAngle=diving?Math.max(-.28,Math.min(.28,heading*.18)):Math.sin(t*.006+b.phase)*.045;
   drawDevourerSpriteCentered(DEVOURER_HEAD_FRAMES[frame],b.x,b.y+headBob,diving?1.45:1.5,headAngle,dirX<0);
   }
-  if(b.flashTimer>0)claraoChefe(b.x,b.y,44,'#fff09a',b.flashTimer/100*.55);
   // Com a arte nova o corpo cabe num quadro so', entao o topo sai dele; o
   // reserva continua olhando o segmento mais alto da fila.
   // A altura muda muito entre as vistas (o perfil tem 28..44 linhas, a de
@@ -2829,9 +2790,8 @@ class BossSandworm {
     // Acid drip from mouth
     for(let d=0;d<3;d++){
       const da=(((t*0.04)+d*30)%40)/40;
-      claraoChefe(x+(d-1)*8,y+8+da*12,2.5,'#88ff22',(1-da)*0.8);
+      ctx.fillStyle='#88ff22';ctx.fillRect(x+(d-1)*8-1,y+8+da*12,2,3);
     }
-    if(this.flashTimer>0)claraoChefe(x,y,this.radius,'#88ff44',this.flashTimer/100*.5);
     drawHPBar(x,y-this.radius*1.8-18,this.hp/this.maxHp,100);
     ctx.fillStyle='#aeff44'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
     if(typeof BossHUD!=='undefined') BossHUD.ancorar(this,x,y-this.radius*1.8-22); if(typeof bossHudCobrindo==='undefined'||!bossHudCobrindo) ctx.fillText('🪱 VERME DEVORADOR',x,y-this.radius*1.8-22); ctx.textAlign='left';
@@ -3059,8 +3019,8 @@ class BossBalrog {
       frameB=BALROG_RUN[this.frameIdx%2];
       flipB=this.facing<0;
     }
-    // fúria (fase 2): tinge o corpo de vermelho por trás
-    if(this.phase2)claraoChefe(x,bodyY,45,'#ff2200',0.35+0.2*Math.sin(t*0.01));
+    // Fúria (fase 2): as labaredas saem do contorno do corpo, em body-fx.js.
+    this._furia=this.phase2;
     if(this.isMoving&&this.phase2){
       ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#ff6411';
       const trailDir=this.facing>0?-1:1;
@@ -3126,21 +3086,12 @@ class BossBalrog {
       ctx.shadowBlur=0; ctx.restore();
     }
 
-    // ── Phase 2 rage ──
-    if(this.phase2&&globalThis.MXWorld?.cfg.flash!==false){
-      ctx.save(); ctx.globalAlpha=0.2+0.15*Math.sin(t*0.015);
-      const rage=ctx.createRadialGradient(x,y,15,x,y,this.radius+20);
-      rage.addColorStop(0,'rgba(255,0,0,0.5)'); rage.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=rage; ctx.beginPath(); ctx.arc(x,y,this.radius+20,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
     // Roar text
     if(this.roarTimer>0){
       ctx.save(); ctx.globalAlpha=this.roarTimer/800;
       ctx.fillStyle='#ff4400'; ctx.font=`bold ${Math.round(14+6*(1-this.roarTimer/800))}px Courier New`;
       ctx.textAlign='center'; ctx.fillText('GRAAAAH!',x,y-85); ctx.restore(); ctx.textAlign='left';
     }
-    if(this.flashTimer>0)claraoChefe(x,y,this.radius,'#ff6600',this.flashTimer/120*.55);
     drawHPBar(x,y-this.radius*this.scale/2-26,this.hp/this.maxHp,104);
     ctx.fillStyle=this.phase2?'#ff2200':'#ff6600'; ctx.font='bold 9px Courier New'; ctx.textAlign='center';
     if(typeof BossHUD!=='undefined') BossHUD.ancorar(this,x,y-this.radius*this.scale/2-30);
@@ -3412,12 +3363,7 @@ class BossBrute {
                                           this.bruteEscala,flipArte));
     }
     if(usouArte){
-      if(this.flashTimer>0){
-        ctx.save();ctx.globalAlpha=Math.min(1,this.flashTimer/100)*.5;
-        ctx.fillStyle='#ffd2a6';
-        ctx.beginPath();ctx.arc(this.x,groundY-lift-gh*.45,this.radius*.95,0,Math.PI*2);ctx.fill();
-        ctx.restore();
-      }
+      // O clarão do golpe já foi pintado na silhueta por body-fx.js.
     } else if(this.flashTimer>0){
       ctx.save(); ctx.globalAlpha=0.85;
       drawBossGrid(frame, Object.fromEntries(Object.keys(PAL_BOSS_BRUTE).map(k=>[k,'#ffffff'])), this.x, cy, pxs,flip);
@@ -3509,5 +3455,8 @@ function orientarChefe(b,dx,dy){
     (Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));
 }
 function desenharCorpoChefe(c,b,t,draw){
-  return globalThis.MXActors?MXActors.body(c,b,t,draw):draw();
+  const corpo=d=>globalThis.MXActors?MXActors.body(d,b,t,draw):draw();
+  // No alto do salto o corpo sai da área da camada, e ali ele não leva golpe.
+  if(!globalThis.MXBodyFx||b.jumpState==='jumping'||b.leapState==='air')return corpo(c);
+  return MXBodyFx.paint(b,c,t,corpo);
 }

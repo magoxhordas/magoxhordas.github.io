@@ -175,6 +175,7 @@ function loop(ts){
   if(!MXScene.frame(ts))return;
   try {
   // Screen shake transform
+  MXBodyFx.quadro();
   ctx.save();
   if(screenShake.t>0&&MXWorld.cfg.shake&&!MXWorld.cfg.motion) ctx.translate(screenShake.x, screenShake.y);
   const combatEmphasis=typeof CombatJuiceSystem!=='undefined'?CombatJuiceSystem.enfaseAtual():0;
@@ -198,17 +199,16 @@ function loop(ts){
   const ents=[
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
-    ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,e);drawEnemyStatusFx(e,t);}})),
+    ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
-    ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>{desenharChefe(bossOrc,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossOrc);}}]:[]),
-    ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>{desenharChefe(bossSkel,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSkel);}}]:[]),
-    ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>{desenharChefe(bossSpider,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossSpider);}}]:[]),
-    ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>{desenharChefe(bossMajor,t);if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,bossMajor);}}]:[]),
+    ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),
+    ...(bossSkel&&!bossSkel.dead?[{y:bossSkel.y,fn:()=>desenharChefe(bossSkel,t)}]:[]),
+    ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>desenharChefe(bossSpider,t)}]:[]),
+    ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>desenharChefe(bossMajor,t)}]:[]),
     ...(currentPet?[{y:currentPet.y,fn:()=>currentPet.draw()}]:[]),
     ...(petBoss&&!petBoss.dead?[{y:petBoss.y,fn:()=>{
       MXActors.boss(ctx,petBoss,petBoss.clock);
       petBoss.draw();
-      if(MXWorld.cfg.flash&&typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFlash(ctx,petBoss);
       drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
