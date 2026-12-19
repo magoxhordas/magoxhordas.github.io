@@ -1,4 +1,4 @@
-/* Reações no corpo: golpe, gelo, fogo, veneno e os outros elementos.
+/* Reações no corpo: golpe, gelo, fogo, veneno, teia e os outros elementos.
 
    Tudo sai da SILHUETA do boneco. O corpo é desenhado numa camada à parte, e
    dessa camada saem a cor, o contorno e as labaredas. Por isso o efeito serve
@@ -8,7 +8,7 @@
    vida e projéteis ficam de fora. front(alvo,c,t) põe as partículas na frente. */
 (function(g){
 'use strict';
-const {round:R,floor:F,ceil:C,sin,cos,PI,min,max,abs}=Math;
+const {round:R,floor:F,ceil:C,sin,cos,PI,min,max,abs,hypot}=Math;
 const P=g.MXPixelFx,{unit,box}=P;
 const agora=()=>typeof performance!=='undefined'?performance.now():Date.now();
 const cfg=()=>g.MXWorld?.cfg||{};
@@ -37,18 +37,74 @@ function quadro(){
  pintados=0;
 }
 
+/* ── Teia ──
+   2: enredado pela aranha. 1: só pisando em teia, perto de um ninho ou mordido. */
+function nivelTeia(e){
+ return e.webbed?2:e._campaignSilkSlow>0||e._campaignWebSlow>0||e.campaignWebTimer>0?1:0;
+}
+// Guarda quando a seda pegou e onde cada fio está grudado no chão.
+function teiaDe(e,nivel){
+ const T=e._fxTeia??={nivel:0,em:0,pontas:[]};
+ if(nivel>T.nivel)T.em=agora();
+ T.nivel=nivel;return T;
+}
+/* Seda enrolada no corpo. L só aceita pintura por cima da silhueta, então os fios
+   dobram na capa e no chapéu em vez de flutuar na frente deles. */
+function seda(L,e,cx,pe,u,T){
+ const r=max(12,min(40,e.radius||16)),g=cfg().motion?1:unit((agora()-T.em)/260);
+ const solta=T.nivel>1?unit((e.webbedTimer??900)/420):1;
+ const seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283,S=P.sorte,larg=R(r*1.28);
+ const dot=(x,y,w,h,cor)=>{L.fillStyle=cor;L.fillRect(R(cx+x*u),R(pe-y*u),C(w*u),C(h*u))};
+ const curva=x=>(1-(x/larg)**2)*r*.2;
+ // Malha nas pernas: névoa de seda e fios cruzados, com a borda de cima rasgada.
+ const alto=r*(T.nivel>1?.86:.5)*g*(.5+.5*solta);
+ for(let x=-larg;x<larg;x++){
+  const topo=alto*(.72+.5*S(seed,F(x/3))),w=R(curva(x));
+  L.globalAlpha=.4;dot(x,topo*.62,1,topo*.62+3,'#c6d8d6');L.globalAlpha=1;
+  for(let y=-3;y<topo;y++){
+   const a=((x+y+w)%6+6)%6,b=((x-y-w)%6+6)%6;
+   if(a&&b||S(seed,x*7+y)<.1)continue;
+   dot(x,y+1,1,1,a||b?'#dfecea':'#ffffff');
+  }
+ }
+ // Cada volta é um fio grosso: luz em cima, corpo no meio e sombra embaixo.
+ const volta=(alt,inc,fecha,ate=larg)=>{
+  const lado=inc>0?1:-1;
+  for(let i=0;i<ate*2*fecha;i++){
+   const x=lado*(i-ate),y=alt+x*inc-curva(x);
+   if(S(seed,F(i/4)+alt)<.06)continue;
+   dot(x,y+1,1,1,'#ffffff');dot(x,y,1,1,'#c9dad8');
+   L.globalAlpha=.6;dot(x,y-1,1,1,'#3d5157');L.globalAlpha=1;
+  }
+ };
+ volta(r*.16,.1,g);volta(r*.42,-.16,g);
+ if(T.nivel<2)return;
+ const faixas=[[r*.82,.3,0],[r*1.16,-.24,.15],[r*1.5,.2,.3],[r*1.86,-.16,.45]];
+ const vivas=faixas.filter((q,n)=>solta>n*.22);
+ // Fios finos entre uma volta e outra fecham o desenho da teia.
+ for(let n=1;n<vivas.length;n++){
+  const [a0,i0]=vivas[n-1],[a1,i1]=vivas[n];
+  if(g<.5+n*.12)break;
+  for(let x=-larg+3+n*2%5;x<larg;x+=6){
+   const y0=a0+x*i0-curva(x),y1=a1+x*i1-curva(x),q=R(y1-y0),vira=S(seed,x+n*31)*3-1.5;
+   for(let y=1;y<q;y++)dot(x+R(vira*sin(PI*y/q)),y0+y+1,1,1,y%3?'#dfecea':'#a9bfc0');
+  }
+ }
+ for(const [alt,inc,atraso] of vivas)volta(alt,inc,unit((g-atraso)/(1-atraso)));
+}
+
 /* ── O que está ativo no alvo ── */
 function estado(e){
  const n=agora(),fx=e.elementFx;
  if(fx)for(const k of Object.keys(fx))if(fx[k]<=n)delete fx[k];
  const on=k=>(fx?.[k]||0)>n;
- const preso=Boolean(e.frozen);
+ const preso=Boolean(e.frozen),teia=preso?0:nivelTeia(e);
  const ativos=preso?[]:ORDEM.filter(k=>on(k)
   ||(k==='fire'&&e.weaponBurn?.timer>0)
-  ||(k==='ice'&&e.slowed)
+  ||(k==='ice'&&e.slowed&&teia<2)  // a teia também deixa lento, mas não é gelo
   ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
  // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
- return {preso,ativos:ativos.slice(0,leve?1:2)};
+ return {preso,teia,ativos:ativos.slice(0,leve?1:2)};
 }
 
 /* ── Golpe recebido ──
@@ -104,7 +160,7 @@ function caixaPadrao(e){
 function precisa(e){
  if(!e||e.dead)return false;
  if(e.frozen||e.slowed||e._golpe||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
- if(e._aro||e._furia)return true;
+ if(e._aro||e._furia||nivelTeia(e))return true;
  const fx=e.elementFx;
  if(fx)for(const k in fx)return true;
  return false;
@@ -150,7 +206,7 @@ function paint(e,c,t,desenhar,caixa){
  if(!precisa(e)||typeof document==='undefined'||!c.getTransform)return desenhar(c);
  const op=cfg(),st=estado(e),h=golpeAtual(e),b=caixa||caixaPadrao(e);
  const aro=e._aro,furia=e._furia;
- if(!h&&!st.preso&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
+ if(!h&&!st.preso&&!st.teia&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
  pintados++;
  const m=c.getTransform(),k=abs(m.a)||1;
  const x0=F((e.x-b.lado)*m.a+m.e),y0=F((e.y-b.cima)*m.d+m.f);
@@ -223,6 +279,10 @@ function paint(e,c,t,desenhar,caixa){
   }
   L.globalAlpha=1;
  }
+ if(st.teia){
+  if(st.teia>1)banho(L,w,alt,'#dfeeea','#9fb6b8',.04,.14);
+  seda(L,e,(e.x*m.a+m.e)-x0,(e.y+b.pe)*m.d+m.f-y0,k,teiaDe(e,st.teia));
+ }
  if(h){
   const forte=op.flash===false?.3:1,tom=TOM[h.el];
   let a,cor=tom[1];
@@ -248,9 +308,17 @@ function front(e,c,t){
    spawnParts(e.x,e.y-(e.radius||14)*.4,'#eafaff',7,52);spawnParts(e.x,e.y,'#58b6f2',7,44);
   }
  }
+ const nivel=e.frozen?0:nivelTeia(e);
+ if(e._fxTeia&&!nivel){
+  // A teia arrebenta: a seda cai do corpo uma vez só.
+  if(e._fxTeia.nivel>1&&op.particles!==false&&typeof spawnParts==='function'){
+   spawnParts(e.x,e.y-2,'#f4fffb',9,46);spawnParts(e.x,e.y+6,'#a9bfc0',6,34);
+  }
+  e._fxTeia=null;
+ }
  if(!precisa(e)||op.particles===false)return;
  const st=estado(e);
- if(!st.preso&&!st.ativos.length)return;
+ if(!st.preso&&!st.teia&&!st.ativos.length)return;
  if(op.motion)t=0;
  const r=max(10,min(54,e.radius||16)),seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283;
  const x=e.x,y=e.y,g2=r>=28,chao=y+r*(g2?.72:.9),n=g2?2:1;
@@ -272,6 +340,22 @@ function front(e,c,t){
   for(let i=0;i<3;i++){
    const q=(t*.0011+i*.37+seed)%1;
    if(q<.35)P.glint(c,R(x+sin(seed+i*2.3)*r*.8),R(y-r*(.1+i*.42)),q<.18?1:2);
+  }
+ }
+ if(st.teia){
+  // Fios grudados no chão. Eles esticam com o passo, arrebentam e grudam mais adiante.
+  const T=teiaDe(e,st.teia),q=st.teia>1?5:3,limite=r*2.2,S=P.sorte;
+  for(let i=0;i<q;i++){
+   let a=T.pontas[i];
+   if(!a||hypot(a.x-x,(a.y-chao)*1.6)>limite){
+    const n=(a?.n||0)+1,lado=i%2?1:-1,z=S(seed+i,n);
+    if(a&&typeof spawnParts==='function')spawnParts(a.x,a.y,'#f4fffb',2,20);
+    a=T.pontas[i]={n,x:x+lado*r*(1.15+z*.7),y:chao+r*(S(seed+i,n+50)-.42)*.9};
+   }
+   const lado=a.x<x?-1:1,X=x+lado*r*(.3+.1*(i%3)),Y=chao-r*(st.teia>1?.2+.24*i:.12+.1*i);
+   const folga=max(0,r*1.9-hypot(a.x-X,a.y-Y))*.3+(op.motion?0:sin(t*.006+i*2)*1.1);
+   P.fio(c,X,Y+1,a.x,a.y+1,folga,'#5f767c');P.fio(c,X,Y,a.x,a.y,folga,'#f4fffb');
+   box(c,a.x-3,a.y,6,1,'#dceae7');box(c,a.x-1,a.y-1,3,3,'#f4fffb');box(c,a.x+lado*3,a.y+1,2,1,'#a9bfc0');
   }
  }
  for(const q of st.ativos){

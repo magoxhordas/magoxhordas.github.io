@@ -1220,28 +1220,43 @@ function drawAracneEgg(eg,t){
   ctx.restore();
 }
 function drawAracneWebCone(b,x,y,t){
-  // O cone nascia inteiro no primeiro quadro e ficava parado 700ms. Agora
-  // ele VARRE para fora e chega ao alcance total no instante em que prende
-  // — da para ver quanto falta em vez de so' ver a area.
-  const p=Math.max(0,Math.min(1,1-(b.coneDur||0)/700));
-  const avanco=0.28+0.72*Math.sqrt(p);
-  const radius=(b.webRange||300)*avanco, spread=0.7;
+  // A seda VARRE para fora e chega ao alcance total no instante em que prende:
+  // dá para ver quanto falta, em vez de só ver a área.
+  const P=MXPixelFx,{cos,sin,hypot,sqrt,round}=Math;
+  const p=P.unit(1-(b.coneDur||0)/700),raio=(b.webRange||300)*(.28+.72*sqrt(p)),abre=.7,n=8;
+  const cy=y-10,dx=cos(b.coneAngle),dy=sin(b.coneAngle),lim=cos(abre),s=round(b.coneAngle*40)+3;
   ctx.save();
-  ctx.globalAlpha=0.16; ctx.fillStyle='#bcecff';
-  ctx.beginPath(); ctx.moveTo(x,y-10); ctx.arc(x,y-10,radius,b.coneAngle-spread,b.coneAngle+spread); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha=0.7; ctx.strokeStyle='#d9f4ff'; ctx.lineWidth=2;
-  for(let i=0;i<=7;i++){
-    const a=b.coneAngle-spread+(spread*2)*(i/7);
-    ctx.beginPath(); ctx.moveTo(x,y-10); ctx.lineTo(x+Math.cos(a)*radius,y-10+Math.sin(a)*radius); ctx.stroke();
+  // Área de perigo em degraus de 4 px, com o mesmo alcance do golpe.
+  ctx.globalAlpha=.23;ctx.fillStyle='#d6ecea';
+  for(let Y=-raio;Y<raio;Y+=4){
+    let ini=null;
+    for(let X=-raio;X<=raio+4;X+=4){
+      const d=hypot(X,Y),dentro=d<raio&&X*dx+Y*dy>=d*lim;
+      if(dentro&&ini===null)ini=X;
+      if(!dentro&&ini!==null){ctx.fillRect(round(x+ini),round(cy+Y),round(X-ini),4);ini=null;}
+    }
   }
-  [55,110,170,230,285].filter(r=>r<radius).forEach((r,ri)=>{
-    ctx.globalAlpha=0.5-ri*0.06; ctx.beginPath(); ctx.arc(x,y-10,r,b.coneAngle-spread,b.coneAngle+spread); ctx.stroke();
+  // Fios que saem da aranha. Os das bordas marcam o limite e são mais grossos.
+  const ang=i=>b.coneAngle-abre+abre*2*i/n+(i&&i<n?(P.sorte(s,i)-.5)*.09:0);
+  const em=(i,r)=>[x+cos(ang(i))*r,cy+sin(ang(i))*r];
+  ctx.globalAlpha=.9;
+  for(let i=0;i<=n;i++){
+    const borda=i===0||i===n,q=em(i,raio*(borda?1:.86+P.sorte(s,i+9)*.14));
+    P.fio(ctx,x,cy,q[0],q[1],borda?0:(i%2?3:-3),borda?'#f4fffb':'#c2d6d5',borda?2:1);
+    P.box(ctx,q[0]-2,q[1]-2,4,4,'#f4fffb');P.box(ctx,q[0]-1,q[1]+2,3,1,'#7f969b');
+  }
+  // Fios atravessados, puxados de volta para a aranha.
+  [46,86,130,176,224,270].forEach((r,j)=>{
+    if(r>raio)return;
+    for(let i=0;i<n;i++){
+      if(P.sorte(s,i+j*13)<.14)continue;
+      const de=ang(i),ate=ang(i+1),cor=j%2?'#f4fffb':'#b4c8c8';let a=em(i,r);
+      for(let k=1;k<=5;k++){
+        const z=de+(ate-de)*k/5,v=r*(1-.07*sin(Math.PI*k/5)),c=[x+cos(z)*v,cy+sin(z)*v];
+        P.line(ctx,a[0],a[1],c[0],c[1],1,cor);a=c;
+      }
+    }
   });
-  for(let i=0;i<16;i++){
-    const a=b.coneAngle-spread+(spread*2)*((i*7%17)/16), r=35+(i*41%155);
-    ctx.fillStyle=i%3===0?'#ffffff':'#9ddcff'; ctx.globalAlpha=0.45;
-    ctx.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y-10+Math.sin(a)*r),3,3);
-  }
   ctx.restore();
 }
 function drawAracneAncestralBoss(b,t){

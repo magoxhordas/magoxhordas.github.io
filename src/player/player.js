@@ -423,16 +423,6 @@ class Player {
       const attackProgress=Math.max(0,Math.min(1,1-this.castTimer/(this.castMaxTimer||280)));
       drawHeroSkinAttackEffect(ctx,this.x,this.y,{progress:attackProgress,direction:this.dir,scale:1});
     }
-    if(this.webbed){
-      ctx.save(); ctx.translate(this.x,this.y-4);
-      ctx.strokeStyle='rgba(225,242,236,0.9)'; ctx.lineWidth=1;
-      for(let i=0;i<6;i++){
-        const a=i*Math.PI/3;
-        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*19,Math.sin(a)*13); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.ellipse(0,0,11,7,0,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
-    }
     // P2 indicator
     if(this.idx===1){
       MXPixelFx.ring(ctx,this.x,this.y+13,20,7,'#44aaff',2,.4,t*.0012,8);

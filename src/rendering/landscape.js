@@ -71,5 +71,7 @@
    }
    c.restore();
  }
- g.MXLandscape={build,paint,weather,fire};
+ // Chão já composto da arena atual (metade da escala do mundo); o minimapa reduz este.
+ const chao=()=>current?.surface||null;
+ g.MXLandscape={build,paint,weather,fire,chao};
 })(globalThis);

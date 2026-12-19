@@ -147,9 +147,11 @@
   }
   function impact(c,h,age,col){
     const k=unit(age/470),line=h.u!=null;
+    // Na queda da aranha quem marca o chão é a teia; o disco fica só como brilho.
+    const teia=h.fx==='silk'&&!line&&!h.inner&&!MXWorld.cfg.motion;
     c.save();
-    c.globalAlpha=(1-k)*.7;path(c,h);c.fillStyle=col;c.fill();
-    stroke(c,MXWorld.cfg.flash?chalk:col,3);
+    c.globalAlpha=(1-k)*(teia?.22:.7);path(c,h);c.fillStyle=col;c.fill();
+    if(!teia)stroke(c,MXWorld.cfg.flash?chalk:col,3);
     if(MXWorld.cfg.motion){c.restore();return}
     c.globalAlpha=1-k*k;
     const fx=h.fx;
@@ -185,7 +187,11 @@
     }else{
       const R=(h.r+(h.inner||0))*.5;
       if(fx==='crack')fissure(c,h.x,h.y,h.r,k,col);
-      if(fx==='silk'&&!h.inner)strand(c,h.x,h.y,h.r,col);
+      if(teia){
+        const s=h.x*.13+h.y*.07,abre=unit(.35+k*4);
+        g.MXPixelFx.web(c,h.x,h.y+2,h.r+6,h.r+6,s,abre,ink,ink,11);
+        g.MXPixelFx.web(c,h.x,h.y,h.r+6,h.r+6,s,abre,col,'#f4fffb',11);
+      }
       if(fx==='maw'){
         ring(c,h.x,h.y,R,ink,18);ring(c,h.x,h.y,R+10,'#ffda76',3);
       }
@@ -213,7 +219,9 @@
         }
         rect(c,h.x-19,y-76,38,5,'#ffcd7a');rect(c,h.x-3,y-93,6,21,'#ffd775');
         rect(c,h.x-5,y-77,10,9,col);
-      }else if(fx==='wind'||fx==='silk'){
+      }else if(fx==='silk'){
+        if(h.inner)g.MXPixelFx.ring(c,h.x,h.y,R,R,'#f4fffb',3,.3,k*.6);
+      }else if(fx==='wind'){
         for(let i=0;i<6;i++){
           const a=i*PI/3+k*2;
           c.beginPath();c.arc(h.x,h.y,R+12*sin(PI*k),a,a+.88);stroke(c,chalk,4);

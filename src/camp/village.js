@@ -209,8 +209,8 @@
      if(trip.round){round();return}
      if(trip.person){if(reached(trip.person))ui.talk(trip.person);return}
      if(trip.id){
-       const p=station(trip.id),[w,h]=[1447,1087];
-       if(Math.hypot(S.x-p.fx*w,S.y-p.fy*h)>=p.raio)return;
+       const p=station(trip.id);
+       if(CampInteractionData.alcance(p,S.x,S.y)===Infinity)return;
        S.alvo=p;
        if(trip.open)interact();
      }
@@ -229,8 +229,22 @@
      b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);
    }
    const canvas=document.getElementById('camp2-canvas');
+   let toque=null;
+   // Duplo clique no chão vale Enter. O primeiro já fez o herói sair andando, então
+   // a ação é a que estava à mão antes dele. Em cima de uma casa, de um morador ou de
+   // um recurso, o primeiro clique já leva até lá e interage.
+   function dupla(e){
+     const p=toque,agora=performance.now(),livre=!m.trip||!(m.trip.id||m.trip.person||m.trip.node||m.trip.bed);
+     toque={t:agora,x:e.clientX,y:e.clientY,alvo:S.alvo};
+     if(!p||agora-p.t>DUPLO_MS||Math.hypot(e.clientX-p.x,e.clientY-p.y)>30)return false;
+     toque=null;
+     if(!livre)return true;
+     const alvo=p.alvo||S.alvo;
+     if(!alvo)return false;
+     stop();S.alvo=alvo;interact();return true;
+   }
    function tap(e){
-     if(!S.ativo||e.button!==0||ui.active())return;
+     if(!S.ativo||e.button!==0||ui.active()||dupla(e))return;
      const box=canvas.getBoundingClientRect();
      const x=S.camX+(e.clientX-box.left)*canvas.width/box.width;
      const y=S.camY+(e.clientY-box.top)*canvas.height/box.height;

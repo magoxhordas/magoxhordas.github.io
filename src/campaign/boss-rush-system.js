@@ -59,7 +59,7 @@ function buildBossRushScreen(){
     const unlocked=maxWave>=b.unlockWave;
     const sel=bossRushSelected.includes(b.id);
     const card=document.createElement('div');
-    card.className='br-boss-card'+(unlocked?'':' br-locked');
+    card.className='br-boss-card'+(unlocked?'':' br-locked')+(unlocked&&sel?' br-marcado':'');
     if(unlocked&&sel) card.style.cssText='border-color:#ff4422;box-shadow:0 0 12px rgba(255,60,20,0.3);';
     card.innerHTML=`<div class="br-boss-icon">${bossRushPixelIcon(b,36)}${!unlocked?gamePixelIconHtml('lock',20,null,'br-lock-pixel'):''}</div><div class="br-boss-name">${b.name}</div><div class="br-boss-wave">Onda ${b.unlockWave}+</div>`;
     if(unlocked) card.onclick=()=>{ bossRushSelected=sel?bossRushSelected.filter(x=>x!==b.id):[...bossRushSelected,b.id]; buildBossRushScreen(); };
@@ -87,7 +87,7 @@ function buildBossRushScreen(){
       const sel=bossRushSelected.includes(pb.id);
       const captured=!!capturedPets[pb.petId];
       const card=document.createElement('div');
-      card.className='br-boss-card br-pet';
+      card.className='br-boss-card br-pet'+(sel?' br-marcado':'');
       if(sel) card.style.cssText='border-color:#cc88ff;box-shadow:0 0 12px rgba(150,60,220,0.35);';
       const capturedBadge=captured?'<div style="font-size:9px;color:#88aa44;letter-spacing:1px;margin-top:2px;">✓ CAPTURADO</div>':'<div style="font-size:9px;color:#5a3a7a;letter-spacing:1px;margin-top:2px;">Não capturado</div>';
       card.innerHTML=`<div class="br-boss-icon">${bossRushPixelIcon(pb,36)}</div><div class="br-boss-name">${pb.name}</div><div class="br-boss-wave">Onda ${pb.wave}</div>${capturedBadge}`;

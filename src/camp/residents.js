@@ -58,7 +58,7 @@
    ['As estrelas mudaram de lugar.','']
  ];
  const names={fazenda:'Horta',cozinha:'Cozinha',merlin:'Torre de Merlin',oficina:'Oficina',santuario:'Santuário',fogueira:'Fogueira',portal:'Portal',lago:'Píer',arqueiro:'Arqueiro',contratos:'Contratos',guerreiro:'Guerreiro',treino:'Casa de Treino'};
- const destinations={fazenda:[475,450],cozinha:[259,589],merlin:[1200,653],oficina:[327,980],santuario:[996,831],fogueira:[765,624],portal:[720,824],lago:[981,287],arqueiro:[647,642],contratos:[691,272],guerreiro:[709,319],treino:[1788,588]};
+ const destinations={fazenda:[475,450],cozinha:[232,570],merlin:[1240,618],oficina:[286,946],santuario:[1216,942],fogueira:[765,624],portal:[720,824],lago:[981,287],arqueiro:[647,642],contratos:[691,272],guerreiro:[709,319],treino:[1788,588]};
  const phases=['Entardecer','Noite','Amanhecer','Dia'];
  // As posições deixam o caminho da fogueira livre para o herói.
  const circle=[[689,678],[594,580],[760,456],[841,670],[893,549],[920,620]];

@@ -97,9 +97,9 @@ O `index.html` agora só monta a página: marcação das telas, a ordem dos esti
 | `combat/` | `melee-anim`, `campaign-damage`, `projectile`, `fire-patches`, `class-combat`, `collision` |
 | `weapons/` | `campaign-weapons`, `weapon-inventory`, `weapon-effects`, `class-attacks`, `weapon-projectiles` |
 | `world/` | `arena-collision` (limites e corpos do cenário), `coins`, `structures` (estruturas de defesa) |
-| `rendering/` | `screen-shake`, `pixel-draw`, `palettes`, `sprite-renderer`, `backgrounds`, `particles`, `pixel-fx` (formas de efeito em blocos), `body-fx` (golpe, gelo, fogo e os outros estados no corpo), `status-fx`, `ambient-particles` |
-| `ui/` | `char-select`, `main-menu`, `main-menu-stars`, `menu-hero`, `hud-update`, `ability-hud`, `hp-bars`, `coin-fly`, `wave-countdown` |
-| `campaign/` | `temple`, `boss-modifiers-setup` |
+| `rendering/` | `screen-shake`, `pixel-draw`, `palettes`, `sprite-renderer`, `backgrounds`, `particles`, `pixel-fx` (formas de efeito em blocos), `body-fx` (golpe, gelo, fogo, teia e os outros estados no corpo), `status-fx`, `ambient-particles` |
+| `ui/` | `char-select`, `main-menu`, `main-menu-stars`, `menu-hero`, `hud-update`, `ability-hud`, `hp-bars`, `coin-fly`, `wave-countdown`, `duplo-clique`, `mini-mapa` |
+| `campaign/` | `temple`, `boss-modifiers-setup`, `tremor-fx` |
 | `blessings/` | `blessing-runtime` (oferta, HUD e efeitos das bênçãos na partida) |
 | `progression/` | `persistent-data` (inventário e progresso salvos), `rarity`, `item-defs`, `level-up` |
 | `pets/` | `companions` (pets, santuário e encontros), `pet-sprites` |

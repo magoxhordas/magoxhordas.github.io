@@ -107,7 +107,8 @@ for(const [nome,x,y] of [
   ['toco do lago',.605,.386],
 ]) assert(bloqueado(x,y),`captura ainda atravessavel: ${nome}`);
 for(const [nome,x,y] of [
-  ['frente do Merlin',.835,.590], ['frente da oficina',.218,.900],
+  ...world.CampValley.homes.filter(([id])=>['cozinha','merlin','oficina','santuario','treino'].includes(id))
+    .map(([id,x,y])=>['frente: '+id,x/1447,(y+22)/1087]),
   ['aproximacao norte do portal',.497,.760],
 ]) assert(!bloqueado(x,y),`ponto de interacao ficou inacessivel: ${nome}`);
 
@@ -123,9 +124,11 @@ assert(html.includes('const PONTOS=window.CampInteractionData.create({')&&
   html.includes('fazenda:()=>openFarm()')&&html.includes('lago:()=>openFishing()')&&
   html.includes('arqueiro:()=>window.ArqueiroNPC.abrir()'),'callbacks de interacao nao permaneceram ligados no CampV2');
 
+// A Casa de Treino fica a leste de MW, fora do recorte que esta busca percorre.
+const casas=world.CampValley.homes.filter(([id])=>['cozinha','merlin','oficina','santuario'].includes(id));
+assert(casas.length===4,'casas com porta sumiram do mapa do acampamento');
 const targets=[
-  ['fazenda',.328,.418,74], ['cozinha',.186,.522,76], ['merlin',.835,.590,82],
-  ['oficina',.218,.900,82], ['santuario',.690,.760,86], ['fogueira',.525,.548,70],
+  ['fazenda',.328,.418,74], ...casas.map(([id,x,y])=>[id,x/1447,(y+22)/1087,60]), ['fogueira',.525,.548,70],
   ['portal',.497,.825,90], ['lago',.678,.248,62], ['arqueiro',.452,.560,58],
 ];
 const horta={fx:.2025,fy:.1352,fw:.2336,fh:.2410,cols:4,linhas:4};
