@@ -287,7 +287,7 @@
     if(summon.hitTimer<=0){
       for(const target of targets){
         if(!target||target.dead||Math.hypot(target.x-summon.x,target.y-summon.y)>(target.radius||14)+12)continue;
-        summon.hp-=Math.max(1,(target.damage||8)*(isBoss(target)?CFG.bossDamageToSummons:.55));summon.hitTimer=700;summon.hurtAnim=180;break;
+        summon.hp-=Math.max(1,(target.damage||8)*(isBoss(target)?CFG.bossDamageToSummons:.55));summon.hitTimer=700;summon.hurtAnim=180;deps.onSummonHit?.(summon,target);break;
       }
     }
   }
@@ -323,17 +323,27 @@
     active.forEach(separateFromOwner);
   }
   function updateTotem(state,totem,dt,targets){
-    totem.duration-=dt*1000;totem.attackTimer-=dt*1000;totem.buffTimer=Math.max(0,(totem.buffTimer||0)-dt*1000);if(totem.duration<=0){totem.dead=true;return;}
+    const ms=dt*1000;
+    totem.duration-=ms;totem.attackTimer-=ms;totem.buffTimer=Math.max(0,(totem.buffTimer||0)-ms);
+    totem.idade+=ms;totem.tiro=Math.max(0,totem.tiro-ms);totem.pulso=Math.max(0,totem.pulso-ms);
+    for(const lasca of totem.lascas)lasca.k+=ms/130;
+    totem.lascas=totem.lascas.filter(lasca=>lasca.k<1);
+    if(totem.duration<=0){totem.dead=true;deps.spawnParts?.(totem.x,totem.y,'#d9c8a0',9,46);return;}
     if(totem.attackTimer<=0){
       totem.attackTimer=totem.cd;totem.shots++;
       const target=targets.filter(t=>t&&!t.dead&&Math.hypot(t.x-totem.x,t.y-totem.y)<totem.range).sort((a,b)=>Math.hypot(a.x-totem.x,a.y-totem.y)-Math.hypot(b.x-totem.x,b.y-totem.y))[0];
-      if(target)damageTarget(target,totem.damage,state.owner,{summoned:true,weaponType:'necromancer_bone_totem'});
+      const lancar=(alvo,menor)=>totem.lascas.push({x:totem.x,y:totem.y-19,u:alvo.x,v:alvo.y,k:0,menor});
+      if(target){
+        totem.tiro=210;totem.mira=Math.atan2(target.y-totem.y,target.x-totem.x);lancar(target,false);
+        damageTarget(target,totem.damage,state.owner,{summoned:true,weaponType:'necromancer_bone_totem'});
+      }
       if(totem.tier>=3&&totem.shots%4===0){
-        for(const enemy of targets.filter(enemy=>enemy&&!enemy.dead&&enemy!==target).slice(0,2))damageTarget(enemy,totem.damage*.35,state.owner,{summoned:true,weaponType:'necromancer_bone_totem'});
+        const perto=targets.filter(enemy=>enemy&&!enemy.dead&&enemy!==target&&Math.hypot(enemy.x-totem.x,enemy.y-totem.y)<totem.range).slice(0,2);
+        for(const enemy of perto){lancar(enemy,true);damageTarget(enemy,totem.damage*.35,state.owner,{summoned:true,weaponType:'necromancer_bone_totem'});}
       }
       if(totem.tier>=4&&totem.shots%5===0){
         for(const enemy of targets)if(enemy&&!enemy.dead&&Math.hypot(enemy.x-totem.x,enemy.y-totem.y)<78)damageTarget(enemy,totem.damage*.30,state.owner,{summoned:true,weaponType:'necromancer_bone_totem'});
-        totem.buffTimer=2100;
+        totem.buffTimer=2100;totem.pulso=520;
       }
     }
   }
@@ -414,6 +424,10 @@
     if(rot.timer<=0)target.necroRot=null;
   }
 
+  function dentroDaArena(x,y){
+    const b=globalThis.MXWorld?.bounds;
+    return b?{x:clamp(x,b.l+14,b.r-14),y:clamp(y,b.t+14,b.b-14)}:{x,y};
+  }
   function attackWeapon(player,enemies,rarity,manualTarget,weapon,type,helpers={}){
     const def=helpers.getDefinition?.(type);if(!def)return false;
     const tier=helpers.getTier?.(rarity)??0,base=helpers.getDamage?.(def,rarity)??def.baseDmg;
@@ -471,11 +485,18 @@
         hpMult:tier>=1?1.10:1,pierce:tier>=3?1:0,traceEvery:tier>=4?4:0,damageMult:base/def.baseDmg,
       });
     }else if(type==='necromancer_bone_totem'){
-      if(state.totems.length>=1)state.totems.shift();
+      // O totem fica de pe ate o tempo acabar. So muda de lugar quando nenhum
+      // inimigo da luta esta ao alcance dele; antes, cada golpe da arma trocava o totem por um novo e ele
+      // nunca chegava ao 4o tiro (fragmentos) nem ao 5o (Pulso dos Mortos).
+      const atual=state.totems.find(totem=>!totem.dead);
+      const alcanca=inimigo=>inimigo&&!inimigo.dead&&Math.hypot(inimigo.x-atual.x,inimigo.y-atual.y)<=atual.range;
+      if(atual&&(alcanca(target)||targets.some(alcanca)))return true;
+      state.totems.length=0;playSfx('summon',120);
       state.totems.push({
-        x:player.x+Math.cos(angle)*46,y:player.y+Math.sin(angle)*46,
-        duration:tier>=2?9500:tier>=1?9000:8000,attackTimer:150,shots:0,
-        range:def.range,damage:base*.70,cd:tier>=2?660:760,tier,buffTimer:0,dead:false,
+        ...dentroDaArena(player.x+Math.cos(angle)*46,player.y+Math.sin(angle)*46),
+        duration:tier>=2?9500:tier>=1?9000:8000,attackTimer:380,shots:0,
+        range:def.range,damage:base*.70,cd:tier>=2?575:660,tier,buffTimer:0,dead:false,
+        idade:0,tiro:0,pulso:0,lascas:[],
       });
     }else if(type==='necromancer_corrupted_heart'){
       const low=player.hp/player.maxHp<.35,range=def.range*(tier>=2?1.15:1),mult=tier>=4&&low?1.20:1;
@@ -544,40 +565,40 @@
         if(!porBrilho(ctx,'#64ffc0',4.2,10,orb.x,orb.y)){ctx.shadowColor='#64ffc0';ctx.shadowBlur=10;}
         ctx.fillStyle='#79e8d0';ctx.beginPath();ctx.arc(orb.x,orb.y,4.2*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8fff4';ctx.fillRect(orb.x-1,orb.y-2,2,4);ctx.shadowBlur=0;
       }
-      for(const totem of state.totems){
-        ctx.globalAlpha=1;ctx.fillStyle='#6f6657';ctx.fillRect(totem.x-7,totem.y-8,14,16);ctx.fillStyle='#ded3b0';ctx.fillRect(totem.x-5,totem.y-12,3,7);ctx.fillRect(totem.x+2,totem.y-12,3,7);ctx.fillStyle='#70d98b';ctx.fillRect(totem.x-2,totem.y-3,4,4);
-      }
-      for(const summon of state.summons){
-        const spawnProgress=1-clamp((summon.spawnAnim||0)/420,0,1);
-        ctx.save();ctx.globalAlpha=.2+.8*spawnProgress;
-        if(summon.spawnAnim>0){
-          ctx.strokeStyle='#9b5cff';ctx.lineWidth=1.5;ctx.shadowColor='#7d35dc';ctx.shadowBlur=8;
-          ctx.beginPath();ctx.ellipse(summon.x,summon.y+10,6+spawnProgress*9,2+spawnProgress*4,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
-        }
-        const comFiltro=summon.hurtAnim>0;
-        if(comFiltro)ctx.filter='brightness(1.8) saturate(1.4)';
-        const rendered=deps.drawSummon?.(ctx,summon,time)===true;
-        if(!rendered){
-          const bob=Math.sin(time*.006+summon.phase)*1.5;ctx.globalAlpha*=summon.type==='spirit'?.72:1;
-          const desf=summon.type==='spirit'?12:4;
-          if(!porBrilho(ctx,summon.color,7,desf,summon.x,summon.y-1)){ctx.shadowColor=summon.color;ctx.shadowBlur=desf;}
-          ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(summon.x,summon.y+11,10,4,0,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=summon.color;ctx.fillRect(summon.x-6,summon.y-7+bob,12,10);ctx.fillRect(summon.x-4,summon.y+3+bob,3,8);ctx.fillRect(summon.x+1,summon.y+3+bob,3,8);
-          ctx.fillStyle='#18231d';ctx.fillRect(summon.x-3,summon.y-4+bob,2,2);ctx.fillRect(summon.x+2,summon.y-4+bob,2,2);ctx.shadowBlur=0;
-        }
-        if(comFiltro)ctx.filter='none';
-        ctx.globalAlpha=1;ctx.shadowBlur=0;
-        const barWidth=summon.type==='abomination'||summon.type==='death_knight'?24:20;
-        ctx.fillStyle='rgba(4,2,9,.78)';ctx.fillRect(summon.x-barWidth/2,summon.y-18,barWidth,3);
-        ctx.fillStyle='#9b5cff';ctx.fillRect(summon.x-barWidth/2,summon.y-18,barWidth*clamp(summon.hp/summon.maxHp,0,1),3);
-        ctx.restore();
-      }
+      ctx.globalAlpha=1;
+      for(const totem of state.totems)deps.drawTotem?.(ctx,totem,time,'chao');
     }
     ctx.globalAlpha=1;ctx.restore();
   }
+  // Totem e invocacoes entram na mesma fila dos inimigos e do heroi, ordenados
+  // pela altura na tela: quem esta atras fica atras.
+  function corpos(ctx,time=Date.now()){
+    const fila=[];
+    for(const state of states.values()){
+      for(const totem of state.totems)fila.push({y:totem.y,fn:()=>deps.drawTotem?.(ctx,totem,time,'corpo')});
+      for(const summon of state.summons)fila.push({y:summon.y,fn:()=>desenharInvocacao(ctx,summon,time)});
+    }
+    return fila;
+  }
+  function desenharInvocacao(ctx,summon,time){
+    ctx.save();
+    // Nada de ctx.filter aqui: o navegador refaz o filtro na tela inteira a cada
+    // pixel do boneco, e um unico aliado ferido custava mais de um segundo por quadro.
+    if(deps.drawSummon?.(ctx,summon,time)!==true){
+      ctx.fillStyle=summon.color;ctx.fillRect(summon.x-6,summon.y-7,12,10);ctx.fillRect(summon.x-4,summon.y+3,3,8);ctx.fillRect(summon.x+1,summon.y+3,3,8);
+      ctx.fillStyle='#18231d';ctx.fillRect(summon.x-3,summon.y-4,2,2);ctx.fillRect(summon.x+2,summon.y-4,2,2);
+    }
+    const largura=summon.type==='abomination'||summon.type==='death_knight'?26:22;
+    const x=Math.round(summon.x-largura/2),y=Math.round(summon.y)-26;
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#07050d';ctx.fillRect(x-1,y-1,largura+2,4);
+    ctx.fillStyle='#26323a';ctx.fillRect(x,y,largura,2);
+    ctx.fillStyle='#4be0a0';ctx.fillRect(x,y,Math.round(largura*clamp(summon.hp/summon.maxHp,0,1)),2);
+    ctx.restore();
+  }
 
   const api=Object.freeze({
-    configure,initializePlayer,resetRun,clearWorld,update,draw,stateFor,getHud,
+    configure,initializePlayer,resetRun,clearWorld,update,draw,corpos,stateFor,getHud,
     onEnemyDeath,onBossDamaged,onProjectileHit,updateTargetEffects,getEnemyAggroTarget,
     spawnSummon,spendSouls,attackWeapon,basicAttack,damageTarget,
     get states(){return states;},

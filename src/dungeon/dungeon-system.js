@@ -1676,7 +1676,7 @@ const DNG={
         const bob=Math.sin(ts*.006+summon.phase);c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+9,9,3,0,0,Math.PI*2);c.fill();c.fillStyle=summon.permanent?'#8d74a3':'#68457e';
         c.fillRect(x-5,y-7+bob,10,9);c.fillRect(x-4,y+2+bob,3,7);c.fillRect(x+1,y+2+bob,3,7);c.fillStyle='#7dff8a';c.fillRect(x-3,y-4+bob,2,2);c.fillRect(x+2,y-4+bob,2,2);
       }
-      c.globalAlpha=1;c.fillStyle='rgba(0,0,0,.76)';c.fillRect(x-10,y-17,20,3);c.fillStyle='#7dff8a';c.fillRect(x-9,y-16,18*Math.max(0,summon.hp/summon.maxHp),1);
+      c.globalAlpha=1;c.fillStyle='rgba(0,0,0,.76)';c.fillRect(x-10,y-27,20,3);c.fillStyle='#7dff8a';c.fillRect(x-9,y-26,18*Math.max(0,summon.hp/summon.maxHp),1);
     }
     c.globalAlpha=1;c.restore();
   },

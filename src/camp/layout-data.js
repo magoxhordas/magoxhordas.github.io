@@ -85,95 +85,6 @@
     }
   }
 
-  // Todos os summons do Necromante sao pixel art. O renderer original ativa
-  // shadowBlur antes de drawSpriteAt; como drawSpriteAt usa muitos fillRect,
-  // o blur acabava sendo rasterizado repetidamente para cada pixel de cada
-  // invocacao. Desligamos o blur somente durante o sprite e o restauramos logo
-  // depois, preservando a aura, os golpes e os demais efeitos visuais.
-  // O feixe longo do Espirito continua substituido por um risco curto sem blur.
-  function installNecromancerShadowPerformanceFix(){
-    let activeNecromancerRenderCtx=null;
-
-    const patchSpriteRenderer=()=>{
-      const originalSprite=global.drawSpriteAt;
-      if(typeof originalSprite!=='function')return false;
-      if(originalSprite.__necroAllSummonPixelBlurFix)return true;
-
-      function optimizedSpriteRenderer(...args){
-        if(!activeNecromancerRenderCtx)return originalSprite(...args);
-        const previousBlur=activeNecromancerRenderCtx.shadowBlur;
-        activeNecromancerRenderCtx.shadowBlur=0;
-        try{
-          return originalSprite(...args);
-        }finally{
-          activeNecromancerRenderCtx.shadowBlur=previousBlur;
-        }
-      }
-
-      optimizedSpriteRenderer.__necroAllSummonPixelBlurFix=true;
-      optimizedSpriteRenderer.__necroSpiritPixelBlurFix=true;
-      optimizedSpriteRenderer.__original=originalSprite;
-      global.drawSpriteAt=optimizedSpriteRenderer;
-      return true;
-    };
-
-    const patch=()=>{
-      patchSpriteRenderer();
-      const original=global.drawNecromancerSummon;
-      if(typeof original!=='function')return false;
-      if(original.__necroShadowPerfFixV3)return true;
-
-      function optimizedNecromancerSummonRenderer(renderCtx,summon,time){
-        if(!summon)return original(renderCtx,summon,time);
-
-        const spirit=summon.type==='spirit';
-        const attackAnim=summon.attackAnim||0;
-        const suppressLongSpiritBeam=spirit&&attackAnim>0;
-        if(suppressLongSpiritBeam)summon.attackAnim=0;
-
-        let rendered=false;
-        activeNecromancerRenderCtx=renderCtx||null;
-        try{
-          rendered=original(renderCtx,summon,time);
-        }finally{
-          activeNecromancerRenderCtx=null;
-          if(suppressLongSpiritBeam)summon.attackAnim=attackAnim;
-        }
-
-        const target=summon.target;
-        if(suppressLongSpiritBeam&&rendered===true&&renderCtx&&target&&!target.dead){
-          const dx=target.x-summon.x,dy=target.y-summon.y;
-          const distance=Math.sqrt(dx*dx+dy*dy);
-          if(distance>1){
-            const beamLength=Math.min(distance,72);
-            renderCtx.save();
-            renderCtx.globalAlpha=.52;
-            renderCtx.filter='none';
-            renderCtx.shadowBlur=0;
-            renderCtx.strokeStyle='#8dffba';
-            renderCtx.lineWidth=1;
-            renderCtx.beginPath();
-            renderCtx.moveTo(summon.x,summon.y-4);
-            renderCtx.lineTo(summon.x+dx/distance*beamLength,summon.y-4+dy/distance*beamLength);
-            renderCtx.stroke();
-            renderCtx.restore();
-          }
-        }
-        return rendered;
-      }
-
-      optimizedNecromancerSummonRenderer.__necroShadowPerfFix=true;
-      optimizedNecromancerSummonRenderer.__necroShadowPerfFixV2=true;
-      optimizedNecromancerSummonRenderer.__necroShadowPerfFixV3=true;
-      optimizedNecromancerSummonRenderer.__original=original;
-      global.drawNecromancerSummon=optimizedNecromancerSummonRenderer;
-      return true;
-    };
-
-    if(patch())return;
-    if(typeof global.addEventListener==='function')global.addEventListener('load',patch,{once:true});
-  }
-
   // A horda consulta getEnemyAggroTarget uma vez para cada inimigo em todo frame.
   // O metodo original percorre states/summons e usa Math.hypot em cada candidato.
   // Mantemos o mesmo raio e a mesma escolha de alvo, mas montamos a lista de
@@ -241,7 +152,6 @@
   }
 
   installMerlinUiCleanup();
-  installNecromancerShadowPerformanceFix();
   installNecromancerCpuPerformanceFix();
 
   global.CampLayoutData=Object.freeze({HORTA,LUZES_ACAMPAMENTO,ARQ,QUADRO,GUERREIRO});
