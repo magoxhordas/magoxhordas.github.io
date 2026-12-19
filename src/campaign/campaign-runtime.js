@@ -63,6 +63,8 @@ const campaignObjectives=CampaignObjectives.create({
   spawnEnemy:campaignSpawnEnemy,
   spawnParts:(...args)=>spawnParts(...args),
   spawnNotice:(...args)=>spawnLevelUpNotice(...args),
+  shake:(forca,ms)=>triggerScreenShake(forca,ms),
+  sound:(tipo,de)=>Audio.reforged(tipo,de),
   damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
   addCoins:amount=>{totalCoins+=Math.max(0,Math.round(amount||0));},
   addXp:amount=>campaignSharedPlayers().forEach(pl=>pl.gainXP(Math.max(0,amount||0))),

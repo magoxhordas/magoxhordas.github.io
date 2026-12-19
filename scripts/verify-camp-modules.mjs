@@ -206,8 +206,13 @@ for(const id of ids){
   assert(ponto.abrir===actions[id],`callback foi trocado no ponto: ${id}`);
 }
 const merlin=pontos.find(item=>item.id==='merlin');
-assert(merlin.fx===.835&&merlin.fy===.590&&merlin.raio===82&&merlin.rotulo==='Falar com Merlin'&&merlin.cor==='#c08cff',
-  'dados de interacao do Merlin foram alterados');
+assert(merlin.rotulo==='Falar com Merlin'&&merlin.cor==='#c08cff','dados de interacao do Merlin foram alterados');
+// Casa com porta nao tem coordenada escrita a mao: ela sai da construcao no mapa.
+for(const id of ['cozinha','merlin','oficina','santuario','treino']){
+  const ponto=pontos.find(item=>item.id===id),[,x,y,meia]=sandbox.CampValley.homes.find(casa=>casa[0]===id);
+  assert(Math.abs(ponto.fx*1447-x)<.01&&Math.abs(ponto.fy*1087-(y+22))<.01&&ponto.frente.x===x&&ponto.frente.y===y&&ponto.frente.w===meia-26,
+    `ponto de interacao saiu da porta: ${id}`);
+}
 const arqueiro=pontos.find(item=>item.id==='arqueiro');
 assert(arqueiro.fx===.452&&arqueiro.fy===.560&&arqueiro.raio===58&&arqueiro.rotulo==='Falar com o Arqueiro',
   'dados de interacao do Arqueiro foram alterados');

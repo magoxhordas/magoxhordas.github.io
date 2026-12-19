@@ -75,58 +75,17 @@ class EnemyProj {
 class WebShotProj {
   constructor(x,y,angle){
     this.x=x; this.y=y; this.dead=false; this.born=Date.now(); this.life=2200; this.radius=8;
-    const spd=160; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[];
-    // Giro proprio e raios irregulares, sorteados por tiro: sem isso todo
-    // projetil saia identico e a roda simetrica parecia um icone, e nao um
-    // bolo de teia voando.
-    this.giro=Math.random()*Math.PI*2;
+    const spd=160; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd;
+    // Giro e pontas sorteados por tiro, para dois bolos de seda nunca saírem iguais.
+    this.giro=Math.random()*Math.PI*2; this.semente=Math.random()*50;
     this.giroVel=(Math.random()<.5?-1:1)*(2.2+Math.random()*1.9);
-    this.raios=[]; for(let i=0;i<7;i++) this.raios.push(0.70+Math.random()*0.46);
   }
   update(dt){
-    this.trail.push({x:this.x,y:this.y}); if(this.trail.length>10) this.trail.shift();
     this.giro+=this.giroVel*dt;
     this.x+=this.vx*dt; this.y+=this.vy*dt;
     if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
-  draw(){
-    const n=this.raios.length, R=this.radius;
-    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
-    // Dois fios soltos arrastando atras, ondulando fora do eixo do voo.
-    if(this.trail.length>2){
-      const nx=-this.vy, ny=this.vx, m=Math.hypot(nx,ny)||1;
-      for(let f=0;f<2;f++){
-        ctx.strokeStyle=f?'rgba(198,224,214,0.20)':'rgba(226,243,237,0.34)';
-        ctx.lineWidth=f?0.8:1.1;
-        ctx.beginPath();
-        for(let i=0;i<this.trail.length;i++){
-          const p=this.trail[i], k=i/this.trail.length;
-          const onda=Math.sin(k*6.2+this.giro*1.6+f*2.1)*(1-k)*3.4;
-          const px=p.x+nx/m*onda, py=p.y+ny/m*onda;
-          if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py);
-        }
-        ctx.stroke();
-      }
-    }
-    ctx.translate(this.x,this.y); ctx.rotate(this.giro);
-    const pt=(i,k)=>{ const a=i*Math.PI*2/n, r=R*this.raios[i%n]*k; return [Math.cos(a)*r,Math.sin(a)*r]; };
-    ctx.strokeStyle='rgba(236,248,243,0.90)'; ctx.lineWidth=1.15;
-    for(let i=0;i<n;i++){ const p=pt(i,1); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(p[0],p[1]); ctx.stroke(); }
-    // Os fios em volta cedem PARA DENTRO entre um raio e outro, como teia de verdade.
-    for(const k of [0.5,1]){
-      ctx.strokeStyle=k<1?'rgba(224,241,235,0.60)':'rgba(241,252,247,0.92)';
-      ctx.lineWidth=k<1?0.9:1.2;
-      ctx.beginPath();
-      for(let i=0;i<=n;i++){
-        const a=pt(i,k), b=pt(i+1,k);
-        if(!i) ctx.moveTo(a[0],a[1]);
-        ctx.quadraticCurveTo((a[0]+b[0])*0.41,(a[1]+b[1])*0.41,b[0],b[1]);
-      }
-      ctx.stroke();
-    }
-    ctx.fillStyle='#eef8f3'; ctx.beginPath(); ctx.arc(0,0,1.9,0,Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
+  draw(){ MXPixelFx.silk(ctx,this.x,this.y,this.radius+1,this.giro,this.vx,this.vy,this.semente); }
   hitPlayer(pl){ const d=Math.hypot(pl.x-this.x,pl.y-this.y); if(d<pl.radius+this.radius){ pl.webbed=true; pl.webbedTimer=Math.max(pl.webbedTimer||0,3200); pl.slowed=true; pl.slowTimer=Math.max(pl.slowTimer||0,3200); this.dead=true; spawnParts(this.x,this.y,'#dceee6',9,32); return true; } return false; }
 }
 

@@ -14,17 +14,8 @@ class WebBlob {
     this.x+=this.vx*dt; this.y+=this.vy*dt;
     if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
-  draw(){
-    // Sticky web blob — grey-green gooey circle with threads
-    ctx.globalAlpha=0.88;
-    ctx.fillStyle='#888860'; ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#aaaa70'; ctx.beginPath(); ctx.arc(this.x-3,this.y-3,4,0,Math.PI*2); ctx.fill();
-    // Thread trail
-    ctx.strokeStyle='rgba(160,160,100,0.35)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(this.x,this.y);
-    ctx.lineTo(this.x-this.vx*0.08, this.y-this.vy*0.08); ctx.stroke();
-    ctx.globalAlpha=1;
-  }
+  // Mesmo bolo de seda das aranhas comuns, maior.
+  draw(){ MXPixelFx.silk(ctx,this.x,this.y,this.radius+4,(Date.now()-this.born)*.003,this.vx,this.vy,this.born%50); }
 }
 
 // Web puddle on ground — slows players walking over it. Also used as toxic puddle (ent death).
@@ -99,19 +90,11 @@ class WebPuddle {
         }
       }
     } else {
-      // Web puddle
-      for(let i=0;i<5;i++){
-        const rx=this.x+(Math.sin(i*1.3)*this.r*0.6);
-        const ry=this.y+(Math.cos(i*1.3)*this.r*0.4);
-        ctx.strokeStyle='#888858'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(rx,ry,8+i*4,0,Math.PI*2); ctx.stroke();
-      }
-      ctx.strokeStyle='#aaaa60'; ctx.lineWidth=1.5;
-      for(let a=0;a<8;a++){
-        const ang=a*Math.PI/4;
-        ctx.beginPath(); ctx.moveTo(this.x,this.y);
-        ctx.lineTo(this.x+Math.cos(ang)*this.r,this.y+Math.sin(ang)*this.r*0.7); ctx.stroke();
-      }
+      // Teia esticada no chão: abre do centro para fora e some no fim.
+      ctx.globalAlpha=Math.min(1,this.timer/900)*.9;
+      const abre=Math.min(1,(this.life-this.timer)/240),s=this.borda[0]*50;
+      MXPixelFx.web(ctx,this.x,this.y+2,this.r,this.r*.58,s,abre,'#26383c','#26383c',10);
+      MXPixelFx.web(ctx,this.x,this.y,this.r,this.r*.58,s,abre,undefined,undefined,10);
     }
     ctx.globalAlpha=1;
   }

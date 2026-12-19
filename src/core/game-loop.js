@@ -196,6 +196,7 @@ function loop(ts){
   for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
     if(boss&&!BossModifierSystem.chefeOculto(boss))MXDuelFX.ground(ctx,boss);
   }
+  const tremor=campaignObjectives.getTremor(),verme=tremor?.phase==='action'?tremor:null;
   const ents=[
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
@@ -212,6 +213,7 @@ function loop(ts){
       drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
+    ...(verme?[{y:verme.y+24,fn:()=>MXTremorFx.verme(ctx,verme,t)}]:[]),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
   ].sort((a,b)=>a.y-b.y);

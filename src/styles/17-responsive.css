@@ -2,6 +2,10 @@
    RESPONSIVIDADE GLOBAL v80
    Mantém a resolução lógica 640×480 e reorganiza somente a apresentação.
 ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Dois toques são confirmação, não zoom: vale para tudo que se aperta.
+   Vem primeiro para os controles de toque, mais abaixo, poderem apertar mais a regra. */
+button,a,[role="button"],[role="option"],[onclick],.biome-card,.br-boss-card,.shop-inv-slot,#canvas,#deity-intro-screen{touch-action:manipulation}
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);

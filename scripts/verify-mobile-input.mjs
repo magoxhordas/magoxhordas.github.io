@@ -342,8 +342,9 @@ function montar({touch=true,largura=800}={}){
 exigir(/publicarContexto/.test(html),'o acampamento nao publica a acao contextual');
 exigir(/function interagirComAlvo\(\)/.test(html),
   'a acao de interagir nao foi extraida — teclado e botao estariam duplicando a regra');
-exigir(/if\(k==='e'&&S\.alvo\)\{ e\.preventDefault\(\); interagirComAlvo\(\); \}/.test(html),
-  'a tecla E deixou de usar a mesma funcao do botao');
+exigir(/const agir=k==='e'\|\|k==='enter'&&!e\.target\.closest/.test(html)&&
+  /if\(agir&&S\.alvo\)\{ e\.preventDefault\(\); interagirComAlvo\(\); \}/.test(html),
+  'E e Enter deixaram de usar a mesma funcao do botao');
 exigir(/executar:interagirComAlvo/.test(html),'o botao contextual nao chama a funcao do teclado');
 
 /* ── CONFIGURACOES DE CONTROLE ── */

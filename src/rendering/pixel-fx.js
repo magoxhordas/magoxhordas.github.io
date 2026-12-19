@@ -105,5 +105,62 @@ function bubble(c,x,y,r,col,core){
  c.save();c.globalAlpha*=.4;c.fillRect(x-r+1,y-r+1,r*2-1,r*2-1);c.restore();
  c.fillStyle=core;c.fillRect(x-r+1,y-r+1,1,1);
 }
-g.MXPixelFx={unit,box,line,star,ring,slash,crystal,bolt,glint,diamond,bubble};
+/* ── Teia ──
+   Número fixo por semente: a teia é torta, mas não treme de um quadro para outro. */
+const sorte=(s,i)=>{const z=sin(s*12.9898+i*78.233)*43758.5453;return z-F(z)};
+/* Fio que cede no meio. */
+function fio(c,x,y,u,v,cai,col,w=1){
+ const n=max(2,C(hypot(u-x,v-y)/7));let a=x,b=y;
+ for(let i=1;i<=n;i++){
+  const k=i/n,X=x+(u-x)*k,Y=y+(v-y)*k+sin(PI*k)*cai;
+  line(c,a,b,X,Y,w,col);a=X;b=Y;
+ }
+}
+/* Teia armada no chão: raios desiguais e fios que cedem para dentro, alguns rompidos.
+   k de 0 a 1 tece do centro para fora. */
+function web(c,x,y,rx,ry,seed=1,k=1,cor='#a9bfc0',luz='#f4fffb',n=9){
+ const p=[];
+ for(let i=0;i<n;i++){
+  const a=seed+(i+(sorte(seed,i)-.5)*.5)*TAU/n,l=.74+sorte(seed,i+40)*.34;
+  p.push([cos(a)*rx*l,sin(a)*ry*l]);
+ }
+ const em=(i,f)=>[x+p[i%n][0]*f,y+p[i%n][1]*f];
+ for(let i=0;i<n;i++){const q=em(i,k);line(c,x,y,q[0],q[1],1,cor)}
+ [.3,.58,.88].forEach((f,j)=>{
+  if(f>k)return;
+  for(let i=0;i<n;i++){
+   if(j&&sorte(seed,i+j*17)<.16)continue;
+   const a=em(i,f),b=em(i+1,f),mx=x+((a[0]+b[0])/2-x)*.8,my=y+((a[1]+b[1])/2-y)*.8;
+   line(c,a[0],a[1],mx,my,1,j===1?cor:luz);line(c,mx,my,b[0],b[1],1,j===1?cor:luz);
+  }
+ });
+ for(let i=0;i<n;i++){const q=em(i,k);box(c,q[0]-1,q[1]-1,2,2,luz)}
+ box(c,x-2,y-1,4,3,luz);
+}
+/* Novelo de seda voando: fios enrolados que giram, com pontas soltas arrastando atrás. */
+function silk(c,x,y,r,giro,vx,vy,seed=1){
+ const d=hypot(vx,vy)||1,ux=vx/d,uy=vy/d,passo=F(giro*3),m=max(3,R(r*.52));
+ x=R(x);y=R(y);
+ // Cauda: quatro fios de tamanhos diferentes, ondulando fora do eixo do voo.
+ for(let n=0;n<4;n++){
+  const l=r*(1.5+sorte(seed,n)*1.7),lado=(n-1.5)/1.5;let a=x-ux*m*.6-uy*lado*m*.7,b=y-uy*m*.6+ux*lado*m*.7;
+  for(let q=1;q<=4;q++){
+   const t=m*.6+l*q/4,o=lado*m*(.7+q*.16)+sin(q*1.5+passo*.9+n*2)*q*.9;
+   const X=x-ux*t-uy*o,Y=y-uy*t+ux*o;
+   c.globalAlpha=1-q*.17;line(c,a,b,X,Y,1,n%2?'#a9bfc0':'#f4fffb');a=X;b=Y;
+  }
+ }
+ c.globalAlpha=1;
+ // Novelo: cada linha tem largura própria e as voltas de fio correm na diagonal.
+ for(let v=-m;v<=m;v++){
+  const w=R(sqrt(m*m+m*.8-v*v)+sorte(seed,v+20)*1.2-.4);if(w<1)continue;
+  for(let h=-w;h<=w;h++){
+   const z=(((h+v*(passo%2?1:2)+passo)%4)+4)%4,borda=h===-w||h===w||v===-m||v===m;
+   box(c,x+h,y+v,1,1,borda?(v>0||h>0?'#5f767c':'#a9bfc0'):z===0?'#8fa6aa':z===1&&v<m*.3?'#ffffff':'#dfecea');
+  }
+ }
+ // Duas pontas curtas escapando pela frente.
+ for(const e of [-1,1]){const a=Math.atan2(uy,ux)+e*(.7+sorte(seed,e+5)*.5);line(c,x+cos(a)*m,y+sin(a)*m,x+cos(a)*(m+3),y+sin(a)*(m+3)+passo%2,1,'#f4fffb')}
+}
+g.MXPixelFx={unit,box,line,star,ring,slash,crystal,bolt,glint,diamond,bubble,sorte,fio,web,silk};
 })(typeof window!=='undefined'?window:globalThis);

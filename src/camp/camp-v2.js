@@ -204,8 +204,8 @@ window.CampV2 = (function(){
     S.canteiro=null;
     let alvo=null, menor=Infinity;
     for(const p of PONTOS){
-      const d=Math.hypot(S.x-p.fx*MW, S.y-p.fy*MH);
-      if(d<p.raio && d<menor){ menor=d; alvo=p; }
+      const d=window.CampInteractionData.alcance(p,S.x,S.y);
+      if(d<menor){ menor=d; alvo=p; }
     }
     S.alvo=alvo;
   }
@@ -246,7 +246,8 @@ window.CampV2 = (function(){
     }
 
     if(S.alvo && S.alvo.fx!==undefined){
-      const x=S.alvo.fx*MW-S.camX, y=S.alvo.fy*MH-S.camY, p=.5+.5*Math.sin(t*.006);
+      const onde=window.CampInteractionData.marca(S.alvo,S.x,S.y);
+      const x=onde.x-S.camX, y=onde.y-S.camY, p=.5+.5*Math.sin(t*.006);
       c.strokeStyle=S.alvo.cor; c.globalAlpha=.32+.30*p; c.lineWidth=2;
       c.beginPath(); c.ellipse(x,y+8,30+p*5,13+p*2,0,0,Math.PI*2); c.stroke();
       c.globalAlpha=1;
@@ -321,8 +322,10 @@ window.CampV2 = (function(){
     if(!e.repeat&&village.keydown(k)){e.preventDefault();return}
     if(k==='shift'){ S.teclas['shift']=true; return; }
     S.teclas[k]=true;
-    if(k==='e'&&e.repeat)return;
-    if(k==='e'&&S.alvo){ e.preventDefault(); interagirComAlvo(); }
+    // Enter vale o mesmo que E, menos quando um botao esta' com o foco: ai' ele e' do botao.
+    const agir=k==='e'||k==='enter'&&!e.target.closest?.('button,input,select,a');
+    if(agir&&e.repeat)return;
+    if(agir&&S.alvo){ e.preventDefault(); interagirComAlvo(); }
     else if(k==='q'){ e.preventDefault(); trocarSemente(); }
     else if(k==='f2'){ e.preventDefault(); S.depurar=!S.depurar; }
     else if(k==='i'&&!e.repeat){ e.preventDefault(); if(typeof toggleInventory==='function') toggleInventory(); }

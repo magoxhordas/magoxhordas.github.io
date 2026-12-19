@@ -1,4 +1,4 @@
-/* Verificador dos EFEITOS NO CORPO (golpe, gelo, fogo, veneno...).
+/* Verificador dos EFEITOS NO CORPO (golpe, gelo, fogo, veneno, teia...).
  *
  * O jogador reclamou de bolhas, cubos e círculos desenhados por cima dos bonecos. Agora
  * tudo sai da silhueta. Aqui o módulo roda com telas de mentira que anotam as chamadas.
@@ -33,7 +33,7 @@ const principal=novaTela(); caixa.trocar(principal);
 const alvo=extra=>({x:50,y:50,radius:16,hp:10,maxHp:10,elementFx:{},...extra});
 
 /* ── 1. O corpo é desenhado uma vez só, e a tela global volta ao lugar ── */
-const estados={parado:{},congelado:{frozen:true},lento:{slowed:true},furia:{_furia:true},aro:{_aro:'#ffffff'},piscando:{flashTimer:80}};
+const estados={parado:{},congelado:{frozen:true},lento:{slowed:true},furia:{_furia:true},enredado:{webbed:true,webbedTimer:3000,slowed:true},teiaNoPe:{campaignWebTimer:900},aro:{_aro:'#ffffff'},piscando:{flashTimer:80}};
 for(const el of Object.keys(TOM)) if(el!=='physical') estados[el]={elementFx:{[el]:9e9}};
 for(const raio of [12,58]) for(const [nome,extra] of Object.entries(estados)){
   let vezes=0,ondeDesenhou=null;
@@ -63,6 +63,42 @@ relogio+=200; paint(molhado,principal,0,()=>true);
 exigir(!('ice' in molhado.elementFx)&&'fire' in molhado.elementFx,'o efeito não some quando o tempo acaba');
 exigir(caixa.MXBodyFx.estado(alvo({elementFx:{fire:9e9,ice:9e9,poison:9e9}})).ativos.length===2,'três efeitos juntos escondem o corpo');
 
+/* ── Teia da aranha: ela também deixa lento, mas o herói não pode ficar azul de gelo ── */
+{
+  const {estado}=caixa.MXBodyFx,igual=(a,b,m)=>exigir(JSON.stringify(a)===JSON.stringify(b),m+': '+JSON.stringify(a));
+  igual(estado(alvo({webbed:true,slowed:true})),{preso:false,teia:2,ativos:[]},'a teia virou gelo de novo');
+  igual(estado(alvo({slowed:true})),{preso:false,teia:0,ativos:['ice']},'o gelo comum sumiu');
+  igual(estado(alvo({webbed:true,elementFx:{ice:9e9}})).ativos,['ice'],'golpe de gelo em quem está na teia precisa aparecer');
+  igual(estado(alvo({webbed:true,frozen:true})),{preso:true,teia:0,ativos:[]},'congelado não mostra teia');
+  for(const campo of ['_campaignSilkSlow','_campaignWebSlow','campaignWebTimer']) exigir(estado(alvo({[campo]:.3})).teia===1,campo+' não mostra seda no pé');
+  // Os fios ficam no chão quando o herói anda pouco, e grudam de novo quando ele se afasta.
+  const p=alvo({webbed:true,webbedTimer:3000,slowed:true}),lugares=()=>p._fxTeia.pontas.map(a=>a.x+','+a.y).join(' ');
+  front(p,principal,0);const l0=lugares();p.x+=3;front(p,principal,16);exigir(lugares()===l0,'os fios escorregam junto com o herói');
+  p.x+=200;front(p,principal,32);exigir(p._fxTeia.pontas.every(a=>Math.abs(a.x-p.x)<60),'os fios ficaram esticados pela tela');
+  p.webbed=p.slowed=false;front(p,principal,48);exigir(p._fxTeia===null&&!precisa(p),'a teia não some quando solta');
+  // Nenhuma seda fora da camada do corpo: o efeito é recortado pela silhueta.
+  const q=alvo({webbed:true,webbedTimer:3000});principal.chamadas.length=0;paint(q,principal,0,()=>true);
+  exigir(!principal.chamadas.some(c=>c[0]==='fillRect'),'a seda foi pintada por cima do herói, fora da silhueta');
+}
+/* As formas de teia não mudam de um quadro para outro e não usam traço liso */
+{
+  const tela=()=>{const c=novaTela();return c;},P=caixa.MXPixelFx;
+  const tecer=(s,k)=>{const c=tela();P.web(c,100,100,40,24,s,k);return c.chamadas;};
+  exigir(JSON.stringify(tecer(3,1))===JSON.stringify(tecer(3,1)),'a teia do chão treme');
+  exigir(JSON.stringify(tecer(3,1))!==JSON.stringify(tecer(8,1)),'todas as teias saem iguais');
+  exigir(tecer(3,.2).length<tecer(3,1).length,'a teia não cresce do centro para fora');
+  const dentro=tecer(3,1).every(([,x,y])=>Math.abs(x-100)<=46&&Math.abs(y-100)<=30);
+  exigir(dentro,'a teia aparece maior do que a área que prende');
+}
+for(const [arquivo,de,ate] of [['src/enemies/enemy-projectiles.js','class WebShotProj','class AcidShotProj'],['src/bosses/boss-spider.js','class WebBlob','class WebPuddle'],
+  ['src/campaign/boss-system.js','function drawAracneWebCone','function drawAracneAncestralBoss'],['src/campaign/campaign-objectives.js','for(const trap of target.silkTraps){\n        // A aranha tece','const charge=target.charge']]){
+  const fonte=ler(arquivo),i=fonte.indexOf(de),j=fonte.indexOf(ate,i);
+  exigir(i>=0&&j>i,arquivo+': não achei o desenho da teia');
+  exigir(!/\.(arc|ellipse|stroke|quadraticCurveTo)\(/.test(fonte.slice(i,j)),arquivo+' voltou a desenhar teia com traço liso');
+}
+exigir(/if\(teia\)\{[\s\S]{0,160}MXPixelFx\.web\(/.test(ler('src/animation/duel-fx.js')),'a queda da Aracne não marca o chão com teia');
+exigir(!/if\(this\.webbed\)\{\s*ctx\.save/.test(ler('src/player/player.js')),'a roda de teia voltou para cima do herói');
+
 /* ── Multidão: o modo leve entra sozinho, não fica piscando e depois sai ── */
 const {quadro,estado}=caixa.MXBodyFx,dois=()=>estado(alvo({elementFx:{fire:9e9,ice:9e9}})).ativos.length;
 quadro();
@@ -86,4 +122,4 @@ for(const arquivo of ['src/rendering/body-fx.js','src/rendering/pixel-fx.js','sr
 const html=readIndexHtml(),pos=a=>html.indexOf(`src="${a}"`);
 exigir(pos('src/rendering/pixel-fx.js')>0&&pos('src/rendering/pixel-fx.js')<pos('src/rendering/body-fx.js'),'pixel-fx precisa carregar antes de body-fx');
 exigir(/(^|\n)let ctx\s*=/.test(ler('src/core/game-state.js')),'body-fx troca o ctx global: ele não pode ser const');
-console.log(`OK: golpe, gelo, fogo e os outros estados saem da silhueta (${checagens} checagens).`);
+console.log(`OK: golpe, gelo, fogo, teia e os outros estados saem da silhueta (${checagens} checagens).`);

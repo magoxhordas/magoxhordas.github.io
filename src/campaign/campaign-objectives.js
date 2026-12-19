@@ -205,7 +205,7 @@
       isBossRush:()=>false,isDungeon:()=>false,isCampaignActive:()=>true,
       spawnEnemy:()=>null,spawnParts:()=>{},spawnNotice:()=>{},damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
       addCoins:()=>{},addXp:()=>{},addCampResource:()=>{},setWaveTimer:()=>{},requestWaveEnd:()=>{},
-      showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),
+      showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),shake:()=>{},sound:()=>{},
       ...dependencies,
     };
     const runtime={parts:(...args)=>deps.spawnParts(...args),drawTarget};
@@ -794,21 +794,54 @@
     }
     function clearPlayerEnvironmentFlags(){for(const pl of deps.getPlayers()||[]){delete pl._campaignFrozenMeter;delete pl._campaignFrozenDebuff;delete pl._campaignWebSlow;delete pl._campaignSilkSlow;}}
 
+    /* TREMORES DO DEVORADOR. A arena é maior que a tela: um lugar sorteado quase
+       sempre caía onde ninguém via. Agora a faixa abre onde um herói está pisando,
+       o aviso dura o bastante para sair dela, e o verme atravessa a parte da arena
+       que a câmera mostra. */
+    const TREMOR=Object.freeze({aviso:1700,passagem:1250,rastro:1100,intervalo:8500,alcance:42});
+    function trechoVisivel(){
+      const cam=global.MXCamera;
+      if(!cam||!world)return {l:40,r:right(2)};
+      return {l:Math.max(world.bounds.l,cam.x),r:Math.min(world.bounds.r,cam.x+640/cam.z)};
+    }
+    function mirarTremor(tremor){
+      const {l,r}=trechoVisivel();
+      tremor.de=tremor.sentido>0?l-100:r+100;tremor.ate=tremor.sentido>0?r+170:l-170;tremor.x=tremor.de;
+    }
+    function abrirTremor(data){
+      const vivos=players();if(!vivos.length)return;
+      const n=data.tremores=(data.tremores||0)+1,alvo=vivos[n%vivos.length];
+      const tremor=data.tremor={phase:'telegraph',timer:TREMOR.aviso,total:TREMOR.aviso,alcance:TREMOR.alcance,
+        y:clamp(alvo.y,top(40),bottom(40)),sentido:n%2?1:-1,semente:n*7+Math.floor(alvo.x)%97,pulso:0,poeira:0,hits:new Set()};
+      data.nextTremor=TREMOR.intervalo;mirarTremor(tremor);
+      const {l,r}=trechoVisivel(),emCima=!global.MXCamera||tremor.y-global.MXCamera.y>190;
+      deps.spawnNotice((l+r)/2,tremor.y+(emCima?-62:84),'O DEVORADOR VEM AÍ · SAIA DA FAIXA',0);
+      deps.sound('windup','boss_sandworm');
+    }
     function updateTremor(dt){
       const data=current.data,ms=dt*1000;data.nextTremor-=ms;
-      if(!data.tremor&&data.nextTremor<=0){
-        data.tremor={phase:'telegraph',timer:1200,y:top(33)+Math.random()*(bottom(38)-top(33)),hits:new Set()};data.nextTremor=8500;
-        deps.spawnNotice(320,data.tremor.y-36,'O CHÃO ESTREME...',0);
-      }
+      if(!data.tremor&&data.nextTremor<=0)abrirTremor(data);
       const tremor=data.tremor;if(!tremor)return;
       tremor.timer-=ms;
-      if(tremor.phase==='telegraph'&&tremor.timer<=0){tremor.phase='action';tremor.timer=850;runtime.parts(40,tremor.y,'#d4aa62',18,90);}
-      if(tremor.phase==='action'){
-        const x=40+(1-tremor.timer/850)*right(2);
-        for(const pl of players())if(!tremor.hits.has(pl)&&Math.abs(pl.y-tremor.y)<42&&Math.abs(pl.x-x)<58){tremor.hits.add(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.20,18+current.wave*.45));}
-        if(tremor.timer<=0)data.tremor=null;
-      }
+      if(tremor.phase==='telegraph'){
+        mirarTremor(tremor);
+        tremor.pulso-=ms;
+        if(tremor.pulso<=0){tremor.pulso=230;deps.shake(1.4+3*(1-tremor.timer/tremor.total),260);}
+        if(tremor.timer<=0){
+          tremor.phase='action';tremor.timer=tremor.total=TREMOR.passagem;
+          deps.shake(7,TREMOR.passagem);deps.sound('rupture','boss_sandworm');
+        }
+      }else if(tremor.phase==='action'){
+        const antes=tremor.x,feito=clamp(1-tremor.timer/tremor.total,0,1);
+        tremor.x=tremor.de+(tremor.ate-tremor.de)*feito;
+        const l=Math.min(antes,tremor.x)-58,r=Math.max(antes,tremor.x)+58;
+        for(const pl of players())if(!tremor.hits.has(pl)&&Math.abs(pl.y-tremor.y)<tremor.alcance&&pl.x>l&&pl.x<r){tremor.hits.add(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.20,18+current.wave*.45));}
+        tremor.poeira-=ms;
+        if(tremor.poeira<=0){tremor.poeira=70;runtime.parts(tremor.x,tremor.y+8,'#d4aa62',4,85);}
+        if(tremor.timer<=0){tremor.phase='rastro';tremor.timer=tremor.total=TREMOR.rastro;}
+      }else if(tremor.timer<=0)data.tremor=null;
     }
+    function getTremor(){return current.id==='tremors'&&current.active&&validCampaign()?current.data.tremor||null:null;}
 
     function updateLastStand(dt){
       const data=current.data;
@@ -1097,27 +1130,12 @@
     function drawHunterGround(ctx,target){
       ctx.save();
       for(const trap of target.silkTraps){
-        const ready=trap.armMs<=0,fade=Math.min(1,trap.lifeMs/650),rx=HUNTER_SKILLS.silkRadius,ry=HUNTER_SKILLS.silkRadiusY;
-        ctx.globalAlpha=fade*(ready?1:.45);ctx.fillStyle='rgba(14,24,33,.60)';
-        ctx.beginPath();ctx.ellipse(trap.x,trap.y,rx+3,ry+3,0,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle=ready?'#d1e7e9':'#9e99b8';ctx.lineWidth=ready?1.35:1;
-        // Fios radiais e três anéis segmentados, sem criar partículas a cada frame.
-        for(let i=0;i<8;i++){
-          const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(trap.x,trap.y);ctx.lineTo(trap.x+Math.cos(a)*rx,trap.y+Math.sin(a)*ry);ctx.stroke();
-        }
-        for(let ring=1;ring<=3;ring++){
-          const k=ring/3;ctx.beginPath();
-          for(let i=0;i<=8;i++){
-            const a=i*Math.PI/4,x=trap.x+Math.cos(a)*rx*k,y=trap.y+Math.sin(a)*ry*k;
-            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-          }
-          ctx.stroke();
-        }
-        ctx.fillStyle=ready?'#af7acf':'#e6d5ef';ctx.fillRect(trap.x-2,trap.y-2,4,4);
-        if(!ready){
-          ctx.strokeStyle='#cda1ed';ctx.lineWidth=2;ctx.beginPath();
-          ctx.ellipse(trap.x,trap.y,rx+5,ry+5,0,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-trap.armMs/HUNTER_SKILLS.silkWindMs));ctx.stroke();
-        }
+        // A aranha tece do centro para fora. Enquanto a teia é lilás, ainda não prende.
+        const P=global.MXPixelFx;if(!P)break;
+        const ready=trap.armMs<=0,fade=Math.min(1,trap.lifeMs/650),rx=HUNTER_SKILLS.silkRadius+4,ry=HUNTER_SKILLS.silkRadiusY+4;
+        const tece=ready?1:.2+.8*(1-trap.armMs/HUNTER_SKILLS.silkWindMs),s=trap.x*.13+trap.y*.07;
+        ctx.globalAlpha=fade*.75;P.web(ctx,trap.x,trap.y+2,rx,ry,s,tece,'#141f28','#141f28');
+        ctx.globalAlpha=fade;P.web(ctx,trap.x,trap.y,rx,ry,s,tece,ready?'#a9bfc0':'#8c6fb0',ready?'#f4fffb':'#dcb8ff');
       }
       ctx.globalAlpha=1;
       const charge=target.charge;
@@ -1460,24 +1478,8 @@
 
     function draw(ctx,time){if(!current.active||!validCampaign())return;for(const target of current.targets)target.draw(ctx,time);drawObjectiveTelegraphs(ctx,time);}
     function drawObjectiveTelegraphs(ctx,time){
-      if(current.id==='tremors'&&current.data.tremor){
-        const tremor=current.data.tremor;ctx.save();
-        if(tremor.phase==='telegraph'){
-          ctx.globalAlpha=.62;ctx.strokeStyle='#f2bd6a';ctx.lineWidth=2;ctx.setLineDash([8,7]);
-          ctx.beginPath();ctx.moveTo(30,tremor.y-36);ctx.lineTo(right(-8),tremor.y-36);ctx.lineTo(right(-8),tremor.y+36);ctx.lineTo(30,tremor.y+36);ctx.closePath();ctx.stroke();
-          ctx.setLineDash([]);ctx.strokeStyle='#8f5c32';
-          for(let x=42;x<right(-8);x+=32){const off=Math.sin(x*.17+time*.018)*4;ctx.beginPath();ctx.moveTo(x,tremor.y+off);ctx.lineTo(x+9,tremor.y-6+off);ctx.lineTo(x+17,tremor.y+3+off);ctx.stroke();}
-        }else{
-          const x=40+(1-tremor.timer/850)*right(2),progresso=1-tremor.timer/850;
-          ctx.globalAlpha=.72;ctx.fillStyle='#4b2d19';ctx.beginPath();ctx.ellipse(x,tremor.y+14,42,14,0,0,Math.PI*2);ctx.fill();
-          ctx.globalAlpha=1;
-          const quadro=Math.min(8,Math.floor(progresso*9));
-          const sprite=global.InimigosNormais?.desenhar?.(ctx,'sand_worm_small',x,tremor.y+26,'side','surge',quadro,true,1.75);
-          if(!sprite){ctx.fillStyle='#8b6338';ctx.beginPath();ctx.ellipse(x,tremor.y,34,22,0,0,Math.PI*2);ctx.fill();}
-          ctx.fillStyle='#d3a65e';for(let i=0;i<5;i++){const a=i*1.37+time*.006,r=28+(i%2)*9;ctx.fillRect(x+Math.cos(a)*r-2,tremor.y+Math.sin(a)*12,4,4);}
-        }
-        ctx.restore();
-      }
+      // Só o chão; o verme entra na fila de profundidade em game-loop.js.
+      const tremor=getTremor();if(tremor)global.MXTremorFx?.chao(ctx,tremor,time);
       if(current.id==='sandstorm')for(const enemy of enemies())if(enemy._campaignEmergingMs>0){const p=1-enemy._campaignEmergingMs/700;ctx.save();ctx.globalAlpha=.75*(1-p);ctx.strokeStyle='#ffe0a0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(enemy.x,enemy.y,18+p*26,7+p*11,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
     }
     function drawOverlay(ctx,time,width=640,height=480){
@@ -1508,7 +1510,7 @@
     }
 
     return Object.freeze({
-      resetRun,startWave,update,draw,drawOverlay,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
+      resetRun,startWave,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
       getCombatTargets,getSolidTargets,getTodosAlvos,getCurrentDefinition,canEndWave,controlsWaveTimer,allowNormalSpawns,normalSpawnCap,spawnIntervalMultiplier,
       modifyOutgoingDamage,movementMultiplier,cooldownDurationMultiplier,cooldownRecoveryMultiplier,
       enemySpeedMultiplier,applyEnemySpeed,enemyAggroTarget,hitSurvivorWithProjectile,handleActionDown,handleActionUp,addTimedModifier,debugSnapshot,
