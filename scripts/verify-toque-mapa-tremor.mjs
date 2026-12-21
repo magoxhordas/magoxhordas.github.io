@@ -84,7 +84,8 @@ const exigir=(c,m)=>{ if(!c) throw new Error(`FALHA: ${m}`); checagens++; };
   for(const [trecho,oque] of [['for(const e of enemies)','inimigos'],['of w.zones','armadilhas'],['getTremor?.()','tremores'],
     ['bossMajor','chefe'],['currentPet','companheiro'],['getTodosAlvos()','objetivos'],['campaignEvents.getNode()','eventos']])
     exigir(mapa.includes(trecho),`o minimapa deixou de mostrar: ${oque}`);
-  exigir(/VC\.map\.top=fy;VC\.map\.right=reserva;VC\.map\.at=/.test(mapa),'o combo perdeu a referencia de onde o mapa comeca');
+  // No celular (banda) o combo fica acima do dash; no computador, acima do mapa.
+  exigir(/VC\.map\.top=banda\?banda\.apoio:fy;VC\.map\.right=banda\?0:reserva;VC\.map\.at=/.test(mapa),'o combo perdeu a referencia de onde o mapa comeca');
   exigir(/const parado=w\.cfg\.motion/.test(mapa),'o minimapa ignora a opcao de reduzir movimento');
   exigir(!/\.arc\(|shadowBlur/.test(mapa.replace(/\/\*[\s\S]*?\*\//g,'')),'o minimapa voltou a usar circulo liso ou brilho borrado');
 }

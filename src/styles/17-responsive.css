@@ -5,7 +5,7 @@
 
 /* Dois toques são confirmação, não zoom: vale para tudo que se aperta.
    Vem primeiro para os controles de toque, mais abaixo, poderem apertar mais a regra. */
-button,a,[role="button"],[role="option"],[onclick],.biome-card,.br-boss-card,.shop-inv-slot,#canvas,#deity-intro-screen{touch-action:manipulation}
+button,a,[role="button"],[role="option"],[onclick],.biome-card,.shop-inv-slot,#canvas,#deity-intro-screen{touch-action:manipulation}
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -117,12 +117,12 @@ body.mx-tela-cheia #canvas {
 }
 .menu-panel, .choice-cards, .cs-cards, .cards-row, .ucards,
 .shop-brotato-layout, .shop-footer, .coll-body, .temple-choices,
-.br-boss-list, .fuse-wrap, .hub-top-row, .hub-action-panel {
+.fuse-wrap, .hub-top-row, .hub-action-panel {
   min-width:0;
   max-width:100%;
 }
 .choice-cards, .cs-cards, .cards-row, .ucards, .temple-choices,
-.br-boss-list, .farm-tools, .farm-seeds-row, .craft-tabs,
+.farm-tools, .farm-seeds-row, .craft-tabs,
 .pet-sanc-tabs, .coll-tabs {
   flex-wrap:wrap;
 }
@@ -469,10 +469,6 @@ body.mx-tela-cheia #canvas {
     padding:11px 8px;
   }
   #temple-canvas { width:min(500px,100%); }
-  .br-boss-card {
-    width:min(108px,29vw);
-    padding:10px 7px;
-  }
 
   /* Loja: inventário vira faixa horizontal e produtos passam a ocupar a largura. */
   .shop-brotato-layout {
@@ -675,7 +671,6 @@ body.mx-tela-cheia #canvas {
 
   .coll-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   .hub-action-panel { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .br-boss-card { width:42vw; }
 }
 
 @media (pointer:coarse) and (max-width:1024px) {

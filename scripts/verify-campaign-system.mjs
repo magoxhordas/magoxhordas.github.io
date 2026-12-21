@@ -35,11 +35,12 @@ vm.runInContext(source.bossData,sandbox,{filename:files.bossData});
 vm.runInContext(source.chapterData,sandbox,{filename:files.chapterData});
 const bossData=sandbox.MagoCampaignBossData;
 const chapterData=sandbox.MagoCampaignChapterData;
-ok(bossData.BOSS_RUSH_LIST.length===6,'catálogo do Boss Rush deve manter seis chefes regulares');
+ok(bossData.BOSS_RUSH_LIST.length===7,'catálogo do Boss Rush deve ter sete chefes (seis classes e o duelo da Caçadora)');
+ok(bossData.BOSS_RUSH_LIST.filter(item=>item.duel).map(item=>item.id).join(',')==='hunter_spider','só a Caçadora entra como duelo');
 ok(bossData.PET_BOSS_RUSH_LIST.length===5,'catálogo do Boss Rush deve manter cinco criaturas');
 for(const [id,wave,arena] of [
   ['skeleton_king',5,'crypt'],['aracne',10,'forest'],['frost',15,'snow'],
-  ['sandworm',20,'desert'],['balrog',25,'volcano']
+  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hunter_spider',9,'forest']
 ]){
   const boss=bossData.BOSS_RUSH_LIST.find(item=>item.id===id);
   ok(boss?.wave===wave&&boss?.arena===arena,`${id} perdeu onda ou arena canônica`);

@@ -9,6 +9,8 @@
 'use strict';
 const {round:R,max,min,abs,floor:F}=Math;
 const NORMAL=112,GRANDE=224,MARGEM=6,BORDA=4;
+// No celular deitado o mapa mora no alto, ao lado da pausa, medido em pixels da HUD (VigilCanvas.k).
+const NORMAL_BANDA=64,GRANDE_BANDA=128;
 const ESCURO='#03060c';
 const V=g.MXView||{w:640,h:480};
 const DIRECAO={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
@@ -92,12 +94,25 @@ function cantos(c,x,y,w,h){
 
 /* O painel dos heróis é DOM e ocupa mais da arena em tela pequena ou a dois:
    o mapa ampliado vai só até onde ele termina. Medido poucas vezes por segundo. */
-let livre=GRANDE,medidoEm=-1e6,reserva=0;
+let livre=GRANDE,medidoEm=-1e6,reserva=0,banda=null;
 function espaco(agora){
  if(agora-medidoEm<350)return livre;
- medidoEm=agora;reserva=0;
+ medidoEm=agora;reserva=0;banda=null;
  const tela=document.getElementById('canvas')?.getBoundingClientRect();
  if(!tela?.width)return livre=GRANDE;
+ // Celular deitado: embaixo à direita mora o polegar da esquiva. O mapa sobe para o canto
+ // de cima, à esquerda da pausa; o combo fica logo acima da coluna de botões.
+ if(document.body.classList.contains('vg-band')){
+  const hk=g.VigilCanvas?.k||1,sx=V.w/hk/tela.width,sy=V.h/hk/tela.height;
+  const pausa=document.querySelector('#mobile-controls [data-mobile-action="pause"]')?.getBoundingClientRect();
+  const tem=pausa&&pausa.width>0;
+  let apoio=R(V.h/hk)-MARGEM;
+  for(const el of document.querySelectorAll('#mobile-controls [data-mobile-action="dash"],#mobile-context-btn.ativo,#blessings-hud')){
+   const r=el.getBoundingClientRect();if(r.width&&r.height)apoio=min(apoio,R((r.top-tela.top)*sy)-3);
+  }
+  banda={dir:tem?R((tela.right-pausa.left)*sx)+3:MARGEM,topo:tem?max(MARGEM,R((pausa.top-tela.top)*sy)):MARGEM,apoio};
+  return livre=GRANDE_BANDA;
+ }
  // No celular os botões e o objetivo ficam por cima da arena: o mapa e o combo param antes deles.
  if(document.body.classList.contains('mobile-gameplay-active')){
   for(const el of document.querySelectorAll('#mobile-controls .mobile-action-btn,#campaign-objective-panel')){
@@ -120,15 +135,22 @@ function desenhar(c,t){
  if(!w?.bounds)return;
  const parado=w.cfg.motion,agora=performance.now();
  // Abre e fecha em passos curtos em vez de trocar de tamanho num estalo.
- const cabe=espaco(agora),maior=ampliado?cabe:GRANDE,alvo=ampliado?maior:NORMAL,dt=min(64,agora-ultimo);ultimo=agora;
+ const hk=VC?.k||1,VW=V.w/hk,VH=V.h/hk;
+ const cabe=espaco(agora),normal=banda?NORMAL_BANDA:NORMAL,maior=ampliado?cabe:banda?GRANDE_BANDA:GRANDE,alvo=ampliado?maior:normal,dt=min(64,agora-ultimo);ultimo=agora;
  larga=parado||abs(alvo-larga)<2?alvo:larga+(alvo-larga)*(1-Math.exp(-dt/55));
- esc=larga>170?2:1;
+ esc=larga>(banda?100:170)?2:1;
  const mw=R(larga/2)*2,k=mw/w.w,mh=R(w.h*k);
- const fx=V.w-reserva-MARGEM-mw-BORDA*2,fy=V.h-MARGEM-mh-BORDA*2,x=fx+BORDA,y=fy+BORDA;
- area={x:fx,y:fy,w:mw+BORDA*2,h:mh+BORDA*2};
+ const aw=mw+BORDA*2,ah=mh+BORDA*2;
+ const fx=banda?R(VW)-banda.dir-aw:VW-reserva-MARGEM-aw,fy=banda?banda.topo:VH-MARGEM-ah,x=fx+BORDA,y=fy+BORDA;
+ // area fica em pixels lógicos do jogo: é com ela que o toque no mapa é conferido.
+ area={x:fx*hk,y:fy*hk,w:aw*hk,h:ah*hk};
+ // Celular estreito: a barra do chefe e o mapa não cabem lado a lado no alto. Durante a luta o mapa sai.
+ const bb=VC?.boss;
+ // O combo continua acima do dash, como se o mapa estivesse lá.
+ if(banda&&bb&&agora-bb.at<300&&area.x<bb.x1&&area.x+area.w>bb.x0&&area.y<bb.y1){area=null;if(VC){VC.map.top=banda.apoio;VC.map.right=0;VC.map.at=agora}return}
 
  const vivos=campaignSharedPlayers().filter(p=>p&&!p.dead);
- const atras=vivos.map(p=>cam.screen(p)).some(p=>p.x>fx-10&&p.y>fy-14);
+ const atras=vivos.map(p=>cam.screen(p)).some(p=>p.x>area.x-10&&(banda?p.y<area.y+area.h+14:p.y>area.y-14));
  const pisca=parado||F(t/180)%2===0,pulso=parado?1:.5+.5*Math.sin(t*.006);
  const chefe=[bossMajor,petBoss].find(b=>b&&!b.dead&&!b.tamed);
  const tremor=campaignObjectives.getTremor?.();
@@ -136,9 +158,10 @@ function desenhar(c,t){
  const alerta=tremor&&tremor.phase!=='rastro'||perigo;
 
  c.save();
+ if(hk!==1)c.scale(hk,hk);
  if(atras)c.globalAlpha=.38;
- if(VC){VC.frame(c,fx,fy,area.w,area.h,alerta&&pisca?'gold':chefe?'fury':'plate');VC.map.top=fy;VC.map.right=reserva;VC.map.at=agora}
- else{c.fillStyle='#051328d2';c.fillRect(fx,fy,area.w,area.h)}
+ if(VC){VC.frame(c,fx,fy,aw,ah,alerta&&pisca?'gold':chefe?'fury':'plate');VC.map.top=banda?banda.apoio:fy;VC.map.right=banda?0:reserva;VC.map.at=agora}
+ else{c.fillStyle='#051328d2';c.fillRect(fx,fy,aw,ah)}
  c.save();c.beginPath();c.rect(x,y,mw,mh);c.clip();
  const px=v=>x+v*k,py=v=>y+v*k;
 
@@ -220,7 +243,7 @@ function desenhar(c,t){
  }
  // Etiqueta da tecla, só onde existe teclado.
  if(VC&&!document.body.classList.contains('mobile-gameplay-active')){
-  const a=fx+area.w-13,b=fy-3;
+  const a=fx+aw-13,b=fy-3;
   c.fillStyle=ESCURO;c.fillRect(a,b,11,11);c.fillStyle='#5a79a8';c.fillRect(a+1,b+1,9,9);c.fillStyle='#17233a';c.fillRect(a+2,b+2,8,8);
   VC.text(c,'M',a+3,b+9,'#dbe5f0');
  }

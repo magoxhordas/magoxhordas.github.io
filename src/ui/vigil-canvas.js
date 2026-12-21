@@ -55,5 +55,6 @@ const COLORS={
  guard:{back:'#1c140a',base:'#d9ad52',top:'#fbe7a6',dark:'#a57527'},
  soul:{back:'#0d1a2c',base:'#3683b4',top:'#d6f5ff',dark:'#1c4a70'}
 };
-g.VigilCanvas={frame,text,width,bar,KIT,COLORS,get ready(){return ready},map:{top:0,right:0,at:0}};
+// k: quantos pixels lógicos do jogo vale um pixel da HUD (vigil.js; 2 no celular deitado).
+g.VigilCanvas={frame,text,width,bar,KIT,COLORS,get ready(){return ready},map:{top:0,right:0,at:0},k:1};
 })(globalThis);

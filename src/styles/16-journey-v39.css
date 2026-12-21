@@ -164,11 +164,6 @@
 
 /* ── MODO CHEFÃO (mantém identidade de FOGO/vermelho, só corrige legibilidade) ── */
 .br-sub { color:#e88866 !important; }
-.br-boss-name { color:#ff9977 !important; }
-.br-boss-wave { color:#d0a088 !important; }
-.br-boss-card.br-pet .br-boss-name { color:#dd9cff !important; }
-.br-boss-card.br-pet .br-boss-wave { color:#b088dd !important; }
-.br-pet-divider-label { color:#b088dd !important; }
 
 /* ═══════════════════════════════════════════════════════════════
    v54 — LEGIBILIDADE: Seleção de Herói, Cozinha (resto), Treino de Pets

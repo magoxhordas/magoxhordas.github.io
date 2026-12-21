@@ -17,7 +17,7 @@ const d=document,$=s=>d.querySelector(s);
 const icon=(n,cls='')=>g.VigilIcons?g.VigilIcons.svg(n,24,cls):'';
 // Habilidade de cada classe (CLASS_DEFS[...].abilityKey) -> ícone de vigil-icons.js.
 const ELEMENT={frost:'snow',fire:'chama',plasma:'bolt',berserk:'horn',necromancy:'skulls',lightning:'bolt',poison:'drop',arcane:'orb',shadow:'moon',holy:'star',wind:'wind',blood:'drop',soul:'ghost'};
-let root,parts={},cards=[],stamp='';
+let root,parts={},cards=[],stamp='',dashBtn=null;
 
 function build(){
  root=d.createElement('div');root.id='vg-hud';root.setAttribute('aria-hidden','true');
@@ -128,10 +128,32 @@ function update(){
   const cd=p._dashMaxCd?Math.max(0,p._dashCd)/p._dashMaxCd:0;
   el.querySelector('.vh-cd').style.height=Math.round(cd*100)+'%';
   el.querySelector('.vh-dash').classList.toggle('ready',cd<=0);
+  // No celular os espaços somem; a recarga aparece no próprio botão de esquiva.
+  if(i===0){const b=dashBtn||(dashBtn=$('#mobile-controls [data-mobile-action="dash"]')),v=cd>0?cd.toFixed(2):'0';if(b&&b.style.getPropertyValue('--cd')!==v)b.style.setProperty('--cd',v)}
   el.classList.toggle('low',hp<.25&&!p.dead&&flash);
   el.classList.toggle('fallen',!!p.dead);
   weapons(el,i===0?(typeof weaponSlots!=='undefined'?weaponSlots:null):(typeof weaponSlots2!=='undefined'?weaponSlots2:null));
  });
+}
+
+/* Pausa: as armas de cada herói, com a cor da raridade. No celular a HUD não mostra os
+   espaços de arma; é aqui que o jogador confere o que leva. */
+function pausa(){
+ const box=$('#pause-armas');if(!box)return;
+ box.textContent='';
+ const coop=typeof gameMode!=='undefined'&&gameMode===2&&typeof player2!=='undefined'&&player2;
+ const grupos=[typeof weaponSlots!=='undefined'?weaponSlots:null,coop&&typeof weaponSlots2!=='undefined'?weaponSlots2:null];
+ grupos.forEach((slots,i)=>{
+  for(const w of slots||[]){
+   const def=w&&typeof WEAPON_DEFS!=='undefined'&&WEAPON_DEFS[w.type];if(!def)continue;
+   const it=d.createElement('span');it.className='pause-arma';
+   it.style.setProperty('--rc',typeof RARITY_COLORS!=='undefined'?RARITY_COLORS[w.rarity]||'#9fb0c6':'#9fb0c6');
+   it.innerHTML=(coop?'<em>P'+(i+1)+'</em>':'')+(g.VigilIcons?.has(w.type)?icon(w.type):'<img src="assets/weapons/'+w.type+'.png" alt="">')+'<b></b>';
+   it.querySelector('b').textContent=def.name||w.type;
+   box.append(it);
+  }
+ });
+ box.hidden=!box.children.length;
 }
 
 function start(){
@@ -141,5 +163,5 @@ function start(){
  update();
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start,{once:true});else start();
-g.VigilHUD={update};
+g.VigilHUD={update,pausa};
 })(globalThis);

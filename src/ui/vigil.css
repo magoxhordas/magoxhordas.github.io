@@ -95,44 +95,74 @@ body.vg-frame #blessings-hud{
 body.vg-frame.campaign-hud-active #necromancer-resource-hud{
  left:calc(var(--gl) + var(--u) * 3)!important;bottom:calc(var(--gb) + var(--u) * 43 + var(--sl))!important;top:auto!important;transform:none!important}
 
-/* ── 2b. Celular deitado: a HUD fica em colunas nas laterais, por cima da arena ── */
+/* ── 2b. Celular deitado: pouca coisa, grande e nos cantos ──────────
+   Alto à esquerda: herói (retrato, vida, XP), a onda numa linha e o cofre numa linha.
+   Alto à direita: pausa e mapa lado a lado (mini-mapa.js), o objetivo enxuto embaixo.
+   Embaixo à direita: esquiva, com a recarga no próprio botão.
+   O meio e o canto de baixo à esquerda ficam livres para a arena e o polegar do joystick.
+   Armas, nome da zona e rótulos repetidos ficam para a pausa e a loja. */
 body.vg-band{--sl:max(4px,env(safe-area-inset-left));--sr:max(4px,env(safe-area-inset-right));--st:max(4px,env(safe-area-inset-top));
- --bwm:max(calc(var(--u) * 80),min(calc(var(--u) * 104),19vw));
- --bw:max(calc(var(--gl) - var(--sl) - 4px),var(--bwm));--bwr:max(calc(var(--gr) - var(--sr) - 4px),var(--bwm))}
-body.vg-band.vg-hud #vg-hud.on{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u) * 3);padding:var(--st) 0 0 var(--sl)}
+ --sb:max(6px,env(safe-area-inset-bottom));--bw:calc(var(--u) * 92);--bwr:calc(var(--u) * 104);--vg-pausa:calc(var(--u) * 28)}
+body.vg-band.vg-hud #vg-hud.on{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u) * 2);padding:var(--st) 0 0 var(--sl)}
 body.vg-band #vg-hud :is(.vh-wave,.vh-purse,.vh-party){position:static;width:var(--bw)}
-body.vg-band #vg-hud .vh-party{order:-1;flex-direction:column;align-items:stretch}
-body.vg-band #vg-hud .vh-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u) * 2);width:100%}
+body.vg-band #vg-hud .vh-party{order:-1;flex-direction:column;align-items:stretch;gap:calc(var(--u) * 2)}
+body.vg-band #vg-hud .vh-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(3,auto);
+ column-gap:calc(var(--u) * 2);row-gap:calc(var(--u) * 2);align-items:center;width:100%}
 body.vg-band #vg-hud .vh-body{display:contents}
-body.vg-band #vg-hud .vh-portrait{width:calc(var(--u) * 28);height:calc(var(--u) * 28);border-width:calc(var(--u) * 4)}
-body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 20);height:calc(var(--u) * 20)}
-body.vg-band #vg-hud .vh-head{grid-column:2;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;gap:calc(var(--u) * 3);min-width:0}
-body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;max-width:100%}
-body.vg-band #vg-hud :is(.vh-hp,.vh-xp,.vh-slots){grid-column:1/-1}
-body.vg-band #vg-hud .vh-slots{gap:var(--u);justify-content:space-between}
-body.vg-band #vg-hud .vh-slot{width:calc(var(--u) * 16);height:calc(var(--u) * 16);border:0;border-image:none;background:#08101e;
- box-shadow:0 0 0 var(--u) var(--vg-ink),inset var(--u) var(--u) 0 #04070e,inset calc(var(--u) * -1) calc(var(--u) * -1) 0 #2b3e63}
-body.vg-band #vg-hud .vh-weapon{box-shadow:0 0 0 var(--u) var(--vg-ink),inset 0 calc(var(--u) * -2) 0 var(--rc,transparent)}
-body.vg-band #vg-hud .vh-ability{display:none}
-body.vg-band #vg-hud .vh-slot :is(svg,img){width:calc(var(--u) * 12);height:calc(var(--u) * 12)}
-body.vg-band #vg-hud .vh-wave{width:var(--bw)}
-body.vg-band #vg-hud .vh-purse{flex-direction:column;gap:calc(var(--u) * 2)}
-body.vg-band #vg-hud .vh-chip{width:100%;min-width:0;height:calc(var(--u) * 18)}
-body.vg-band #vg-hud .vh-chip svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12)}
-body.vg-band.campaign-coop-active #vg-hud .vh-card+.vh-card{margin-top:calc(var(--u) * 2)}
+body.vg-band #vg-hud .vh-portrait{grid-row:1/4;width:calc(var(--u) * 26);height:calc(var(--u) * 26);border-width:calc(var(--u) * 4)}
+body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 18);height:calc(var(--u) * 18)}
+body.vg-band #vg-hud .vh-head{grid-column:2;height:calc(var(--u) * 8);gap:calc(var(--u) * 2);min-width:0}
+body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;min-width:0}
+body.vg-band #vg-hud .vh-lv{flex:none}
+body.vg-band #vg-hud :is(.vh-hp,.vh-xp){grid-column:2}
+body.vg-band #vg-hud .vh-slots{display:none}
+/* Onda numa linha: número grande, relógio à direita, a barra do tempo embaixo. */
+body.vg-band #vg-hud .vh-wave{padding:0 var(--u);gap:calc(var(--u) * 2)}
+body.vg-band #vg-hud .vh-wave-top{height:calc(var(--u) * 14);align-items:center}
+body.vg-band #vg-hud .vh-wave-label{padding:0}
+body.vg-band #vg-hud .vh-clock{display:block}
+body.vg-band #vg-hud .vh-clock-label{display:none}
+body.vg-band #vg-hud .vh-zone{display:none}
+/* Cofre numa linha. */
+body.vg-band #vg-hud .vh-purse{flex-direction:row;gap:calc(var(--u) * 2)}
+body.vg-band #vg-hud .vh-chip{flex:1 1 0;width:auto;min-width:0;height:calc(var(--u) * 16);gap:var(--u)}
+body.vg-band #vg-hud .vh-chip svg{width:calc(var(--u) * 10);height:calc(var(--u) * 10)}
+body.vg-band.boss-rush-no-coins #vg-hud .vh-kills{flex:0 0 calc(50% - var(--u))}
 body.vg-band.campaign-coop-active #vg-hud .vh-purse{display:none}
-/* Direita: pausa no alto, objetivo e bênçãos no meio, esquiva embaixo. */
+/* Direita: o objetivo diz o que fazer em duas linhas; o rótulo "objetivo obrigatório" sai. */
 body.vg-band #campaign-objective-panel{
- position:fixed!important;left:auto!important;right:var(--sr)!important;top:calc(var(--st) + 58px)!important;
- width:var(--bwr)!important;transform:none!important}
+ position:fixed!important;left:auto!important;right:var(--sr)!important;top:calc(var(--st) + var(--u) * 58)!important;
+ width:var(--bwr)!important;max-height:calc(100dvh - var(--u) * 150);overflow:hidden!important;transform:none!important}
+body.vg-band #campaign-objective-kicker{display:none!important}
+body.vg-band #campaign-objective-title{white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;margin-bottom:var(--u)!important}
+body.vg-band #campaign-objective-detail{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important}
 body.vg-band #blessings-hud{
  position:fixed!important;left:auto!important;right:var(--sr)!important;top:auto!important;
- bottom:calc(max(10px,env(safe-area-inset-bottom)) + 84px)!important;width:var(--bwr);max-width:none!important;
+ bottom:calc(var(--sb) + var(--u) * 52)!important;width:var(--bwr);max-width:none!important;
  flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u) * 2)!important}
 body.vg-band.campaign-hud-active #necromancer-resource-hud{
- left:var(--sl)!important;right:auto!important;top:auto!important;bottom:max(6px,env(safe-area-inset-bottom))!important;
+ left:var(--sl)!important;right:auto!important;top:calc(var(--st) + var(--u) * 78)!important;bottom:auto!important;
  width:var(--bw)!important;max-width:none!important;transform:none!important;flex-wrap:wrap}
 body.vg-band.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{display:none!important}
+/* Pausa: só o ícone, no canto. Esquiva: grande, no polegar, e escurece enquanto recarrega. */
+body.vg-band #mobile-controls [data-mobile-action="pause"]{top:var(--st)!important;right:var(--sr)!important;
+ width:var(--vg-pausa)!important;height:var(--vg-pausa)!important;min-width:0!important;min-height:0!important;padding:0!important;opacity:.8}
+body.vg-band #mobile-controls [data-mobile-action="pause"] span{display:none!important}
+body.vg-band #mobile-controls{right:var(--sr)!important;bottom:var(--sb)!important}
+body.vg-band #mobile-controls [data-mobile-action="dash"]{position:relative;width:calc(var(--u) * 46)!important;height:calc(var(--u) * 46)!important;
+ min-width:0!important;min-height:0!important;padding:0!important;flex-direction:column;align-items:center;justify-content:center;
+ gap:var(--u);font-size:calc(var(--u) * 16)!important;line-height:1!important;opacity:.9}
+body.vg-band #mobile-controls [data-mobile-action="dash"] span{font-size:calc(var(--u) * 8)!important;line-height:1!important}
+body.vg-band #mobile-controls [data-mobile-action="dash"]::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to top,#03060cbf calc(var(--cd,0) * 100%),transparent 0)}
+/* Botão de interagir: mesma moldura de pixel, logo acima da esquiva. */
+body.vg-band #mobile-context-btn{right:var(--sr)!important;bottom:calc(var(--sb) + var(--u) * 50)!important;
+ min-width:calc(var(--u) * 46)!important;min-height:calc(var(--u) * 26)!important;max-width:var(--bwr);padding:var(--u) calc(var(--u) * 4)!important;
+ border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box;
+ border:calc(var(--u) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--u) * 4) stretch!important;
+ font:normal calc(var(--u) * 8)/1.25 var(--vg-font)!important;letter-spacing:0!important;color:#fbe7a6!important;
+ text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;-webkit-font-smoothing:none}
+body.vg-band:has(#mobile-context-btn.ativo) #blessings-hud{bottom:calc(var(--sb) + var(--u) * 82)!important}
 
 body:not(.vg-live) :is(#campaign-objective-panel,#blessings-hud){visibility:hidden!important}
 
@@ -319,14 +349,13 @@ body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn,.menu-btn):disabled
 body :is(.mn-btn,.cs-btn,.menu-btn,.s-buy-btn,.reroll-btn,.advance-btn,.hub-btn,.vic-btn) svg.vg-icon{margin-right:calc(var(--um) * 3)}
 
 /* Cartões e painéis: moldura de pedra azul; o escolhido ganha aro de ouro. */
-body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.shop-inventory-panel,.s-card,.settings-card,.pr-stat,.pr-highlights article,.ach-row,.campaign-choice-option,
+body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.shop-inventory-panel,.s-card,.pr-stat,.pr-highlights article,.campaign-choice-option,
  .cs-aba-grade,.cs-ficha-poder,.mn-ameaca,.pr-shell,.menu-panel,.coll-detail,.shop-inv-slot){
  box-sizing:border-box!important;border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;
  border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
-body :is(.shop-inv-slot,.pr-stat,.ach-row){border-image-source:var(--vk-slot)!important}
+body :is(.shop-inv-slot,.pr-stat){border-image-source:var(--vk-slot)!important}
 body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.campaign-choice-option,.s-card):is(.selecionado,.focado,.selected,.active,:focus-visible,:hover){
  border-image-source:var(--vk-gold)!important;background:none!important;box-shadow:none!important;transform:none!important}
-body .br-boss-card.br-locked{filter:grayscale(.7) brightness(.8)}
 body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::before,body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::after{display:none!important}
 /* Fundo das telas: um véu escuro chapado, sem o brilho difuso de antes. */
 body #pause-menu{background:#050a14e6!important;backdrop-filter:none!important}
@@ -343,6 +372,15 @@ body #char-select .cs-atributo-barra{height:100%!important;background:linear-gra
 body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-rendering:pixelated}
 /* Loja: nome das ofertas em 1× e em ouro; o texto denso não cresce. */
 body #shop .s-card-name{color:#fbe7a6!important}
+/* Pausa: armas equipadas numa fileira, o nome na cor da raridade. */
+body #pause-menu .pause-armas{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--um) * 3);max-width:92vw;margin:0 0 calc(var(--um) * 6)}
+body #pause-menu .pause-armas[hidden]{display:none}
+body #pause-menu .pause-arma{display:flex;align-items:center;gap:calc(var(--um) * 3);padding:0 calc(var(--um) * 4) 0 var(--um);box-sizing:border-box;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
+body #pause-menu .pause-arma :is(svg,img){width:calc(var(--um) * 16);height:calc(var(--um) * 16);image-rendering:pixelated}
+body #pause-menu .pause-arma b{color:var(--rc,#fbe7a6);white-space:nowrap}
+body #pause-menu .pause-arma em{color:#8fadcc}
+@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}
 /* Pausa: painel na largura do texto mais longo, sem quebrar palavra. */
 body #pause-menu .menu-panel{width:auto!important;min-width:calc(var(--um) * 128)!important;max-width:92vw;padding:calc(var(--um) * 6)!important}
 /* Atalhos do acampamento: abaixo de 1050px sobra só o ícone; o nome fica no título do botão. */
@@ -350,10 +388,6 @@ body #pause-menu .menu-panel{width:auto!important;min-width:calc(var(--um) * 128
 body #pause-menu .menu-btn{white-space:nowrap!important;justify-content:flex-start!important;width:100%}
 body :is(.screen,#post-run-screen,#victory-screen) .pixel-btn-content{gap:calc(var(--um) * 4)!important}
 body #pause-menu .menu-btn .pixel-btn-content{justify-content:flex-start!important}
-/* Configurações: abas numa linha que quebra, sem vazar do painel. */
-body #settings-screen .settings-tabs{display:flex!important;flex-wrap:wrap;gap:calc(var(--um) * 3)!important;padding:calc(var(--um) * 4) calc(var(--um) * 8)!important;background:none!important;border-bottom:0!important}
-body #settings-screen .settings-tab{flex:1 1 calc(var(--um) * 56);min-width:0;white-space:nowrap}
-body #settings-screen .settings-card-copy h2{font-size:var(--fs2)!important}
 /* Códex: ícone da arma em 2× de pixel exato e texto que não se sobrepõe. */
 /* Ficha do Códex: larga o bastante para a palavra mais comprida do nome e para o rótulo
    numa linha só. Se o nome não couber ao lado do retrato, desce inteiro em vez de partir. */
@@ -381,22 +415,9 @@ body #collection-screen .coll-card .coll-card-name{color:#fbe7a6!important;min-h
 body #collection-screen .coll-card .coll-weapon-class{border-radius:0!important;padding:0 calc(var(--um) * 3)!important}
 body #collection-screen .coll-card{grid-template-rows:auto auto auto auto!important;align-content:start}
 body #collection-screen .coll-card .coll-card-icon-wrap{height:auto!important;min-height:calc(var(--um) * 32)!important;overflow:visible!important}
-/* Modo Chefão: cartões largos o bastante para o nome, retrato do chefe num espaço quadrado. */
-body #bossrush-screen .br-boss-list{display:flex!important;flex-wrap:wrap;justify-content:center;gap:calc(var(--um) * 4)!important;max-width:calc(var(--um) * 420)}
-body #bossrush-screen .br-boss-card{width:calc(var(--um) * 64)!important;min-height:calc(var(--um) * 76);padding:calc(var(--um) * 4) calc(var(--um) * 2)!important;
- display:flex!important;flex-direction:column;align-items:center;gap:calc(var(--um) * 2);cursor:pointer}
-body #bossrush-screen .br-boss-icon{min-height:0!important;position:relative}
-body #bossrush-screen .br-boss-art{width:calc(var(--um) * 36)!important;height:calc(var(--um) * 36)!important;border-radius:0!important;box-shadow:none!important;background:none!important;
- box-sizing:border-box;border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;display:grid;place-items:center}
-body #bossrush-screen .br-boss-art::before,body #bossrush-screen .br-boss-art::after{display:none!important}
-body #bossrush-screen .br-boss-art img{width:100%!important;height:100%!important;object-fit:contain;image-rendering:pixelated;border-radius:0!important;filter:none!important}
-body #bossrush-screen .br-boss-card.selected .br-boss-art,body #bossrush-screen .br-boss-card.selecionado .br-boss-art{border-image-source:var(--vk-gold)!important}
-body #bossrush-screen .br-lock-pixel{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important;right:calc(var(--um) * -3)!important;bottom:calc(var(--um) * -3)!important;padding:0!important;background:none!important}
-body #bossrush-screen .br-boss-name{color:#fbe7a6!important;text-align:center;line-height:1.25!important;min-height:2.5em;display:flex;align-items:center}
-body #bossrush-screen .br-boss-wave{color:#8fadcc!important;line-height:1.25!important}
-/* Na faixa do celular o nome da zona pode ocupar duas linhas em vez de ser cortado. */
+/* Modo Chefão: src/ui/bossrush.css. */
+/* Nome comprido de zona encolhe um pouco (no celular a zona não aparece). */
 body:not(.vg-band) #vg-hud .vh-zone.long{font-size:.83em}
-body.vg-band #vg-hud .vh-zone{white-space:normal;height:auto;max-height:calc(var(--u) * 20);overflow:hidden}
 /* Telas baixas (celular deitado): botões da pausa mais justos para caber em 360 px. */
 @media (max-height:520px){
  body #pause-menu .menu-btn{min-height:calc(var(--um) * 18)!important;height:auto!important;margin:calc(var(--um) * 2) 0!important;padding:var(--um) calc(var(--um) * 6)!important}

@@ -70,7 +70,8 @@
   $('[data-settings-tab="video"]').textContent='Vídeo';
   const fields={profile:['Qualidade',Object.keys(w.profiles)],fps:['Limite de FPS',[0,30,60,90,120]],zoom:['Zoom',[.85,1,1.15,1.3]],lights:['Iluminação'],shadows:['Sombras'],bloom:['Brilho mágico'],particles:['Partículas'],pixel:['Pixels nítidos'],classicCamp:['Vila com menos efeitos']};
   for(const [key,[label,values]] of Object.entries(fields)){
-    const row=document.createElement('label');row.textContent=label;
+    // O nome vai num span: no painel estreito ele corta com reticências em vez de quebrar em três linhas.
+    const row=document.createElement('label'),nome=document.createElement('span');nome.textContent=label;row.append(nome);
     const input=document.createElement(values?'select':'input');input.id='rv-'+key;
     if(values){
       for(const v of values)input.add(new Option(v===0?'Livre':key==='zoom'?Math.round(v*100)+'%':v,v));input.value=cfg[key];

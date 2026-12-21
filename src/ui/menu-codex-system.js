@@ -169,6 +169,14 @@ function openCollection(){
 }
 function showCollection(){ openCollection(); }
 function closeCollection(){ showScreen('main-menu'); }
+// Esc fecha o Códex, como já fecha as Configurações e os painéis do acampamento.
+// Aberto pela fogueira, o acampamento volta sozinho quando o Códex some.
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.repeat)return;
+  const tela=document.getElementById('collection-screen');
+  if(!tela||getComputedStyle(tela).display==='none')return;
+  e.preventDefault();e.stopPropagation();closeCollection();
+});
 
 function collSetTab(tab){
   /* Aba de recurso desligado: some do topo e ninguem cai nela nem pelo
@@ -1629,31 +1637,7 @@ function renderCollClasses(grid){
 
 // ── BOSSES ──
 function renderCollBosses(grid){
-  const BOSS_DATA=[
-    {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:3800,dmg:20.4,art:'assets/bosses/orc/icon.png',
-      story:'Antes da queda do castelo, o Brutamontes abria caminho para os exércitos do rei. Quando os portões ruíram, ele permaneceu entre os escombros, esperando uma ordem que nunca chegou. A corrupção transformou sua lealdade em fúria: agora, qualquer viajante é um invasor, e cada pedra da fortaleza se tornou uma arma.',
-      powers:[['Pedras giratórias','Prepara a mira e arremessa três pedras em leque.'],['Salto Esmagador Triplo','Encadeia três saltos sobre áreas marcadas; o último impacto é maior e mais forte.'],['Soco brutal','Golpeia quem fica perto e à sua frente.'],['Fúria de guerra','Abaixo de 40% de vida, ganha 55% de velocidade e reduz os intervalos dos arremessos e saltos.']],
-      statsNote:'Valores base da onda 4. A vida varia com a dificuldade e o cooperativo.'},
-    {id:'skeleton_king',name:'Rei Cadáver',wave:5,biome:'Castelo',color:'#ece4cc',hp:4300,dmg:43,art:'assets/bosses/skelking/icon.png',
-      story:'O último soberano do castelo jurou que a morte jamais tomaria seu trono. Para cumprir a promessa, condenou a própria guarda a uma vigília eterna. Restam ossos sob a coroa, mas a vontade de governar ainda percorre as criptas — e o rei continua convocando súditos que já não podem recusar.',
-      powers:[['Guarda dos mortos','Invoca oito esqueletos arqueiros para cercar a arena.'],['Giro Mortal e espada bumerangue','Avisa antes de girar, atinge a área próxima e lança a espada, que volta para sua mão.'],['Lâmina real','Ataca de perto com a espada.'],['Ressurreição','Ao cair pela primeira vez, retorna com 30% da vida máxima e fica 50% mais veloz.']]},
-    {id:'hunter_spider',name:'Aranha Caçadora',wave:9,biome:'Floresta',color:'#b98bd8',hp:2400,dmg:30,art:'assets/enemies/spider2/codex.png',
-      story:'Nas trilhas onde as lanternas se apagam, a Caçadora vigia os limites do domínio de Aracne. Ela aprendeu a atravessar as frestas entre as sombras e a esperar pelo passo mais hesitante. Não guarda tesouros: guarda o caminho até sua rainha, deixando fios quase invisíveis entre as árvores.',
-      powers:[['Mordida da caçadora','Persegue o herói e ataca quando alcança sua presa.'],['Investida da Caçadora','Marca uma direção por 0,8 segundo e avança em linha reta, sem corrigir a trajetória. Acerta cada herói uma única vez e depois fica parada por 1 segundo para se recuperar.'],['Armadilhas de Seda','Tece até três armadilhas no chão, com aviso antes de ativar. Duram 6 segundos e reduzem a velocidade em 30% enquanto o herói pisa nelas, sem causar dano nem imobilizar.'],['Fase Parcial','Desaparece por instantes e reaparece perto do alvo para atacar e desacelerar.'],['Vínculo com Aracne','Derrotá-la aumenta em 6% o tempo de recarga dos ataques de Aracne no capítulo.']],
-      statsNote:'Vida base: varia com a dificuldade e o cooperativo. Dano antes das defesas do herói: mordida até 30 (limite de 22% da vida máxima), Fase Parcial até 40 (28%) e investida até 48 (32%). As teias não acumulam lentidão e somem ao derrotar a Caçadora.'},
-    {id:'aracne',name:'Aracne Ancestral',wave:10,biome:'Floresta',color:'#aa66dd',hp:3600,dmg:60,art:'assets/bosses/aracne/icon.png',
-      story:'Aracne tecia seus primeiros ninhos quando o bosque ainda era jovem. Por séculos, suas teias protegeram as raízes mais antigas. A corrupção envenenou esse pacto e transformou abrigo em armadilha. Hoje, a floresta inteira vibra em seus fios, anunciando cada passo de quem se aproxima de sua ninhada.',
-      powers:[['Ninhada ancestral','Espalha ovos que eclodem em aranhas.'],['Salto Predatório','Salta sobre a posição marcada; se errar o primeiro ataque, tenta um segundo salto.'],['Teia cônica','Lança uma teia em cone que prende e desacelera por 2,5 segundos.'],['Mordida ancestral','Fere quem permanece perto de suas presas.']]},
-    {id:'frost',name:'Gigante de Gelo',wave:15,biome:'Neve',color:'#88ccee',hp:4075,dmg:98,art:'assets/bosses/icegolem/icon.png',
-      story:'Esculpido para guardar a fortaleza glacial, o Gigante carregava no peito a última chama de um inverno antigo. Quando seus criadores desapareceram, ele selou os salões sob camadas de gelo. O silêncio tornou-se sua única lei. Despertá-lo é fazer a própria montanha lembrar como se luta.',
-      powers:[['Barreira glacial','Começa com um escudo de 2.000 pontos e cria outro de 1.000 ao chegar à metade da vida. Enquanto protegido, recupera 18 de vida por segundo.'],['Erupção de gelo','Ergue linhas de espinhos que causam 60% do dano base e congelam por 1 segundo.'],['Punho congelante','O soco de perto congela por 0,6 segundo.'],['Nevasca','Empurra os heróis lateralmente e, ao terminar, congela por 0,6 segundo.']]},
-    {id:'sandworm',name:'Verme Devorador',wave:20,biome:'Deserto',color:'#ffd22b',hp:6300,dmg:122,art:'assets/bosses/sandworm/icon.png',
-      story:'As caravanas chamavam os tremores do deserto de passos de gigantes. Só descobriram a verdade quando uma cidade inteira desapareceu sob a areia. O Devorador percorre túneis entre ossadas de eras esquecidas, guiado pelas vibrações da superfície. As ruínas não são seu lar: são tudo o que sobrou de suas refeições.',
-      powers:[['Sumidouro','Abre uma zona de areia que puxa os heróis para o centro e machuca quem fica no núcleo.'],['Chuva e cuspe ácido','Espalha poças e dispara ácido em linha reta; o projétil também deixa uma poça ao cair.'],['Mergulho Triplo','Cruza a arena em três investidas. O ataque causa 50% do dano base e tem recarga base de 10 segundos, contada enquanto está na superfície.'],['Mordida do devorador','Ataca de perto quando está fora do mergulho.']]},
-    {id:'balrog',name:'Balrog',wave:25,biome:'Vulcão',color:'#cc4400',hp:10000,dmg:175,art:'assets/bosses/balrog/icon.png',
-      story:'Nas profundezas do vulcão, uma forja esquecida alimentava suas chamas com juramentos quebrados. Dela nasceu Balrog, carcereiro de brasas e cinzas. Por muito tempo, as correntes mantiveram sua ira sob a montanha. Agora, cada erupção anuncia sua marcha, e ele pretende transformar o reino inteiro em sua fornalha.',
-      powers:[['Chicote Infernal','Varre uma grande faixa do lado escolhido após preparar o estalo.'],['Chicotada curta','Castiga quem se aproxima pela frente.'],['Chuva de meteoros','Marca cinco pontos da arena antes de provocar os impactos.'],['Fúria desperta','Abaixo de 30% de vida, dobra a velocidade e deixa um rastro de fogo que causa dano.']]},
-  ];
+  const BOSS_DATA=CODEX_BOSS_DATA;
   // A onda da campanha também revela os mini-chefes nos saves existentes;
   // o Brutamontes não depende de uma onda 30 fora dos cinco capítulos.
   const maxWave=SaveSystem.readNumber('mvh_max_wave',0);
@@ -1690,6 +1674,35 @@ function renderCollBosses(grid){
     }:null,null,b.color));
   });
 }
+
+// Os senhores do Códex. Também mora aqui o que a ficha do Modo Chefão mostra
+// (golpes), para as duas telas contarem a mesma coisa. Fica antes de "PETS": os
+// testes rodam só este trecho.
+const CODEX_BOSS_DATA=[
+  {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:3800,dmg:20.4,art:'assets/bosses/orc/icon.png',
+    story:'Antes da queda do castelo, o Brutamontes abria caminho para os exércitos do rei. Quando os portões ruíram, ele permaneceu entre os escombros, esperando uma ordem que nunca chegou. A corrupção transformou sua lealdade em fúria: agora, qualquer viajante é um invasor, e cada pedra da fortaleza se tornou uma arma.',
+    powers:[['Pedras giratórias','Prepara a mira e arremessa três pedras em leque.'],['Salto Esmagador Triplo','Encadeia três saltos sobre áreas marcadas; o último impacto é maior e mais forte.'],['Soco brutal','Golpeia quem fica perto e à sua frente.'],['Fúria de guerra','Abaixo de 40% de vida, ganha 55% de velocidade e reduz os intervalos dos arremessos e saltos.']],
+    statsNote:'Valores base da onda 4. A vida varia com a dificuldade e o cooperativo.'},
+  {id:'skeleton_king',name:'Rei Cadáver',wave:5,biome:'Castelo',color:'#ece4cc',hp:4300,dmg:43,art:'assets/bosses/skelking/icon.png',
+    story:'O último soberano do castelo jurou que a morte jamais tomaria seu trono. Para cumprir a promessa, condenou a própria guarda a uma vigília eterna. Restam ossos sob a coroa, mas a vontade de governar ainda percorre as criptas — e o rei continua convocando súditos que já não podem recusar.',
+    powers:[['Guarda dos mortos','Invoca oito esqueletos arqueiros para cercar a arena.'],['Giro Mortal e espada bumerangue','Avisa antes de girar, atinge a área próxima e lança a espada, que volta para sua mão.'],['Lâmina real','Ataca de perto com a espada.'],['Ressurreição','Ao cair pela primeira vez, retorna com 30% da vida máxima e fica 50% mais veloz.']]},
+  {id:'hunter_spider',name:'Aranha Caçadora',wave:9,biome:'Floresta',color:'#b98bd8',hp:2400,dmg:30,art:'assets/enemies/spider2/codex.png',
+    story:'Nas trilhas onde as lanternas se apagam, a Caçadora vigia os limites do domínio de Aracne. Ela aprendeu a atravessar as frestas entre as sombras e a esperar pelo passo mais hesitante. Não guarda tesouros: guarda o caminho até sua rainha, deixando fios quase invisíveis entre as árvores.',
+    powers:[['Mordida da caçadora','Persegue o herói e ataca quando alcança sua presa.'],['Investida da Caçadora','Marca uma direção por 0,8 segundo e avança em linha reta, sem corrigir a trajetória. Acerta cada herói uma única vez e depois fica parada por 1 segundo para se recuperar.'],['Armadilhas de Seda','Tece até três armadilhas no chão, com aviso antes de ativar. Duram 6 segundos e reduzem a velocidade em 30% enquanto o herói pisa nelas, sem causar dano nem imobilizar.'],['Fase Parcial','Desaparece por instantes e reaparece perto do alvo para atacar e desacelerar.'],['Cuspe Peçonhento','Marca no chão onde cada gota vai cair e cospe um leque de veneno. A gota fere quem está na marca e vira uma poça que envenena e deixa 20% mais lento por 4 segundos.'],['Laço de Seda','Mostra a linha do fio e o lança na direção marcada. Quem é fisgado é puxado até a boca e leva uma mordida. A esquiva atravessa o fio.'],['Emboscada do Alto','Sobe pelo fio e fica fora do alcance dos ataques. A sombra persegue o herói, para e pisca antes da queda. Se errar, fica enroscada por 1,3 segundo e sofre 25% a mais de dano.'],['Fúria da Caçadora','Abaixo da metade da vida, todos os golpes voltam 25% mais cedo e o cuspe ganha duas gotas.'],['Vínculo com Aracne','Derrotá-la aumenta em 6% o tempo de recarga dos ataques de Aracne no capítulo.']],
+    statsNote:'Vida base: varia com a dificuldade e o cooperativo. Dano antes das defesas do herói: mordida até 30 (limite de 22% da vida máxima), Fase Parcial até 40 (28%), investida até 48 (32%), gota de veneno até 22 (16%), laço até 34 (24%) e queda até 44 (30%). Teias e poças não acumulam lentidão e somem ao derrotar a Caçadora.'},
+  {id:'aracne',name:'Aracne Ancestral',wave:10,biome:'Floresta',color:'#aa66dd',hp:3600,dmg:60,art:'assets/bosses/aracne/icon.png',
+    story:'Aracne tecia seus primeiros ninhos quando o bosque ainda era jovem. Por séculos, suas teias protegeram as raízes mais antigas. A corrupção envenenou esse pacto e transformou abrigo em armadilha. Hoje, a floresta inteira vibra em seus fios, anunciando cada passo de quem se aproxima de sua ninhada.',
+    powers:[['Ninhada ancestral','Espalha ovos que eclodem em aranhas.'],['Salto Predatório','Salta sobre a posição marcada; se errar o primeiro ataque, tenta um segundo salto.'],['Teia cônica','Lança uma teia em cone que prende e desacelera por 2,5 segundos.'],['Mordida ancestral','Fere quem permanece perto de suas presas.']]},
+  {id:'frost',name:'Gigante de Gelo',wave:15,biome:'Neve',color:'#88ccee',hp:4075,dmg:98,art:'assets/bosses/icegolem/icon.png',
+    story:'Esculpido para guardar a fortaleza glacial, o Gigante carregava no peito a última chama de um inverno antigo. Quando seus criadores desapareceram, ele selou os salões sob camadas de gelo. O silêncio tornou-se sua única lei. Despertá-lo é fazer a própria montanha lembrar como se luta.',
+    powers:[['Barreira glacial','Começa com um escudo de 2.000 pontos e cria outro de 1.000 ao chegar à metade da vida. Enquanto protegido, recupera 18 de vida por segundo.'],['Erupção de gelo','Ergue linhas de espinhos que causam 60% do dano base e congelam por 1 segundo.'],['Punho congelante','O soco de perto congela por 0,6 segundo.'],['Nevasca','Empurra os heróis lateralmente e, ao terminar, congela por 0,6 segundo.']]},
+  {id:'sandworm',name:'Verme Devorador',wave:20,biome:'Deserto',color:'#ffd22b',hp:6300,dmg:122,art:'assets/bosses/sandworm/icon.png',
+    story:'As caravanas chamavam os tremores do deserto de passos de gigantes. Só descobriram a verdade quando uma cidade inteira desapareceu sob a areia. O Devorador percorre túneis entre ossadas de eras esquecidas, guiado pelas vibrações da superfície. As ruínas não são seu lar: são tudo o que sobrou de suas refeições.',
+    powers:[['Sumidouro','Abre uma zona de areia que puxa os heróis para o centro e machuca quem fica no núcleo.'],['Chuva e cuspe ácido','Espalha poças e dispara ácido em linha reta; o projétil também deixa uma poça ao cair.'],['Mergulho Triplo','Cruza a arena em três investidas. O ataque causa 50% do dano base e tem recarga base de 10 segundos, contada enquanto está na superfície.'],['Mordida do devorador','Ataca de perto quando está fora do mergulho.']]},
+  {id:'balrog',name:'Balrog',wave:25,biome:'Vulcão',color:'#cc4400',hp:10000,dmg:175,art:'assets/bosses/balrog/icon.png',
+    story:'Nas profundezas do vulcão, uma forja esquecida alimentava suas chamas com juramentos quebrados. Dela nasceu Balrog, carcereiro de brasas e cinzas. Por muito tempo, as correntes mantiveram sua ira sob a montanha. Agora, cada erupção anuncia sua marcha, e ele pretende transformar o reino inteiro em sua fornalha.',
+    powers:[['Chicote Infernal','Varre uma grande faixa do lado escolhido após preparar o estalo.'],['Chicotada curta','Castiga quem se aproxima pela frente.'],['Chuva de meteoros','Marca cinco pontos da arena antes de provocar os impactos.'],['Fúria desperta','Abaixo de 30% de vida, dobra a velocidade e deixa um rastro de fogo que causa dano.']]},
+];
 
 // ── PETS ──
 function renderCollPets(grid){

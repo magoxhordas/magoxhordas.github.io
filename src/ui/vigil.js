@@ -98,6 +98,9 @@ function layout(){
  d.body.classList.toggle('vg-frame',!band);
  const u=band?unit(H/250,1,3):unit(r.height/400,1.5,4);
  st.setProperty('--u',u+'px');st.setProperty('--ic',icUnit(u)+'px');
+ // HUD desenhada no canvas (chefe, mapa, combo): no celular o pixel lógico vale ~0,75 px de
+ // CSS e o texto ficava com 6 px. k leva cada pixel dela ao tamanho de --u, sempre inteiro.
+ if(g.VigilCanvas)g.VigilCanvas.k=band?Math.max(1,Math.round(u/(r.height/(g.MXView?.h||480)))):1;
  const hk=clamp(r.height/780,.6,1.2);
  st.setProperty('--hk',hk.toFixed(3));
  st.setProperty('--hk-top',Math.min(hk,(r.width-20)/650).toFixed(3));

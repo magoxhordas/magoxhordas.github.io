@@ -1,21 +1,18 @@
 #extraction-overlay.open { display:block; animation:bindAppear .3s ease-out; }
 
 /* ══ [CAMP-V2] ══ */
-#camp2-canvas{
-  image-rendering:pixelated; border:2px solid #2f4a33; border-radius:8px;
-  background:#0a120c; display:block;   /* tamanho vem do JS: zoom inteiro */
-  box-shadow:0 0 0 3px #06100a, 0 0 46px rgba(60,180,110,.16), 0 18px 40px rgba(0,0,0,.7);
-}
+/* Sem moldura: a cena vai de borda a borda da janela. O tamanho vem do JS (dimensionar). */
+#camp2-canvas{ image-rendering:pixelated; border:0; border-radius:0; background:#0a120c; display:block; box-shadow:none; }
 #camp2-hint{
   margin-top:7px; font-family:'Courier New',monospace; font-size:12px;
   letter-spacing:1.6px; color:#3f6a4c; white-space:nowrap;
 }
-#camp2-screen{ padding:4px !important; }
+#camp2-screen{ padding:0 !important; overflow:hidden; justify-content:flex-start !important; }
 #camp2-palco{ position:relative; line-height:0; }
 /* A HUD vive numa camada propria, na resolucao REAL da tela: desenhada junto
    com o mundo ela herdaria os 480px do buffer e o texto sairia serrilhado. */
 #camp2-hud{ position:absolute; left:0; top:0; pointer-events:none;
-            image-rendering:auto; border-radius:8px; }
+            image-rendering:auto; border-radius:0; }
 /* [/CAMP-V2] */
 
 /* ══ [COOK-MINI] ══ */

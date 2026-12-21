@@ -1,0 +1,130 @@
+/* Celular deitado (e qualquer janela baixa): cada tela cabe inteira, sem rolar para achar
+   o que importa, com texto em múltiplos de 8 px da fonte (--fs1 = 8 × --um, ~12 px no celular).
+   Carrega antes do vigil.css; ":root body" dá a força que as regras dele têm.
+   A HUD da partida no celular fica no próprio vigil.css (seção 2b). */
+
+@media (orientation:landscape) and (max-height:560px){
+
+ /* ── Modo e dificuldade: cartões baixos, o nível de ameaça numa linha só ── */
+ :root body :is(#mode-menu,#play-menu) .mn-rolavel{overflow:hidden!important;gap:calc(var(--um) * 3)!important;padding-block:0!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao{padding:calc(var(--um) * 4) calc(var(--um) * 4) calc(var(--um) * 5)!important;gap:var(--um)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao-icone{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;margin:0 0 calc(var(--um) * 2)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao-icone svg{width:calc(var(--um) * 16)!important;height:calc(var(--um) * 16)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao-linhas{margin:0!important;padding:0!important}
+ :root body #play-menu .mn-ameaca{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;
+  column-gap:calc(var(--um) * 6)!important;row-gap:0!important;width:min(100%,calc(var(--um) * 440));margin:0 auto!important;
+  padding:calc(var(--um) * 2) calc(var(--um) * 6)!important;box-sizing:border-box}
+ :root body #play-menu .mn-ameaca-titulo{margin:0!important;white-space:nowrap}
+ :root body #play-menu .mn-ameaca-titulo .mn-leg-linha{display:none!important}
+ :root body #play-menu .mn-ameaca-linha{gap:calc(var(--um) * 4)!important}
+ :root body #play-menu .mn-ameaca-detalhe{text-align:left!important;margin:0!important;min-width:0}
+ :root body #play-menu .threat-pips{margin:0!important}
+
+ /* ── Escolha do herói: os cinco numa fileira baixa, a ficha em três colunas embaixo ── */
+ :root body #char-select .cs-titulo{font-size:var(--fs2)!important}
+ :root body #char-select .cs-rolavel{overflow:hidden!important;grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important;
+  gap:calc(var(--um) * 3)!important;padding:0!important}
+ :root body #char-select .cs-grade{gap:calc(var(--um) * 3)!important}
+ :root body #char-select .cs-heroi{grid-template-rows:auto auto!important;gap:calc(var(--um) * 2)!important;
+  padding:calc(var(--um) * 3) calc(var(--um) * 2)!important;transform:none!important}
+ :root body #char-select .cs-heroi canvas{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;max-width:none!important}
+ :root body #char-select .cs-heroi-badge{display:none!important}
+ :root body #char-select .cs-heroi-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ :root body #char-select .cs-aba{align-self:stretch;min-height:0}
+ :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important;
+  margin-top:0!important;padding:calc(var(--um) * 4) calc(var(--um) * 6)!important;gap:calc(var(--um) * 8)!important}
+ :root body #char-select .cs-ficha-id{gap:calc(var(--um) * 2)!important}
+ :root body #char-select .cs-ficha-desc{margin:0!important}
+ :root body #char-select .cs-ficha-atributos{gap:calc(var(--um) * 3)!important}
+ :root body #char-select .cs-atributo{grid-template-columns:calc(var(--um) * 64) minmax(0,1fr)!important;gap:calc(var(--um) * 3)!important}
+
+ /* ── Fim da jornada: cabeçalho numa linha, os seis números à vista ── */
+ :root body #post-run-screen .pr-head{gap:calc(var(--um) * 6)!important;padding-block:calc(var(--um) * 2)!important}
+ :root body #post-run-screen .pr-head p,:root body #post-run-screen .pr-skin-line{display:none!important}
+ :root body #post-run-screen .pr-head h1{font-size:var(--fs2)!important;line-height:1.25!important}
+ :root body #post-run-screen .pr-head strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs1)!important}
+ :root body #post-run-screen .pr-hero-visuals{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important}
+ :root body #post-run-screen .pr-hero-visuals canvas{width:100%!important;height:100%!important}
+ :root body #post-run-screen .pr-portrait small{display:none!important}
+ :root body #post-run-screen .pr-tabs button{min-height:calc(var(--um) * 20)!important}
+ /* Cada número numa placa deitada: nome à esquerda, valor à direita. Nove placas cabem em três linhas. */
+ :root body #post-run-screen .pr-stat{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--um) * 4)!important;
+  row-gap:0!important;padding:var(--um) calc(var(--um) * 4)!important;min-height:0!important;text-align:left!important}
+ :root body #post-run-screen .pr-stat>span{grid-column:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :root body #post-run-screen .pr-stat strong{grid-column:2;grid-row:1;font-size:var(--fs2)!important;line-height:1.25!important}
+ :root body #post-run-screen .pr-stat small{grid-column:1/-1;grid-row:2}
+ :root body #post-run-screen .pr-actions button{min-height:calc(var(--um) * 22)!important}
+ /* Títulos das seções viram rótulos de uma linha: a tabela embaixo é o que importa. */
+ :root body #post-run-screen .pr-body :is(h2,h3){font-size:var(--fs1)!important;line-height:1.5!important;color:#8fadcc!important;
+  margin:calc(var(--um) * 4) 0 calc(var(--um) * 2)!important}
+ :root body #post-run-screen .pr-body>:first-child :is(h2,h3):first-child{margin-top:0!important}
+
+ /* ── Loja: ícone ao lado do nome; a descrição ganha o espaço que o ícone ocupava em cima ── */
+ :root body #shop .s-card-top{display:grid!important;grid-template-columns:calc(var(--um) * 28) minmax(0,1fr)!important;align-items:center!important;
+  align-content:start!important;column-gap:calc(var(--um) * 4)!important;row-gap:calc(var(--um) * 3)!important}
+ :root body #shop .s-card-top .s-card-icon{grid-column:1;grid-row:1;width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;margin:0!important}
+ :root body #shop .s-card-top .s-card-icon>*{width:100%!important;height:100%!important}
+ :root body #shop .s-card-content{display:contents!important}
+ :root body #shop .s-card-info{grid-column:2;grid-row:1;text-align:left!important;min-width:0}
+ :root body #shop .s-card-info :is(.s-card-name,.s-card-rarity){min-height:0!important;text-align:left!important;justify-content:flex-start!important;margin-inline:0!important}
+ :root body #shop :is(.s-weapon-summary,.s-card-effect){grid-column:1/-1;text-align:left!important;-webkit-line-clamp:5!important}
+ /* Suas armas: o nome pode quebrar em duas linhas em vez de virar "Cajado de …". */
+ :root body #shop .shop-inv-slot .slt-name{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25!important}
+
+ /* ── Códex: título, progresso e VOLTAR numa linha; abas numa fileira que desliza;
+       a lista à esquerda e a ficha à direita, cada uma rolando por dentro ── */
+ /* Só com a tela aberta: o SceneManager esconde com display:none no style, e grid!important o venceria. */
+ :root body #collection-screen:not([style*="none"]){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);
+  align-items:center;gap:calc(var(--um) * 3) calc(var(--um) * 6)!important;height:100dvh;overflow:hidden!important;box-sizing:border-box;
+  padding:calc(var(--um) * 3) max(8px,env(safe-area-inset-right)) calc(var(--um) * 3) max(8px,env(safe-area-inset-left))!important}
+ :root body #collection-screen>*{margin:0!important}
+ :root body #collection-screen .coll-title{grid-column:1;grid-row:1}
+ :root body #collection-screen #coll-progress-bar{grid-column:2;grid-row:1;width:auto!important;min-width:0}
+ :root body #collection-screen .coll-back-btn{grid-column:3;grid-row:1;width:auto!important;min-width:0!important;min-height:calc(var(--um) * 20)!important;
+  height:auto!important;padding:var(--um) calc(var(--um) * 8)!important}
+ :root body #collection-screen .coll-tabs{grid-column:1/-1;grid-row:2;flex-wrap:nowrap!important;justify-content:flex-start!important;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--um) * 2)!important;gap:calc(var(--um) * 2)!important}
+ :root body #collection-screen .coll-tabs::-webkit-scrollbar{display:none}
+ :root body #collection-screen .coll-tab{flex:none;min-height:calc(var(--um) * 20)!important;white-space:nowrap}
+ :root body #collection-screen .coll-body{grid-column:1/-1;grid-row:3;align-self:stretch;display:flex!important;flex-direction:row!important;
+  gap:calc(var(--um) * 4);min-height:0;height:100%;width:100%!important;max-width:none!important}
+ :root body #collection-screen .coll-grid{flex:1 1 0;min-width:0;max-height:none!important;height:100%;overflow-y:auto;align-content:start;
+  grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 64),1fr))!important;grid-auto-rows:max-content;gap:calc(var(--um) * 3)!important}
+ :root body #collection-screen .coll-detail{width:40%!important;max-height:none!important;height:100%;overflow-y:auto;box-sizing:border-box}
+ :root body #collection-screen .coll-card .coll-card-name{min-height:0!important}
+ /* Na lista, só o retrato e o nome; classe e elemento da arma estão na ficha ao lado. */
+ :root body #collection-screen .coll-card :is(.coll-weapon-class,.coll-weapon-element){display:none!important}
+ :root body #collection-screen .coll-det-section-title{font-size:var(--fs1)!important;line-height:1.5!important;color:#8fadcc!important;margin:calc(var(--um) * 4) 0 calc(var(--um) * 2)!important}
+
+ /* ── Janelas do acampamento: título um degrau menor para caber com os botões na mesma linha ── */
+ :root body #village-dialog #village-title{font-size:calc(var(--um) * 12)!important}
+
+ /* ── Diário da vila: moradores numa coluna à esquerda, a ficha à direita; cada lado rola sozinho ── */
+ :root body #village-dialog:is(.vale-journal,.vill-map)[open]{display:flex!important;flex-direction:column;overflow:hidden!important;height:94dvh;box-sizing:border-box;
+  padding:calc(var(--um) * 6) calc(var(--um) * 8)!important}
+ :root body #village-dialog:is(.vale-journal,.vill-map) .vill-head{flex:none;margin-bottom:calc(var(--um) * 4)!important;padding-bottom:calc(var(--um) * 3)!important}
+ :root body #village-dialog.vale-journal .vale-page{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:minmax(0,34%) minmax(0,1fr)!important;
+  gap:calc(var(--um) * 6)!important}
+ :root body #village-dialog.vale-journal :is(.vale-roster,.vale-entry){min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ :root body #village-dialog.vale-journal .vale-roster{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start;gap:calc(var(--um) * 2)!important}
+ :root body #village-dialog.vale-journal .vale-roster button{min-height:0!important;padding:var(--um)!important}
+ :root body #village-dialog.vale-journal .vale-roster button :is(canvas,img,.vill-portrait){width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+ :root body #village-dialog.vale-journal .vale-name{margin-top:0!important}
+ :root body #village-dialog.vale-journal .vale-roster button>:last-child{margin-bottom:var(--um)}
+
+ /* ── Mapa do acampamento: título e atalhos numa linha; mapa e destinos lado a lado ── */
+ :root body #village-dialog.vill-map .vill-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto!important;align-items:center;gap:calc(var(--um) * 3)!important}
+ :root body #village-dialog.vill-map .vill-head h2{grid-area:1/1/2/2!important;line-height:1.25!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :root body #village-dialog.vill-map .vill-head>.vale-guide-btn{grid-column:2!important}
+ :root body #village-dialog.vill-map .vill-head>.vill-circle{grid-column:3!important}
+ :root body #village-dialog.vill-map .vill-head>.vill-close{grid-column:4!important}
+ :root body #village-dialog.vill-map .vill-head>button{grid-row:1!important;position:static!important;width:auto!important;white-space:nowrap!important;min-height:calc(var(--um) * 22)!important}
+ :root body #village-dialog.vill-map .vill-spread{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:calc(var(--um) * 6)!important}
+ :root body #village-dialog.vill-map :is(.vill-chart,.vill-stops){min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ :root body #village-dialog.vill-map .vill-stops>button{flex:none!important}
+}
+
+/* ── Só no toque: sem dica de tecla que o jogador não tem ── */
+@media (pointer:coarse){
+ :root body #camp2-screen #camp2-hint{display:none!important}
+}

@@ -23,6 +23,7 @@ function pauseGame(){
   state='paused';
   setCampaignOverlaySuspended(true);
   showScreen('pause-menu');
+  globalThis.VigilHUD?.pausa?.();
   return true;
 }
 function resumeGame(){ state='playing';setCampaignOverlaySuspended(false);hideAllScreens();lastTs=null;if(!raf)raf=requestAnimationFrame(loop); }

@@ -77,20 +77,20 @@ body.campaign-hud-active #canvas{border-color:#293e56}
  body.campaign-hud-active #ui-top .l-frame{display:none}#rv-clock{top:auto}
 }
 /* Salas de escolha e ações compartilhadas */
-body :is(#mode-menu,#play-menu,#bossrush-screen,#char-select,#shop,#collection-screen,#settings-screen,#post-run-screen,#victory-screen,#temple-screen){
+body :is(#mode-menu,#play-menu,#bossrush-screen,#char-select,#shop,#collection-screen,#post-run-screen,#victory-screen,#temple-screen){
  background:var(--l-sky)!important;image-rendering:pixelated;color:var(--paper);font-family:var(--l-body);scrollbar-color:var(--line) var(--deep)
 }
 body :is(.mn-bg,.mn-veu,.cs-bg,.cs-veu,.mn-cartao-fundo,.mn-cartao-veu){display:none!important}
 body :is(.mn-ornamento,.cs-ornamento){display:block;width:auto;height:auto;min-height:0;max-height:5vh;margin:0 auto 8px}
-body :is(.mn-titulo,.cs-titulo,.br-title,.coll-title,.shop-title,.settings-head h1,.pr-head h1),
+body :is(.mn-titulo,.cs-titulo,.br-title,.coll-title,.shop-title,.pr-head h1),
 #pause-menu>div:nth-child(2),#card-screen .deity-offer-title{
  color:var(--paper)!important;text-shadow:0 2px 3px #020616,0 0 24px #90d5ff69!important;
  font:400 clamp(24px,min(3.4vw,5.6vh),52px)/1.12 var(--l-face)!important;letter-spacing:.12em!important;text-transform:uppercase;text-indent:0
 }
-body :is(.mn-legenda,.cs-legenda,.br-sub,.br-chamada,.br-dica,.coll-sub,.settings-head p,.shop-wave-badge,.pause-sub,.pr-head p,.pr-head small){color:var(--quiet)!important;letter-spacing:.12em!important;font:500 clamp(11px,1.6vh,15px)/1.45 var(--l-body)!important;text-shadow:0 1px #020916!important}
+body :is(.mn-legenda,.cs-legenda,.br-sub,.coll-sub,.shop-wave-badge,.pause-sub,.pr-head p,.pr-head small){color:var(--quiet)!important;letter-spacing:.12em!important;font:500 clamp(11px,1.6vh,15px)/1.45 var(--l-body)!important;text-shadow:0 1px #020916!important}
 body :is(.mn-leg-linha,.cs-leg-linha){background:linear-gradient(90deg,transparent,#90c5df)!important}
 body :is(.mn-cartoes,.cs-grade){gap:clamp(10px,1.6vw,24px)}
-body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.shop-inventory-panel,.s-card,.settings-card,.pr-stat,.pr-highlights article,.ach-row,.campaign-choice-option){
+body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.shop-inventory-panel,.s-card,.pr-stat,.pr-highlights article,.campaign-choice-option){
  background:linear-gradient(155deg,#152944ed,#0a1224f5 85%)!important;box-shadow:inset 0 0 0 3px #060e1d,inset 0 0 0 4px #4c688343!important;
  color:#d5e7f4;border:1px solid var(--line)!important;clip-path:var(--l-bevel);border-radius:0!important;font-family:var(--l-body)!important
 }
@@ -101,11 +101,11 @@ body .mn-cartao:before,body .mn-cartao:after,body .cs-heroi:before,body .cs-hero
 body .mn-cartao{padding:clamp(18px,4vh,44px) 14px;gap:clamp(5px,1.25vh,14px);min-height:min(33vh,320px)}
 body .mn-cartao-icone{color:var(--cc);border:0!important;background:none!important;box-shadow:none!important}
 body .mn-cartao-icone svg{width:clamp(28px,6vh,54px);height:auto;filter:drop-shadow(0 2px 0 #081020)}
-body :is(.mn-cartao-nome,.cs-heroi-nome,.cs-ficha-nome,.coll-det-name,.settings-card-copy h2,.s-card-name,.campaign-choice-title){
+body :is(.mn-cartao-nome,.cs-heroi-nome,.cs-ficha-nome,.coll-det-name,.s-card-name,.campaign-choice-title){
  font-family:var(--l-face)!important;font-weight:500!important;color:var(--paper)!important;text-shadow:none!important;letter-spacing:.035em!important
 }
 body :is(.mn-cartao-nome,.cs-heroi-nome){font-size:clamp(18px,2vw,30px)}
-body :is(.mn-cartao-desc,.mn-cartao-linha,.mn-ameaca-detalhe,.cs-ficha-desc,.cs-ficha-arma,.cs-poder-desc,.br-boss-wave,.coll-det-desc,.settings-card p,.s-card-effect,.s-weapon-summary,.campaign-choice-desc){
+body :is(.mn-cartao-desc,.mn-cartao-linha,.mn-ameaca-detalhe,.cs-ficha-desc,.cs-ficha-arma,.cs-poder-desc,.br-boss-wave,.coll-det-desc,.s-card-effect,.s-weapon-summary,.campaign-choice-desc){
  font:400 clamp(13px,1.1vw,17px)/1.38 var(--l-body)!important;letter-spacing:.01em!important;color:#c3d7ea!important;text-shadow:none
 }
 body .mn-cartao-linhas{border-color:var(--line)}
@@ -114,15 +114,13 @@ body .cs-aba-grade,body .cs-ficha-poder,body .mn-ameaca{background:#0b1529e8!imp
 body .cs-heroi-badge,body .cs-ficha-badge{color:var(--ice)!important;border-color:#6093b057!important;background:#081627!important;font:600 10px var(--l-body)!important}
 body .cs-atributo-trilho{border-radius:0;background:#23314b}
 body .cs-atributo-barra{border-radius:0;background:linear-gradient(90deg,#5587af,#acdef9)!important}
-body .br-boss-card.br-locked{opacity:.8}
-body .br-boss-name{color:var(--paper);font:600 14px var(--l-body)}
-body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn),#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn){
+body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn),#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn){
  font:600 14px/1.25 var(--l-body)!important;letter-spacing:.11em!important;text-transform:uppercase;box-shadow:inset 0 0 0 3px #071020!important;background:#10213a!important;color:#c3dff4!important;border:1px solid #5e829e!important;border-radius:0!important;clip-path:var(--l-bevel);text-shadow:0 1px #000!important;cursor:pointer
 }
-body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.settings-close,.pr-actions button:first-child),#deity-intro-screen .deity-dialogue-continue,#card-screen .card-confirm-btn:not(:disabled){
+body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.pr-actions button:first-child),#deity-intro-screen .deity-dialogue-continue,#card-screen .card-confirm-btn:not(:disabled){
  color:var(--paper)!important;background:linear-gradient(#31506e,#1a3551)!important;border-color:#b1d6ea!important
 }
-body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn):is(:hover,:focus-visible):enabled,#deity-intro-screen .deity-dialogue-continue:is(:hover,:focus-visible),#card-screen :is(.card-confirm-btn,.card-skip-btn):enabled:is(:hover,:focus-visible){
+body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn):is(:hover,:focus-visible):enabled,#deity-intro-screen .deity-dialogue-continue:is(:hover,:focus-visible),#card-screen :is(.card-confirm-btn,.card-skip-btn):enabled:is(:hover,:focus-visible){
  color:#fff!important;border-color:white!important;background:#386288!important;box-shadow:inset 0 0 0 3px #10233c!important
 }
 body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn):disabled{opacity:.45!important;cursor:default}
@@ -135,39 +133,34 @@ body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn):disabled{opacity:.
 @media(max-height:560px){
  #pause-menu{gap:3px;overflow-y:auto;justify-content:safe center}
  #pause-menu .menu-btn{padding:7px 11px;min-height:32px}
- #pause-menu>div:first-child,#pause-menu>div:last-child,body :is(.mn-ornamento,.cs-ornamento,.br-dica){display:none}
+ #pause-menu>div:first-child,#pause-menu>div:last-child,body :is(.mn-ornamento,.cs-ornamento){display:none}
  #pause-menu .pause-sub{margin-bottom:0!important}
  body .mn-cartao{padding:12px 10px;gap:4px}
 }
 @media(max-width:710px),(max-height:560px){
- body :is(.mn-btn,.cs-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.settings-close,.pr-actions button){font-size:12px!important;letter-spacing:.045em!important}
+ body :is(.mn-btn,.cs-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.pr-actions button){font-size:12px!important;letter-spacing:.045em!important}
  body :is(.mn-cartao-desc,.mn-cartao-linha,.cs-ficha-desc,.cs-ficha-arma,.cs-poder-desc,.s-card-effect,.s-weapon-summary){font-size:12px!important}
  body .cs-heroi-nome{font-size:15px}
  body .cs-heroi-badge{font-size:9px!important}
 }
 /* Códex, configurações, loja, balanço da partida */
-body :is(.settings-shell,.pr-shell,.coll-detail,.rv-guide,.menu-panel,.campaign-choice-box){background:linear-gradient(145deg,#101f36fa,#080f20fb)!important;color:var(--paper)!important;border:1px solid #769ab5!important;box-shadow:0 8px 70px #0008!important;border-radius:0!important;font-family:var(--l-body)!important}
-body :is(.settings-head,.settings-tabs,.settings-footer,.pr-head,.pr-tabs,.pr-actions,.coll-tabs,.shop-footer,.shop-header,.shop-wave-badge,.shop-coins-badge,.shop-inv-slot,.settings-rune){
+body :is(.pr-shell,.coll-detail,.rv-guide,.menu-panel,.campaign-choice-box){background:linear-gradient(145deg,#101f36fa,#080f20fb)!important;color:var(--paper)!important;border:1px solid #769ab5!important;box-shadow:0 8px 70px #0008!important;border-radius:0!important;font-family:var(--l-body)!important}
+body :is(.pr-head,.pr-tabs,.pr-actions,.coll-tabs,.shop-footer,.shop-header,.shop-wave-badge,.shop-coins-badge,.shop-inv-slot){
  background:#0a1426bd!important;color:var(--ice)!important;box-shadow:none!important;border-color:#3c5672!important;border-radius:0!important
 }
-body .settings-head h1,body .shop-title,body .coll-title{font-size:clamp(22px,4vh,34px)!important}
-body .settings-head p{letter-spacing:.09em!important}
-body .settings-tab .l-glyph,body .coll-tab .l-glyph{margin-right:.45em;vertical-align:-.12em}
-body :is(.settings-tab,.settings-toggle,.settings-key,.settings-key-row,.settings-resolution,.settings-reset,.pr-tabs button,.coll-tab,.rv-options select){
+body .shop-title,body .coll-title{font-size:clamp(22px,4vh,34px)!important}
+body .coll-tab .l-glyph{margin-right:.45em;vertical-align:-.12em}
+body :is(.pr-tabs button,.coll-tab){
  border-radius:0!important;border:1px solid #415b78!important;background:#0b182b!important;color:#b9cfe1!important;box-shadow:none!important;font:600 13px/1.3 var(--l-body)!important;letter-spacing:.04em!important
 }
-body :is(.settings-tab,.settings-toggle,.settings-key,.pr-tabs button,.coll-tab):is(.active,[aria-selected=true],.is-on,:hover,:focus-visible){color:#e1f9ff!important;background:#203e5d!important;box-shadow:inset 0 -2px #94dffc!important;border-color:#84c5e7!important}
-body .settings-toggle.is-on>span{background:var(--ice)!important;box-shadow:0 0 10px #99d9fc9c!important}
-body .settings-volume,body .settings-volume output,body .rv-options label,#settings-save-status{font:500 13px var(--l-body);letter-spacing:.04em;color:var(--quiet)}
-body .settings-card{padding:15px 22px;gap:10px}
-body #settings-screen input{accent-color:#8bd5f2}
-body .settings-body,body .coll-grid,body .coll-detail,body .pr-body{scrollbar-color:var(--line) var(--deep)}
+body :is(.pr-tabs button,.coll-tab):is(.active,[aria-selected=true],.is-on,:hover,:focus-visible){color:#e1f9ff!important;background:#203e5d!important;box-shadow:inset 0 -2px #94dffc!important;border-color:#84c5e7!important}
+body .coll-grid,body .coll-detail,body .pr-body{scrollbar-color:var(--line) var(--deep)}
 body .coll-sub,body .coll-title-rune{display:none}
 body #coll-progress-bar>div,body #coll-progress-bar>span{color:var(--ice)!important;border-color:#4a6685!important}
 body #coll-prog-fill{background:linear-gradient(90deg,#4978a0,#97e3fc)!important;box-shadow:none!important}
-body :is(.coll-card-name,.coll-boon-name,.coll-section-title,.coll-det-section,.pr-stat strong,.pr-body h2,.pr-body h3,.pr-head time,.pr-head strong,.ach-row b,.ach-head h2){font-family:var(--l-face)!important;color:var(--paper)!important}
+body :is(.coll-card-name,.coll-boon-name,.coll-section-title,.coll-det-section,.pr-stat strong,.pr-body h2,.pr-body h3,.pr-head time,.pr-head strong){font-family:var(--l-face)!important;color:var(--paper)!important}
 body :is(.coll-card-name,.coll-card-hint){font-size:14px;letter-spacing:.01em}
-body :is(.coll-card-hint,.coll-det-type,.coll-stat-label,.coll-det-lore,.pr-stat span,.pr-body small,.ach-copy p,.shop-inv-title){font-family:var(--l-body)!important;color:var(--quiet)!important}
+body :is(.coll-card-hint,.coll-det-type,.coll-stat-label,.coll-det-lore,.pr-stat span,.pr-body small,.shop-inv-title){font-family:var(--l-body)!important;color:var(--quiet)!important}
 body .coll-card-hint{font-size:12px}
 body .coll-tabs{overflow-x:auto;max-width:100%;scrollbar-width:thin}
 body .coll-tab{white-space:nowrap}
@@ -193,11 +186,8 @@ body #shop{overflow-y:auto!important;scrollbar-width:thin}
  body #shop .s-card-effect{margin-top:8px}
 }
 @media(max-width:760px){
- body .coll-tab .l-glyph,body .settings-tab .l-glyph{display:none}
- body .settings-card{padding:12px 15px}
- body .settings-tab,body .coll-tab{font-size:11px!important;letter-spacing:0!important}
- body .settings-head h1{font-size:19px!important}
- body .settings-head p{font-size:10px!important}
+ body .coll-tab .l-glyph{display:none}
+ body .coll-tab{font-size:11px!important;letter-spacing:0!important}
  body .coll-tabs{flex-wrap:wrap;overflow:visible}
  body .coll-tab{padding:7px 5px}
 }
@@ -205,7 +195,7 @@ body #shop{overflow-y:auto!important;scrollbar-width:thin}
 body #crafting-panel,body #expedition-map-panel,body .cm-box{
  background:radial-gradient(ellipse at 25% 0,#192e4a,transparent 60%),#091224!important;box-shadow:inset 0 0 0 4px #071323,inset 0 0 0 5px #36526f,0 14px 48px #030917a6!important;border:1px solid #8bb5cb!important;color:var(--paper);border-radius:0!important
 }
-body #camp-shortcuts button,body .rv-options label{
+body #camp-shortcuts button{
  color:#d3e7fb!important;border-color:#6086a1!important;background:#0d1c32!important;border-radius:0!important;box-shadow:none!important
 }
 body #camp-shortcuts button:hover{
@@ -309,7 +299,7 @@ body :is(#campaign-objective-panel,#campaign-interact-prompt,#campaign-choice-ca
  border:1px solid #587e9d!important;border-radius:0!important;color:var(--paper)!important;background:linear-gradient(120deg,#142742f7,#071226f7)!important;box-shadow:inset 0 0 0 3px #09162a,0 5px 18px #0006!important;font-family:var(--l-body)!important
 }
 body :is(#campaign-choice-title,#campaign-objective-title,#temple-screen .temple-title,.tcb-name,#vic-title,#gameover h1,.achievement-toast strong){color:#e5f5ff!important;font-family:var(--l-face)!important;text-shadow:none!important}
-body :is(#campaign-objective-kicker,#campaign-objective-detail,.temple-sub,.tcb-desc,.vic-sub,.vic-stats,.vic-auto-return,.achievement-toast small,.ach-head p){color:#aac9dc!important;letter-spacing:.035em;font-family:var(--l-body)!important}
+body :is(#campaign-objective-kicker,#campaign-objective-detail,.temple-sub,.tcb-desc,.vic-sub,.vic-stats,.vic-auto-return,.achievement-toast small){color:#aac9dc!important;letter-spacing:.035em;font-family:var(--l-body)!important}
 body #campaign-choice-card:before{border-color:#395973}
 body #campaign-choice-layer{background:#050e1cba}
 body #campaign-interact-key{background:#9adcf2;color:#0a1521}
@@ -317,13 +307,10 @@ body #campaign-choice-ornamento b,body #campaign-objective-fill{background:#81c8
 body #campaign-choice-options .campaign-choice-option-detail{font-size:12px;line-height:1.4}
 body .temple-choice-btn:is(:focus-visible,:hover){background:#244867!important;border-color:#d1f2ff!important}
 body #gameover{background:var(--l-sky)!important}
-body :is(.vic-btn,.achievement-toast-icon,.ach-icon){background:#10243d;color:var(--ice);border:1px solid #6385a0;font-family:var(--l-body)}
+body :is(.vic-btn,.achievement-toast-icon){background:#10243d;color:var(--ice);border:1px solid #6385a0;font-family:var(--l-body)}
 body .achievement-toast small{font-size:10px;font-weight:600;letter-spacing:.12em}
 body .achievement-toast strong{font-size:17px;letter-spacing:.045em}
 body:has(#shop[style*="display: flex"]) #achievement-toast-host{inset:12px auto auto 50%;transform:translateX(-50%)}
-body #settings-screen :is(.ach-head,.ach-row){background-color:#0d1c33;border-color:#41607d;color:#daeffb}
-body #settings-screen :is(.ach-head h2,.ach-copy h3,.ach-state){color:#d8efff}
-body #settings-screen :is(.ach-completion i,.ach-progress i){background:#83c9e7}
 #shop .s-weapon-summary span{color:var(--quiet)!important}
 body #shop .s-card-top .s-card-icon svg.l-glyph{max-width:65%;color:#abe3ff}
 body #shop .s-card-top .s-card-icon svg.l-glyph path{filter:none}
@@ -337,4 +324,3 @@ body #post-run-screen .pr-body{font-family:var(--l-body)}
 body #post-run-screen .pr-stat span{letter-spacing:.06em;line-height:1.3}
 body #post-run-screen .pr-body h2{letter-spacing:.09em}
 body .pr-actions button:is(:hover,:focus-visible){outline:1px solid var(--paper)}
-body #settings-screen .settings-toggle.is-on>span:after{background-color:#b5edff}

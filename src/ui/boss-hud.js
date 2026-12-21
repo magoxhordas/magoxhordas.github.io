@@ -42,7 +42,7 @@
   function icone(nome) {
     if (typeof Image !== 'function') return null;
     let im = cache[nome];
-    if (!im) { im = new Image(); im.src = (nome.startsWith('pet/')?'assets/pets/'+nome.slice(4):'assets/bosses/'+nome)+'/icon.png'; cache[nome] = im; }
+    if (!im) { im = new Image(); im.src = nome.startsWith('arte:')?nome.slice(5):(nome.startsWith('pet/')?'assets/pets/'+nome.slice(4):'assets/bosses/'+nome)+'/icon.png'; cache[nome] = im; }
     return (im.complete && im.naturalWidth) ? im : null;
   }
 
@@ -55,6 +55,8 @@
   function ficha(chefe) {
     if (!chefe || chefe.dead || chefe.tamed) return null;
     if (chefe.type==='boss_pet') return {nome:chefe.def.bossName.toUpperCase(),icone:'pet/'+chefe.petId,marcos:[{pct:.4,texto:'FÚRIA'}]};
+    // A Caçadora só ganha o painel no duelo do Modo Chefão; na onda 9 ela é objetivo.
+    if (chefe.kind==='hunter_spider' && chefe.duelo) return {nome:'ARANHA CAÇADORA',icone:'arte:assets/enemies/spider2/codex.png',marcos:[{pct:.5,texto:'FÚRIA'}]};
     const nome = chefe.constructor && chefe.constructor.name;
     return FICHAS[nome] || null;
   }
@@ -74,7 +76,7 @@
     return chefe._hud;
   }
 
-  function furiaLigada(chefe) { return !!(chefe.enraged || chefe.phase2); }
+  function furiaLigada(chefe) { return !!(chefe.enraged || chefe.phase2 || chefe.fury); }
 
   /* O Rei Cadaver morre uma vez e volta. Enquanto phase2Triggered e' falso
      ele ainda tem essa carta na manga, e o cranio ao lado avisa. */
@@ -133,10 +135,14 @@
     const broken=chefe._rvBroken>global.MXWorld?.elapsed;
     const guarda=chefe._rvGuard>0||broken;
     const W=CX.w,PH=38+(temEscudo?5:0)+(guarda?4:0);
-    const px=global.MXCamera?Math.round((global.MXView?.w||640)/2-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
+    // k (vigil.js): no celular cada pixel do painel vale 2 do jogo, para o nome não ficar com 6 px.
+    const k=VC.k||1;
+    const px=global.MXCamera?Math.round((global.MXView?.w||640)/k/2-W/2):Math.round(Math.max(12,Math.min(628-W,(chefe._hudAncoraX??chefe.x)-W/2)));
     const py=global.MXCamera?4:Math.round(Math.max(64,(chefe._hudAncoraY??chefe.y)-44));
     const bx=px+BX,by=py+17,bh=9,sy=by+bh+1;
-    ctx.save();ctx.imageSmoothingEnabled=false;
+    // Onde o painel ficou, em pixels lógicos: o mini-mapa do celular sai da frente quando os dois se cruzam.
+    VC.boss={x0:(px-5)*k,x1:(px+W+5)*k,y1:(py+PH)*k,at:agora};
+    ctx.save();ctx.imageSmoothingEnabled=false;if(k!==1)ctx.scale(k,k);
     const kind=broken?'gold':fu?'fury':'panel',kc=VC.KIT[kind];
     // Enfeite nas pontas: losango de 7 px na cor do aro.
     for(const ox of [px-5,px+W-2]){

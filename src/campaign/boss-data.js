@@ -7,6 +7,9 @@ const BOSS_RUSH_LIST=[
   {id:'sandworm',      wave:20,icon:'🪱',name:'Verme Devorador',  cls:'BossSandworm',     unlockWave:20,arena:'desert'},
   {id:'balrog',        wave:25,icon:'🔥',name:'Balrog',           cls:'BossBalrog',       unlockWave:25,arena:'volcano'},
   {id:'brute',         wave:12,icon:'🗿',name:'Brutamontes',      cls:'BossBrute',        unlockWave:8,arena:'snow'},
+  // A Caçadora não é uma classe de chefe: é o objetivo da onda 9, trazido como duelo
+  // (campaignObjectives.startDuel). Vida 3600, perto da Aracne deste modo.
+  {id:'hunter_spider', wave:9, icon:'🕷️',name:'Aranha Caçadora', duel:'hunter_spider', hp:3600, unlockWave:9,arena:'forest', lema:'Vigia da trilha de Aracne'},
 ];
 
 const PET_BOSS_RUSH_LIST=[

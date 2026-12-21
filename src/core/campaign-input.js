@@ -30,8 +30,9 @@ function campaignKeyDown(e){
   }
 }
 function campaignKeyUp(e){
-  // Prevent lingering scroll on Arrow keys
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  // Prevent lingering scroll on Arrow keys — só na luta, como no keydown. Fora dela o
+  // preventDefault no keyup do Espaço cancelava o clique: nenhum botão de menu respondia ao Espaço.
+  if(state==='playing'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   if((e.key==='e'||e.key==='E'||e.key==='Enter')&&typeof campaignHandleActionUp==='function'){
     campaignHandleActionUp(e.key==='Enter'&&gameMode===2?1:0);
   }

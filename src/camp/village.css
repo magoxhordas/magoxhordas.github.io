@@ -1,6 +1,6 @@
 /* A vila mantém os controles fora do desenho de baixa resolução. */
 #camp2-screen{background:radial-gradient(ellipse at 50% 50%,#142037 0,#0d1020 60%,#060611 100%)!important}
-#camp2-canvas{border:0!important;border-radius:0!important;outline:1px solid #8f7450;touch-action:manipulation;box-shadow:0 0 0 4px #110e21,0 0 0 5px #504155,0 16px 60px #02030b!important}
+#camp2-canvas{border:0!important;border-radius:0!important;outline:0;touch-action:manipulation;box-shadow:none!important}
 #camp2-palco{isolation:isolate}
 #camp2-hint{max-width:98vw;text-align:center;font-size:11px!important}
 #camp2-palco .vill-act,#camp2-palco :is(.vill-talk,.vill-meet),#camp2-palco #camp-shortcuts button{

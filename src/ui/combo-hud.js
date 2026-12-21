@@ -114,6 +114,9 @@
     const C=global.ComboSystem;
     if(!C||!ctx||!jogadores||!jogadores.length)return;
     const coop=jogadores.length>1;
+    // k (vigil.js): no celular cada pixel do combo vale 2 do jogo, como o painel do chefe.
+    const hk=global.VigilCanvas?.k||1;
+    if(hk!==1){ctx.save();ctx.scale(hk,hk);W/=hk;H/=hk}
     // Fica logo acima do mapa (scene.js publica onde ele começa); sem mapa, no canto.
     const mapa=global.VigilCanvas&&global.VigilCanvas.map;
     const temMapa=mapa&&mapa.top&&performance.now()-mapa.at<400,x=W-6-(temMapa?mapa.right||0:0);
@@ -123,6 +126,7 @@
       if(alt>0)y-=alt;
     }
     if(C.depurando())depuracao(ctx,C,jogadores[0],10,60);
+    if(hk!==1)ctx.restore();
   }
 
   global.ComboHUD={desenhar,CORES};
