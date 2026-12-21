@@ -20,6 +20,7 @@ function bossRushCobrarProximo(){
   if(!bossRushMode||!bossRushPendingAt||Date.now()<bossRushPendingAt) return;
   if((typeof bossMajor!=='undefined'&&bossMajor&&!bossMajor.dead)||
      (typeof petBoss!=='undefined'&&petBoss&&!petBoss.dead)) return;
+  if(typeof campaignObjectives!=='undefined'&&campaignObjectives.isDuelActive?.()) return;
   bossRushPendingAt=0;
   spawnNextBossRush();
 }
@@ -32,6 +33,7 @@ const BOSS_RUSH_ART={
   sandworm:{path:'assets/bosses/sandworm/icon.png',color:'#ffd22b'},
   balrog:{path:'assets/bosses/balrog/icon.png',color:'#cc4400'},
   brute:{path:'assets/bosses/orc/icon.png',color:'#8fbf4a'},
+  hunter_spider:{path:'assets/enemies/spider2/codex.png',color:'#b98bd8'},
 };
 
 function bossRushPixelIcon(b,size=46){
@@ -48,81 +50,236 @@ function bossRushPixelIcon(b,size=46){
   return gamePixelIconHtml(data||collGameIcon(b.id==='balrog'?'fire':'skull'),size);
 }
 
-function buildBossRushScreen(){
-  const list=document.getElementById('br-boss-list');
-  if(!list) return;
-  list.innerHTML='';
+/* ══ Tela do Modo Chefão ══
+   Grade de retratos em páginas (pontos embaixo), a ficha do chefe em foco ao lado e
+   a ordem da luta numa faixa. Ideia tirada das telas de escolha de lutador: todo
+   espaço tem o mesmo tamanho, o trancado continua no lugar (escuro, com cadeado) e
+   o nome mora na ficha, não espremido embaixo do retrato. Antes eram duas fileiras
+   soltas de cartões que rolavam e quebravam linha a cada chefe novo.
+   Cada grupo (senhores, criaturas) vira páginas de até BR_POR_PAGINA: chefe novo
+   ganha página nova sozinho, sem mexer no desenho. */
+const BR_POR_PAGINA=8;
+const BR_GRUPOS=[['senhor','SENHORES'],['criatura','CRIATURAS']];
+// Apelido do chefe nas falas (boss-voices.js); a Caçadora traz o dela em boss-data.
+// Nome curto embaixo do retrato (o inteiro fica na ficha): uma linha só, sem quebrar no meio.
+const BR_CURTO={skeleton_king:'Rei',aracne:'Aracne',frost:'Gigante',sandworm:'Verme',brute:'Bruto',hunter_spider:'Caçadora'};
+const brCurto=b=>(b.petId&&typeof PET_DEFS!=='undefined'?PET_DEFS[b.petId]?.name:BR_CURTO[b.id])||b.name;
+const BR_VOZES={skeleton_king:'boss_skel_king',aracne:'boss_aracne',frost:'boss_frost',sandworm:'boss_sandworm',balrog:'boss_balrog',brute:'boss_brute'};
+let brPagina=0,brFoco=null,brArrasto=null,brEngolir=0;
+
+const brEsc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+// "Já teve encontro": capturou, ou o encontro ficou salvo mesmo sem captura.
+function brPetConhecido(pb){
+  return !!capturedPets[pb.petId]||SaveSystem.readText('mvh_pet_met_'+pb.petId,'')==='1';
+}
+function brEntradas(){
   const maxWave=SaveSystem.readNumber('mvh_max_wave',0);
+  return [
+    ...BOSS_RUSH_LIST.map(b=>({b,grupo:'senhor',livre:maxWave>=b.unlockWave})),
+    ...PET_BOSS_RUSH_LIST.map(b=>({b,grupo:'criatura',livre:brPetConhecido(b),capturado:!!capturedPets[b.petId]})),
+  ];
+}
+function brPaginas(entradas){
+  const paginas=[];
+  for(const [grupo,nome] of BR_GRUPOS){
+    const lista=entradas.filter(e=>e.grupo===grupo);
+    for(let i=0;i<lista.length;i+=BR_POR_PAGINA)paginas.push({grupo,nome,itens:lista.slice(i,i+BR_POR_PAGINA)});
+  }
+  return paginas;
+}
+// Retrato que enche o espaço. A criatura vem da folha 4 × 3 dela, recortada no
+// primeiro quadro de frente (a CSS aproxima, porque o bicho não ocupa o quadro todo).
+function brRostoHtml(b,classe=''){
+  if(b.petId)return `<span class="br-face br-face-pet ${classe}" style="background-image:url('assets/pets/animated-v2/${b.petId}.png')" aria-hidden="true"></span>`;
+  const art=BOSS_RUSH_ART[b.id];
+  if(art)return `<img class="br-face ${classe}" src="${art.path}" alt="" aria-hidden="true" draggable="false">`;
+  return `<span class="br-face ${classe}" aria-hidden="true">${bossRushPixelIcon(b,48)}</span>`;
+}
+function brPosicao(id){return bossRushSelected.indexOf(id)+1;}
+function brFicha(ent){
+  const b=ent.b,pet=b.petId&&typeof PET_DEFS!=='undefined'?PET_DEFS[b.petId]:null;
+  const voz=(typeof MXBossVoices!=='undefined'?MXBossVoices.book:null)?.[BR_VOZES[b.id]];
+  const codex=typeof CODEX_BOSS_DATA!=='undefined'?CODEX_BOSS_DATA.find(c=>c.id===b.id):null;
+  const lema=b.lema||pet?.bossName||voz?.title||'';
+  const golpes=pet?[pet.bossSpecial].filter(Boolean):(codex?.powers||[]).slice(0,3).map(p=>p[0]);
+  const tipo=ent.grupo==='criatura'?`CRIATURA · ONDA ${b.wave}`:b.duel?`DUELO · ONDA ${b.unlockWave}`:`SENHOR · ONDA ${b.unlockWave}`;
+  const pos=brPosicao(b.id);
+  let estado;
+  if(!ent.livre)estado=ent.grupo==='criatura'?'Encontre esta criatura numa expedição para liberar.':`Chegue à onda ${b.unlockWave} da campanha para liberar.`;
+  else if(pos)estado=`Na fila: ${pos}º a lutar.`;
+  else if(ent.grupo==='criatura')estado=ent.capturado?'Já mora no seu santuário.':'Ainda não foi capturada.';
+  else estado='Pronto para a luta.';
+  return {lema,golpes,tipo,estado,pos,arena:BOSS_RUSH_ARENA_NAMES[b.arena]||''};
+}
 
-  // ── Regular bosses ──
-  BOSS_RUSH_LIST.forEach(b=>{
-    const unlocked=maxWave>=b.unlockWave;
-    const sel=bossRushSelected.includes(b.id);
-    const card=document.createElement('div');
-    card.className='br-boss-card'+(unlocked?'':' br-locked')+(unlocked&&sel?' br-marcado':'');
-    if(unlocked&&sel) card.style.cssText='border-color:#ff4422;box-shadow:0 0 12px rgba(255,60,20,0.3);';
-    card.innerHTML=`<div class="br-boss-icon">${bossRushPixelIcon(b,36)}${!unlocked?gamePixelIconHtml('lock',20,null,'br-lock-pixel'):''}</div><div class="br-boss-name">${b.name}</div><div class="br-boss-wave">Onda ${b.unlockWave}+</div>`;
-    if(unlocked) card.onclick=()=>{ bossRushSelected=sel?bossRushSelected.filter(x=>x!==b.id):[...bossRushSelected,b.id]; buildBossRushScreen(); };
-    list.appendChild(card);
+function brPintarFicha(entradas=brEntradas()){
+  const caixa=document.getElementById('br-ficha');if(!caixa)return;
+  const ent=entradas.find(e=>e.b.id===brFoco);
+  if(!ent){caixa.innerHTML='';return;}
+  const f=brFicha(ent),b=ent.b;
+  caixa.className='br-ficha'+(ent.livre?'':' br-locked')+(f.pos?' br-marcado':'')+(ent.grupo==='criatura'?' br-pet':'');
+  caixa.innerHTML=`
+    <div class="br-ficha-retrato">${brRostoHtml(b,'br-face-vivo')}${ent.livre?'':gamePixelIconHtml('lock',24,null,'br-cadeado')}${f.pos?`<b class="br-ordem">${f.pos}</b>`:''}</div>
+    <div class="br-ficha-texto">
+      <small class="br-ficha-tipo">${brEsc(f.tipo)}</small>
+      <h2 class="br-ficha-nome">${brEsc(b.name)}</h2>
+      ${f.lema?`<p class="br-ficha-lema">${brEsc(f.lema)}</p>`:''}
+      ${f.arena?`<p class="br-ficha-arena"><b>ARENA</b> ${brEsc(f.arena)}</p>`:''}
+      ${f.golpes.length?`<ul class="br-ficha-golpes" aria-label="Golpes">${f.golpes.map(g=>`<li>${brEsc(g)}</li>`).join('')}</ul>`:''}
+      <p class="br-ficha-estado">${brEsc(f.estado)}</p>
+    </div>
+    ${ent.livre?`<button type="button" class="mn-btn br-ficha-acao" data-id="${b.id}">${f.pos?'TIRAR DA FILA':'PÔR NA FILA'}</button>`:''}`;
+  if(typeof hydrateGamePixelIcons==='function')hydrateGamePixelIcons(caixa);
+}
+// Passar o mouse ou o foco só troca a ficha e o aro: redesenhar a grade inteira
+// a cada passagem roubaria o clique que vem logo depois.
+function brMarcarFoco(){
+  document.querySelectorAll('#br-boss-list .br-boss-card').forEach(el=>{
+    const sim=el.dataset.id===brFoco;el.classList.toggle('br-foco',sim);el.tabIndex=sim?0:-1;
   });
+}
 
-  // ── Pet bosses — só aparecem se já houve encontro ──
-  const metPets = PET_BOSS_RUSH_LIST.filter(pb=>{
-    // "Já teve encontro" = está em capturedPets OU teve petEncounterUsed com esse pet
-    // Usamos capturedPets como proxy — se capturou, já encontrou
-    // Também salvamos encontros em localStorage para pets não-capturados
-    const encKey = 'mvh_pet_met_'+pb.petId;
-    return capturedPets[pb.petId] || SaveSystem.readText(encKey,'')==='1';
-  });
+function buildBossRushScreen(){
+  const grade=document.getElementById('br-boss-list');
+  if(!grade) return;
+  brLigarTela();
+  const entradas=brEntradas(),paginas=brPaginas(entradas);
+  brPagina=Math.max(0,Math.min(brPagina,paginas.length-1));
+  const pag=paginas[brPagina];
+  if(!pag||!pag.itens.some(e=>e.b.id===brFoco))brFoco=pag?.itens[0]?.b.id||null;
+  const focado=document.activeElement?.closest?.('#br-boss-list')!=null;
 
-  if(metPets.length>0){
-    // Divisor visual
-    const div=document.createElement('div');
-    div.className='br-pet-divider';
-    div.style.cssText='width:100%;';
-    div.innerHTML=`<div class="br-pet-divider-line"></div><div class="br-pet-divider-label pixel-inline">${gamePixelIconHtml('paw',18)} Criaturas Encontradas</div><div class="br-pet-divider-line"></div>`;
-    list.appendChild(div);
+  // Abas: uma por grupo, levam à primeira página dele. O número é quantos dele estão na fila.
+  const abas=document.getElementById('br-abas');
+  if(abas)abas.innerHTML=BR_GRUPOS.map(([grupo,nome])=>{
+    const i=paginas.findIndex(p=>p.grupo===grupo);if(i<0)return '';
+    const n=entradas.filter(e=>e.grupo===grupo&&bossRushSelected.includes(e.b.id)).length;
+    const livres=entradas.filter(e=>e.grupo===grupo&&e.livre).length,total=entradas.filter(e=>e.grupo===grupo).length;
+    return `<button type="button" class="br-aba${pag?.grupo===grupo?' active':''}" role="tab" aria-selected="${pag?.grupo===grupo}" data-pagina="${i}">`+
+      `<span>${nome}</span><small>${livres}/${total}</small>${n?`<b>${n}</b>`:''}</button>`;
+  }).join('');
 
-    metPets.forEach(pb=>{
-      const sel=bossRushSelected.includes(pb.id);
-      const captured=!!capturedPets[pb.petId];
-      const card=document.createElement('div');
-      card.className='br-boss-card br-pet'+(sel?' br-marcado':'');
-      if(sel) card.style.cssText='border-color:#cc88ff;box-shadow:0 0 12px rgba(150,60,220,0.35);';
-      const capturedBadge=captured?'<div style="font-size:9px;color:#88aa44;letter-spacing:1px;margin-top:2px;">✓ CAPTURADO</div>':'<div style="font-size:9px;color:#5a3a7a;letter-spacing:1px;margin-top:2px;">Não capturado</div>';
-      card.innerHTML=`<div class="br-boss-icon">${bossRushPixelIcon(pb,36)}</div><div class="br-boss-name">${pb.name}</div><div class="br-boss-wave">Onda ${pb.wave}</div>${capturedBadge}`;
-      card.onclick=()=>{ bossRushSelected=sel?bossRushSelected.filter(x=>x!==pb.id):[...bossRushSelected,pb.id]; buildBossRushScreen(); };
-      list.appendChild(card);
-    });
+  grade.innerHTML=(pag?.itens||[]).map(ent=>{
+    const id=ent.b.id,pos=brPosicao(id);
+    const rotulo=ent.b.name+(ent.livre?'':', trancado')+(pos?`, ${pos}º da fila`:'');
+    return `<button type="button" class="br-boss-card${ent.livre?'':' br-locked'}${pos?' br-marcado':''}${id===brFoco?' br-foco':''}${ent.grupo==='criatura'?' br-pet':''}" `+
+      `data-id="${id}" aria-label="${brEsc(rotulo)}"${ent.livre?` aria-pressed="${pos>0}"`:''} tabindex="${id===brFoco?0:-1}">`+
+      `<span class="br-slot">${brRostoHtml(ent.b)}${ent.livre?'':gamePixelIconHtml('lock',16,null,'br-cadeado')}</span>`+
+      `${pos?`<b class="br-ordem">${pos}</b>`:''}<span class="br-slot-nome" aria-hidden="true">${brEsc(brCurto(ent.b))}</span></button>`;
+  }).join('')+'<span class="br-vazio" aria-hidden="true"></span>'.repeat(Math.max(0,BR_POR_PAGINA-(pag?.itens.length||0)));
+  if(typeof hydrateGamePixelIcons==='function')hydrateGamePixelIcons(grade);
+
+  // Pontos de página: o atual vira uma barra, e as setas param nas pontas.
+  const pontos=document.getElementById('br-pontos');
+  if(pontos)pontos.innerHTML=paginas.map((p,i)=>`<button type="button" class="br-ponto${i===brPagina?' atual':''}" data-pagina="${i}" `+
+    `aria-label="Página ${i+1} de ${paginas.length}: ${p.nome.toLowerCase()}"${i===brPagina?' aria-current="page"':''}></button>`).join('');
+  const ant=document.getElementById('br-ant'),prox=document.getElementById('br-prox');
+  if(ant)ant.disabled=brPagina<=0;
+  if(prox)prox.disabled=brPagina>=paginas.length-1;
+
+  // A fila mostra a ordem da luta; tocar num chefe da fila tira ele.
+  const fila=document.getElementById('br-fila');
+  if(fila){
+    const porId=Object.fromEntries(entradas.map(e=>[e.b.id,e]));
+    const faltam=entradas.filter(e=>e.livre&&!bossRushSelected.includes(e.b.id)).length;
+    const chips=bossRushSelected.map((id,i)=>porId[id]?`<button type="button" class="br-chip" data-id="${id}" aria-label="Tirar ${brEsc(porId[id].b.name)} da fila">`+
+      `<b>${i+1}</b>${brRostoHtml(porId[id].b,'br-chip-rosto')}<span>${brEsc(porId[id].b.name)}</span><i aria-hidden="true">×</i></button>`:'').join('');
+    fila.innerHTML=`<span class="br-fila-rotulo">ORDEM</span>`+
+      (chips?`<div class="br-fila-trilho">${chips}</div>`:`<p class="br-fila-vazia">Marque os chefes na ordem da luta. Sem ondas normais.</p>`)+
+      `<button type="button" class="br-fila-botao" data-acao="todos"${faltam?'':' disabled'}>TODOS</button>`+
+      `<button type="button" class="br-fila-botao" data-acao="limpar"${chips?'':' disabled'}>LIMPAR</button>`;
   }
 
-  // Hint if no pet bosses found yet
-  if(metPets.length===0){
-    const hint=document.createElement('div');
-    /* A dica e' uma linha longa e sem quebra; em janela estreita ela
-       empurrava a largura da tela inteira. max-width + quebra resolvem. */
-    hint.style.cssText='width:100%;max-width:100%;box-sizing:border-box;padding:0 8px;'+
-      'font-size:clamp(8px,.8vw,11px);color:#8a6a52;letter-spacing:1px;text-align:center;'+
-      'margin-top:8px;overflow-wrap:anywhere;';
-    /* O icone fica em .pixel-inline (que e' white-space:nowrap), mas o
-       TEXTO nao: envolto naquela classe, a frase inteira virava uma linha
-       so' e empurrava a largura da tela em janela estreita. */
-    hint.innerHTML=`<span class="pixel-inline" style="vertical-align:middle">${gamePixelIconHtml('paw',16)}</span> `+
-      `Encontre criaturas selvagens durante expedições para reavê-las aqui`;
-    list.appendChild(hint);
-  }
-
+  brPintarFicha(entradas);
+  if(focado)grade.querySelector('.br-foco')?.focus({preventScroll:true});
   const btn=document.getElementById('br-start-btn');
   if(btn) btn.disabled=bossRushSelected.length===0;
+}
+
+function brEscolher(id){
+  const ent=brEntradas().find(e=>e.b.id===id);if(!ent)return;
+  brFoco=id;
+  if(ent.livre)bossRushSelected=bossRushSelected.includes(id)?bossRushSelected.filter(x=>x!==id):[...bossRushSelected,id];
+  buildBossRushScreen();
+}
+function brIrPagina(n,focarUltimo=false){
+  const paginas=brPaginas(brEntradas());
+  const alvo=Math.max(0,Math.min(n,paginas.length-1));
+  if(alvo===brPagina)return false;
+  brPagina=alvo;
+  const itens=paginas[alvo].itens;
+  brFoco=(focarUltimo?itens[itens.length-1]:itens[0])?.b.id||null;
+  buildBossRushScreen();
+  return true;
+}
+function brTelaAberta(){
+  const tela=document.getElementById('bossrush-screen');
+  return !!tela&&getComputedStyle(tela).display!=='none';
+}
+// Setas andam na grade e viram a página nas bordas; Q/E e PageUp/PageDown trocam
+// de página; Esc volta ao menu, como no Códex.
+function brTeclado(e){
+  if(!brTelaAberta()||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key;
+  if(k==='Escape'){e.preventDefault();showScreen('main-menu');return;}
+  if(k==='PageDown'||k==='e'||k==='E'){e.preventDefault();brIrPagina(brPagina+1);return;}
+  if(k==='PageUp'||k==='q'||k==='Q'){e.preventDefault();brIrPagina(brPagina-1);return;}
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
+  if(e.target.closest?.('#br-fila,.mn-rodape'))return;
+  const cartas=[...document.querySelectorAll('#br-boss-list .br-boss-card')];
+  if(!cartas.length)return;
+  e.preventDefault();
+  const colunas=Math.max(1,Math.round(document.getElementById('br-boss-list').clientWidth/Math.max(1,cartas[0].offsetWidth)))||4;
+  let i=Math.max(0,cartas.findIndex(el=>el.dataset.id===brFoco));
+  if(k==='ArrowRight'){if(i>=cartas.length-1||(i+1)%colunas===0){if(brIrPagina(brPagina+1))return;}else i++;}
+  else if(k==='ArrowLeft'){if(i%colunas===0){if(brIrPagina(brPagina-1,true))return;}else i--;}
+  else if(k==='ArrowDown')i=Math.min(cartas.length-1,i+colunas);
+  else if(k==='ArrowUp')i=Math.max(0,i-colunas);
+  brFoco=cartas[i].dataset.id;brMarcarFoco();brPintarFicha();cartas[i].focus({preventScroll:true});
+}
+function brLigarTela(){
+  const tela=document.getElementById('bossrush-screen');
+  if(!tela||tela.dataset.brLigada)return;
+  tela.dataset.brLigada='1';
+  const grade=document.getElementById('br-boss-list');
+  grade.addEventListener('click',e=>{
+    // Um arrasto que virou a página não pode também marcar o chefe onde o dedo saiu.
+    if(performance.now()<brEngolir){e.preventDefault();e.stopPropagation();return;}
+    const el=e.target.closest('.br-boss-card');if(el)brEscolher(el.dataset.id);
+  });
+  const espiar=el=>{if(el&&el.dataset.id!==brFoco){brFoco=el.dataset.id;brMarcarFoco();brPintarFicha();}};
+  grade.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')espiar(e.target.closest('.br-boss-card'));});
+  grade.addEventListener('focusin',e=>espiar(e.target.closest('.br-boss-card')));
+  grade.addEventListener('pointerdown',e=>{brArrasto={x:e.clientX,y:e.clientY};});
+  grade.addEventListener('pointercancel',()=>{brArrasto=null;});
+  grade.addEventListener('pointerup',e=>{
+    const a=brArrasto;brArrasto=null;if(!a)return;
+    const dx=e.clientX-a.x,dy=e.clientY-a.y;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4&&brIrPagina(brPagina+(dx<0?1:-1)))brEngolir=performance.now()+400;
+  });
+  document.getElementById('br-abas')?.addEventListener('click',e=>{const el=e.target.closest('[data-pagina]');if(el)brIrPagina(+el.dataset.pagina);});
+  document.getElementById('br-pontos')?.addEventListener('click',e=>{const el=e.target.closest('[data-pagina]');if(el)brIrPagina(+el.dataset.pagina);});
+  document.getElementById('br-ant')?.addEventListener('click',()=>brIrPagina(brPagina-1));
+  document.getElementById('br-prox')?.addEventListener('click',()=>brIrPagina(brPagina+1));
+  document.getElementById('br-ficha')?.addEventListener('click',e=>{const el=e.target.closest('.br-ficha-acao');if(el)brEscolher(el.dataset.id);});
+  document.getElementById('br-fila')?.addEventListener('click',e=>{
+    const chip=e.target.closest('.br-chip'),acao=e.target.closest('[data-acao]')?.dataset.acao;
+    if(chip){bossRushSelected=bossRushSelected.filter(x=>x!==chip.dataset.id);buildBossRushScreen();return;}
+    if(acao==='limpar')bossRushSelected=[];
+    else if(acao==='todos')bossRushSelected=[...bossRushSelected,...brEntradas().filter(x=>x.livre&&!bossRushSelected.includes(x.b.id)).map(x=>x.b.id)];
+    else return;
+    buildBossRushScreen();
+  });
+  document.addEventListener('keydown',brTeclado);
 }
 
 function startBossRush(){
   if(!bossRushSelected.length) return;
   if(typeof cleanupCampaignRuntime==='function')cleanupCampaignRuntime('boss-rush-start');
   bossRushMode=true;
-  // Merge regular + pet bosses in selected order
+  // A fila segue a ordem em que o jogador marcou (os números da tela).
   const allBosses=[...BOSS_RUSH_LIST,...PET_BOSS_RUSH_LIST];
-  bossRushQueue=allBosses.filter(b=>bossRushSelected.includes(b.id));
+  bossRushQueue=bossRushSelected.map(id=>allBosses.find(b=>b.id===id)).filter(Boolean);
   bossRushCurrent=0;
   bossRushPendingAt=0;
   /* gameMode e difficulty tambem, nao so' as variaveis de SELECAO.
@@ -166,6 +323,7 @@ function prepareBossRushArena(b){
 function spawnNextBossRush(){
   if(bossRushCurrent>=bossRushQueue.length){ endBossRush(true); return; }
   const b=bossRushQueue[bossRushCurrent++];
+  let duelo=null;
   if(typeof RunStats!=='undefined')RunStats.recordBossStart({id:b.id||b.petId||'boss',name:b.name||'Chefão'});
   prepareBossRushArena(b);
   if(typeof Audio!=='undefined'){
@@ -189,6 +347,16 @@ function spawnNextBossRush(){
     bossWarning=1800; bossSpawnedThisWave=true; waveTimer=999999;
     spawnLevelUpNotice(W/2,H/2-50,`⚔ ${b.icon} ${b.name.toUpperCase()}!`,0);
     spawnParts(W/2,H/2,PET_DEFS[b.petId].color,20,100);
+  } else if(b.duel){
+    // Duelo: a luta vem do sistema de objetivos (a Caçadora da onda 9).
+    const petHpWrap=document.getElementById('pet-enc-hpbar-wrap');
+    if(petHpWrap)petHpWrap.classList.remove('visible');
+    duelo=typeof campaignObjectives!=='undefined'?campaignObjectives.startDuel(b.duel,{hp:b.hp}):null;
+    if(duelo)globalThis.MXRun?.boss(duelo);
+    bossWarning=1800; bossSpawnedThisWave=true; waveTimer=999999;
+    spawnLevelUpNotice(W/2,H/2-50,`⚔ ${b.icon} ${b.name.toUpperCase()}!`,0);
+    // Sem o duelo a fila não pode travar: segue para o próximo.
+    if(!duelo)bossRushAgendarProximo(600);
   } else {
     // Regular boss
     const petHpWrap=document.getElementById('pet-enc-hpbar-wrap');
@@ -200,7 +368,20 @@ function spawnNextBossRush(){
     bossWarning=1800; bossSpawnedThisWave=true; waveTimer=999999;
     spawnLevelUpNotice(W/2,H/2-50,`⚔ ${b.icon} ${b.name.toUpperCase()}!`,0);
   }
-  CampProgressionSystem.onBossStarted([player,player2],petBoss||bossMajor);
+  CampProgressionSystem.onBossStarted([player,player2],duelo||petBoss||bossMajor);
+}
+
+// O duelo terminou com a Caçadora no chão: o mesmo fim de um chefe comum do modo.
+function bossRushVenceuDuelo(id,alvo){
+  if(!bossRushMode)return;
+  const b=bossRushQueue[Math.max(0,bossRushCurrent-1)];
+  if(typeof RunStats!=='undefined')RunStats.recordBossEnd({id,name:b?.name||'Chefão',victory:true,playerIndex:alvo?._lastDamageOwner?.idx||0});
+  if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.morteDeChefe({alvo,x:alvo?.x??W/2,y:alvo?.y??H/2});
+  if(typeof Audio!=='undefined')Audio.playBossDefeat();
+  kills+=8;
+  spawnParts(W/2,H/2,'#ffcc44',20,120);
+  spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
+  bossRushAgendarProximo(2000);
 }
 
 let campaignCompletionPending=false;

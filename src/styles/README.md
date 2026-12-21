@@ -10,7 +10,7 @@ Estes arquivos eram os blocos `<style>` do `index.html`. Foram separados como es
 | `04-run-screens.css` | Cor da classe no HUD, templo e fusão de sombras. |
 | `05-camp.css` | Acampamento clássico (hub), cozinha, oficina, fazendinha. |
 | `06-codex.css` | Coleção / Códex. |
-| `07-boss-rush.css` | Modo Chefão. |
+| `07-boss-rush.css` | Modo Chefão: título, HUD da luta e botões antigos. A tela de escolha (ficha, grade em páginas, ordem) fica em `src/ui/bossrush.css`. |
 | `08-pets.css` | Pets, santuário e encontros. |
 | `09-dungeon.css` | Masmorra e sombras. |
 | `10-dash-bar.css` | Barra do dash. |
@@ -23,7 +23,7 @@ Estes arquivos eram os blocos `<style>` do `index.html`. Foram separados como es
 | `17-responsive.css` | Ajustes para celular na horizontal, telas pequenas e toque. |
 | `18-campaign-shop.css` | Loja da campanha. |
 | `19-wild-entrance.css` | Entrada das formas selvagens. |
-| `20-settings.css` | Configurações. |
+| `20-settings.css` | Só esconde as Configurações no primeiro quadro; o visual fica em `src/ui/settings.css`. |
 | `21-campaign-hud.css` | HUD da campanha. |
 | `22-camp-progression.css` | Progressão do acampamento (o `<link>` mantém `id="camp-progression-style"`). |
 

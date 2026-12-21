@@ -6,6 +6,9 @@
 // ═══════════════════════════════════════════════════════
 function beginGame(){
   MXEncounters.reset('new-run');
+  // Sair pela pausa (Menu principal → Jogar novamente / Nova run) deixava a camada da
+  // missão escondida na partida seguinte: painel, aviso e o botão INTERAGIR do celular.
+  if(typeof setCampaignOverlaySuspended==='function')setCampaignOverlaySuspended(false);
   gameMode=_selMode; difficulty=_selDiff;
   // O Modo Chefão permanece idêntico; ameaça só existe na campanha.
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.iniciarRun(bossRushMode?0:_selThreat,difficulty);

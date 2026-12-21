@@ -119,6 +119,19 @@
     biteDamage:30,biteHpCap:.22,phaseDamage:40,phaseHpCap:.28,chargeDamage:48,chargeHpCap:.32,
     chargeWindMs:800,chargeSpeed:430,chargeDistance:270,chargeRecoverMs:1000,chargeCooldownMs:6500,
     silkWindMs:650,silkLifeMs:6000,silkCooldownMs:8500,silkLimit:3,silkRadius:30,silkRadiusY:20,silkSlow:.30,
+    // Folga mínima entre dois golpes especiais: sem ela os novos golpes saíam em fila.
+    gapMs:900,
+    // Cuspe Peçonhento: marca as quedas, cospe um leque e cada gota vira uma poça.
+    spitFirstMs:6000,spitWindMs:700,spitFlightMs:620,spitRecoverMs:420,spitCooldownMs:7600,spitCount:5,spitFuryCount:7,
+    spitDamage:22,spitHpCap:.16,spitRadius:20,puddleMs:4200,puddleRx:24,puddleRy:15,puddleSlow:.20,puddleVenomMs:1500,puddleLimit:9,
+    // Laço de Seda: trava a direção, lança o fio e puxa quem ele prender até a boca.
+    lassoFirstMs:9000,lassoWindMs:650,lassoSpeed:640,lassoRange:300,lassoWidth:14,lassoPullSpeed:520,lassoPullMaxMs:800,lassoReturnMs:300,
+    lassoDamage:34,lassoHpCap:.24,lassoCooldownMs:9800,
+    // Emboscada do Alto: sobe pelo fio, a sombra persegue, trava e ela despenca.
+    dropFirstMs:12500,dropRiseMs:520,dropStalkMs:1500,dropLockMs:550,dropFallMs:160,dropLandMs:450,dropStuckMs:1300,
+    dropLift:320,dropStalkSpeed:140,dropRx:58,dropRy:36,dropDamage:44,dropHpCap:.30,dropStuckBonus:1.25,dropCooldownMs:15000,
+    // Fúria: abaixo da metade da vida todos os golpes voltam 25% mais cedo.
+    furyAt:.5,furyCooldownMult:.75,
   });
 
   /* As artes importadas retornavam antes da antiga barra generica, entao os
@@ -128,6 +141,8 @@
      sua propria vida, e o jogador enxerga qual esta mais perto de cair. */
   function drawTargetHealth(ctx,target,x,barY){
     if(!target?.damageable||!(target.maxHp>1))return;
+    // No duelo do Modo Chefão a vida dela fica no painel do alto, como a dos outros chefes.
+    if(target.duelo&&global.BossHUD?.cobre?.(target))return;
     const pct=clamp(target.hp/target.maxHp,0,1),altar=ALTAR_KINDS.includes(target.kind);
     const width=Math.max(altar?50:34,target.radius*(altar?2.5:2));
     if(altar){
@@ -209,7 +224,7 @@
       spawnEnemy:()=>null,spawnParts:()=>{},spawnNotice:()=>{},damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
       healPlayer:(pl,amount)=>{if(pl)pl.hp=Math.min(pl.maxHp,pl.hp+amount);},
       addCoins:()=>{},addXp:()=>{},addCampResource:()=>{},setWaveTimer:()=>{},requestWaveEnd:()=>{},
-      showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),shake:()=>{},sound:()=>{},
+      showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),shake:()=>{},sound:()=>{},onDuelWon:()=>{},
       ...dependencies,
     };
     const runtime={parts:(...args)=>deps.spawnParts(...args),drawTarget};
@@ -230,7 +245,11 @@
       try{return !!deps.desenharHeroi?.(ctx,cls,x,pesY,dir,estado,p);}catch(_){return false;}
     }
     function enemies(){return alive(deps.getEnemies());}
-    function validCampaign(){return !deps.isBossRush()&&!deps.isDungeon()&&deps.isCampaignActive();}
+    function validCampaign(){
+      if(deps.isDungeon())return false;
+      if(current.duel)return true;
+      return !deps.isBossRush()&&deps.isCampaignActive();
+    }
     const world=global.MXWorld;
     const right=(pad)=>world?world.bounds.r-pad:602-pad;
     const bottom=(pad)=>world?world.bounds.b-pad:456-pad;
@@ -252,6 +271,8 @@
       if(message)deps.spawnNotice(320,188,message,0);
     }
     function cleanupCurrent(reason='cleanup'){
+      // O duelo não tem fim de onda para limpar teia e veneno do herói: limpa aqui.
+      if(current.duel)clearPlayerEnvironmentFlags();
       for(const target of current.targets)if(target&&!target.dead){target.dead=true;target.cleanup?.(reason);}
       for(const enemy of deps.getEnemies()||[]){
         if(enemy?._campaignObjectiveBaseSpeed!=null){enemy.speed=enemy._campaignObjectiveBaseSpeed;delete enemy._campaignObjectiveBaseSpeed;}
@@ -298,6 +319,38 @@
     }
     function modifierActive(modifier,wave=Number(deps.getWave())||current.wave){return wave>=modifier.startsWave&&wave<=modifier.endWave;}
 
+    // A Caçadora da onda 9. A campanha e o duelo do Modo Chefão criam a mesma aranha;
+    // só a vida e o que acontece quando ela cai mudam.
+    function criarCacadora(hp,aoVencer){
+      const hunter=makeTarget({kind:'hunter_spider',label:'Aranha Caçadora',x:320,y:238,hp,radius:40,healthOffset:96,hitColor:'#d7eee3',
+          attackTimer:850,phaseTimer:3000,chargeTimer:4800,silkTimer:1600,silkTraps:[],combatState:'hunt',customUpdate:updateHunterSpider,
+          spitTimer:HUNTER_SKILLS.spitFirstMs,lassoTimer:HUNTER_SKILLS.lassoFirstMs,dropTimer:HUNTER_SKILLS.dropFirstMs,gapTimer:0,
+          globs:[],puddles:[],spit:null,lasso:null,drop:null,impactFx:null,fury:false,airborne:false,
+          // Enroscada no próprio fio depois de errar a queda, ela sofre 25% a mais.
+          adjustDamage:(amount,owner,target)=>target.drop?.stuck?amount*HUNTER_SKILLS.dropStuckBonus:amount,
+          cleanup(){cleanupHunterSpider(this);},
+          onDestroyed:target=>{cleanupHunterSpider(target);aoVencer(target);}});
+      hunter.isElite=true;
+      return hunter;
+    }
+
+    // Duelo do Modo Chefão: só a luta, sem os prêmios, bênçãos e inimigos da campanha.
+    // Enquanto ele dura, o sistema de objetivos funciona mesmo com o Modo Chefão ligado.
+    const DUELOS=Object.freeze({hunter_spider:Object.freeze({title:'Aranha Caçadora',hp:3600})});
+    function startDuel(id,opcoes={}){
+      cleanupCurrent('duel-start');
+      const duelo=DUELOS[id];
+      if(!duelo||deps.isDungeon())return null;
+      current={wave:Number(deps.getWave())||0,id,title:duelo.title,required:true,complete:false,targets:[],elapsed:0,data:{},active:true,duel:true};
+      const hp=Math.max(1,Math.round(Number(opcoes.hp)||duelo.hp));
+      const alvo=criarCacadora(hp,target=>{complete();clearPlayerEnvironmentFlags();deps.onDuelWon(id,target);});
+      alvo.duelo=true;
+      refreshUi(true);
+      return alvo;
+    }
+    function isDuelActive(){return Boolean(current.duel&&current.active&&!current.complete);}
+    function getDuelTarget(){return current.duel?alive(current.targets)[0]||null:null;}
+
     function startWave(wave){
       cleanupCurrent('wave-change');
       if(!validCampaign())return false;
@@ -338,11 +391,7 @@
           interactive:true,interactionText:`Libertar ${current.data.heroi.nome}`,onDepleted:target=>{startSurvivorDefense(target);return true;}});
         current.data.survivor=survivor;current.data.stage='web';current.data.defenseMs=22000;
       }else if(definition.id==='hunter_spider'){
-        const hunter=makeTarget({kind:'hunter_spider',label:'Aranha Caçadora',x:320,y:238,hp:Math.round(2400*hpScale),radius:40,healthOffset:96,hitColor:'#d7eee3',
-          attackTimer:850,phaseTimer:3000,chargeTimer:4800,silkTimer:1600,silkTraps:[],combatState:'hunt',customUpdate:updateHunterSpider,
-          cleanup(){cleanupHunterSpider(this);},
-          onDestroyed:target=>{cleanupHunterSpider(target);buffs.aracneCooldownMult=Math.max(buffs.aracneCooldownMult,1.06);complete('ARACNE ENFRAQUECIDA: RECARGAS +6%');}});
-        hunter.isElite=true;
+        criarCacadora(Math.round(2400*hpScale),()=>{buffs.aracneCooldownMult=Math.max(buffs.aracneCooldownMult,1.06);complete('ARACNE ENFRAQUECIDA: RECARGAS +6%');});
       }else if(definition.id==='freezing_cold'){
         current.data.fires=POSITIONS.frostFires.map(([x,y])=>makeTarget({kind:'fire',label:'Fogueira acesa',x,y,radius:20,damageable:false,autoTarget:false,lit:true}));
         current.data.meters=new Map(players().map(pl=>[pl,{value:0,debuff:false}]));
@@ -456,7 +505,9 @@
 
     function cleanupHunterSpider(target){
       target.silkTraps.length=0;target.charge=null;
-      for(const pl of deps.getPlayers()||[])if(pl)delete pl._campaignSilkSlow;
+      target.globs.length=0;target.puddles.length=0;target.spit=null;target.lasso=null;target.drop=null;target.impactFx=null;
+      target.airborne=false;target._aro=null;
+      for(const pl of deps.getPlayers()||[])if(pl){delete pl._campaignSilkSlow;delete pl._campaignVenomSlow;}
     }
 
     function updateHunterSilk(target,dt,candidates){
@@ -484,7 +535,7 @@
         target.silkTraps.push(trap);
       }
       target.combatState='silk_wind';target.stateTimer=HUNTER_SKILLS.silkWindMs;
-      target.silkTimer=HUNTER_SKILLS.silkCooldownMs;
+      target.silkTimer=hunterCd(target,HUNTER_SKILLS.silkCooldownMs);
       deps.spawnNotice(target.x,target.y-38,'ARMADILHAS DE SEDA',0);
     }
 
@@ -497,7 +548,7 @@
       if(length<45){target.chargeTimer=1000;return false;}
       target.charge={start:{x:target.x,y:target.y},end,length,travelled:0,hit:new Set()};
       target.combatState='charge_wind';target.stateTimer=HUNTER_SKILLS.chargeWindMs;
-      target.chargeTimer=HUNTER_SKILLS.chargeCooldownMs;
+      target.chargeTimer=hunterCd(target,HUNTER_SKILLS.chargeCooldownMs);
       deps.spawnNotice(target.x,target.y-38,'INVESTIDA DA CAÇADORA',0);
       return true;
     }
@@ -528,16 +579,191 @@
       }
     }
 
+    function hunterCd(target,ms){return ms*(target.fury?HUNTER_SKILLS.furyCooldownMult:1);}
+    function hunterMouth(target){return {x:target.x+(target.facing==='left'?-12:target.facing==='right'?12:0),y:target.y-14};}
+    function hunterRest(target,state='hunt'){
+      target.combatState=state;target.gapTimer=HUNTER_SKILLS.gapMs;target.attackTimer=Math.max(target.attackTimer,600);
+    }
+
+    /* ── Cuspe Peçonhento ──
+       As marcas no chão aparecem antes do cuspe e não seguem o herói depois: quem
+       sai de cima delas escapa. Cada gota que cai vira uma poça que envenena e
+       deixa lento enquanto se pisa nela. */
+    function startHunterSpit(target,nearest){
+      const aim=Math.atan2(nearest.y-target.y,nearest.x-target.x);
+      const n=target.fury?HUNTER_SKILLS.spitFuryCount:HUNTER_SKILLS.spitCount;
+      const reach=clamp(distance(target,nearest),90,250);
+      const marks=[];
+      for(let i=0;i<n;i++){
+        const a=aim+(i-(n-1)/2)*.26,d=reach+(i%2?18:-10);
+        marks.push({x:clamp(target.x+Math.cos(a)*d,38,right(0)),y:clamp(target.y+Math.sin(a)*d,top(29),bottom(16))});
+      }
+      target.spit={marks};target.combatState='spit_wind';target.stateTimer=HUNTER_SKILLS.spitWindMs;
+      target.spitTimer=hunterCd(target,HUNTER_SKILLS.spitCooldownMs);
+      deps.spawnNotice(target.x,target.y-38,'CUSPE PEÇONHENTO',0);
+    }
+    function updateHunterSpit(target,ms){
+      target.stateTimer=Math.max(0,target.stateTimer-ms);
+      if(target.stateTimer>0)return;
+      if(target.combatState==='spit_wind'&&target.spit){
+        const m=hunterMouth(target);
+        // As gotas saem uma atrás da outra; cada uma cai exatamente na marca que o jogador viu.
+        target.spit.marks.forEach((mark,i)=>target.globs.push({x0:m.x,y0:m.y,x:mark.x,y:mark.y,t:-i*40,dur:HUNTER_SKILLS.spitFlightMs,seed:mark.x*.37+mark.y*.11}));
+        target.spit=null;target.combatState='spit_recover';target.stateTimer=HUNTER_SKILLS.spitRecoverMs;
+        return;
+      }
+      target.spit=null;hunterRest(target);
+    }
+    function updateHunterVenom(target,dt,candidates){
+      const ms=dt*1000;
+      for(const pl of deps.getPlayers()||[])if(pl)delete pl._campaignVenomSlow;
+      for(const glob of target.globs){
+        glob.t+=ms;
+        if(glob.t<glob.dur)continue;
+        glob.landed=true;
+        for(const pl of candidates){
+          const rx=HUNTER_SKILLS.spitRadius+(pl.radius||16)*.6,ry=HUNTER_SKILLS.spitRadius*.62+(pl.radius||16)*.6;
+          if(Math.hypot((pl.x-glob.x)/rx,(pl.y-glob.y)/ry)<=1)deps.damagePlayer(pl,Math.min(pl.maxHp*HUNTER_SKILLS.spitHpCap,HUNTER_SKILLS.spitDamage));
+        }
+        target.puddles.push({x:glob.x,y:glob.y,lifeMs:HUNTER_SKILLS.puddleMs,seed:glob.seed});
+        runtime.parts(glob.x,glob.y,'#8fe04a',6,40);
+      }
+      target.globs=target.globs.filter(glob=>!glob.landed);
+      for(const puddle of target.puddles)puddle.lifeMs-=ms;
+      target.puddles=target.puddles.filter(puddle=>puddle.lifeMs>0);
+      if(target.puddles.length>HUNTER_SKILLS.puddleLimit)target.puddles.splice(0,target.puddles.length-HUNTER_SKILLS.puddleLimit);
+      for(const puddle of target.puddles)for(const pl of candidates){
+        const rx=HUNTER_SKILLS.puddleRx+(pl.radius||16)*.5,ry=HUNTER_SKILLS.puddleRy+(pl.radius||16)*.5;
+        if(Math.hypot((pl.x-puddle.x)/rx,(pl.y-puddle.y)/ry)>1)continue;
+        // O veneno é o mesmo do Escorpião: o dano contínuo e o contorno verde no corpo já existem.
+        pl._campaignVenomSlow=HUNTER_SKILLS.puddleSlow;
+        pl.venenoT=Math.max(pl.venenoT||0,HUNTER_SKILLS.puddleVenomMs);
+        global.marcarElemento?.(pl,'poison',HUNTER_SKILLS.puddleVenomMs);
+      }
+    }
+
+    /* ── Laço de Seda ──
+       A direção trava no aviso, como na investida. A esquiva atravessa o fio. Quem
+       é fisgado é puxado até a boca e leva a mordida; se o fio não pega ninguém,
+       ele volta enrolando. */
+    function startHunterLasso(target,nearest){
+      const dx=nearest.x-target.x,dy=nearest.y-target.y,d=Math.hypot(dx,dy);
+      if(d<target.radius+40||d>HUNTER_SKILLS.lassoRange+40){target.lassoTimer=900;return false;}
+      target.lasso={nx:dx/d,ny:dy/d,len:Math.min(HUNTER_SKILLS.lassoRange,d+40),tip:0,hit:null,ms:0};
+      target.combatState='lasso_wind';target.stateTimer=HUNTER_SKILLS.lassoWindMs;
+      target.lassoTimer=hunterCd(target,HUNTER_SKILLS.lassoCooldownMs);
+      deps.spawnNotice(target.x,target.y-38,'LAÇO DE SEDA',0);
+      return true;
+    }
+    function updateHunterLasso(target,dt,candidates){
+      const ms=dt*1000,lasso=target.lasso;
+      if(!lasso){hunterRest(target);return;}
+      if(target.combatState==='lasso_wind'){
+        target.stateTimer=Math.max(0,target.stateTimer-ms);
+        if(target.stateTimer===0)target.combatState='lasso_throw';
+        return;
+      }
+      if(target.combatState==='lasso_throw'){
+        const before=lasso.tip;lasso.tip=Math.min(lasso.len,lasso.tip+HUNTER_SKILLS.lassoSpeed*dt);
+        const a={x:target.x+lasso.nx*before,y:target.y+lasso.ny*before},b={x:target.x+lasso.nx*lasso.tip,y:target.y+lasso.ny*lasso.tip};
+        for(const pl of candidates){
+          if(pl.inv&&pl._dashActive)continue;
+          if(hunterSegmentDistance(pl,a,b)>HUNTER_SKILLS.lassoWidth+(pl.radius||16)*.6)continue;
+          lasso.hit=pl;lasso.ms=0;target.combatState='lasso_pull';
+          pl.campaignWebTimer=Math.max(pl.campaignWebTimer||0,900);
+          deps.spawnNotice(pl.x,pl.y-30,'FISGADO!',0);
+          return;
+        }
+        if(lasso.tip>=lasso.len){target.combatState='lasso_return';target.stateTimer=HUNTER_SKILLS.lassoReturnMs;}
+        return;
+      }
+      if(target.combatState==='lasso_pull'){
+        const pl=lasso.hit;lasso.ms+=ms;
+        if(!pl||pl.dead){target.lasso=null;hunterRest(target);return;}
+        const reach=target.radius+(pl.radius||16)+4;
+        const dx=target.x-pl.x,dy=target.y-pl.y,d=Math.hypot(dx,dy)||1;
+        const step=Math.min(Math.max(0,d-reach),HUNTER_SKILLS.lassoPullSpeed*dt);
+        pl.x=clamp(pl.x+dx/d*step,38,right(0));pl.y=clamp(pl.y+dy/d*step,top(0),bottom(0));
+        pl.campaignWebTimer=Math.max(pl.campaignWebTimer||0,400);
+        const chegou=d-step<=reach+.5;
+        if(chegou){
+          deps.damagePlayer(pl,Math.min(pl.maxHp*HUNTER_SKILLS.lassoHpCap,HUNTER_SKILLS.lassoDamage));
+          pl.campaignWebTimer=Math.max(pl.campaignWebTimer||0,1500);runtime.parts(pl.x,pl.y,'#e8d6ff',8,45);
+        }
+        if(chegou||lasso.ms>=HUNTER_SKILLS.lassoPullMaxMs){target.lasso=null;hunterRest(target);}
+        return;
+      }
+      lasso.tip=Math.max(0,lasso.tip-lasso.len*ms/HUNTER_SKILLS.lassoReturnMs);
+      target.stateTimer=Math.max(0,target.stateTimer-ms);
+      if(target.stateTimer===0){target.lasso=null;hunterRest(target);}
+    }
+
+    /* ── Emboscada do Alto ──
+       Ela sobe pelo fio e some do quadro. Enquanto está lá em cima não leva dano.
+       A sombra persegue o herói mais próximo mais devagar do que ele corre; para
+       e pisca antes da queda. Se a queda não pega ninguém, ela fica enroscada no
+       próprio fio e apanha mais. */
+    function startHunterDrop(target){
+      target.drop={lift:0,stuck:false};target.airborne=true;target.damageable=false;target.autoTarget=false;
+      target.combatState='drop_rise';target.stateTimer=HUNTER_SKILLS.dropRiseMs;
+      target.dropTimer=hunterCd(target,HUNTER_SKILLS.dropCooldownMs);
+      deps.spawnNotice(target.x,target.y-38,'EMBOSCADA DO ALTO',0);
+    }
+    function updateHunterDrop(target,dt,candidates,nearest){
+      const ms=dt*1000,drop=target.drop;
+      if(!drop){target.airborne=false;target.damageable=true;target.autoTarget=true;hunterRest(target);return;}
+      target.stateTimer=Math.max(0,target.stateTimer-ms);
+      const st=target.combatState;
+      if(st==='drop_rise'){
+        const k=1-target.stateTimer/HUNTER_SKILLS.dropRiseMs;drop.lift=HUNTER_SKILLS.dropLift*k*k;
+        if(target.stateTimer===0){target.combatState='drop_stalk';target.stateTimer=HUNTER_SKILLS.dropStalkMs;}
+      }else if(st==='drop_stalk'){
+        const dx=nearest.x-target.x,dy=nearest.y-target.y,d=Math.hypot(dx,dy),step=Math.min(d,HUNTER_SKILLS.dropStalkSpeed*dt);
+        if(d>0){target.x+=dx/d*step;target.y+=dy/d*step;}
+        target.x=clamp(target.x,target.radius,(world?.w||640)-target.radius);target.y=clamp(target.y,top(5),bottom(0));
+        if(target.stateTimer===0){target.combatState='drop_lock';target.stateTimer=HUNTER_SKILLS.dropLockMs;}
+      }else if(st==='drop_lock'){
+        if(target.stateTimer===0){target.combatState='drop_fall';target.stateTimer=HUNTER_SKILLS.dropFallMs;}
+      }else if(st==='drop_fall'){
+        drop.lift=HUNTER_SKILLS.dropLift*(target.stateTimer/HUNTER_SKILLS.dropFallMs)**2;
+        if(target.stateTimer>0)return;
+        drop.lift=0;target.airborne=false;target.damageable=true;target.autoTarget=true;
+        let acertou=false;
+        for(const pl of candidates){
+          const rx=HUNTER_SKILLS.dropRx+(pl.radius||16)*.5,ry=HUNTER_SKILLS.dropRy+(pl.radius||16)*.5;
+          if(Math.hypot((pl.x-target.x)/rx,(pl.y-target.y)/ry)>1)continue;
+          acertou=true;deps.damagePlayer(pl,Math.min(pl.maxHp*HUNTER_SKILLS.dropHpCap,HUNTER_SKILLS.dropDamage));
+        }
+        target.impactFx={x:target.x,y:target.y,ms:0};
+        deps.shake?.(acertou?6:4,240);runtime.parts(target.x,target.y+10,'#b7a58c',14,70);
+        drop.stuck=!acertou;target.combatState='drop_land';
+        target.stateTimer=acertou?HUNTER_SKILLS.dropLandMs:HUNTER_SKILLS.dropStuckMs;
+        if(!acertou){target.campaignWebTimer=HUNTER_SKILLS.dropStuckMs;deps.spawnNotice(target.x,target.y-44,'ENROSCADA NO FIO',0);}
+      }else if(target.stateTimer===0){
+        target.drop=null;target.campaignWebTimer=0;hunterRest(target);
+      }
+    }
+
     function updateHunterSpider(target,dt){
       const ms=dt*1000,candidates=players();
       updateHunterSilk(target,dt,candidates);
+      updateHunterVenom(target,dt,candidates);
       if(!candidates.length)return;
       const nearest=candidates.sort((a,b)=>distance(a,target)-distance(b,target))[0];
       const reach=target.radius+(nearest.radius||16);
       const facingDx=nearest.x-target.x,facingDy=nearest.y-target.y;
-      if(!target.combatState.startsWith('charge_'))target.facing=Math.abs(facingDx)>Math.abs(facingDy)?(facingDx>0?'right':'left'):(facingDy>0?'down':'up');
+      if(!/^(charge_|lasso_)/.test(target.combatState))target.facing=Math.abs(facingDx)>Math.abs(facingDy)?(facingDx>0?'right':'left'):(facingDy>0?'down':'up');
       target.walkFrame=((target.walkFrame||0)+dt*(target.combatState==='charge_dash'?22:8))%9;
       target.phaseTimer-=ms;target.chargeTimer-=ms;target.silkTimer-=ms;
+      target.spitTimer-=ms;target.lassoTimer-=ms;target.dropTimer-=ms;target.gapTimer=Math.max(0,target.gapTimer-ms);
+      if(target.campaignWebTimer>0)target.campaignWebTimer=Math.max(0,target.campaignWebTimer-ms);
+      if(target.impactFx&&(target.impactFx.ms+=ms)>420)target.impactFx=null;
+      if(!target.fury&&target.hp<=target.maxHp*HUNTER_SKILLS.furyAt){
+        // Ferida, ela para de economizar: tudo volta mais cedo, o cuspe ganha duas gotas
+        // e a raiva sai da silhueta (MXBodyFx), sem nada desenhado por cima.
+        target.fury=true;target._furia=true;
+        deps.spawnNotice(target.x,target.y-44,'A CAÇADORA ENFURECEU',0);deps.shake?.(3,220);
+      }
       if(target.combatState==='charge_wind'){
         target.stateTimer=Math.max(0,target.stateTimer-ms);
         if(target.stateTimer===0)target.combatState='charge_dash';
@@ -547,26 +773,39 @@
       if(target.combatState==='charge_recover'||target.combatState==='silk_wind'){
         target.stateTimer=Math.max(0,target.stateTimer-ms);
         if(target.stateTimer===0){
-          target.combatState='hunt';target.charge=null;
+          target.combatState='hunt';target.charge=null;target.gapTimer=HUNTER_SKILLS.gapMs;
           target.phaseTimer=Math.max(target.phaseTimer,1200);target.attackTimer=Math.max(target.attackTimer,500);
         }
         return;
       }
+      if(target.combatState.startsWith('spit_')){updateHunterSpit(target,ms);return;}
+      if(target.combatState.startsWith('lasso_')){updateHunterLasso(target,dt,candidates);return;}
+      if(target.combatState.startsWith('drop_')){updateHunterDrop(target,dt,candidates,nearest);return;}
       if(target.combatState==='phase_wind'){
         target.stateTimer-=ms;
-        if(target.stateTimer<=0){target.x=clamp(nearest.x+(Math.random()-.5)*90,42,right(4));target.y=clamp(nearest.y-55,top(10),bottom(6));target.combatState='phase_strike';target.stateTimer=500;target.phaseHit=false;runtime.parts(target.x,target.y,'#dceee6',14,65);}
+        if(target.stateTimer<=0){target.x=clamp(nearest.x+(Math.random()-.5)*90,42,right(4));target.y=clamp(nearest.y-55,top(10),bottom(6));target.combatState='phase_strike';target.stateTimer=500;target.phaseHit=false;target._aro=null;runtime.parts(target.x,target.y,'#dceee6',14,65);}
       }else if(target.combatState==='phase_strike'){
         target.stateTimer-=ms;
         if(!target.phaseHit&&distance(target,nearest)<reach+29){target.phaseHit=true;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.phaseHpCap,HUNTER_SKILLS.phaseDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,2400);}
-        if(target.stateTimer<=0){target.combatState='hunt';target.phaseTimer=4200;target.chargeTimer=Math.max(target.chargeTimer,1000);}
+        if(target.stateTimer<=0){target.combatState='hunt';target.phaseTimer=hunterCd(target,4200);target.chargeTimer=Math.max(target.chargeTimer,1000);target.gapTimer=HUNTER_SKILLS.gapMs;}
       }else{
         if(target.chargeTimer<=0&&startHunterCharge(target,nearest))return;
         if(target.silkTimer<=0&&target.silkTraps.length===0){startHunterSilk(target,nearest);return;}
+        if(target.gapTimer<=0){
+          // Entre os golpes novos prontos, sai primeiro o que esperou mais: com uma ordem fixa
+          // o cuspe sempre passava na frente e a emboscada quase nunca aparecia.
+          const prontos=[['spit',target.spitTimer],['lasso',target.lassoTimer],['drop',target.dropTimer]].filter(([,t])=>t<=0).sort((a,b)=>a[1]-b[1]);
+          for(const [golpe] of prontos){
+            if(golpe==='spit'){startHunterSpit(target,nearest);return;}
+            if(golpe==='lasso'&&startHunterLasso(target,nearest))return;
+            if(golpe==='drop'){startHunterDrop(target);return;}
+          }
+        }
         const angle=Math.atan2(nearest.y-target.y,nearest.x-target.x),d=distance(target,nearest);
         if(d>reach-5){target.x+=Math.cos(angle)*94*dt;target.y+=Math.sin(angle)*94*dt;}
         target.attackTimer-=ms;
         if(d<reach+3&&target.attackTimer<=0){target.attackTimer=950;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.biteHpCap,HUNTER_SKILLS.biteDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,1900);}
-        if(target.phaseTimer<=0){target.combatState='phase_wind';target.stateTimer=680;deps.spawnNotice(target.x,target.y-32,'FASE PARCIAL',0);}
+        if(target.phaseTimer<=0){target.combatState='phase_wind';target.stateTimer=680;target._aro='#ffffff';deps.spawnNotice(target.x,target.y-32,'FASE PARCIAL',0);}
       }
       target.x=clamp(target.x,target.radius,(world?.w||640)-target.radius);target.y=clamp(target.y,top(5),bottom(0));
     }
@@ -821,7 +1060,7 @@
       }
       runtime.parts(fire.x,fire.y-10,'#ffb45a',16,70);
     }
-    function clearPlayerEnvironmentFlags(){for(const pl of deps.getPlayers()||[]){delete pl._campaignFrio;delete pl._campaignAquecido;delete pl._campaignFrozenMeter;delete pl._campaignFrozenDebuff;delete pl._campaignWebSlow;delete pl._campaignSilkSlow;}}
+    function clearPlayerEnvironmentFlags(){for(const pl of deps.getPlayers()||[]){delete pl._campaignFrio;delete pl._campaignAquecido;delete pl._campaignFrozenMeter;delete pl._campaignFrozenDebuff;delete pl._campaignWebSlow;delete pl._campaignSilkSlow;delete pl._campaignVenomSlow;}}
 
     /* TREMORES DO DEVORADOR. A arena é maior que a tela: um lugar sorteado quase
        sempre caía onde ninguém via. Agora a faixa abre onde um herói está pisando,
@@ -980,14 +1219,18 @@
       return amount*mult;
     }
     function movementMultiplier(pl){
-      if(!pl||deps.isBossRush()||deps.isDungeon())return 1;
+      if(!pl||deps.isDungeon())return 1;
+      // No Modo Chefão só vale a lentidão do chão do duelo (teia e poça de veneno);
+      // bênçãos e modificadores são da campanha.
+      const campanha=!deps.isBossRush();
+      if(!campanha&&!current.duel)return 1;
       let mult=1;
-      if(buffs.darkChoice==='purify')mult*=.95;
-      if(buffs.fireBlessing&&(Number(deps.getWave())||0)<=15)mult*=1.08;
+      if(campanha&&buffs.darkChoice==='purify')mult*=.95;
+      if(campanha&&buffs.fireBlessing&&(Number(deps.getWave())||0)<=15)mult*=1.08;
       if(pl._campaignFrozenDebuff)mult*=.80;
-      const webSlow=Math.max(((pl._campaignWebSlow||0)>0||pl.campaignWebTimer>0)? .15:0,pl._campaignSilkSlow||0);
+      const webSlow=Math.max(((pl._campaignWebSlow||0)>0||pl.campaignWebTimer>0)? .15:0,pl._campaignSilkSlow||0,pl._campaignVenomSlow||0);
       if(!pl.webbed&&webSlow>0)mult*=1-clamp(webSlow,0,.75);
-      for(const modifier of modifiers)if(modifier.type==='move'&&modifierActive(modifier))mult*=1+modifier.value;
+      if(campanha)for(const modifier of modifiers)if(modifier.type==='move'&&modifierActive(modifier))mult*=1+modifier.value;
       return mult;
     }
     function cooldownDurationMultiplier(pl){
@@ -1037,7 +1280,7 @@
       if(force||actionSignature!==lastActionSignature){lastActionSignature=actionSignature;deps.setAction(action);}
     }
     function buildHud(){
-      const base={kicker:current.required?'OBJETIVO OBRIGATÓRIO':'ENCONTRO DA ONDA',title:current.title,detail:'',progress:undefined};
+      const base={kicker:current.duel?'DUELO':current.required?'OBJETIVO OBRIGATÓRIO':'ENCONTRO DA ONDA',title:current.title,detail:'',progress:undefined};
       if(current.complete)return {...base,detail:'Concluído',progress:1};
       const living=alive(current.targets);
       if(current.id==='bone_altars')return {...base,detail:`Destrua os altares · ${living.length}/3 restantes`,progress:(3-living.length)/3};
@@ -1048,7 +1291,7 @@
         return {...base,detail:'Desvie do Salto Esmagador e das pedras; abaixo de 40% ele entra em fúria.',
                 progress:vivo?1-bruto.hp/bruto.maxHp:1};
       }
-      if(current.id==='hunter_spider'){const target=living[0];return {...base,detail:'Saia da linha da investida e evite as teias no chão.',progress:target?1-target.hp/target.maxHp:1};}
+      if(current.id==='hunter_spider'){const target=living[0];return {...base,detail:target?.fury?'Em fúria: os golpes voltam mais rápido. Fuja das marcas e da sombra.':'Fuja da investida, das marcas de veneno, do fio e da sombra que cai do alto.',progress:target?1-target.hp/target.maxHp:1};}
       if(current.id==='spider_nests')return {...base,detail:`Destrua os ninhos · ${living.length}/4 restantes · teia −15%`,progress:(4-living.length)/4};
       if(current.id==='webbed_survivor'){
         const target=current.data.survivor;
@@ -1163,8 +1406,95 @@
       ctx.restore();
     }
 
-    function drawHunterGround(ctx,target){
+    /* ── Peças em pixel dos golpes novos ──
+       Tudo em blocos inteiros, sem arco nem elipse lisa: gota, sombra, poça e fio
+       têm o mesmo grão dos bonecos. */
+    const GOTA=['..##..','.#ab#.','#abbc#','#bbcc#','.#cc#.','..##..'];
+    const GOTA_COR={'#':'#14280d',a:'#eaffc4',b:'#8fe04a',c:'#3f8f2a'};
+    function pixelGota(ctx,x,y,s=2){
+      const x0=Math.round(x-3*s),y0=Math.round(y-3*s);
+      GOTA.forEach((linha,j)=>{for(let i=0;i<6;i++){const k=linha[i];if(k==='.')continue;ctx.fillStyle=GOTA_COR[k];ctx.fillRect(x0+i*s,y0+j*s,s,s);}});
+    }
+    function pixelSombra(ctx,x,y,rx,ry,alpha,cor='#05070c'){
+      const u=2;ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=cor;
+      for(let j=-Math.round(ry);j<=ry;j+=u){
+        const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2))/u)*u;
+        if(hw>0)ctx.fillRect(Math.round(x-hw),Math.round(y+j),hw*2,u);
+      }
+      ctx.restore();
+    }
+    // Poça: borda torta sorteada uma vez (não treme), miolo mais claro e bolhas que estouram no lugar.
+    function pixelPoca(ctx,p,time){
+      const P=global.MXPixelFx;if(!P)return;
+      const u=2,rx=HUNTER_SKILLS.puddleRx,ry=HUNTER_SKILLS.puddleRy;
+      const fade=Math.max(0,Math.min(1,p.lifeMs/600,(HUNTER_SKILLS.puddleMs-p.lifeMs)/160+.2));
       ctx.save();
+      for(let j=-ry;j<=ry;j+=u){
+        const hw=Math.round(rx*Math.sqrt(Math.max(0,1-(j/ry)**2))*(.8+.2*P.sorte(p.seed,Math.round(j/u)))/u)*u;
+        if(hw<=0)continue;
+        ctx.globalAlpha=fade*.8;ctx.fillStyle='#1d3a14';ctx.fillRect(Math.round(p.x-hw),Math.round(p.y+j),hw*2,u);
+        const hi=Math.round(hw*.6/u)*u;
+        if(hi>0){ctx.fillStyle='#3f7d26';ctx.fillRect(Math.round(p.x-hi),Math.round(p.y+j),hi*2,u);}
+      }
+      ctx.globalAlpha=fade;ctx.fillStyle='#8fe04a';
+      ctx.fillRect(Math.round(p.x-rx*.45),Math.round(p.y-ry*.5),Math.round(rx*.5/u)*u,u);
+      for(let i=0;i<3;i++){
+        const fase=(time*.0016+P.sorte(p.seed,i+9))%1;if(fase>.55)continue;
+        const bx=p.x+(P.sorte(p.seed,i+20)-.5)*rx*1.1,by=p.y+(P.sorte(p.seed,i+30)-.5)*ry*.9;
+        const s=fase<.4?u:u*2;ctx.fillStyle=fase<.4?'#bff28a':'#eaffc4';
+        ctx.fillRect(Math.round(bx),Math.round(by-fase*6),s,s);
+      }
+      ctx.restore();
+    }
+    function pixelTracejado(ctx,ax,ay,bx,by,cor,traco=8,vao=6,w=2){
+      const P=global.MXPixelFx,d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d;
+      for(let s=0;s<d;s+=traco+vao){const e=Math.min(d,s+traco);P.line(ctx,ax+ux*s,ay+uy*s,ax+ux*e,ay+uy*e,w,cor);}
+    }
+    function globNoAr(g,p){
+      const alt=(48+Math.hypot(g.x-g.x0,g.y-g.y0)*.18)*4*p*(1-p);
+      return {x:g.x0+(g.x-g.x0)*p,y:g.y0+(g.y-g.y0)*p,alt};
+    }
+
+    // O que voa acima do chão: gotas, o laço e o fio da emboscada. Vem depois do corpo.
+    function drawHunterOver(ctx,target,time){
+      const P=global.MXPixelFx;if(!P)return;
+      ctx.save();
+      for(const g of target.globs){
+        if(g.t<0)continue;
+        const p=Math.min(1,g.t/g.dur),a=globNoAr(g,p);
+        for(let i=1;i<=3;i++){
+          const q=globNoAr(g,Math.max(0,p-i*.05));
+          ctx.globalAlpha=.65-i*.17;ctx.fillStyle=i===1?'#bff28a':'#5fbf3a';
+          ctx.fillRect(Math.round(q.x)-1,Math.round(q.y-q.alt)-1,2,2);
+        }
+        ctx.globalAlpha=1;pixelGota(ctx,a.x,a.y-a.alt,2);
+      }
+      const st=target.combatState,lasso=target.lasso;
+      if(lasso&&(st==='lasso_throw'||st==='lasso_pull'||st==='lasso_return')){
+        const m=hunterMouth(target),preso=st==='lasso_pull'&&lasso.hit;
+        const fim=preso?{x:lasso.hit.x,y:lasso.hit.y-12}:{x:m.x+lasso.nx*lasso.tip,y:m.y+lasso.ny*lasso.tip};
+        const cai=preso?2:6;
+        P.fio(ctx,m.x,m.y+1,fim.x,fim.y+1,cai,'#3d5157',2);
+        P.fio(ctx,m.x,m.y,fim.x,fim.y,cai,'#f4fffb',1);
+        if(!preso)P.silk(ctx,fim.x,fim.y,7,time*.01,lasso.nx,lasso.ny,3);
+      }
+      const drop=target.drop;
+      if(drop&&drop.lift>0&&(st==='drop_rise'||st==='drop_fall')){
+        const costas=target.y-drop.lift-30;
+        P.fio(ctx,target.x,costas-420,target.x,costas,0,'#3d5157',2);
+        P.fio(ctx,target.x,costas-420,target.x,costas,0,'#f4fffb',1);
+      }
+      if(st==='drop_stalk'||st==='drop_lock'){
+        // Lá de cima só desce o fio: ele balança enquanto a sombra persegue e para quando trava.
+        const balanca=st==='drop_lock'?0:Math.round(Math.sin(time*.004)*3);
+        P.fio(ctx,target.x+balanca,target.y-470,target.x,target.y-120,0,'#dfecea',1);
+      }
+      ctx.restore();
+    }
+
+    function drawHunterGround(ctx,target,time=0){
+      ctx.save();
+      for(const puddle of target.puddles)pixelPoca(ctx,puddle,time);
       for(const trap of target.silkTraps){
         // A aranha tece do centro para fora. Enquanto a teia é lilás, ainda não prende.
         const P=global.MXPixelFx;if(!P)break;
@@ -1174,6 +1504,45 @@
         ctx.globalAlpha=fade;P.web(ctx,trap.x,trap.y,rx,ry,s,tece,ready?'#a9bfc0':'#8c6fb0',ready?'#f4fffb':'#dcb8ff');
       }
       ctx.globalAlpha=1;
+      const P=global.MXPixelFx,st=target.combatState;
+      if(P&&target.spit&&st==='spit_wind'){
+        // Onde cada gota vai cair: anel partido no chão, encolhendo até a hora do cuspe.
+        const k=1-target.stateTimer/HUNTER_SKILLS.spitWindMs,pisca=Math.floor(time/110)%2,r=HUNTER_SKILLS.spitRadius*(1.25-.25*k);
+        for(const m of target.spit.marks){
+          P.ring(ctx,m.x,m.y,r,r*.62,pisca?'#d9ff9e':'#5fbf3a',2,.45,time*.003);
+          P.diamond(ctx,m.x,m.y,3,'#8fe04a','#eaffc4');
+        }
+      }
+      for(const g of target.globs){
+        if(g.t<0)continue;
+        const a=globNoAr(g,Math.min(1,g.t/g.dur));
+        pixelSombra(ctx,a.x,a.y+2,6+a.alt*.02,3,.35);
+      }
+      const lasso=target.lasso;
+      if(P&&lasso&&st==='lasso_wind'){
+        const pisca=Math.floor(time/120)%2,fx=target.x+lasso.nx*lasso.len,fy=target.y+6+lasso.ny*lasso.len;
+        pixelTracejado(ctx,target.x+lasso.nx*target.radius*.6,target.y+6+lasso.ny*target.radius*.6,fx,fy,pisca?'#f4fffb':'#b48ad8');
+        P.diamond(ctx,fx,fy,4,'#b48ad8','#f4fffb');
+      }
+      const drop=target.drop;
+      if(P&&drop&&target.airborne){
+        // A sombra é a única pista de onde ela está: pequena lá no alto, cresce até a queda.
+        let k=.6;
+        if(st==='drop_rise')k=1-.45*(1-target.stateTimer/HUNTER_SKILLS.dropRiseMs);
+        else if(st==='drop_stalk')k=.55+.3*(1-target.stateTimer/HUNTER_SKILLS.dropStalkMs);
+        else if(st==='drop_lock')k=.9;else if(st==='drop_fall')k=1;
+        pixelSombra(ctx,target.x,target.y+14,HUNTER_SKILLS.dropRx*.8*k,HUNTER_SKILLS.dropRy*.55*k,.55);
+        if(st==='drop_lock'||st==='drop_fall'){
+          const pisca=Math.floor(time/90)%2;
+          P.ring(ctx,target.x,target.y+14,HUNTER_SKILLS.dropRx,HUNTER_SKILLS.dropRy,pisca?'#ff8a6a':'#ffe0a0',2,.35,time*.002);
+        }else if(st==='drop_stalk')P.ring(ctx,target.x,target.y+14,HUNTER_SKILLS.dropRx,HUNTER_SKILLS.dropRy,'#6d5a8c',2,.6,time*.002);
+      }
+      const impacto=target.impactFx;
+      if(P&&impacto){
+        const k=Math.min(1,impacto.ms/420);ctx.globalAlpha=1-k;
+        P.ring(ctx,impacto.x,impacto.y+14,HUNTER_SKILLS.dropRx*(.7+.6*k),HUNTER_SKILLS.dropRy*(.7+.6*k),'#d2b294',2,.3+.4*k,0);
+        ctx.globalAlpha=1;
+      }
       const charge=target.charge;
       if(charge&&(target.combatState==='charge_wind'||target.combatState==='charge_dash')){
         const nx=(charge.end.x-charge.start.x)/charge.length,ny=(charge.end.y-charge.start.y)/charge.length;
@@ -1201,9 +1570,9 @@
 
     function drawTarget(ctx,time,target){
       if(!ctx||target.dead)return;const x=target.x,y=target.y,pulse=['bone_altar','dark_altar'].includes(target.kind)?.5:.5+.5*Math.sin(time*.006+target.phase);
-      if(target.kind==='hunter_spider')drawHunterGround(ctx,target);
+      if(target.kind==='hunter_spider')drawHunterGround(ctx,target,time);
       ctx.save();
-      ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      if(!target.airborne){ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
       if(target.kind==='bone_altar'){
         const altarY=y+14;
         if(desenharObjeto(ctx,'altar_ossos',x,altarY,50,target)){
@@ -1404,23 +1773,30 @@
         if(aliado){ctx.globalAlpha=.5+.2*Math.sin(time*.005);ctx.strokeStyle='#ffdf9a';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(x,y+14,15,6,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
         desenharBalao(ctx,target,x,y-56);
       }else if(target.kind==='hunter_spider'){
-        const emFase=target.combatState==='phase_wind',golpe=target.combatState==='phase_strike';
-        const prepara=target.combatState==='charge_wind',tecendo=target.combatState==='silk_wind',recupera=target.combatState==='charge_recover';
+        const st=target.combatState,emFase=st==='phase_wind',golpe=st==='phase_strike';
+        const prepara=st==='charge_wind',tecendo=st==='silk_wind',recupera=st==='charge_recover';
+        const cospe=st==='spit_wind'||st==='spit_recover',lanca=st==='lasso_throw',segura=st==='lasso_wind'||st==='lasso_pull'||st==='lasso_return';
+        const laEmCima=st==='drop_stalk'||st==='drop_lock',enroscada=Boolean(target.drop?.stuck),lift=Math.round(target.drop?.lift||0);
         const dir=target.facing==='up'?'up':target.facing==='down'?'down':'side';
         const flip=target.facing==='right';
-        const estado=golpe||tecendo?'hit':emFase||prepara||recupera?'idle':'walk';
-        const quadro=golpe?Math.floor((1-target.stateTimer/500)*8):tecendo?Math.floor((1-target.stateTimer/HUNTER_SKILLS.silkWindMs)*8):Math.floor(target.walkFrame||0);
+        const estado=golpe||tecendo||cospe||lanca?'hit':emFase||prepara||recupera||segura||enroscada?'idle':'walk';
+        const passo=dur=>Math.floor((1-target.stateTimer/dur)*8);
+        const quadro=golpe?passo(500):tecendo?passo(HUNTER_SKILLS.silkWindMs):st==='spit_wind'?passo(HUNTER_SKILLS.spitWindMs):st==='spit_recover'||lanca?6:Math.floor(target.walkFrame||0);
+        if(!laEmCima){
         ctx.globalAlpha=emFase?.48:1;
         ctx.save();
+        if(lift)ctx.translate(0,-lift);
         if(prepara){ctx.translate(x,y+34);ctx.scale(1,.84);ctx.translate(-x,-y-34);}
+        else if(st==='spit_wind'){ctx.translate(x,y+34);ctx.scale(1,1.06);ctx.translate(-x,-y-34);}
         // Corpo visivel ~122px: o mesmo porte da Aracne (42px * 2.9).
         // A Caçadora preserva sua arte, cujo corpo ocupa 26px no quadro.
         const sprite=noCorpo(ctx,target,null,c=>Boolean(global.InimigosNormais?.desenhar?.(c,'spitting_spider',x,y+34,dir,estado,quadro,flip,3.2)));
         if(!sprite){ctx.fillStyle='#262231';ctx.beginPath();ctx.ellipse(x,y,50,37,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805296';ctx.beginPath();ctx.arc(x,y-15,27,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         ctx.globalAlpha=1;
-        if(target.combatState==='phase_wind'){ctx.strokeStyle='#f0f6f0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,target.radius+9+pulse*8,0,Math.PI*2);ctx.stroke();}
-        if(recupera){ctx.fillStyle='#ffe1a4';for(let i=0;i<3;i++)ctx.fillRect(x-9+i*8,y-69,3,3);}
+        }
+        drawHunterOver(ctx,target,time);
+        if(recupera||enroscada){ctx.fillStyle='#ffe1a4';for(let i=0;i<3;i++)ctx.fillRect(x-9+i*8,y-69,3,3);}
       }else if(target.kind==='fire'){
         // a arte veio em par: o mesmo braseiro apagado e aceso. As duas
         // larguras-alvo saem do MESMO fator de escala, senao a pedra mudava
@@ -1546,7 +1922,7 @@
     }
 
     return Object.freeze({
-      resetRun,startWave,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
+      resetRun,startWave,startDuel,isDuelActive,getDuelTarget,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
       getCombatTargets,getSolidTargets,getTodosAlvos,getCurrentDefinition,canEndWave,controlsWaveTimer,allowNormalSpawns,normalSpawnCap,spawnIntervalMultiplier,
       modifyOutgoingDamage,movementMultiplier,cooldownDurationMultiplier,cooldownRecoveryMultiplier,
       enemySpeedMultiplier,applyEnemySpeed,enemyAggroTarget,hitSurvivorWithProjectile,handleActionDown,handleActionUp,addTimedModifier,debugSnapshot,

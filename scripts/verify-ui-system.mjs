@@ -79,16 +79,30 @@ includesAll(settings,[
   'function closeSettings(){ GameSettings.close(); }',
 ], 'configuracoes e controles');
 
-includesAll(html,[
-  '--settings-title-size:18px',
-  '--settings-text-size:13px',
-  '--settings-control-size:11px',
-  '.settings-shell button,.settings-shell input,.settings-shell select,.settings-shell output{font-family:inherit}',
-  '.settings-card-copy h2,.settings-control-head h2,.settings-panel>h2,#settings-mobile-wrap>h2,.settings-skin-head h2',
-  '.settings-row{display:grid;',
-  '#settings-mobile-card>h3',
-  '<h2 class="settings-section-title">Efeitos de combate</h2>',
-], 'tipografia padronizada das Configuracoes');
+includesAll(html,['<h2 class="settings-section-title">Efeitos de combate</h2>'],'titulo dos efeitos de combate');
+
+/* O visual das Configurações mora num arquivo só, em azul e na unidade de pixel da interface.
+   Antes as regras estavam em quatro folhas (verde, dourado, rosa e azul) que brigavam
+   entre si; o rótulo quebrava em três linhas e a lista de qualidade era cortada. */
+const settingsCss=read('src/ui/settings.css');
+const folhaAt=html.indexOf('src/ui/settings.css'), vigilAt=html.indexOf('src/ui/vigil.css');
+assert(folhaAt>0&&vigilAt>folhaAt,'settings.css deve carregar antes do vigil.css, que fecha a cascata');
+includesAll(settingsCss,[
+  'border-image:var(--vk-panel) 4 fill',
+  '.rv-options label>span{min-width:0;white-space:nowrap',
+  '.settings-resolution::after{content:none!important',
+  '.settings-opcao[aria-pressed=true]',
+  '@media (max-height:520px)',
+  '.settings-tabs{grid-column:1;grid-row:2;flex-direction:column',
+],'visual das Configuracoes');
+assert(!/#(?:0[0-9a-f]1[0-9a-f]0[0-9a-f]|06140d|235b39|72d995)\b/i.test(settingsCss),'settings.css trouxe de volta um verde antigo');
+for(const folha of ['src/ui/lunar.css','src/ui/reforged.css','src/ui/vigil.css']){
+  const fonte=read(folha);
+  assert(!/(^|[\s,(])\.?(settings-(card|tab|toggle|resolution|head|shell|footer|key)|rv-options|ach-(row|head|icon))\b/m.test(fonte.replace(/\.settings-tab,|,\.settings-tab\b|\.settings-close,|,\.settings-resolution,\.settings-key|\.settings-head h1,/g,'')),
+    folha+' voltou a estilizar as Configuracoes fora de settings.css');
+}
+const base=read('src/styles/20-settings.css');
+assert(/#settings-screen\{\s*display:none;/.test(base)&&!/settings-shell|settings-card/.test(base),'20-settings.css deve guardar so o esconder do primeiro quadro');
 assert(!html.includes('<h2 style="margin-top:18px">Efeitos de combate</h2>'),'titulo de efeitos voltou a depender de estilo inline incompleto');
 
 const menuAt=html.indexOf('<script src="src/ui/menu-codex-system.js');

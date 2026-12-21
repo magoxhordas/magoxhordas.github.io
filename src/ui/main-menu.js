@@ -15,11 +15,13 @@ function mnParticulas(idCanvas,paleta){
   if(cv)MenuParticulas.ligar(cv,paleta);
 }
 
+// No celular não há teclado: a dica diz como se joga ali, e a Aliança avisa que precisa de um.
+const MN_TOQUE=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 const MODOS=[
   {id:1, nome:'Solitário', cor:'#c8a84b', icone:'solo',
-   desc:'Um herói contra as hordas.', linhas:['1 jogador','WASD + Mouse']},
+   desc:'Um herói contra as hordas.', linhas:['1 jogador',MN_TOQUE?'Joystick na tela':'WASD + Mouse']},
   {id:2, nome:'Aliança', cor:'#7cc4ff', icone:'dupla',
-   desc:'Dois heróis, cooperativo local.', linhas:['2 jogadores','WASD e Setas']},
+   desc:'Dois heróis, cooperativo local.', linhas:['2 jogadores',MN_TOQUE?'Precisa de teclado':'WASD e Setas']},
 ];
 
 const DIFICULDADES=[

@@ -7,7 +7,10 @@
   const profiles={
     Baixo:[0,0,.25,0,1],Médio:[6,1,.55,0,1],Alto:[14,2,.8,1,1.5],Ultra:[26,2,1,1,2]
   };
-  const defaults={profile:'Alto',classicCamp:false,lights:true,shadows:true,bloom:true,particles:true,flash:true,shake:true,motion:false,pixel:true,fps:0,zoom:1,area:4,seed:761};
+  // No celular a arena começa um pouco mais perto: herói e horda ficam maiores na tela pequena.
+  // Quem escolher outro zoom nas Configurações fica com o seu.
+  const toque=typeof g.matchMedia==='function'&&g.matchMedia('(pointer:coarse)').matches;
+  const defaults={profile:'Alto',classicCamp:false,lights:true,shadows:true,bloom:true,particles:true,flash:true,shake:true,motion:false,pixel:true,fps:0,zoom:toque?1.15:1,area:4,seed:761};
   const cfg={...defaults,...g.SaveSystem?.readJSON('video',{}, {validate:x=>!!profiles[x?.profile]})};
   if(![2,4,6,9].includes(cfg.area))cfg.area=4;
   const world={w:640,h:480,cfg,profiles,names,random,dist,clamp,props:[],zones:[],generation:0,arena:null,

@@ -168,7 +168,7 @@ const Audio = (function(){
   const BOSS_THEME_ALIASES={
     boss_skel_king:'skeleton_king',skeleton:'skeleton_king',boss_aracne:'aracne',
     boss_frost:'frost',boss_sandworm:'sandworm',worm:'sandworm',boss_balrog:'balrog',
-    boss_brute:'brute',boss_orc:'brute'
+    boss_brute:'brute',boss_orc:'brute',hunter_spider:'aracne'
   };
 
   // Partituras originais de Luar. Cada letra é um grau, cada ponto uma pausa.

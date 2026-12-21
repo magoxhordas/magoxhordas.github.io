@@ -1,0 +1,193 @@
+/* Modo Chefão: todo o visual da tela de escolha mora aqui.
+   Ficha do chefe em foco | grade de retratos em páginas com pontos | ordem da luta.
+   Antes os cartões estavam espalhados em 07-boss-rush, 16-journey, 17-responsive, lunar e
+   vigil, e a lista quebrava linha e rolava a cada chefe novo. Agora nada rola: a grade
+   tem sempre 4 × 2 espaços e o que passa disso vira página (boss-rush-system.js).
+   Molduras de pixel do vigil.js; --um é o pixel da interface e todo tamanho sai dele.
+   "body #bossrush-screen …" vence as regras gerais de cartão e texto do vigil.css,
+   que vem depois na cascata. */
+
+body #bossrush-screen{--br-gap:calc(var(--um) * 5);--br-ouro:#fbe7a6;--br-azul:#8fd0ee;--br-calmo:#8fadcc;--br-texto:#dbe5f0;--br-lilas:#cfa8ff;
+ --br-nicho:#060b16;--br-linha:#223351;--br-moldura:calc(var(--um) * 4) solid transparent;image-rendering:pixelated}
+body #bossrush-screen *{box-sizing:border-box}
+/* O tema antigo dava zoom de 1,15 a 1,5 nos filhos da tela em monitor largo. Aqui --um
+   já cresce com a janela: os dois juntos passavam da altura e cortavam o rodapé. */
+body #bossrush-screen>*{zoom:1}
+body #bossrush-screen :focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:var(--um)}
+body #bossrush-screen .br-palco{grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:stretch;gap:var(--br-gap)!important;
+ width:100%;max-width:calc(var(--um) * 470);margin:0 auto;padding:calc(var(--um) * 6) calc(var(--um) * 8)!important}
+body #bossrush-screen .mn-cabecalho{justify-self:center;padding-top:0}
+body #bossrush-screen .mn-rodape{justify-self:center}
+
+/* ── Miolo: ficha à esquerda, grade à direita ── */
+body #bossrush-screen .br-corpo{min-height:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--br-gap)}
+body #bossrush-screen :is(.br-ficha,.br-roster){min-width:0;min-height:0;margin:0;background:none!important;box-shadow:none!important;border-radius:0!important;
+ border:var(--br-moldura)!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
+
+/* ── Ficha ── */
+body #bossrush-screen .br-ficha{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-content:start;
+ gap:calc(var(--um) * 4);padding:calc(var(--um) * 6)!important;text-align:center}
+body #bossrush-screen .br-ficha-retrato{position:relative;width:min(100%,calc(var(--um) * 92));aspect-ratio:1;display:grid;place-items:center;
+ padding:calc(var(--um) * 5);border:var(--br-moldura);border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
+body #bossrush-screen .br-ficha.br-marcado .br-ficha-retrato{border-image-source:var(--vk-gold)}
+body #bossrush-screen .br-ficha-texto{min-width:0;min-height:0;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:calc(var(--um) * 2)}
+body #bossrush-screen .br-ficha-texto>*{margin:0;max-width:100%}
+body #bossrush-screen .br-ficha .br-ficha-tipo{color:var(--br-azul)!important}
+body #bossrush-screen .br-ficha.br-pet .br-ficha-tipo{color:var(--br-lilas)!important}
+body #bossrush-screen .br-ficha .br-ficha-nome{font-size:var(--fs2)!important;line-height:1.25!important;color:var(--br-ouro)!important}
+body #bossrush-screen .br-ficha .br-ficha-lema{color:var(--br-calmo)!important}
+body #bossrush-screen .br-ficha .br-ficha-arena{color:var(--br-texto)!important}
+body #bossrush-screen .br-ficha-arena b{color:var(--br-calmo)!important}
+body #bossrush-screen .br-ficha-golpes{list-style:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:0}
+body #bossrush-screen .br-ficha-golpes li{display:block;color:var(--br-texto)!important}
+body #bossrush-screen .br-ficha-golpes li::before{content:'';display:inline-block;width:calc(var(--um) * 3);height:calc(var(--um) * 3);margin-right:calc(var(--um) * 3);
+ vertical-align:middle;background:var(--br-azul);transform:translateY(calc(var(--um) * -1))}
+body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes li::before{background:var(--br-lilas)}
+body #bossrush-screen .br-ficha .br-ficha-estado{color:var(--br-calmo)!important}
+body #bossrush-screen .br-ficha.br-marcado .br-ficha-estado{color:var(--br-ouro)!important}
+body #bossrush-screen .br-ficha.br-locked .br-ficha-estado{color:#e8c27a!important}
+body #bossrush-screen .br-ficha .br-ficha-acao{justify-self:stretch;width:100%;min-width:0;margin:0;cursor:pointer}
+body #bossrush-screen .br-ficha.br-marcado .br-ficha-acao:not(:hover):not(:focus-visible){border-image-source:var(--vk-gold)!important;color:var(--br-ouro)!important}
+
+/* ── Retratos ── */
+body #bossrush-screen .br-face{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;user-select:none}
+/* Folha 4 × 3 de 112 px: o bicho ocupa o miolo do quadro, então o recorte aproxima 1,4×. */
+body #bossrush-screen .br-face-pet{background-repeat:no-repeat;background-size:560% 420%;background-position:4.6% 8.8%}
+body #bossrush-screen .br-locked .br-face{filter:brightness(.16) saturate(0)}
+body #bossrush-screen .br-cadeado{position:absolute;right:calc(var(--um) * 1);bottom:calc(var(--um) * 1);width:calc(var(--um) * 10)!important;height:calc(var(--um) * 10)!important}
+body #bossrush-screen .br-ficha-retrato .br-cadeado{width:calc(var(--um) * 16)!important;height:calc(var(--um) * 16)!important}
+body #bossrush-screen .br-ordem{position:absolute;top:calc(var(--um) * 1);left:calc(var(--um) * 1);z-index:1;min-width:calc(var(--um) * 11);height:calc(var(--um) * 11);
+ display:grid;place-items:center;padding:0 var(--um);background:var(--br-ouro);color:#03060c!important;text-shadow:none!important;box-shadow:0 0 0 var(--um) #03060c}
+@keyframes br-pet-olha{0%,100%{background-position:4.6% 8.8%}25%{background-position:35% 8.8%}50%{background-position:65.4% 8.8%}75%{background-position:95.9% 8.8%}}
+@media (prefers-reduced-motion:no-preference){body:not(.rv-still) #bossrush-screen .br-face-vivo.br-face-pet{animation:br-pet-olha 1s steps(1) infinite}}
+
+/* ── Grade: abas, 4 × 2 espaços e pontos de página ── */
+body #bossrush-screen .br-roster{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--um) * 3);padding:calc(var(--um) * 5)!important}
+body #bossrush-screen .br-abas{display:flex;gap:calc(var(--um) * 2);min-width:0}
+body #bossrush-screen .br-abas .br-aba{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--um) * 3);
+ min-height:calc(var(--um) * 18);margin:0;padding:0 calc(var(--um) * 3);cursor:pointer;white-space:nowrap;color:var(--br-texto)!important;background:none!important;box-shadow:none!important;
+ border:var(--br-moldura)!important;border-radius:0!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+body #bossrush-screen .br-abas .br-aba:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
+body #bossrush-screen .br-abas .br-aba.active{border-image-source:var(--vk-gold)!important;color:var(--br-ouro)!important}
+body #bossrush-screen .br-aba small{color:var(--br-calmo)!important}
+body #bossrush-screen .br-aba b{min-width:calc(var(--um) * 10);padding:0 var(--um);text-align:center;background:var(--br-ouro);color:#03060c!important;text-shadow:none!important}
+
+/* A grade é um contêiner: cada espaço mede o menor entre um quarto da largura e metade da
+   altura (na proporção --br-prop), para o retrato não virar uma tira comprida nem estourar. */
+body #bossrush-screen .br-grade{--br-g:calc(var(--um) * 3);--br-prop:.84;container-type:size;min-height:0;width:100%;max-width:none!important;
+ display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,auto);justify-content:center;align-content:center;gap:var(--br-g);touch-action:pan-y}
+body #bossrush-screen .br-grade>*{--br-l:min(calc((100cqw - var(--br-g) * 3) / 4),calc((100cqh - var(--br-g)) / 2 * var(--br-prop)));
+ width:var(--br-l)!important;height:calc(var(--br-l) / var(--br-prop))!important;min-width:0;min-height:0}
+body #bossrush-screen .br-grade .br-boss-card{position:relative;min-height:0!important;margin:0;
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:var(--um);
+ padding:calc(var(--um) * 2)!important;cursor:pointer;touch-action:pan-y;color:var(--br-texto)!important;background:none!important;box-shadow:none!important;filter:none!important;
+ border:var(--br-moldura)!important;border-radius:0!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;transform:none!important;opacity:1!important}
+body #bossrush-screen .br-grade .br-boss-card:not(.br-marcado):is(:hover,.br-foco){border-image-source:var(--vk-hot)!important}
+body #bossrush-screen .br-grade .br-boss-card.br-marcado{border-image-source:var(--vk-gold)!important}
+body #bossrush-screen .br-grade .br-boss-card.br-foco{outline:var(--um) solid #d6f5ff;outline-offset:var(--um)}
+body #bossrush-screen .br-grade .br-boss-card.br-locked{cursor:help}
+body #bossrush-screen .br-slot{position:relative;width:100%;height:100%;min-height:0;container-type:size;display:grid;place-items:center}
+body #bossrush-screen .br-slot>.br-face{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+/* O nome pode encostar na moldura: são os pixels que faltavam para "Brutamontes" caber. */
+body #bossrush-screen .br-grade .br-slot-nome{width:calc(100% + var(--um) * 4);max-width:none;margin-inline:calc(var(--um) * -2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal;
+ text-align:center;line-height:1.5!important;color:var(--br-texto)!important}
+body #bossrush-screen .br-grade .br-marcado .br-slot-nome{color:var(--br-ouro)!important}
+body #bossrush-screen .br-grade .br-locked .br-slot-nome{color:#5f7590!important}
+body #bossrush-screen .br-vazio{background:#050912;box-shadow:inset 0 0 0 var(--um) #111c30}
+
+body #bossrush-screen .br-paginas{display:flex;align-items:center;justify-content:center;gap:calc(var(--um) * 4)}
+body #bossrush-screen .br-paginas .br-seta{flex:none;width:calc(var(--um) * 20);min-height:calc(var(--um) * 16);margin:0;padding:0;cursor:pointer;color:var(--br-texto)!important;
+ font-size:var(--fs1)!important;line-height:1!important;background:none!important;box-shadow:none!important;
+ border:var(--br-moldura)!important;border-radius:0!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+body #bossrush-screen .br-paginas .br-seta:is(:hover,:focus-visible):not(:disabled){border-image-source:var(--vk-hot)!important;color:#fff!important}
+body #bossrush-screen .br-paginas .br-seta:disabled{opacity:.35;cursor:default}
+body #bossrush-screen .br-pontos{display:flex;align-items:center}
+/* O ponto que se vê é pequeno; o toque vale a caixa inteira em volta dele. */
+body #bossrush-screen .br-pontos .br-ponto{box-sizing:content-box;width:calc(var(--um) * 5);height:calc(var(--um) * 5);margin:0;padding:calc(var(--um) * 4) calc(var(--um) * 2);
+ border:0!important;border-radius:0!important;background:#3a5070!important;background-clip:content-box!important;box-shadow:none!important;cursor:pointer}
+body #bossrush-screen .br-pontos .br-ponto:hover{background-color:var(--br-azul)!important}
+body #bossrush-screen .br-pontos .br-ponto.atual{width:calc(var(--um) * 16);background-color:var(--br-ouro)!important}
+
+/* ── Ordem da luta ── */
+body #bossrush-screen .br-fila{min-width:0;display:flex;align-items:center;gap:calc(var(--um) * 3);min-height:calc(var(--um) * 26);
+ padding:calc(var(--um) * 2) calc(var(--um) * 4)!important;border:var(--br-moldura);border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
+body #bossrush-screen .br-fila .br-fila-rotulo{flex:none;color:var(--br-azul)!important}
+body #bossrush-screen .br-fila-trilho{flex:1 1 auto;min-width:0;display:flex;gap:calc(var(--um) * 2);overflow-x:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#58759a #0b1426;padding-block:var(--um)}
+body #bossrush-screen .br-fila .br-fila-vazia{flex:1 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--br-calmo)!important}
+body #bossrush-screen .br-fila .br-chip{flex:none;display:flex;align-items:center;gap:calc(var(--um) * 2);height:calc(var(--um) * 16);margin:0;padding:0 calc(var(--um) * 3);
+ cursor:pointer;color:var(--br-texto)!important;background:#0b1426!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--um) #2b4166!important}
+body #bossrush-screen .br-fila .br-chip:is(:hover,:focus-visible){box-shadow:inset 0 0 0 var(--um) var(--br-ouro)!important}
+body #bossrush-screen .br-chip b{color:var(--br-ouro)!important}
+body #bossrush-screen .br-chip .br-chip-rosto{width:calc(var(--um) * 12);height:calc(var(--um) * 12)}
+body #bossrush-screen .br-chip i{font-style:normal!important;color:var(--br-calmo)!important}
+body #bossrush-screen .br-fila .br-fila-botao{flex:none;min-height:calc(var(--um) * 18);margin:0;padding:0 calc(var(--um) * 4);cursor:pointer;color:var(--br-texto)!important;
+ background:none!important;box-shadow:none!important;border:var(--br-moldura)!important;border-radius:0!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+body #bossrush-screen .br-fila .br-fila-botao:is(:hover,:focus-visible):not(:disabled){border-image-source:var(--vk-hot)!important;color:#fff!important}
+body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default}
+
+/* ── Tela baixa (celular deitado, janela curta): cabeçalho numa linha, ficha deitada ── */
+@media (max-height:560px){
+ body #bossrush-screen{--br-gap:calc(var(--um) * 3)}
+ /* Ordem e botões dividem a última linha; a grade fica com a altura que sobra. */
+ body #bossrush-screen .br-palco{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--um) * 3) calc(var(--um) * 6)!important}
+ body #bossrush-screen :is(.mn-cabecalho,.br-corpo){grid-column:1 / -1}
+ body #bossrush-screen .br-fila{grid-column:1;grid-row:3}
+ body #bossrush-screen .mn-rodape{grid-column:2;grid-row:3;align-self:center;padding:0!important;gap:calc(var(--um) * 2)!important}
+ body #bossrush-screen .mn-cabecalho{grid-auto-flow:column;align-items:center;gap:calc(var(--um) * 6)}
+ body #bossrush-screen .mn-ornamento,body #bossrush-screen .br-sub .mn-leg-linha{display:none}
+ body #bossrush-screen .mn-cabecalho .br-title{font-size:var(--fs2)!important}
+ body #bossrush-screen .br-sub{margin:0}
+ body #bossrush-screen .br-ficha{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:start;justify-items:stretch;
+  gap:calc(var(--um) * 3) calc(var(--um) * 4);padding:calc(var(--um) * 4)!important;text-align:left}
+ body #bossrush-screen .br-ficha-retrato{width:auto;height:100%;max-width:calc(var(--um) * 60);max-height:calc(var(--um) * 60);padding:calc(var(--um) * 3)}
+ body #bossrush-screen .br-ficha-texto{align-items:flex-start;gap:var(--um)}
+ body #bossrush-screen .br-ficha .br-ficha-nome{font-size:var(--fs1)!important}
+ body #bossrush-screen .br-ficha-golpes{align-items:flex-start}
+ body #bossrush-screen .br-ficha .br-ficha-acao{grid-column:1 / -1;min-height:calc(var(--um) * 18)!important}
+ /* Pontos de página na mesma linha das abas. */
+ body #bossrush-screen .br-roster{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:calc(var(--um) * 3)!important;gap:calc(var(--um) * 2)}
+ body #bossrush-screen .br-abas{grid-column:1;grid-row:1}
+ body #bossrush-screen .br-paginas{grid-column:2;grid-row:1;gap:calc(var(--um) * 2)}
+ body #bossrush-screen .br-grade{grid-column:1 / -1;grid-row:2}
+ body #bossrush-screen .br-abas .br-aba{min-height:calc(var(--um) * 16);gap:calc(var(--um) * 2)}
+ body #bossrush-screen .br-aba small{display:none}
+ body #bossrush-screen .br-grade{--br-g:calc(var(--um) * 2);--br-prop:1}
+ body #bossrush-screen .br-grade .br-boss-card{padding:calc(var(--um) * 2)!important}
+ body #bossrush-screen .br-grade .br-slot-nome{display:none}
+ body #bossrush-screen .br-paginas .br-seta{min-height:calc(var(--um) * 14)}
+ body #bossrush-screen .br-pontos .br-ponto{padding-block:calc(var(--um) * 3)}
+ body #bossrush-screen .br-fila{min-height:calc(var(--um) * 22);padding:calc(var(--um) * 1) calc(var(--um) * 3)!important;gap:calc(var(--um) * 2)}
+ body #bossrush-screen .br-fila .br-fila-botao{min-height:calc(var(--um) * 16);padding:0 calc(var(--um) * 3)}
+ body #bossrush-screen .br-chip span{display:none}
+ body #bossrush-screen .br-fila .br-fila-vazia{white-space:normal;line-height:1.25!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ body #bossrush-screen .mn-rodape .mn-btn{min-height:calc(var(--um) * 22)!important;padding:0 calc(var(--um) * 5)!important}
+}
+@media (max-height:420px){
+ body #bossrush-screen :is(.br-ficha-golpes,.br-ficha-lema,.br-ficha-arena,.br-sub){display:none}
+ body #bossrush-screen .br-fila .br-fila-rotulo{display:none}
+}
+
+/* ── Toque: o 17-responsive põe 42 px de altura mínima em todo botão. Aqui cada peça
+   tem a sua medida, e o alvo do dedo vem do enchimento em volta (pontos) ou da largura. ── */
+@media (pointer:coarse){
+ body #bossrush-screen :is(.br-aba,.br-seta,.br-ponto,.br-chip,.br-fila-botao,.br-ficha-acao,.mn-rodape .mn-btn){min-height:0!important}
+ body #bossrush-screen :is(.br-abas .br-aba,.br-paginas .br-seta){min-height:calc(var(--um) * 22)!important}
+ body #bossrush-screen .br-paginas .br-seta{width:calc(var(--um) * 24)}
+ body #bossrush-screen .br-pontos .br-ponto{padding:calc(var(--um) * 8) calc(var(--um) * 3)}
+ body #bossrush-screen .br-fila .br-chip{height:calc(var(--um) * 18)}
+ body #bossrush-screen :is(.br-fila .br-fila-botao,.br-ficha .br-ficha-acao){min-height:calc(var(--um) * 20)!important}
+ body #bossrush-screen .mn-rodape .mn-btn{min-height:calc(var(--um) * 24)!important}
+}
+
+/* ── Janela em pé (o celular joga deitado; isto é para o navegador estreito) ── */
+@media (orientation:portrait) and (max-width:760px){
+ body #bossrush-screen .br-corpo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ body #bossrush-screen .br-ficha{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;text-align:left}
+ body #bossrush-screen .br-ficha-retrato{width:calc(var(--um) * 56)}
+ body #bossrush-screen .br-ficha-texto{align-items:flex-start}
+ body #bossrush-screen .br-ficha-golpes{align-items:flex-start}
+ body #bossrush-screen .br-ficha .br-ficha-acao{grid-column:1 / -1}
+ body #bossrush-screen .br-grade{--br-prop:1}
+ body #bossrush-screen .br-grade .br-slot-nome{display:none}
+}

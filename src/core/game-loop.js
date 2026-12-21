@@ -247,7 +247,7 @@ function loop(ts){
   // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar
   // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
   if(typeof BossHUD!=='undefined'){
-    for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss]){
+    for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss,campaignObjectives.getDuelTarget?.()]){
       if(!chefe||chefe.dead||BossModifierSystem.chefeOculto(chefe))continue;
       if(BossHUD.desenhar(ctx,chefe))break;
       if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,W/2,86);break}

@@ -86,21 +86,26 @@ window.CampV2 = (function(){
     S,LUZES_ACAMPAMENTO:window.CampLayoutData.LUZES_ACAMPAMENTO
   });
 
-  // Janela maior em telas largas e espaço vertical para toque em retrato.
+  // O acampamento ocupa a janela inteira, só tirando a faixa da dica embaixo.
+  // Antes a cena parava em 1240 × 846 e sobravam faixas pretas nos lados.
+  // O zoom continua o de antes (pixel do mesmo tamanho); a tela larga mostra mais
+  // vale em vez de esticar. Ele só cresce se a janela for maior que o vale inteiro,
+  // porque a câmera não anda além da borda do mundo.
   function dimensionar(){
     const cv=document.getElementById('camp2-canvas'); if(!cv)return;
-    const dw=Math.max(260,Math.min(1240,innerWidth-24));
-    const dh=Math.max(190,Math.min(846,innerHeight-(innerWidth<=820||innerHeight<=540?22:54)));
-    const Z=Math.max(1,Math.min(1.5,Math.max(dw/920,dh/755)));
-    const w=Math.min(Math.floor(dw/Z),MW),h=Math.min(Math.floor(dh/Z),MH);
+    const dica=document.getElementById('camp2-hint');
+    const faixa=dica&&dica.offsetParent?dica.offsetHeight+(parseFloat(getComputedStyle(dica).marginTop)||0):0;
+    const vw=Math.max(260,innerWidth), vh=Math.max(190,innerHeight-faixa);
+    const Z=Math.max(1,Math.min(vw,1240)/920,Math.min(vh,1100)/755,vw/worldW,vh/worldH);
+    const w=Math.min(worldW,Math.ceil(vw/Z)), h=Math.min(worldH,Math.ceil(vh/Z));
     if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
-    cv.style.width=(w*Z)+'px'; cv.style.height=(h*Z)+'px';
-    S.zoom=Z; S.dpr=Math.min(2, window.devicePixelRatio||1);
+    cv.style.width=vw+'px'; cv.style.height=vh+'px';
+    S.zoom=vw/w; S.dpr=Math.min(2, window.devicePixelRatio||1);
     const hud=document.getElementById('camp2-hud');
     if(hud){
-      const hw=Math.round(w*Z*S.dpr), hh=Math.round(h*Z*S.dpr);
+      const hw=Math.round(vw*S.dpr), hh=Math.round(vh*S.dpr);
       if(hud.width!==hw||hud.height!==hh){ hud.width=hw; hud.height=hh; }
-      hud.style.width=(w*Z)+'px'; hud.style.height=(h*Z)+'px';
+      hud.style.width=vw+'px'; hud.style.height=vh+'px';
     }
   }
   // Com um painel aberto o laço está parado: a moldura acompanha a janela e a cena é pintada uma vez.

@@ -139,4 +139,21 @@ for(const spec of [...regular,{type:'BossBrute',wave:12,hp:5940,damage:62}]){
   equal(ctx.bossMajor.maxHp,spec.hp,'Boss Rush deve começar com vida cheia');
   equal(ctx.bossMajor.damage,spec.damage,'Boss Rush deve preservar o dano');
 }
-console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões e 6 chefes do Boss Rush (${checks} verificações).`);
+// Depois do Brutamontes vem a Caçadora: um duelo do sistema de objetivos, não uma classe.
+let agendado=null;
+Object.assign(ctx,{bossMajor:null,kills:0,bossRushAgendarProximo:ms=>{agendado=ms;}});
+ctx.spawnNextBossRush();
+const cacadora=objectives.getCombatTargets()[0];
+equal(cacadora?.kind,'hunter_spider','Boss Rush deve trazer a Caçadora depois do Brutamontes');
+equal(cacadora.maxHp,3600,'Duelo da Caçadora usa a vida da fila, sem a escala da campanha');
+equal(cacadora.hp,3600,'Duelo da Caçadora começa com a vida cheia');
+equal(ctx.bossMajor,null,'Duelo não cria um chefe de classe');
+equal(objectives.isDuelActive(),true,'Duelo ativo segura a fila do Modo Chefão');
+equal(agendado,null,'Fila não anda enquanto a Caçadora vive');
+for(let i=0;i<120;i++)objectives.update(1/60);
+ok(Number.isFinite(cacadora.x)&&Number.isFinite(cacadora.y),'Caçadora se move no Modo Chefão');
+cacadora.takeDmg(cacadora.hp);
+equal(agendado,2000,'Vencer o duelo agenda o próximo chefe como um chefe comum');
+equal(ctx.kills,8,'Duelo vencido conta como chefe nos abates');
+equal(objectives.isDuelActive(),false,'Duelo vencido libera a fila');
+console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões, 6 chefes do Boss Rush e o duelo da Caçadora (${checks} verificações).`);

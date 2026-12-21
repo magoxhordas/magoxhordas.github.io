@@ -1,0 +1,227 @@
+/* Configurações: todo o visual da tela mora aqui.
+   Antes ele estava espalhado em 20-settings, lunar, reforged e vigil, com cores verdes
+   de temas antigos brigando entre si. O 20-settings ficou só com o esconder do primeiro quadro.
+   Molduras de pixel do vigil.js; --um é o pixel da interface e todo tamanho sai dele.
+   "body #settings-screen .settings-shell …" vence a regra geral de texto dos menus do vigil.css,
+   que vem depois na cascata. */
+
+body #settings-screen{padding:calc(var(--um) * 6)!important;background:#03060ce6!important;color:#dbe5f0;image-rendering:pixelated}
+body #settings-screen .settings-shell{
+ --st-pad:calc(var(--um) * 8);
+ box-sizing:border-box;display:flex;flex-direction:column;width:min(calc(var(--um) * 480),100%);max-height:calc(100dvh - var(--um) * 12);
+ margin:0;padding:0;overflow:hidden;color:#dbe5f0!important;font-family:var(--vg-font)!important;line-height:1.5;
+ background:none!important;box-shadow:none!important;border-radius:0!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .settings-shell *{box-sizing:border-box}
+body #settings-screen .settings-shell :focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:0}
+
+/* ── Cabeçalho, abas e rodapé ── */
+body #settings-screen .settings-head{flex:none;display:flex;align-items:center;gap:calc(var(--um) * 6);margin:0;
+ padding:calc(var(--um) * 6) var(--st-pad) calc(var(--um) * 3);background:none!important;border:0!important;box-shadow:none!important}
+body #settings-screen .settings-rune{flex:none;display:grid;place-items:center;width:calc(var(--um) * 24);height:calc(var(--um) * 24);padding:0;
+ color:#8fd0ee!important;background:#060b16!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--um) #223351!important}
+body #settings-screen .settings-rune svg{width:calc(var(--um) * 16);height:calc(var(--um) * 16)}
+body #settings-screen .settings-shell .settings-head h1{margin:0;font-size:var(--fs3)!important;line-height:1.1!important;color:#eaf6ff!important}
+body #settings-screen .settings-shell .settings-head p{margin:calc(var(--um) * 2) 0 0;color:#8fadcc!important}
+
+body #settings-screen .settings-tabs{flex:none;display:flex!important;flex-wrap:wrap;gap:calc(var(--um) * 2)!important;margin:0;
+ padding:calc(var(--um) * 3) var(--st-pad)!important;background:none!important;border:0!important;box-shadow:none!important}
+body #settings-screen .settings-shell .settings-tab{flex:1 1 calc(var(--um) * 56);min-width:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--um) * 3);
+ white-space:nowrap;min-height:calc(var(--um) * 22)!important;padding:0 calc(var(--um) * 4)!important;cursor:pointer}
+body #settings-screen .settings-shell .settings-tab.active{border-image-source:var(--vk-gold)!important;color:#fbe7a6!important}
+body #settings-screen .settings-tab .l-glyph{flex:none;width:calc(var(--um) * 8);height:calc(var(--um) * 8);margin:0}
+
+body #settings-screen .settings-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ padding:calc(var(--um) * 3) var(--st-pad) calc(var(--um) * 6);scrollbar-width:thin;scrollbar-color:#58759a #0b1426}
+body #settings-screen .settings-panel{display:none;animation:none}
+body #settings-screen .settings-panel.active{display:flex;flex-direction:column;gap:calc(var(--um) * 4)}
+body #settings-screen .settings-panel>*{margin:0}
+
+body #settings-screen .settings-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--um) * 6);margin:0;
+ padding:calc(var(--um) * 3) var(--st-pad) calc(var(--um) * 5);background:none!important;border:0!important;box-shadow:none!important}
+body #settings-screen .settings-shell #settings-save-status{color:#8fadcc!important}
+body #settings-screen .settings-shell .settings-close{flex:none;min-width:calc(var(--um) * 70);padding:0 calc(var(--um) * 6)!important;cursor:pointer}
+
+/* ── Texto ── */
+body #settings-screen .settings-shell :is(.settings-panel>h2,.settings-control-head h2,.settings-skin-head h2){
+ margin:0;font-size:var(--fs2)!important;line-height:1.25!important;color:#eaf6ff!important}
+body #settings-screen .settings-shell .settings-card-copy h2{margin:0;font-size:var(--fs1)!important;line-height:1.25!important;color:#fbe7a6!important}
+body #settings-screen .settings-shell :is(.settings-card-copy p,.settings-help,.settings-skin-head p){margin:0;color:#8fadcc!important}
+body #settings-screen .settings-panel>.settings-section-title{margin-top:calc(var(--um) * 4)}
+
+/* ── Cartões e linhas: nicho escuro, rótulo à esquerda e controle à direita ── */
+body #settings-screen .settings-shell :is(.settings-card,.settings-row,.settings-panel>.settings-volume,.settings-key-row,.rv-options label){
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;
+ background:none!important;box-shadow:none!important;border-radius:0!important;clip-path:none!important;color:#dbe5f0!important}
+body #settings-screen .settings-shell .settings-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(var(--um) * 3) calc(var(--um) * 6);
+ padding:calc(var(--um) * 3) calc(var(--um) * 4)!important;min-height:0}
+body #settings-screen .settings-card-copy{min-width:0;display:flex;flex-direction:column;gap:var(--um)}
+body #settings-screen .settings-shell .settings-row{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--um) * 4);
+ padding:calc(var(--um) * 1) calc(var(--um) * 1) calc(var(--um) * 1) calc(var(--um) * 4)!important;min-height:calc(var(--um) * 26)}
+body #settings-screen .settings-row>span{min-width:0}
+
+/* Interruptor em pixel: trilho de 16 × 8 e pino quadrado; aceso, o trilho fica azul. */
+body #settings-screen .settings-shell .settings-toggle{flex:none;display:inline-flex;align-items:center;gap:calc(var(--um) * 4);min-width:0;width:auto;
+ min-height:calc(var(--um) * 20);padding:0 calc(var(--um) * 5)!important;white-space:nowrap;cursor:pointer;color:#8fadcc!important;
+ background:none!important;box-shadow:none!important;border-radius:0!important;clip-path:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .settings-shell .settings-toggle:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
+body #settings-screen .settings-shell .settings-toggle.is-on{color:#eaf6ff!important}
+body #settings-screen .settings-shell .settings-toggle>span{position:relative;flex:none;width:calc(var(--um) * 16);height:calc(var(--um) * 8);border-radius:0!important;
+ background:#1a2843!important;box-shadow:inset 0 0 0 var(--um) #03060c!important;transition:none}
+body #settings-screen .settings-shell .settings-toggle>span::after{content:'';position:absolute;left:var(--um);top:var(--um);width:calc(var(--um) * 6);height:calc(var(--um) * 6);
+ border-radius:0!important;background:#58759a!important;box-shadow:inset 0 calc(var(--um) * -1) 0 #34496a;transition:none}
+body #settings-screen .settings-shell .settings-toggle.is-on>span{background:#2b6a93!important}
+body #settings-screen .settings-shell .settings-toggle.is-on>span::after{left:calc(var(--um) * 9);background:#d6f5ff!important;box-shadow:inset 0 calc(var(--um) * -1) 0 #6fb9dd}
+/* A intensidade não liga nem desliga: troca entre três níveis, então não tem trilho. */
+body #settings-screen .settings-shell #settings-fx-intensity>span{display:none}
+body #settings-screen .settings-shell #settings-fx-intensity{color:#fbe7a6!important}
+
+/* Volume e tremor: barra de pixel com a parte cheia em azul e o pino claro. */
+body #settings-screen .settings-shell .settings-volume{grid-column:1/-1;display:grid;grid-template-columns:max-content minmax(0,1fr) calc(var(--um) * 22);
+ align-items:center;gap:calc(var(--um) * 4);margin:0;color:#8fadcc!important}
+body #settings-screen .settings-shell .settings-panel>.settings-volume{grid-template-columns:max-content minmax(0,1fr);padding:calc(var(--um) * 2) calc(var(--um) * 6) calc(var(--um) * 2) calc(var(--um) * 4)!important;color:#dbe5f0!important}
+body #settings-screen .settings-shell .settings-volume output{text-align:right;color:#fbe7a6!important}
+body #settings-screen input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:calc(var(--um) * 10);margin:0;padding:0;background:none;cursor:pointer;accent-color:#8fd0ee}
+body #settings-screen input[type=range]::-webkit-slider-runnable-track{height:calc(var(--um) * 4);border:0;border-radius:0;
+ background:linear-gradient(#3683b4,#3683b4) 0 0/var(--pct,50%) 100% no-repeat,#1a2843;box-shadow:0 0 0 var(--um) #03060c}
+body #settings-screen input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--um) * 6);height:calc(var(--um) * 10);margin-top:calc(var(--um) * -3);
+ border:0;border-radius:0;background:#d6f5ff;box-shadow:inset 0 calc(var(--um) * -2) 0 #6fb9dd,0 0 0 var(--um) #03060c}
+body #settings-screen input[type=range]::-moz-range-track{height:calc(var(--um) * 4);border:0;border-radius:0;background:#1a2843;box-shadow:0 0 0 var(--um) #03060c}
+body #settings-screen input[type=range]::-moz-range-progress{height:calc(var(--um) * 4);background:#3683b4}
+body #settings-screen input[type=range]::-moz-range-thumb{width:calc(var(--um) * 6);height:calc(var(--um) * 10);border:0;border-radius:0;
+ background:#d6f5ff;box-shadow:inset 0 calc(var(--um) * -2) 0 #6fb9dd,0 0 0 var(--um) #03060c}
+
+/* ── Vídeo ── */
+/* Opções: cada uma numa linha só, quantas couberem por fileira. */
+body #settings-screen .rv-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--um) * 150)),1fr));gap:calc(var(--um) * 2);margin:0}
+body #settings-screen .settings-shell .rv-options label{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--um) * 4);margin:0;
+ min-height:calc(var(--um) * 26);padding:0 calc(var(--um) * 2) 0 calc(var(--um) * 4)!important;cursor:pointer}
+body #settings-screen .rv-options label>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #settings-screen .settings-shell .rv-options select{-webkit-appearance:none;appearance:none;flex:none;margin:0;cursor:pointer;
+ height:calc(var(--um) * 16);padding:0 calc(var(--um) * 12) 0 calc(var(--um) * 4)!important;color:#dbe5f0!important;border:0!important;border-radius:0!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23dbe5f0' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E") right calc(var(--um) * 4) center/calc(var(--um) * 5) calc(var(--um) * 3) no-repeat,#060b16!important;
+ box-shadow:inset 0 0 0 var(--um) #3a5274!important}
+body #settings-screen .settings-shell .rv-options select:is(:hover,:focus-visible){box-shadow:inset 0 0 0 var(--um) #8fd0ee!important}
+body #settings-screen .rv-options option{background:#0b1426;color:#dbe5f0}
+/* Caixa de marcar em pixel: nicho escuro; marcada, ganha o visto. */
+body #settings-screen .rv-options input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0 calc(var(--um) * 2) 0 0;cursor:pointer;
+ width:calc(var(--um) * 10);height:calc(var(--um) * 10);border:0;border-radius:0;background:#060b16;box-shadow:inset 0 0 0 var(--um) #58759a}
+body #settings-screen .rv-options input[type=checkbox]:checked{box-shadow:inset 0 0 0 var(--um) #8fd0ee;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23d6f5ff' d='M5 0h1v1H5zM4 1h1v1H4zM0 2h1v1H0zM3 2h1v1H3zM1 3h1v1H1zM2 3h1v1H2z'/%3E%3C/svg%3E") center/calc(var(--um) * 6) calc(var(--um) * 5) no-repeat,#123a5a}
+
+/* Resolução: quatro cartões iguais; o escolhido em ouro, sem texto extra que mude a altura. */
+body #settings-screen .settings-resolution-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--um) * 104)),1fr));gap:calc(var(--um) * 2)}
+body #settings-screen .settings-shell .settings-resolution{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--um);margin:0;
+ min-height:calc(var(--um) * 36)!important;padding:calc(var(--um) * 2) calc(var(--um) * 4)!important;text-align:left;text-transform:none;cursor:pointer}
+body #settings-screen .settings-shell .settings-resolution span{color:#eaf6ff!important}
+body #settings-screen .settings-shell .settings-resolution small{color:#8fadcc!important}
+body #settings-screen .settings-shell .settings-resolution.selected{border-image-source:var(--vk-gold)!important}
+body #settings-screen .settings-shell .settings-resolution.selected span{color:#fbe7a6!important}
+body #settings-screen .settings-resolution::after{content:none!important;display:none!important}
+
+/* ── Controles ── */
+body #settings-screen .settings-control-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:calc(var(--um) * 2) calc(var(--um) * 6);margin-top:calc(var(--um) * 2)}
+body #settings-screen .settings-shell :is(.settings-control-head button,.settings-opcao){display:flex;align-items:center;justify-content:center;
+ min-height:calc(var(--um) * 20);padding:0 calc(var(--um) * 5);white-space:nowrap;cursor:pointer;color:#dbe5f0!important;text-transform:uppercase;
+ background:none!important;box-shadow:none!important;border-radius:0!important;clip-path:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .settings-shell :is(.settings-control-head button,.settings-opcao):is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
+body #settings-screen .settings-shell .settings-opcao[aria-pressed=true]{border-image-source:var(--vk-gold)!important;color:#fbe7a6!important}
+body #settings-screen .settings-key-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--um) * 176)),1fr));gap:calc(var(--um) * 2)}
+body #settings-screen .settings-shell .settings-key-row{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--um) * 4);
+ min-height:calc(var(--um) * 26);padding:0 calc(var(--um) * 1) 0 calc(var(--um) * 4)!important}
+body #settings-screen .settings-key-row>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #settings-screen .settings-shell .settings-key{flex:none;min-width:calc(var(--um) * 44);min-height:calc(var(--um) * 18)!important;padding:0 calc(var(--um) * 3)!important;
+ white-space:nowrap;cursor:pointer}
+body #settings-screen .settings-shell .settings-key.listening{border-image-source:var(--vk-gold)!important;color:#fbe7a6!important;animation:none;box-shadow:none!important}
+/* Celular: cada escolha numa linha, com os botões lado a lado (três opções, três colunas). */
+body #settings-screen #settings-mobile-card{grid-column:1/-1;display:flex;flex-direction:column;gap:calc(var(--um) * 2);margin-top:calc(var(--um) * 2)}
+body #settings-screen .st-escolha{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--um) * 2) calc(var(--um) * 6)}
+body #settings-screen .settings-shell .st-escolha h3{flex:1 1 calc(var(--um) * 90);margin:0;font-size:var(--fs1)!important;line-height:1.25!important;color:#8fadcc!important}
+body #settings-screen .st-botoes{flex:2 1 calc(var(--um) * 160);display:flex;gap:calc(var(--um) * 2)}
+body #settings-screen .st-botoes .settings-opcao{flex:1 1 0;min-width:0}
+
+/* ── Skins ── */
+body #settings-screen .settings-skin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--um) * 6)}
+body #settings-screen .settings-skin-head>div{display:flex;flex-direction:column;gap:var(--um);min-width:0}
+body #settings-screen .settings-shell .settings-skin-head>span{flex:none;padding:calc(var(--um) * 1) calc(var(--um) * 4);color:#8fd0ee!important;background:#060b16;box-shadow:inset 0 0 0 var(--um) #223351}
+body #settings-screen .settings-skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--um) * 200)),1fr));gap:calc(var(--um) * 2)}
+body #settings-screen .settings-shell .settings-skin-card{display:grid;grid-template-columns:calc(var(--um) * 56) minmax(0,1fr);align-items:center;gap:calc(var(--um) * 4);
+ min-height:0;padding:calc(var(--um) * 3)!important;text-align:left;cursor:pointer;color:#dbe5f0!important;transform:none!important;filter:none;
+ background:none!important;box-shadow:none!important;border-radius:0!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .settings-shell .settings-skin-card:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important}
+body #settings-screen .settings-shell .settings-skin-card.selected{border-image-source:var(--vk-gold)!important}
+body #settings-screen .settings-shell .settings-skin-card.locked{cursor:not-allowed;filter:grayscale(.6) brightness(.8)}
+body #settings-screen .settings-skin-card::after{content:none!important}
+body #settings-screen .settings-skin-card canvas{width:calc(var(--um) * 56);height:calc(var(--um) * 56);image-rendering:pixelated;border:0;background:#060b16;box-shadow:inset 0 0 0 var(--um) #223351}
+body #settings-screen .settings-skin-copy{display:flex;flex-direction:column;gap:var(--um);min-width:0}
+body #settings-screen .settings-shell .settings-skin-copy strong{color:#fbe7a6!important}
+body #settings-screen .settings-shell .settings-skin-copy em{color:var(--skin-accent,#8fd0ee)!important}
+body #settings-screen .settings-shell :is(.settings-skin-copy small,.settings-skin-task){color:#8fadcc!important}
+body #settings-screen .settings-shell .settings-skin-task.unlocked{color:#9fe0a0!important}
+body #settings-screen .settings-skin-progress{position:relative;display:block;height:calc(var(--um) * 10);overflow:hidden;background:#03060c}
+body #settings-screen .settings-skin-progress i{position:absolute;inset:0 auto 0 0;background:#3683b4}
+body #settings-screen .settings-shell .settings-skin-progress b{position:relative;display:block;text-align:center;line-height:calc(var(--um) * 10)!important;color:#eaf6ff!important}
+
+/* ── Conquistas ── */
+body #settings-screen .settings-shell .ach-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:calc(var(--um) * 2) calc(var(--um) * 6);margin:0;
+ padding:calc(var(--um) * 3) calc(var(--um) * 4)!important;background:none!important;box-shadow:none!important;color:#dbe5f0!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .ach-head>div:not(.ach-completion){grid-column:1;grid-row:1/3;min-width:0}
+body #settings-screen .settings-shell .ach-head h2{margin:0;font-size:var(--fs2)!important;line-height:1.25!important;color:#eaf6ff!important}
+body #settings-screen .settings-shell .ach-head p{margin:var(--um) 0 0;color:#8fadcc!important}
+body #settings-screen .settings-shell .ach-head>strong{grid-column:2;grid-row:1;justify-self:end;color:#fbe7a6!important}
+body #settings-screen .settings-shell .ach-head>span{grid-column:2;grid-row:2;justify-self:end;color:#8fadcc!important;text-align:right}
+body #settings-screen .ach-completion{grid-row:3}
+body #settings-screen :is(.ach-completion,.ach-progress){grid-column:1/-1;height:calc(var(--um) * 4);padding:var(--um);border:0;background:#03060c}
+body #settings-screen .ach-progress{margin-top:calc(var(--um) * 2)}
+body #settings-screen :is(.ach-completion,.ach-progress) i{display:block;height:100%;background:linear-gradient(#d6f5ff 0 var(--um),#3683b4 var(--um))!important}
+body #settings-screen .ach-list{display:flex;flex-direction:column;gap:calc(var(--um) * 2)}
+body #settings-screen .settings-shell .ach-row{display:grid;grid-template-columns:calc(var(--um) * 24) minmax(0,1fr) auto;align-items:center;gap:calc(var(--um) * 4);
+ min-height:0;padding:calc(var(--um) * 2) calc(var(--um) * 4)!important;filter:none;color:#dbe5f0!important;
+ background:none!important;box-shadow:none!important;border-radius:0!important;clip-path:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important}
+body #settings-screen .settings-shell .ach-row.unlocked{border-image-source:var(--vk-gold)!important}
+body #settings-screen .settings-shell .ach-icon{display:grid;place-items:center;width:calc(var(--um) * 24);height:calc(var(--um) * 24);border:0!important;color:#58759a!important;
+ background:#060b16!important;box-shadow:inset 0 0 0 var(--um) #223351}
+body #settings-screen .settings-shell .ach-row.unlocked .ach-icon{color:#fbe7a6!important}
+body #settings-screen .ach-icon svg{width:calc(var(--um) * 16);height:calc(var(--um) * 16)}
+body #settings-screen .ach-copy{min-width:0}
+body #settings-screen .settings-shell .ach-copy h3{margin:0;font-size:var(--fs1)!important;line-height:1.25!important;color:#eaf6ff!important}
+body #settings-screen .settings-shell .ach-copy p{margin:var(--um) 0 0;color:#8fadcc!important}
+body #settings-screen .settings-shell .ach-copy>small{display:block;margin-top:var(--um);color:#8fadcc!important}
+body #settings-screen .ach-state{grid-column:auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--um);min-width:0}
+body #settings-screen .settings-shell .ach-state b{color:#58759a!important;white-space:nowrap}
+body #settings-screen .settings-shell .ach-row.unlocked .ach-state b{color:#fbe7a6!important}
+body #settings-screen .settings-shell .ach-state time{color:#8fadcc!important}
+
+/* ── Tela baixa (celular deitado) ──
+   Cabeçalho numa faixa só, abas numa coluna à esquerda e o Fechar no canto de cima.
+   Antes o cabeçalho, as abas e o rodapé ocupavam a tela quase toda e sobravam 60 px
+   para as opções. */
+@media (max-height:520px){
+ body #settings-screen{padding:calc(var(--um) * 2)!important}
+ body #settings-screen .settings-shell{--st-pad:calc(var(--um) * 4);display:grid;grid-template-columns:calc(var(--um) * 90) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  width:100%;height:calc(100dvh - var(--um) * 4);max-height:none}
+ body #settings-screen .settings-head{grid-column:1/-1;grid-row:1;gap:calc(var(--um) * 4);padding:calc(var(--um) * 2) var(--st-pad)}
+ body #settings-screen .settings-rune{width:calc(var(--um) * 18);height:calc(var(--um) * 18)}
+ body #settings-screen .settings-rune svg{width:calc(var(--um) * 12);height:calc(var(--um) * 12)}
+ body #settings-screen .settings-shell .settings-head h1{font-size:var(--fs2)!important}
+ body #settings-screen .settings-shell .settings-head p{display:none}
+ body #settings-screen .settings-tabs{grid-column:1;grid-row:2;flex-direction:column;flex-wrap:nowrap;align-content:stretch;overflow-y:auto;
+  padding:0 0 calc(var(--um) * 4) var(--st-pad)!important}
+ body #settings-screen .settings-shell .settings-tab{flex:none;justify-content:flex-start;min-height:calc(var(--um) * 22)!important}
+ body #settings-screen .settings-body{grid-column:2;grid-row:2;padding:0 var(--st-pad) calc(var(--um) * 4)}
+ body #settings-screen .settings-footer{grid-column:1/-1;grid-row:1;justify-self:end;align-self:center;padding:0 var(--st-pad)}
+ body #settings-screen .settings-shell #settings-save-status{display:none}
+ body #settings-screen .settings-shell .settings-close{min-width:calc(var(--um) * 56);min-height:calc(var(--um) * 20)!important}
+}
+/* Janela estreita e alta (tablet em pé, janela fina): as linhas de dois controles descem inteiras. */
+@media (max-width:560px){
+ body #settings-screen .settings-shell .settings-card{grid-template-columns:minmax(0,1fr)}
+ body #settings-screen .settings-shell .settings-toggle{justify-self:start}
+ body #settings-screen .settings-shell .ach-row{grid-template-columns:calc(var(--um) * 24) minmax(0,1fr)}
+ body #settings-screen .ach-state{grid-column:2;align-items:flex-start}
+}

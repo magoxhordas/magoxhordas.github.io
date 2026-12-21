@@ -66,6 +66,9 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
 .rv-ledger.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel) .rv-book h3{font-size:var(--fs2)!important;line-height:1.25!important}
 .rv-seal{flex:none;display:grid;place-items:center;width:calc(var(--um) * 56);height:calc(var(--um) * 56);line-height:0;
  border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-plate) 4 fill / calc(var(--um) * 4) stretch}
+/* Figura do item: quadrada e inteira dentro da moldura. Só max-width:100% encolhia a largura
+   e mantinha a altura do atributo, esticando a figura (36×96 no celular). */
+:is(.rv-seal,.rv-nicho)>img{width:100%;height:100%;object-fit:contain}
 .rv-forja{position:relative;height:calc(var(--um) * 104);overflow:hidden;background:#0e1830;box-shadow:inset 0 0 0 var(--um) #03060c}
 .rv-forja canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
 .rv-forja+.rv-item-head .rv-seal{display:none}

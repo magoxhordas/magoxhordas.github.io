@@ -8,14 +8,16 @@ function drawWaveAnnounce(t){
   const a=Math.min(1,waveAnnounce/500);
   if(bossWarning>0)return;
   ctx.save();ctx.globalAlpha=a;
+  // k (vigil.js): no celular a faixa é desenhada em pixels da HUD, o dobro dos do jogo.
+  const hk=globalThis.VigilCanvas?.k||1,LW=W/hk;if(hk!==1)ctx.scale(hk,hk);
   if(bossMajor&&innerHeight<=540)ctx.translate(0,22);
   // A breve faixa de entrada fica entre a HUD e o horizonte do capítulo.
   if(wave%5===1&&wave>1&&innerHeight>540)ctx.translate(0,-30);
   const span=wave%5===1&&wave>1||wave%5===0?147:69;
-  ctx.translate(W/2,88);
+  ctx.translate(LW/2,88);
   if(!MXWorld.cfg.motion)ctx.translate(0,-7*(1-a));
   ctx.fillStyle='#081327ed';ctx.beginPath();ctx.moveTo(-span-11,-13);ctx.lineTo(span+11,-13);ctx.lineTo(span-6,11);ctx.lineTo(0,15);ctx.lineTo(-span+6,11);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#9ec5dd';ctx.fillRect(-span-10,-13,2*span+20,1);ctx.fillRect(-span+6,10,2*span-12,1);ctx.translate(-W/2,-88);
+  ctx.fillStyle='#9ec5dd';ctx.fillRect(-span-10,-13,2*span+20,1);ctx.fillRect(-span+6,10,2*span-12,1);ctx.translate(-LW/2,-88);
   ctx.fillStyle='#ddefff';ctx.font='bold 12px Georgia';ctx.textAlign='center';
   const bossLabels={5:'💀 ONDA 5 — REI CADÁVER!',10:'🕷 ONDA 10 — ARACNE ANCESTRAL!',15:'❄ ONDA 15 — GIGANTE DE GELO!',20:'🪱 ONDA 20 — VERME DEVORADOR!',25:'🔥 ONDA 25 — BALROG!'};
   const bossColors={5:'#aabbff',10:'#888840',15:'#88ddff',20:'#c8a840',25:'#ff4400'};
@@ -23,9 +25,9 @@ function drawWaveAnnounce(t){
   const label=isBossWave?(bossLabels[wave]||`⚠ ONDA ${wave} — BOSS!`):
     wave>1&&wave%5===1&&wave<=21?`ONDA ${wave} — ${MXWorld.names[campaignArenaForWave(wave)].toUpperCase()}`:`⚔ ONDA ${wave} ⚔`;
   ctx.fillStyle=isBossWave?(bossColors[wave]||'#ff4400'):wave===6?'#ff98b3':wave===11?'#a8e9ff':wave===16?'#ffcf7b':wave===21?'#ff8858':'#ddefff';
-  ctx.fillText(label.replace(/^[^A-Z]+/,'').replace(/ ⚔$/,''),W/2,92,span*2-18);
+  ctx.fillText(label.replace(/^[^A-Z]+/,'').replace(/ ⚔$/,''),LW/2,92,span*2-18);
   if(typeof LunarArt!=='undefined'){
-    for(const px of [W/2-span+1,W/2+span-12])LunarArt.paint(ctx,isBossWave?'cranio':'wave',px,82,ctx.fillStyle);
+    for(const px of [LW/2-span+1,LW/2+span-12])LunarArt.paint(ctx,isBossWave?'cranio':'wave',px,82,ctx.fillStyle);
   }
   ctx.restore();
   ctx.textAlign='left';
@@ -37,12 +39,15 @@ function drawBossWarning(t){
   const a=Math.min(1,bossWarning/600);
   const bwTexts={5:'💀 REI CADÁVER SE APROXIMA!',10:'🕷 ARACNE ANCESTRAL SE APROXIMA!',15:'❄ GIGANTE DE GELO SE APROXIMA!',20:'🪱 VERME DEVORADOR EMERGE!',25:'🔥 BALROG, O ARAUTO DESPERTA!'};
   const bwColors={5:'#aabbff',10:'#888840',15:'#88ddff',20:'#c8a840',25:'#ff4400'};
-  const bwLabel=bwTexts[wave]||'O CHEFE SE APROXIMA';
-  const bwColor=bwColors[wave]||'#ff4400';
+  // No Modo Chefão a onda fica em 1: o aviso vinha genérico para todo chefe. Usa o da fila.
+  const brB=typeof bossRushMode!=='undefined'&&bossRushMode?bossRushQueue[bossRushCurrent-1]:null;
+  const bwLabel=brB?`${brB.name.toUpperCase()} SE APROXIMA!`:(bwTexts[wave]||'O CHEFE SE APROXIMA');
+  const bwColor=brB?(BOSS_RUSH_ART[brB.id]?.color||'#ff4400'):(bwColors[wave]||'#ff4400');
   ctx.save(); ctx.globalAlpha=a;
-  ctx.fillStyle='rgba(40,0,0,0.7)'; ctx.fillRect(W/2-160,106,320,27);
+  const hk=globalThis.VigilCanvas?.k||1,LW=W/hk;if(hk!==1)ctx.scale(hk,hk);
+  ctx.fillStyle='rgba(40,0,0,0.7)'; ctx.fillRect(LW/2-160,106,320,27);
   ctx.fillStyle=bwColor; ctx.font='bold 12px Georgia'; ctx.textAlign='center';
-  ctx.fillText(bwLabel.replace(/^[^A-Z]+/,''),W/2,125,298);
+  ctx.fillText(bwLabel.replace(/^[^A-Z]+/,''),LW/2,125,298);
   ctx.restore(); ctx.textAlign='left';
 }
 

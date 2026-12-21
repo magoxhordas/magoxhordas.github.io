@@ -157,6 +157,7 @@ const GameSettings = (function(){
     if(shake)shake.value=Math.round((typeof data.combatFxShake==='number'?data.combatFxShake:0.8)*100);
     setToggle('settings-fx-motion',data.combatFxReduceMotion,'ATIVADO','DESATIVADO');
     setToggle('settings-fx-flash',data.combatFxReduceFlashes,'ATIVADO','DESATIVADO');
+    pintarBarras();
   }
   function renderAudio(){
     setToggle('settings-sfx-toggle',data.sfxEnabled,'ATIVADOS','DESATIVADOS');
@@ -172,6 +173,7 @@ const GameSettings = (function(){
     if(attack) attack.value=attackPct;
     const mo=document.getElementById('settings-music-output'); if(mo) mo.textContent=musicPct+'%';
     const ao=document.getElementById('settings-attack-output'); if(ao) ao.textContent=attackPct+'%';
+    pintarBarras();
   }
   function renderControls(){
     setToggle('settings-auto-attack-toggle',data.autoAttack,'ATIVADO','MANUAL');
@@ -189,18 +191,16 @@ const GameSettings = (function(){
   function renderMobile(){
     const raiz=document.getElementById('settings-mobile-card'); if(!raiz) return;
     const m=data.mobile||{};
+    // Cada escolha numa linha: o nome à esquerda e as opções lado a lado. Antes eram
+    // cartões grandes em duas colunas, e a terceira opção do joystick sobrava sozinha.
     const opcao=(campo,valor,rotulo)=>
-      `<button class="settings-resolution ${String(m[campo])===String(valor)?'selected':''}" `
-      +`onclick="GameSettings.setMobileOption('${campo}',${typeof valor==='string'?`'${valor}'`:valor})">`
-      +`<span>${rotulo}</span></button>`;
+      `<button class="settings-opcao" aria-pressed="${String(m[campo])===String(valor)}" `
+      +`onclick="GameSettings.setMobileOption('${campo}',${typeof valor==='string'?`'${valor}'`:valor})">${rotulo}</button>`;
+    const grupo=(titulo,botoes)=>`<div class="st-escolha"><h3>${titulo}</h3><div class="st-botoes">${botoes}</div></div>`;
     raiz.innerHTML=
-      `<h3>Tamanho do joystick</h3><div class="settings-resolution-grid">`
-      +opcao('joystick','pequeno','Pequeno')+opcao('joystick','medio','Médio')+opcao('joystick','grande','Grande')
-      +`</div><h3>Posição do Dash</h3><div class="settings-resolution-grid">`
-      +opcao('dashAlto',false,'Normal')+opcao('dashAlto',true,'Mais alto')
-      +`</div><h3>Vibração</h3><div class="settings-resolution-grid">`
-      +opcao('vibrar',true,'Ligada')+opcao('vibrar',false,'Desligada')
-      +`</div>`;
+      grupo('Tamanho do joystick',opcao('joystick','pequeno','Pequeno')+opcao('joystick','medio','Médio')+opcao('joystick','grande','Grande'))
+      +grupo('Posição do Dash',opcao('dashAlto',false,'Normal')+opcao('dashAlto',true,'Mais alto'))
+      +grupo('Vibração',opcao('vibrar',true,'Ligada')+opcao('vibrar',false,'Desligada'));
   }
   /* Aplica as escolhas no sensor e no CSS. Quem guarda a preferencia e' o
      GameSettings; quem sabe usar e' o input — por isso a ponte e' so' um
@@ -219,7 +219,7 @@ const GameSettings = (function(){
   function renderVideo(){
     const grid=document.getElementById('settings-resolution-grid'); if(!grid) return;
     grid.innerHTML=resolutions.map(([value,title,desc])=>
-      `<button class="settings-resolution ${String(data.renderScale)===value?'selected':''}" onclick="GameSettings.setResolution('${value}')"><span>${title}</span><small>${desc}</small></button>`
+      `<button class="settings-resolution ${String(data.renderScale)===value?'selected':''}" aria-pressed="${String(data.renderScale)===value}" onclick="GameSettings.setResolution('${value}')"><span>${title}</span><small>${desc}</small></button>`
     ).join('');
   }
   /* Skins cuja unica tarefa acontece na Dungeon. Com o recurso desligado
@@ -270,7 +270,21 @@ const GameSettings = (function(){
     if(typeof window.drawMenuHero==='function') window.drawMenuHero();
     if(typeof DNG!=='undefined'&&typeof DNG._updateHUD==='function') DNG._updateHUD();
   }
-  function render(){ renderAudio(); renderControls(); renderVideo(); renderSkins(); renderMobile(); aplicarMobile(); aplicarRecursos(); if(typeof AchievementSystem!=='undefined')AchievementSystem.renderSettings?.(); setTab(activeTab); }
+  /* A barra de volume em pixel pinta a parte cheia com --pct (o Chrome não tem
+     ::-moz-range-progress). Um ouvinte só, na tela, cobre todos os controles. */
+  function pintarBarra(el){
+    const min=Number(el.min)||0,max=Number(el.max)||100;
+    el.style.setProperty('--pct',((Number(el.value)-min)/(max-min||1)*100)+'%');
+  }
+  function pintarBarras(){
+    const tela=document.getElementById('settings-screen'); if(!tela) return;
+    tela.querySelectorAll('input[type=range]').forEach(pintarBarra);
+    if(!tela.dataset.barras){
+      tela.dataset.barras='1';
+      tela.addEventListener('input',e=>{ if(e.target?.type==='range') pintarBarra(e.target); });
+    }
+  }
+  function render(){ renderAudio(); renderControls(); renderVideo(); renderSkins(); renderMobile(); aplicarMobile(); aplicarRecursos(); if(typeof AchievementSystem!=='undefined')AchievementSystem.renderSettings?.(); pintarBarras(); setTab(activeTab); }
 
   const recursoLigado=nome=>typeof window.recursoLigado!=='function'||window.recursoLigado(nome);
 

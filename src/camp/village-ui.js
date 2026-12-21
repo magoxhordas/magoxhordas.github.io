@@ -2,6 +2,7 @@
  'use strict';
  const {names,phases,destinations}=CampResidents;
  const coin='#ffcf79',frost='#a7dcfc',milk='#fff3dc';
+ const toque=typeof g.matchMedia==='function'&&g.matchMedia('(pointer:coarse)').matches;
  const el=(tag,cls,text)=>{
    const node=document.createElement(tag);
    node.className=cls;
@@ -172,7 +173,8 @@
      actions.firstChild.focus();
    }
    function hud(c,W,H,t,seed){
-     const tiny=W*(S.zoom||1)<620;
+     // tiny: tela estreita ou toque. Sem teclado, [E] [F] [R] [Q] não querem dizer nada.
+     const tiny=W*(S.zoom||1)<620||toque;
      const fs=tiny?12:13;
      const now=MXWorld.cfg.motion?0:m.time;
      function panel(x,y,w,h,col='#967755'){

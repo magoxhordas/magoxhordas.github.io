@@ -274,14 +274,13 @@
   line-height:0;
   vertical-align:middle;
 }
-.c-icon, .br-boss-icon, .pet-card-icon, .cook-icon,
+.c-icon, .pet-card-icon, .cook-icon,
 .hub-btn .btn-icon, .farm-cell-icon {
   display:flex;
   align-items:center;
   justify-content:center;
 }
 .c-icon { gap:2px; min-height:48px; }
-.br-boss-icon { min-height:52px; position:relative; gap:3px; }
 .br-lock-pixel {
   position:absolute;
   right:2px;

@@ -97,6 +97,7 @@ const campaignObjectives=CampaignObjectives.create({
     return bossMajor;
   },
   getMiniboss:()=>bossMajor,
+  onDuelWon:(id,alvo)=>{if(typeof bossRushVenceuDuelo==='function')bossRushVenceuDuelo(id,alvo);},
   setAction:view=>campaignObjectiveUI.setAction(view),
   now:()=>performance.now(),
 });
