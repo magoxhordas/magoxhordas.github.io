@@ -253,6 +253,216 @@ MXBossVoices.hero('archer',{
    C: Parecia cabrita!
    H: Uma cabrita muito afinada. Vem cá, Montanha.`
  },
+ boss_white_wolf:{
+  any:`
+   C: Um franguinho enfeitado subiu a minha montanha. O jantar veio de laço.
+   H: Que pelo maravilhoso! Você usa o quê? Condicionador ou baba?
+   C: É natural, e não encoste!
+   H: Natural, é? Está com nó, Floquinho.
+
+   C: Corra. Eu gosto quando a comida se exercita.
+   H: Correr? Com este cabelo? Neste vento?
+   C: Vou desmanchar esse penteado fio por fio!
+   H: Pronto. Agora é pessoal, tapete com dentes.
+
+   C: Nenhuma flecha alcança o vento branco do norte!
+   H: Vento branco do norte... é você ou o seu bafo?
+   C: Eu escovo os dentes na neve!
+   H: Então a neve está pedindo socorro.
+
+   C: Olhe bem nos meus olhos, arqueiro. O que você vê?
+   H: Eu mesmo, refletido. Lindo, como sempre.
+   C: Você vê a MORTE!
+   H: Então a morte está de franja nova.`,
+  won:`
+   C: Tirei flecha do traseiro até a primavera! Você mira sempre ali?
+   H: Foi para combinar. Do outro lado já tinha cara feia.
+   C: Eu sentei em cima de uma numa reunião da matilha!
+   H: Aposto que você levantou com uma ideia brilhante.
+
+   C: Voltei, e desta vez protegi a cauda!
+   H: Com um laço? Ficou uma graça, Floquinho.
+   C: É uma ATADURA!
+   H: Com lacinho. Não estrague o momento.`,
+  lost:`
+   C: Da última vez, mastiguei o seu arco inteiro na sua frente.
+   H: E eu chorei pelo arco. Só pelo arco.
+   C: Você ofereceu o viking no seu lugar!
+   H: Ofereci com carinho. Ele rende mais.
+
+   C: Cuspi o seu pente ontem. Finalmente.
+   H: O de marfim? Você achou o de MARFIM?
+   C: Achei. Ele não gostou da viagem.
+   H: Eu também não ia gostar. Fique com ele.`
+ },
+ boss_dune_breaker:{
+  any:`
+   C: Xô! Passarinho não faz ninho no meu andaime!
+   H: Passarinho? Querido, olhe esta capa. Isto é alta costura.
+   C: Passarinho exibido. O pior tipo.
+   H: E você é um saco de cimento com tanga. Sem comentários.
+
+   C: Eu acerto uma mosca a mil passos com este martelo!
+   H: E a mosca?
+   C: Ainda não achei. Nem o martelo, naquela vez.
+   H: Que fofo, um concorrente. Em último lugar.
+
+   C: Belo rastelo! Vai alisar a areia para mim?
+   H: Isto é um ARCO, Bigorna.
+   C: Rastelo de uma corda só. Por isso o serviço não rende.
+   H: Vou render você. Sorria, é o seu lado menos feio.
+
+   C: Sente esta textura no meu ombro. Arenito de primeira!
+   H: Amor, isso é falta de hidratante.
+   C: É acabamento rústico!
+   H: Rústico é o que se diz quando não há mais salvação.`,
+  won:`
+   C: Você encheu as minhas costas de palitos!
+   H: Flechas, Bigorna. Vinte e três. Em formato de coração.
+   C: Os abutres acharam que eu era aperitivo!
+   H: E ninguém repetiu. Diz muito sobre você.
+
+   C: Eu desviei de quase todas as suas flechas!
+   H: Você correu em direção a elas. De olhos abertos.
+   C: Era uma investida tática!
+   H: Foi a melhor assistência da minha carreira.`,
+  lost:`
+   C: Achei uma pena linda depois da nossa luta. Pus no castelo.
+   H: Era do meu chapéu! Edição limitada!
+   C: O castelo caiu com o peso do mau gosto.
+   H: Agora ficou pessoal, Bigorna.
+
+   C: Você correu tão bonito! Até a hora em que parou de correr.
+   H: Eu tropecei no seu castelo invisível.
+   C: Invisível, não. Minimalista!
+   H: Hoje eu miro nos dois olhos. Já que você não usa mesmo.`
+ },
+ boss_borralho:{
+  any:`
+   C: Que franja linda! Posso fazer um cafuné?
+   H: Encoste nesta franja e eu faço de você um cinzeiro.
+   C: Cinzeiro? É um presente? Eu aceito!
+   H: Ai, é carente. Odeio quando é carente.
+
+   C: Eu também tenho cabelo! Olha! Sai na mão e tudo!
+   H: Você acabou de arrancar a própria peruca, Churrasquinho.
+   C: Nasce de novo! E o seu, nasce?
+   H: Isso foi uma ameaça? À FRANJA?!
+
+   C: Por que você fica tão longe? Chega mais perto!
+   H: Amor, eu sou arqueiro. Longe é o meu charme.
+   C: Longe machuca o meu coração!
+   H: Então fica paradinho, que eu machuco melhor.
+
+   C: Fiz um cartaz: ABRAÇOS GRÁTIS! E ninguém vem!
+   H: O cartaz está em chamas, a placa também e você idem.
+   C: É letreiro luminoso!
+   H: É brega. Nem de graça, Churrasquinho.`,
+  won:`
+   C: Suas flechas ficaram em mim! Eu guardei todas no peito!
+   H: Eu sei. Fui eu que coloquei.
+   C: Que romântico! Doeu muito!
+   H: Trouxe mais trinta. Não chore em cima do meu trabalho.
+
+   C: Você foi embora sem dar tchau! Que falta de modos!
+   H: Eu acenei. Você estava ocupado sendo uma pedra feia.
+   C: Eu estava TRISTE! Pedra é o meu jeito de chorar!
+   H: Então hoje vai ser um rio de cascalho.`,
+  lost:`
+   C: Eu abracei você e a sua capa fez puf!
+   H: Seda élfica! Três meses de fila de espera!
+   C: Era tão levinha! Voou inteira pela janela!
+   H: Você vai pagar cada fio, monstrinho sem noção.
+
+   C: Você gritou o meu nome no nosso abraço!
+   H: Eu gritei SOCORRO.
+   C: É quase o meu nome do meio!
+   H: Hoje você aprende o meu. Escrito em flecha.`
+ },
+ boss_kraken:{
+  any:`
+   C: Um arco simples, madeira comum, dono convencido. Três cobres.
+   H: E você, Vinagrete, sai por quilo?
+   C: VINAGRETE?!
+   H: Calma. Com cheiro-verde fica ótimo.
+
+   C: Meu acervo tem o cabelo de doze heróis. O seu ficaria na vitrine.
+   H: Finalmente alguém de bom gosto por aqui!
+   C: Na vitrine dos falsos.
+   H: Retiro o que eu disse, pano de chão.
+
+   C: Tenho oito braços para agarrar as suas oito flechas!
+   H: Eu trouxe nove.
+   C: ...Ninguém traz nove!
+   H: Eu trago nove e um pente, Vinagrete.
+
+   C: Tudo aqui é meu! Até o espelho em que você não para de se olhar!
+   H: Ele que não para de me olhar.
+   C: É um espelho rachado!
+   H: De emoção.`,
+  won:`
+   C: Você furou o meu quadro favorito! Bem no nariz!
+   H: Era um retrato seu. Eu nem percebi que você tinha nariz.
+   C: Foi pintado por um mestre cego!
+   H: Ah, isso explica muita coisa.
+
+   C: Contei quarenta flechas nas minhas costas. Quarenta!
+   H: Você ficou parecendo um porco-espinho chique.
+   C: Vendi todas como palitos.
+   H: Quero a minha parte, Vinagrete.`,
+  lost:`
+   C: Da última vez, virei você do avesso, e a franja nem saiu do lugar.
+   H: É talento. E um pouco de cera de abelha.
+   C: Avaliei a franja em mais do que você inteiro.
+   H: Isso foi quase um elogio. Vou furar você com mais carinho.
+
+   C: Guardei o seu grito numa concha. Escuto antes de dormir.
+   H: Aquilo foi um falsete! Técnica pura!
+   C: Os golfinhos pediram para eu parar.
+   H: Golfinho não entende de música.`
+ },
+ boss_hydra:{
+  any:`
+   C: Ordem no convés! O réu está se penteando durante a acusação!
+   H: É para sair bem no processo, Trigêmeas.
+   C: Nós somos juízas de mil anos!
+   H: Cada uma? Porque a da ponta parece ter três mil.
+
+   C: Três votos a zero: a sua franja é um crime.
+   H: Crime é esse hálito em triplo, meninas.
+   C: Desacato! Aumente-se a pena!
+   H: Pena eu já uso na flecha, obrigado.
+
+   C: O réu tem algo a declarar antes da mordida?
+   H: Que eu fico melhor de perfil. Anota aí, a do meio.
+   C: A do meio é a PRESIDENTE!
+   H: Então anota com letra bonita, presidente.
+
+   C: Seis olhos vigiam você, arqueiro!
+   H: Só seis? Costumo ter mais público.
+   C: Isto é um julgamento, não um desfile!
+   H: Comigo, tudo é desfile.`,
+  won:`
+   C: Você acertou o olho da testemunha principal!
+   H: A testemunha era você, Trigêmeas.
+   C: Por isso ela foi tão convincente!
+   H: Hoje eu trago provas. São pontudas.
+
+   C: A nossa derrota foi anulada. Você piscou durante a luta.
+   H: Eu pisco para todo mundo. É charme.
+   C: Consta nos autos como "cacoete irritante".
+   H: Consta na sua testa como flecha.`,
+  lost:`
+   C: Da última vez, as três brigaram para ver quem cuspia você primeiro.
+   H: Sou disputado. Normal.
+   C: Era o seu perfume. Ardia até nas guelras!
+   H: É importado, sua inculta.
+
+   C: O seu último apelo foi: "no cabelo, não". Foi no cabelo.
+   H: Vocês não têm coração. E são três!
+   C: Temos um só. Ele trabalha em turnos.
+   H: Hoje ele vai pedir folga.`
+ },
  ignis:{
   any:`
    C: — Ele é bonito! — Ele é magro! — Ele é de comer ou de beber?

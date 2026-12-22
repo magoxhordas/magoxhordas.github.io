@@ -31,10 +31,10 @@ vm.runInContext(dataSource,sandbox,{filename:'src/progression/achievement-data.j
 vm.runInContext(statsSource,sandbox,{filename:'src/core/run-stats-system.js'});
 vm.runInContext(systemSource,sandbox,{filename:'src/progression/achievement-system.js'});
 const data=sandbox.AchievementData,ach=sandbox.AchievementSystem,stats=sandbox.RunStats;
-assert(data.ACHIEVEMENTS.length===60&&new Set(data.ACHIEVEMENTS.map(item=>item.id)).size===60,'catalogo deve ter exatamente 60 IDs unicos');
+assert(data.ACHIEVEMENTS.length===65&&new Set(data.ACHIEVEMENTS.map(item=>item.id)).size===65,'catalogo deve ter exatamente 65 IDs unicos');
 const secretIds=data.ACHIEVEMENTS.filter(item=>item.hidden).map(item=>item.id).sort();
 assert(JSON.stringify(secretIds)===JSON.stringify(['combat_pressure','excellent_meal','farm_15','flawless_boss','hyper_boss','near_death_survivor'].sort()),'lista de seis conquistas secretas divergiu do contrato');
-assert(ach.getSummary().total===60&&ach.getSummary().unlocked===0,'save vazio criou conquistas retroativas sem evidencia');
+assert(ach.getSummary().total===65&&ach.getSummary().unlocked===0,'save vazio criou conquistas retroativas sem evidencia');
 
 stats.start({mode:'campaign',difficulty:'hard',players:[{classId:'mage'}]});
 stats.recordWaveCompleted({wave:1});
@@ -79,5 +79,5 @@ assert(ach.getEntries().find(item=>item.id==='veteran').currentProgress===0,'run
 ach._resetForTests({achievements:{first_steps:{unlocked:true,unlockedAt:'data-invalida'}},counters:{classKills:null}});
 const normalizedFirst=ach.getEntries().find(item=>item.id==='first_steps');
 assert(normalizedFirst.unlocked&&normalizedFirst.unlockedAt===null,'timestamp corrompido nao foi isolado com seguranca');
-assert(ach.getSummary().total===60,'payload logicamente corrompido quebrou a normalizacao');
-console.log(`OK: 60 conquistas, 6 secretas, reset por run, gatilhos confiaveis, retroatividade limitada e save seguro validados (${checks} verificacoes).`);
+assert(ach.getSummary().total===65,'payload logicamente corrompido quebrou a normalizacao');
+console.log(`OK: 65 conquistas, 6 secretas, reset por run, gatilhos confiaveis, retroatividade limitada e save seguro validados (${checks} verificacoes).`);

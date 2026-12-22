@@ -140,18 +140,18 @@ const codexContext={
 };
 vm.createContext(codexContext);
 vm.runInContext(`${bossRenderer}\n${progressRenderer}`,codexContext);
-const waves=[4,5,9,10,15,20,25];
-for(const reached of [0,3,4,5,8,9,10,15,20,25,30]){
+const waves=[4,5,9,10,14,15,18,20,23,25,28,30];
+for(const reached of [0,3,4,5,8,9,10,13,14,15,17,18,20,22,23,25,28,30]){
   maxWave=reached;grid.cards=[];codexContext.renderCollBosses(grid);codexContext._updateCollProgress();
-  assert(grid.cards.length===7,'Senhores precisa conter cinco chefes e dois mini-chefes');
-  assert(new Set(grid.cards.map(card=>card.name)).size===7,'Senhores contém entradas duplicadas');
+  assert(grid.cards.length===12,'Senhores precisa conter seis chefes e seis mini-chefes');
+  assert(new Set(grid.cards.map(card=>card.name)).size===12,'Senhores contém entradas duplicadas');
   grid.cards.forEach((card,index)=>{
     assert(card.hint===`Onda ${waves[index]}`,'chefes fora da ordem ou onda incorreta');
     assert(card.locked===(reached<waves[index]),`desbloqueio incorreto: ${card.name} com progresso ${reached}`);
     assert(card.locked?card.onClick===null:typeof card.onClick==='function','carta revelada precisa abrir detalhes, bloqueada não');
     assert(fs.existsSync(path.join(root,card.icon.artPath)),`retrato ausente: ${card.name}`);
   });
-  assert(label.textContent===`${waves.filter(wave=>reached>=wave).length} / 7`,'contador de Senhores não acompanha os mini-chefes');
+  assert(label.textContent===`${waves.filter(wave=>reached>=wave).length} / 12`,'contador de Senhores não acompanha os mini-chefes');
 }
 
 // Os números mostrados para os mini-chefes precisam corresponder ao combate.

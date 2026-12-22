@@ -70,7 +70,7 @@ body.mx-tela-cheia #canvas {
   border:0;
   box-shadow:none;
 }
-#hub-canvas, #temple-canvas, #hd-hero, .cs-preview canvas,
+#hub-canvas, #hd-hero, .cs-preview canvas,
 .pet-canvas-wrap canvas, #dng-avatar-canvas {
   max-width:100%;
   height:auto;
@@ -93,7 +93,7 @@ body.mx-tela-cheia #canvas {
   padding:0;
   overflow:hidden;
 }
-#play-menu, #char-select, #pause-menu, #shop, #temple-screen,
+#play-menu, #char-select, #pause-menu, #shop,
 #gameover, #victory-screen, #collection-screen, #bossrush-screen {
   max-width:100vw;
   max-height:100dvh;
@@ -116,12 +116,12 @@ body.mx-tela-cheia #canvas {
   width:min(860px, calc(100vw - var(--safe-left) - var(--safe-right) - 20px));
 }
 .menu-panel, .choice-cards, .cs-cards, .cards-row, .ucards,
-.shop-brotato-layout, .shop-footer, .coll-body, .temple-choices,
+.shop-brotato-layout, .shop-footer, .coll-body,
 .fuse-wrap, .hub-top-row, .hub-action-panel {
   min-width:0;
   max-width:100%;
 }
-.choice-cards, .cs-cards, .cards-row, .ucards, .temple-choices,
+.choice-cards, .cs-cards, .cards-row, .ucards,
 .farm-tools, .farm-seeds-row, .craft-tabs,
 .pet-sanc-tabs, .coll-tabs {
   flex-wrap:wrap;
@@ -221,7 +221,7 @@ body.mx-tela-cheia #canvas {
     overflow:hidden;
   }
   #play-menu, #char-select, #shop, #collection-screen, #bossrush-screen,
-  #card-screen, #temple-screen, #gameover, #victory-screen, #pause-menu {
+  #card-screen, #gameover, #victory-screen, #pause-menu {
     padding-top:max(14px, var(--safe-top));
     padding-bottom:max(14px, var(--safe-bottom));
   }
@@ -405,14 +405,14 @@ body.mx-tela-cheia #canvas {
   .cs-preview { width:64px; height:64px; }
   /* .br-title saiu daqui: o Modo Chefao usa os tokens dos menus, e esta
      regra o devolvia a outra escala em telas estreitas. */
-  .cs-title, .coll-title, .temple-title {
+  .cs-title, .coll-title {
     max-width:100%;
     text-align:center;
     font-size:var(--font-title);
     letter-spacing:clamp(2px,1vw,5px);
     overflow-wrap:anywhere;
   }
-  .cs-sub, .coll-sub, .temple-sub {
+  .cs-sub, .coll-sub {
     max-width:100%;
     text-align:center;
     font-size:var(--font-caption);
@@ -460,15 +460,6 @@ body.mx-tela-cheia #canvas {
     font-size:clamp(11px,3.5vw,15px);
     letter-spacing:clamp(1px,1vw,5px);
   }
-  .temple-choices { width:100%; justify-content:center; }
-  .temple-choice-btn {
-    flex:1 1 135px;
-    min-width:0;
-    max-width:240px;
-    min-height:var(--touch-target);
-    padding:11px 8px;
-  }
-  #temple-canvas { width:min(500px,100%); }
 
   /* Loja: inventário vira faixa horizontal e produtos passam a ocupar a largura. */
   .shop-brotato-layout {
@@ -732,7 +723,7 @@ body.mx-tela-cheia #canvas {
     padding-bottom:max(6px,var(--safe-bottom));
   }
   #play-menu, #char-select, #shop, #collection-screen, #bossrush-screen,
-  #card-screen, #temple-screen, #gameover, #victory-screen, #pause-menu {
+  #card-screen, #gameover, #victory-screen, #pause-menu {
     justify-content:flex-start;
     overflow-y:auto;
   }

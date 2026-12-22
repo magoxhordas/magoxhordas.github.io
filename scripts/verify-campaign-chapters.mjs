@@ -17,7 +17,7 @@ const stage=readFileSync(path.join(root,'src/campaign/chapter-stage.js'),'utf8')
 const window={};
 runInNewContext(chapterData,{window});
 const {CAMPAIGN_CHAPTERS:chapters}=window.MagoCampaignChapterData;
-assert.deepEqual(Object.keys(chapters),['1','6','11','16','21']);
+assert.deepEqual(Object.keys(chapters),['1','6','11','16','21','26']);
 assert.ok(html.includes('src/campaign/chapter-stage.css')&&html.includes('src/campaign/chapter-stage.js'));
 assert.match(css,/animation:cross-fade 6s linear both/);
 assert.match(css,/animation:cross-open 1\.8s ease-out both/);
@@ -33,9 +33,13 @@ assert.match(audio,/function playChapterIntro\(chapterNumber=1\)/,'A assinatura 
 assert.match(audio,/playDeityArrival, playChapterIntro/,'A assinatura sonora deve estar disponível no módulo de áudio.');
 assert.match(campaignSource,/finishCampaignChapter[\s\S]*Audio\.playCombatMusic\(chapter\.arena\)/,'A música do bioma deve começar após a abertura.');
 
-const arenas=['crypt','forest','snow','desert','volcano'];
+const arenas=['crypt','forest','snow','desert','volcano','ship'];
 const all=Object.values(chapters);
-for(const key of ['line','patron','glyph','tint'])assert.equal(new Set(all.map(c=>c[key])).size,5,key);
+// O título é desenhado com o alfabeto do menu: letra que falta derruba a abertura inteira.
+const alfabeto=readFileSync(path.join(root,'src','ui','lunar.js'),'utf8').match(/const letters=\{([^}]+)\}/)[1];
+for(const letra of new Set(all.flatMap(ch=>ch.title).join('').toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'')))
+  assert.match(alfabeto,new RegExp('\\b'+letra+":'(?:[0-9a-f]+ ){13}[0-9a-f]+'"),'Falta a letra '+letra+' no alfabeto do título');
+for(const key of ['line','patron','glyph','tint'])assert.equal(new Set(all.map(c=>c[key])).size,6,key);
 for(const [index,ch] of all.entries()){
   assert.equal(ch.number,index+1);
   assert.equal(ch.arena,arenas[index]);
@@ -57,4 +61,4 @@ assert.match(campaignSystem,/MXChapters\.close\(\)/);
 assert.match(stage,/cancelAnimationFrame\(raf\)/);
 assert.match(stage,/prefers-reduced-motion/);
 assert.doesNotMatch(campaignSource,/assets\/chapters\//);
-console.log('OK: 5 capítulos, imagens, transições, HUD oculta, partículas e áudio validados.');
+console.log('OK: 6 capítulos, imagens, transições, HUD oculta, partículas e áudio validados.');

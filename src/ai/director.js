@@ -1,6 +1,6 @@
 (function(g){
  const w=g.MXWorld,{dist,clamp}=w;
- const groups={crypt:['runner_goblin','shield_orc','archer_skeleton'],forest:['hungry_wolf','corrupt_ent','spitting_spider'],snow:['wind_specter','crystal_golem','ice_zombie'],desert:['obsidian_scorpion','sand_worm_small','cultist'],volcano:['lava_bat','demon_knight','fire_imp']};
+ const groups={crypt:['runner_goblin','shield_orc','archer_skeleton'],forest:['hungry_wolf','corrupt_ent','spitting_spider'],snow:['wind_specter','crystal_golem','ice_zombie'],desert:['obsidian_scorpion','sand_worm_small','cultist'],volcano:['lava_bat','demon_knight','fire_imp'],ship:['grumete','caranguejo','pistoleiro']};
  const director={
    reset(){this.phase=0;this.pressure=0;this.attack=0;this.index=0;this.rest=0;this.near=0;this.lastKills=null;this.signals=[];this.elapsed=0;this.rand=w.random(w.seed+107)},
    tick(dt,list,players,kills,remaining,duration){
@@ -71,7 +71,7 @@
      }
    },
    steer(e,p,rocks){
-     if(e.phased||e.isBurrower||e.isArcher||e.isSpitter||e.isCultist||e.isFlyer)return p;
+     if(e.phased||e.isBurrower||e.isArcher||e.isSpitter||e.isCultist||e.isFlyer||e.isPirateGunner&&e._pir)return p;
      const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
      for(const o of rocks){
        const x=o.x-e.x,y=o.y-e.y,r=o.radius+e.radius+6;

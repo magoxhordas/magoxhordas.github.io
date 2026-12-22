@@ -48,16 +48,16 @@ const grade=()=>elementos['br-boss-list'].innerHTML,ficha=()=>elementos['br-fich
 const cartas=()=>grade().match(/class="br-boss-card[^"]*"/g)||[];
 const selecionados=()=>run('[...bossRushSelected]');
 
-// ── Páginas: senhores numa, criaturas noutra; espaços vazios completam a grade 4 × 2 ──
+// ── Páginas: senhores, guardiões e criaturas, cada grupo na sua; espaços vazios completam a grade 4 × 2 ──
 run('buildBossRushScreen()');
-equal(cartas().length,7,'A primeira página mostra os 7 senhores');
-equal((grade().match(/class="br-vazio"/g)||[]).length,1,'O espaço que sobra na grade fica vazio, sem cartão');
-equal((elementos['br-pontos'].innerHTML.match(/class="br-ponto/g)||[]).length,2,'Dois pontos de página: senhores e criaturas');
+equal(cartas().length,6,'A primeira página mostra os 6 senhores');
+equal((grade().match(/class="br-vazio"/g)||[]).length,2,'Os espaços que sobram na grade ficam vazios, sem cartão');
+equal((elementos['br-pontos'].innerHTML.match(/class="br-ponto/g)||[]).length,3,'Três pontos de página: senhores, guardiões e criaturas');
 ok(/br-ponto atual" data-pagina="0"[^>]*aria-current="page"/.test(elementos['br-pontos'].innerHTML),'O ponto da página aberta fica marcado');
 ok(elementos['br-ant'].disabled&&!elementos['br-prox'].disabled,'Na primeira página só a seta da direita anda');
 ok(/data-id="frost"[^>]*>/.test(grade())&&/br-locked[^"]*" data-id="frost"/.test(grade()),'Chefe acima da onda alcançada fica trancado');
 ok(!/br-locked[^"]*" data-id="aracne"/.test(grade()),'Aracne (onda 10) está liberada com a onda 10');
-ok(/<span class="br-slot-nome" aria-hidden="true">Bruto<\/span>/.test(grade()),'Nome curto embaixo do retrato');
+ok(/<span class="br-slot-nome" aria-hidden="true">Gigante<\/span>/.test(grade()),'Nome curto embaixo do retrato');
 ok(/Rei Cadáver<\/h2>/.test(ficha())&&ficha().includes('A coroa afogada'),'A ficha abre no primeiro chefe, com o apelido das falas');
 ok(ficha().includes('Guarda dos mortos'),'A ficha mostra os golpes do Códex');
 ok(/ARENA<\/b> CASTELO DOS MORTOS/.test(ficha()),'A ficha mostra a arena');
@@ -79,9 +79,15 @@ ok(/<b>2<\/b><\/button>/.test(elementos['br-abas'].innerHTML),'A aba conta quant
 run("brEscolher('aracne')");
 equal(selecionados(),['skeleton_king'],'Tocar de novo tira da fila e a ordem se reajusta');
 
-// ── Segunda página: criaturas; só a encontrada fica livre ──
-ok(run('brIrPagina(1)'),'A seta leva à página das criaturas');
-equal(run('brPagina'),1,'Página das criaturas aberta');
+// ── Segunda página: os guardiões do meio do capítulo ──
+ok(run('brIrPagina(1)'),'A seta leva à página dos guardiões');
+equal((grade().match(/data-id="([a-z_]+)"/g)||[]).map(t=>t.slice(9,-1)),['brute','hunter_spider','white_wolf','dune_breaker','borralho','kraken'],'Brutamontes, Caçadora, Lobo Branco, Quebra-Dunas, Borralho e Kraken são os guardiões');
+ok(/br-locked[^"]*" data-id="kraken"/.test(grade())&&!/br-locked[^"]*" data-id="brute"/.test(grade()),'O Kraken espera a onda 28; o Brutamontes já está livre');
+ok(ficha().includes('GUARDIÃO · ONDA 8')&&ficha().includes('Pedras giratórias'),'A ficha diz que é um guardião e mostra os golpes');
+
+// ── Terceira página: criaturas; só a encontrada fica livre ──
+ok(run('brIrPagina(2)'),'A seta leva à página das criaturas');
+equal(run('brPagina'),2,'Página das criaturas aberta');
 equal(cartas().length,5,'As 5 criaturas aparecem, mesmo as não encontradas');
 equal(cartas().filter(c=>c.includes('br-locked')).length,4,'Só a criatura encontrada fica livre');
 ok(ficha().includes('Ignis Selvagem')&&ficha().includes('Cérbero Vulcânico')&&ficha().includes('Mandíbulas de lava'),'Ficha da criatura com o nome de chefe e o golpe');

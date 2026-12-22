@@ -1,4 +1,4 @@
-// Objetivos narrativos das ondas 2–24. Todo estado pertence somente a run.
+// Objetivos narrativos das ondas 2–30. Todo estado pertence somente a run.
 (function(global){
   'use strict';
 
@@ -109,7 +109,7 @@
   /* A fissura infernal continua de fora de proposito: e' uma RACHADURA no
      chao, desenhada como decalque, e barrar quem passa por cima dela seria
      mentira. O casulo entrou: e' um corpo pendurado, nao um desenho de piso. */
-  const SOLIDOS=Object.freeze(['bone_altar','dark_altar','demon_altar','obelisk','fire','spider_nest','ancient_chest','survivor_web']);
+  const SOLIDOS=Object.freeze(['bone_altar','dark_altar','demon_altar','obelisk','fire','spider_nest','ancient_chest','survivor_web','ship_cannon']);
 
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const distance=(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0));
@@ -165,12 +165,20 @@
     9:Object.freeze({id:'hunter_spider',title:'Aranha Caçadora',required:true}),
     12:Object.freeze({id:'freezing_cold',title:'Frio Crescente',required:false}),
     13:Object.freeze({id:'lost_fires',title:'Fogueiras Perdidas',required:true}),
+    14:Object.freeze({id:'white_wolf',title:'Lobo Branco',required:true}),
+    16:Object.freeze({id:'sandstorm',title:'Tempestade de Areia',required:false}),
     17:Object.freeze({id:'ancient_obelisks',title:'Obeliscos Ancestrais',required:true}),
-    18:Object.freeze({id:'sandstorm',title:'Tempestade de Areia',required:false}),
+    18:Object.freeze({id:'dune_breaker',title:'Quebra-Dunas',required:true}),
     19:Object.freeze({id:'tremors',title:'Tremores do Devorador',required:false}),
+    21:Object.freeze({id:'demon_altar',title:'Altar Demoníaco',required:false}),
     22:Object.freeze({id:'infernal_fissures',title:'Fissuras Infernais',required:true}),
-    23:Object.freeze({id:'demon_altar',title:'Altar Demoníaco',required:false}),
+    23:Object.freeze({id:'borralho',title:'Borralho',required:true}),
     24:Object.freeze({id:'last_stand',title:'Última Resistência',required:true}),
+    // Capítulo VI: a lógica destas quatro ondas está em ship-campaign.js.
+    27:Object.freeze({id:'ship_cannons',title:'Retomar os Canhões',required:true}),
+    28:Object.freeze({id:'kraken',title:'Kraken do Porão',required:true}),
+    29:Object.freeze({id:'hull_breach',title:'O Casco Cede',required:true}),
+    30:Object.freeze({id:'hydra',title:'Três Cabeças',required:false}),
   });
 
   const POSITIONS=Object.freeze({
@@ -247,7 +255,7 @@
     function enemies(){return alive(deps.getEnemies());}
     function validCampaign(){
       if(deps.isDungeon())return false;
-      if(current.duel)return true;
+      if(current.duel||current.apoio)return true;
       return !deps.isBossRush()&&deps.isCampaignActive();
     }
     const world=global.MXWorld;
@@ -255,7 +263,7 @@
     const bottom=(pad)=>world?world.bounds.b-pad:456-pad;
     const top=(pad)=>world?world.bounds.t+pad:205+pad;
     function makeTarget(config){
-      if(world)Object.assign(config,world.free(world.project(config.x,config.y),world.props,config.radius+10));
+      if(world&&!config.fixo)Object.assign(config,world.free(world.project(config.x,config.y),world.props,config.radius+10));
       const target=new CampaignObjectiveTarget({id:`objective_${++targetSerial}`,...config},runtime);
       current.targets.push(target);return target;
     }
@@ -348,11 +356,22 @@
       refreshUi(true);
       return alvo;
     }
+    // Apoio de um chefe do Modo Chefão: a hidra precisa dos canhões também por lá.
+    function startSupport(id){
+      cleanupCurrent('support-start');
+      if(deps.isDungeon()||!noNavio(id))return false;
+      current={wave:Number(deps.getWave())||0,id,title:'Três Cabeças',required:false,complete:false,targets:[],elapsed:0,data:{},active:true,apoio:true};
+      global.MXNavio.iniciar(id,ferramentasDoNavio());refreshUi(true);return true;
+    }
+    function noNavio(id){return Boolean(global.MXNavio?.IDS.includes(id));}
+    function ferramentasDoNavio(){
+      return {deps,makeTarget,complete,spawnObjectiveEnemy,hpScale:Math.max(.8,Number(deps.getObjectiveHpScale?.()||1))};
+    }
     function isDuelActive(){return Boolean(current.duel&&current.active&&!current.complete);}
     function getDuelTarget(){return current.duel?alive(current.targets)[0]||null:null;}
 
     function startWave(wave){
-      cleanupCurrent('wave-change');
+      cleanupCurrent('wave-change');global.MXNavio?.novaOnda(wave);
       if(!validCampaign())return false;
       expireModifiers(wave);
       if(wave>5)buffs.skeletonKingDamage=0;
@@ -409,7 +428,7 @@
         if(salvo){
           // Ele APANHA. Um companheiro invulneravel nao gera tensao nenhuma:
           // o jogador ignorava a briga dele porque ela nao tinha consequencia.
-          const vida=Math.round(120+(Number(deps.getWave())||18)*7);
+          const vida=Math.round(120+(Number(deps.getWave())||16)*7);
           current.data.aliado=makeTarget({kind:'hero_ally',label:salvo.nome,x:320,y:330,radius:14,
             damageable:false,autoTarget:false,interactive:false,heroi:salvo,
             hp:vida,maxHp:vida,
@@ -427,6 +446,22 @@
           interactionText:'Decidir destino do altar',onDestroyed:()=>{deps.addCoins(16);deps.addXp(20);deps.spawnNotice(320,200,'ALTAR DESTRUÍDO · RECOMPENSA RECUPERADA',0);complete();}});
       }else if(definition.id==='last_stand'){
         current.data.remaining=60000;current.data.cleanup=false;current.data.stage=0;deps.setWaveTimer(60000);
+      }else if(definition.id==='white_wolf'){
+        // Chefe de verdade com vida de mini-chefe. A transformação ainda devolve um quarto dela.
+        current.data.lobo=deps.spawnWhiteWolf?.(Math.round(3200*hpScale))||null;
+        if(!current.data.lobo)complete();
+      }else if(definition.id==='dune_breaker'){
+        current.data.rino=deps.spawnDuneBreaker?.(Math.round(3900*hpScale))||null;
+        if(!current.data.rino)complete();
+      }else if(definition.id==='borralho'){
+        current.data.brasa=deps.spawnBorralho?.(Math.round(5000*hpScale))||null;
+        if(!current.data.brasa)complete();
+      }else if(definition.id==='kraken'){
+        // Chefe de verdade com vida de mini-chefe, como o Brutamontes da onda 4.
+        current.data.kraken=deps.spawnKraken?.(Math.round(6200*hpScale))||null;
+        if(!current.data.kraken)complete();
+      }else if(noNavio(definition.id)){
+        global.MXNavio.iniciar(definition.id,ferramentasDoNavio());
       }
       refreshUi(true);return true;
     }
@@ -753,7 +788,7 @@
       const reach=target.radius+(nearest.radius||16);
       const facingDx=nearest.x-target.x,facingDy=nearest.y-target.y;
       if(!/^(charge_|lasso_)/.test(target.combatState))target.facing=Math.abs(facingDx)>Math.abs(facingDy)?(facingDx>0?'right':'left'):(facingDy>0?'down':'up');
-      target.walkFrame=((target.walkFrame||0)+dt*(target.combatState==='charge_dash'?22:8))%9;
+      target.walkFrame=((target.walkFrame||0)+dt*(target.combatState==='charge_dash'?22:8))%8;
       target.phaseTimer-=ms;target.chargeTimer-=ms;target.silkTimer-=ms;
       target.spitTimer-=ms;target.lassoTimer-=ms;target.dropTimer-=ms;target.gapTimer=Math.max(0,target.gapTimer-ms);
       if(target.campaignWebTimer>0)target.campaignWebTimer=Math.max(0,target.campaignWebTimer-ms);
@@ -985,7 +1020,7 @@
       if(current.data.remaining<=0){
         current.data.stage='success';target.dead=true;
         // Fica guardado para a run inteira: este heroi reaparece na Tempestade
-        // de Areia (onda 18) lutando do seu lado.
+        // de Areia (onda 16) lutando do seu lado.
         buffs.heroiResgatado=current.data.heroi||null;
         for(const pl of players()){pl.hp=Math.min(pl.maxHp,pl.hp+pl.maxHp*.22);pl.gainXP?.(12);}
         deps.addCoins(12);deps.addCampResource('madeira',2);
@@ -1129,6 +1164,22 @@
           complete('RECOMPENSA: +8% DANO CONTRA O REI CADÁVER');
         }
       }
+      if(current.id==='white_wolf'&&!current.complete&&current.data.lobo){
+        const vivo=deps.getMiniboss?.();
+        if(!vivo||vivo.dead||vivo!==current.data.lobo)complete('O UIVO PAROU');
+      }
+      if(current.id==='dune_breaker'&&!current.complete&&current.data.rino){
+        const vivo=deps.getMiniboss?.();
+        if(!vivo||vivo.dead||vivo!==current.data.rino)complete('A DUNA DESABOU');
+      }
+      if(current.id==='borralho'&&!current.complete&&current.data.brasa){
+        const vivo=deps.getMiniboss?.();
+        if(!vivo||vivo.dead||vivo!==current.data.brasa)complete('A BRASA APAGOU');
+      }
+      if(current.id==='kraken'&&!current.complete&&current.data.kraken){
+        const vivo=deps.getMiniboss?.();
+        if(!vivo||vivo.dead||vivo!==current.data.kraken)complete('O KRAKEN AFUNDOU FERIDO');
+      }
       if(current.id==='bone_altars'&&!current.complete){
         current.data.spawnTimer-=ms;
         if(current.data.spawnTimer<=0&&objectiveSpawns().length<6){
@@ -1179,6 +1230,12 @@
     function updateHeldActions(dt){
       for(const [pl,target] of [...heldActions]){
         if(!pl||pl.dead||!target||target.dead||target.lit||distance(pl,target)>target.radius+58){heldActions.delete(pl);continue;}
+        if(target.aoSegurar){
+          if(!target.interactive){heldActions.delete(pl);continue;}
+          target.segurando=true;target.holdProgress=(target.holdProgress||0)+dt*1000*(target.ritmo?.(target)??1);
+          if(target.holdProgress>=target.holdMs){heldActions.delete(pl);target.holdProgress=0;target.aoSegurar(target,pl);}
+          continue;
+        }
         target.holdProgress=(target.holdProgress||0)+dt*1000;
         if(target.holdProgress>=target.holdMs){
           heldActions.delete(pl);target.holdProgress=0;target.lit=true;target.interactive=false;current.data.lit++;aquecer(target);
@@ -1196,6 +1253,7 @@
       if(!current.active||!validCampaign())return false;
       const pl=(deps.getPlayers()||[]).find(item=>item&&!item.dead&&Number(item.idx||0)===Number(playerIndex))||players()[0];
       if(!pl)return false;const target=nearestInteractive(pl);if(!target)return false;
+      if(target.aoSegurar){heldActions.set(pl,target);return true;}
       if(current.id==='dark_choice'){chooseDarkPath();return true;}
       if(current.id==='webbed_survivor'&&current.data.stage==='web'){startSurvivorDefense(target);return true;}
       if(current.id==='lost_fires'){target.holdProgress=target.holdProgress||0;heldActions.set(pl,target);return true;}
@@ -1223,7 +1281,7 @@
       // No Modo Chefão só vale a lentidão do chão do duelo (teia e poça de veneno);
       // bênçãos e modificadores são da campanha.
       const campanha=!deps.isBossRush();
-      if(!campanha&&!current.duel)return 1;
+      if(!campanha&&!current.duel&&!current.apoio)return 1;
       let mult=1;
       if(campanha&&buffs.darkChoice==='purify')mult*=.95;
       if(campanha&&buffs.fireBlessing&&(Number(deps.getWave())||0)<=15)mult*=1.08;
@@ -1267,9 +1325,14 @@
     }
     function onWaveEnd(wave){
       if(current.wave!==wave)return;
-      clearPlayerEnvironmentFlags();cleanupCurrent('wave-end');
+      clearPlayerEnvironmentFlags();cleanupCurrent('wave-end');global.MXNavio?.encerrar();
     }
-    function getCombatTargets(){return validCampaign()?alive(current.targets).filter(target=>target.damageable&&target.autoTarget):[];}
+    function getCombatTargets(){
+      const alvos=validCampaign()?alive(current.targets).filter(target=>target.damageable&&target.autoTarget):[];
+      // Barris rolando e as cabeças laterais da hidra também são alvos.
+      const doNavio=global.MXNavio?.alvos()||[];
+      return doNavio.length?alvos.concat(doNavio):alvos;
+    }
     function getCurrentDefinition(){return OBJECTIVE_WAVES[current.wave]||null;}
 
     function refreshUi(force=false){
@@ -1283,6 +1346,23 @@
       const base={kicker:current.duel?'DUELO':current.required?'OBJETIVO OBRIGATÓRIO':'ENCONTRO DA ONDA',title:current.title,detail:'',progress:undefined};
       if(current.complete)return {...base,detail:'Concluído',progress:1};
       const living=alive(current.targets);
+      if(current.id==='white_wolf'){
+        const lobo=deps.getMiniboss?.(),vivo=lobo&&!lobo.dead&&lobo===current.data.lobo;
+        return {...base,detail:lobo?.fera?'Se ele agarrar, use a esquiva para escapar. Bata quando ele errar o salto.':'Fuja das marcas no chão. Com metade da vida ele muda de forma.',progress:vivo?1-lobo.hp/lobo.maxHp:1};
+      }
+      if(current.id==='dune_breaker'){
+        const rino=deps.getMiniboss?.(),vivo=rino&&!rino.dead&&rino===current.data.rino;
+        return {...base,detail:rino?.phase2?'Na miragem, só o verdadeiro tem os olhos acesos. Espere o martelo cravar e ataque.':'Quando ele virar areia, saia da marca. Se ele bater na borda da arena, fica tonto.',progress:vivo?1-rino.hp/rino.maxHp:1};
+      }
+      if(current.id==='borralho'){
+        const brasa=deps.getMiniboss?.(),vivo=brasa&&!brasa.dead&&brasa===current.data.brasa;
+        return {...base,detail:brasa?.phase2?'Fogo azul. Se ele engolir você, use a esquiva para sair. Nas paredes, corra para o vão.':'Fuja das marcas. Depois de virar slime ele se apaga e vira pedra: é a hora de bater.',progress:vivo?1-brasa.hp/brasa.maxHp:1};
+      }
+      if(current.id==='kraken'){
+        const kraken=deps.getMiniboss?.(),vivo=kraken&&!kraken.dead&&kraken===current.data.kraken;
+        return {...base,detail:'Fuja das marcas no chão. Bata quando um braço ficar preso ou ele ficar tonto.',progress:vivo?1-kraken.hp/kraken.maxHp:1};
+      }
+      if(noNavio(current.id))return {...base,...global.MXNavio.hud()};
       if(current.id==='bone_altars')return {...base,detail:`Destrua os altares · ${living.length}/3 restantes`,progress:(3-living.length)/3};
       if(current.id==='dark_choice')return {...base,detail:current.data.revealed?'Aproxime-se e escolha um destino compartilhado.':'O ritual está se formando...',progress:current.data.revealed?undefined:current.elapsed/current.data.revealAt};
       if(current.id==='brute'){
@@ -1310,7 +1390,7 @@
       if(current.id==='sandstorm'){
         const aliado=current.data.aliado;
         const salvo=aliado?.heroi;
-        if(!salvo)return {...base,detail:'Permaneça perto do outro herói. Inimigos emergem sob marcas de areia.'};
+        if(!salvo)return {...base,detail:`${players().length>1?'Permaneça perto do outro herói. ':''}Inimigos emergem sob marcas de areia.`};
         if(aliado.dead)return {...base,detail:`${salvo.nome} caiu. Inimigos emergem sob marcas de areia.`};
         return {...base,detail:`${salvo.nome} luta ao seu lado e abre a névoa. Inimigos emergem sob marcas de areia.`,
           meters:[{label:salvo.nome.toUpperCase(),value:aliado.hp/aliado.maxHp,
@@ -1342,7 +1422,10 @@
     function getTodosAlvos(){return alive(current.targets);}
 
     function getSolidTargets(){
-      return alive(current.targets).filter(target=>SOLIDOS.indexOf(target.kind)>=0);
+      const solidos=alive(current.targets).filter(target=>SOLIDOS.indexOf(target.kind)>=0);
+      // Os rombos do convés continuam no lugar mesmo entre uma onda e outra.
+      const rombos=global.MXNavio?.solidos()||[];
+      return rombos.length?solidos.concat(rombos):solidos;
     }
 
     /* == BALAO DE FALA ==
@@ -1569,7 +1652,8 @@
     }
 
     function drawTarget(ctx,time,target){
-      if(!ctx||target.dead)return;const x=target.x,y=target.y,pulse=['bone_altar','dark_altar'].includes(target.kind)?.5:.5+.5*Math.sin(time*.006+target.phase);
+      // O que o navio desenha na fila de profundidade não passa por aqui.
+      if(!ctx||target.dead||target.foraDaFila)return;const x=target.x,y=target.y,pulse=['bone_altar','dark_altar'].includes(target.kind)?.5:.5+.5*Math.sin(time*.006+target.phase);
       if(target.kind==='hunter_spider')drawHunterGround(ctx,target,time);
       ctx.save();
       if(!target.airborne){ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
@@ -1780,8 +1864,9 @@
         const dir=target.facing==='up'?'up':target.facing==='down'?'down':'side';
         const flip=target.facing==='right';
         const estado=golpe||tecendo||cospe||lanca?'hit':emFase||prepara||recupera||segura||enroscada?'idle':'walk';
-        const passo=dur=>Math.floor((1-target.stateTimer/dur)*8);
-        const quadro=golpe?passo(500):tecendo?passo(HUNTER_SKILLS.silkWindMs):st==='spit_wind'?passo(HUNTER_SKILLS.spitWindMs):st==='spit_recover'||lanca?6:Math.floor(target.walkFrame||0);
+        // 12 quadros: 0-6 empina e carrega, 7 cospe, 8-11 assenta.
+        const passo=(dur,n)=>Math.floor((1-target.stateTimer/dur)*n);
+        const quadro=golpe?passo(500,12):tecendo?passo(HUNTER_SKILLS.silkWindMs,8):st==='spit_wind'?passo(HUNTER_SKILLS.spitWindMs,7):st==='spit_recover'||lanca?8:estado==='idle'?Math.floor(time/120):Math.floor(target.walkFrame||0);
         if(!laEmCima){
         ctx.globalAlpha=emFase?.48:1;
         ctx.save();
@@ -1789,8 +1874,7 @@
         if(prepara){ctx.translate(x,y+34);ctx.scale(1,.84);ctx.translate(-x,-y-34);}
         else if(st==='spit_wind'){ctx.translate(x,y+34);ctx.scale(1,1.06);ctx.translate(-x,-y-34);}
         // Corpo visivel ~122px: o mesmo porte da Aracne (42px * 2.9).
-        // A Caçadora preserva sua arte, cujo corpo ocupa 26px no quadro.
-        const sprite=noCorpo(ctx,target,null,c=>Boolean(global.InimigosNormais?.desenhar?.(c,'spitting_spider',x,y+34,dir,estado,quadro,flip,3.2)));
+        const sprite=noCorpo(ctx,target,null,c=>Boolean(global.InimigosNormais?.desenhar?.(c,'spitting_spider',x,y+34,dir,estado,quadro,flip,2.85)));
         if(!sprite){ctx.fillStyle='#262231';ctx.beginPath();ctx.ellipse(x,y,50,37,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805296';ctx.beginPath();ctx.arc(x,y-15,27,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         ctx.globalAlpha=1;
@@ -1922,7 +2006,7 @@
     }
 
     return Object.freeze({
-      resetRun,startWave,startDuel,isDuelActive,getDuelTarget,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
+      resetRun,startWave,startDuel,startSupport,isDuelActive,getDuelTarget,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
       getCombatTargets,getSolidTargets,getTodosAlvos,getCurrentDefinition,canEndWave,controlsWaveTimer,allowNormalSpawns,normalSpawnCap,spawnIntervalMultiplier,
       modifyOutgoingDamage,movementMultiplier,cooldownDurationMultiplier,cooldownRecoveryMultiplier,
       enemySpeedMultiplier,applyEnemySpeed,enemyAggroTarget,hitSurvivorWithProjectile,handleActionDown,handleActionUp,addTimedModifier,debugSnapshot,

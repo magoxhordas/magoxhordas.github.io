@@ -37,8 +37,8 @@
    if(k<0||k>1)continue;
    const {x,y,u,v,side}=o;
    c.globalAlpha=.65*(1-k)**1.8;
-   if(w.arena==='crypt'){
-    c.strokeStyle='#83ffde';c.lineWidth=1;c.beginPath();
+   if(w.arena==='crypt'||w.arena==='ship'){
+    c.strokeStyle=theme.sigil;c.lineWidth=1;c.beginPath();
     c.ellipse(x,y,3+14*k,2+k*7,0,0,PI*2);c.stroke();
     c.fillStyle=theme.sigil;c.fillRect(R(x),R(y-11*k),2,2);
    }else if(w.arena==='snow'||w.arena==='desert'){
@@ -81,7 +81,7 @@
   arc(r,z.hot?'#fff4b2':'#ff8857',z.hot?2:1.5,z.hot?'#b62f31a1':'#8024374a');
   if(!z.hot)arc((r-2)*scale,'#ffda9f',1.6);
   c.strokeStyle=z.hot?theme.flame[2]:theme.sigil;c.lineWidth=1.7;
-  const n=kind==='snow'?6:kind==='forest'?8:kind==='volcano'?9:5;
+  const n=kind==='ship'?10:kind==='snow'?6:kind==='forest'?8:kind==='volcano'?9:5;
   for(let j=0;j<n;j++){
    c.save();c.rotate(j*PI*2/n+(kind==='desert'?f*1.9:0));
    c.fillStyle=z.hot?'#fff9aa':'#ff7840';c.fillRect(-2,-r+1,4,4);
@@ -93,6 +93,9 @@
     c.moveTo(0,-30);c.lineTo(0,-4);c.moveTo(0,-21);c.quadraticCurveTo(5,-12,15,-15);
    }else if(kind==='desert'){
     c.moveTo(0,-29);c.quadraticCurveTo(23,-17,5,0);
+   }else if(kind==='ship'){
+    // Volta de corda que se fecha.
+    c.moveTo(-9,-26);c.quadraticCurveTo(0,-34+8*scale,9,-26);c.moveTo(-6,-15);c.quadraticCurveTo(0,-21+6*scale,6,-15);
    }else if(kind==='crypt'){
     c.moveTo(0,-28);c.lineTo(-17,23);c.lineTo(27,-9);
    }else{

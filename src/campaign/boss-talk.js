@@ -3,7 +3,7 @@
 'use strict';
 const {book,classes,names,scene:write,taunt,retort}=g.MXBossVoices,ids=Object.keys(book);
 const icons={boss_skel_king:'skelking',boss_aracne:'aracne',boss_frost:'icegolem',boss_sandworm:'sandworm',
- boss_balrog:'balrog',boss_brute:'orc',boss_orc:'orc',boss_skel:'skelking',spider:'aracne'};
+ boss_balrog:'balrog',boss_brute:'orc',boss_white_wolf:'whitewolf',boss_dune_breaker:'dunebreaker',boss_borralho:'borralho',boss_kraken:'kraken',boss_hydra:'hydra',boss_orc:'orc',boss_skel:'skelking',spider:'aracne'};
 const record=a=>a&&typeof a==='object'&&!Array.isArray(a);
 const slot='boss-encounters-v1',history=SaveSystem.readJSON(slot,{},{validate:record});
 // Conversas já tidas, para nenhuma voltar antes das outras. O ensaio da galeria tem o próprio baralho.

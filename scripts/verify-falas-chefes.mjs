@@ -25,7 +25,7 @@ exigir(lugares.every((p,i)=>p>0&&(!i||p>lugares[i-1])),'falas fora de ordem no i
 const ctx=vm.createContext({console});
 for(const arquivo of ordem.slice(0,-1)) vm.runInContext(ler(arquivo),ctx,{filename:arquivo});
 const {book,heroes,classes,names,kinds,scene,taunt,retort}=ctx.MXBossVoices;
-const chefes=Object.keys(book),principais=chefes.filter(id=>/^boss_(skel_king|aracne|frost|sandworm|balrog|brute)$/.test(id));
+const chefes=Object.keys(book),principais=chefes.filter(id=>/^boss_(skel_king|aracne|frost|sandworm|balrog|brute|white_wolf|dune_breaker|borralho|kraken|hydra)$/.test(id));
 const menores=['boss_orc','boss_skel','spider'];
 const limpa=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 

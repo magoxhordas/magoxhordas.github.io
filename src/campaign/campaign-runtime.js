@@ -96,6 +96,44 @@ const campaignObjectives=CampaignObjectives.create({
     if(typeof Audio!=='undefined'){Audio.playBossMusic('brute');Audio.playBossSpawn();}
     return bossMajor;
   },
+  // O Lobo Branco da onda 14, o Quebra-Dunas da 18, o Borralho da 23 e o Kraken da 28 chegam do mesmo jeito.
+  spawnBorralho:vida=>{
+    if(typeof BossBorralho!=='function')return null;
+    bossMajor=new BossBorralho(wave);
+    globalThis.MXRun?.boss(bossMajor);
+    bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
+    bossWarning=1800;
+    if(typeof Audio!=='undefined'){Audio.playBossMusic('borralho');Audio.playBossSpawn();}
+    return bossMajor;
+  },
+  spawnDuneBreaker:vida=>{
+    if(typeof BossDuneBreaker!=='function')return null;
+    bossMajor=new BossDuneBreaker(wave);
+    globalThis.MXRun?.boss(bossMajor);
+    bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
+    bossWarning=1800;
+    if(typeof Audio!=='undefined'){Audio.playBossMusic('dune_breaker');Audio.playBossSpawn();}
+    return bossMajor;
+  },
+  spawnWhiteWolf:vida=>{
+    if(typeof BossWhiteWolf!=='function')return null;
+    bossMajor=new BossWhiteWolf(wave);
+    globalThis.MXRun?.boss(bossMajor);
+    bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
+    bossWarning=1800;
+    if(typeof Audio!=='undefined'){Audio.playBossMusic('white_wolf');Audio.playBossSpawn();}
+    return bossMajor;
+  },
+  spawnKraken:vida=>{
+    if(typeof BossKraken!=='function')return null;
+    bossMajor=new BossKraken(wave);
+    globalThis.MXRun?.boss(bossMajor);
+    bossMajor.nascer?.();
+    bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
+    bossWarning=1800;
+    if(typeof Audio!=='undefined'){Audio.playBossMusic('kraken');Audio.playBossSpawn();}
+    return bossMajor;
+  },
   getMiniboss:()=>bossMajor,
   onDuelWon:(id,alvo)=>{if(typeof bossRushVenceuDuelo==='function')bossRushVenceuDuelo(id,alvo);},
   setAction:view=>campaignObjectiveUI.setAction(view),
@@ -172,6 +210,9 @@ function cleanupCampaignRuntime(reason='cleanup'){
   globalThis.MXEncounters?.reset(reason);
   campaignEvents.cleanup(reason);
   campaignObjectives.cleanup(reason);
+  // Na vitória os rombos ficam no convés enquanto a hidra afunda.
+  if(reason==='campaign-complete')globalThis.MXNavio?.encerrar();
+  else if(reason!=='chapter')globalThis.MXNavio?.reset();
   campaignObjectiveUI.reset();
 }
 

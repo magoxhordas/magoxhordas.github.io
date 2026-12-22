@@ -50,7 +50,7 @@ for(const spec of specs){
 
 vm.runInContext(between(menu,'function renderCollBosses(grid){','// ── PETS ──'),ctx);
 grid.cards=[];ctx.renderCollBosses(grid);
-assert(grid.cards.length===7,'Senhores deve conter os sete chefes da campanha');
+assert(grid.cards.length===10,'Senhores deve conter os dez chefes da campanha');
 const stories=new Set();
 for(const card of grid.cards){
   card.onClick();
@@ -60,14 +60,15 @@ for(const card of grid.cards){
   assert((detail.innerHTML.match(/<li>/g)||[]).length>=3,`${card.name}: poderes não foram separados`);
   assert(detail.innerHTML.includes('ATRIBUTOS BASE'),`${card.name}: identificar valores antes dos modificadores`);
 }
-assert(stories.size===7,'Cada chefe precisa de uma história própria');
+assert(stories.size===10,'Cada chefe precisa de uma história própria');
 // Executa apenas os construtores reais, sem iniciar combate ou alterar balanceamento.
 const bossSource=read('src/campaign/boss-system.js');
 for(const [name,type,wave] of [
   ['Rei Cadáver','BossSkeletonKing',5],['Aracne Ancestral','BossAracne',10],
   ['Gigante de Gelo','BossFrostBehemoth',15],['Verme Devorador','BossSandworm',20],['Balrog','BossBalrog',25],
 ]){
-  const constructor=between(bossSource,`class ${type} {`,'\n  update(');
+  const source=type==='BossSandworm'?read('src/bosses/devorador.js'):bossSource;
+  const constructor=between(source,`class ${type} {`,'\n  update(');
   const boss=vm.runInContext(`new (${constructor}})(${wave})`,ctx);
   grid.cards.find(card=>card.name===name).onClick();
   assert(detail.innerHTML.includes(`Vida: ${boss.maxHp}`),`${name}: vida base desatualizada`);
@@ -95,4 +96,4 @@ assert(petStyle.includes('background-size:400% 300%')&&petStyle.includes('backgr
 assert(petStyle.includes('max-width:100%')&&petStyle.includes('aspect-ratio:1'),'Arte selvagem deve se ajustar sem deformar');
 assert(/\.coll-detail > \*\s*\{[^}]*flex-shrink:0/.test(html),'Detalhes longos não podem esmagar blocos e textos');
 assert(/\.coll-weapon-tier-head\s*\{[^}]*flex-wrap:wrap/.test(html),'Cabeçalhos de raridade devem quebrar linha em telas estreitas');
-console.log(`OK: detalhes do Códex validaram 48 relíquias, 7 histórias/poderes, atributos reais e 5 formas selvagens (${checks} verificações).`);
+console.log(`OK: detalhes do Códex validaram 48 relíquias, 9 histórias/poderes, atributos reais e 5 formas selvagens (${checks} verificações).`);

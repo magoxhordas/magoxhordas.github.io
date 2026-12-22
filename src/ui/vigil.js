@@ -144,6 +144,7 @@ function start(){
  new MutationObserver(schedule).observe(d.body,{attributes:true,attributeFilter:['class']});
  addEventListener('resize',schedule,{passive:true});
  addEventListener('orientationchange',schedule,{passive:true});
+ for(const q of ['(pointer:coarse)','(pointer:fine)'])matchMedia(q).addEventListener?.('change',schedule);  // tablet que vira notebook
  // Painéis presos à arena só aparecem com a luta rolando (não na loja, pausa ou fim de partida).
  // "Ao vivo" = jogando e sem nenhuma tela por cima (configurações podem abrir durante a partida).
  const over=()=>['settings-screen','collection-screen','pause-menu'].some(id=>{const e=d.getElementById(id);if(!e)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'&&e.getClientRects().length>0});

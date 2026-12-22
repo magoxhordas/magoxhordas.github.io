@@ -18,6 +18,8 @@ const letters={
  H:'f0f 606 606 606 606 606 7fe 606 606 606 606 606 606 f0f',
  R:'ff0 61c 60e 606 606 60c 638 7e0 670 638 61c 60c 606 f07',
  D:'fe0 638 60c 606 606 603 603 603 603 606 606 60c 638 fe0',
+ F:'7fe 306 302 300 308 308 3f8 308 308 300 300 300 300 780',
+ V:'f07 602 602 304 304 304 188 188 188 0d0 0d0 070 060 020',
  S:'1f2 30e 602 602 700 3c0 1f8 03c 00e 006 406 406 71c 4f0'
 };
 window.MXLunarLetters=Object.freeze(letters);
@@ -110,7 +112,7 @@ new MutationObserver(()=>{
 }).observe(cards,{attributes:true,attributeFilter:['class']});
 // Um único ponto de entrada para cliques de mouse, toque e teclado.
 for(const [i,btn] of [...document.querySelectorAll('.temple-choice-btn')].entries()){
- btn.querySelector('.tcb-icon').innerHTML=icon(['chama','star','espada'][i],34);
+ btn.querySelector('.tcb-icon').innerHTML=icon(['chama','star','arrow'][i],34);
  btn.setAttribute('role','button');btn.tabIndex=0;
  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click()}});
 }

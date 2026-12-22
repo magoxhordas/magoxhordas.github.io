@@ -20,7 +20,7 @@
    function check(id,title){line('<label>'+title+'<input id="lab-'+id+'" type="checkbox"></label>')}
    group('Expedição');
    list('class','Herói',Object.values(CLASS_DEFS).map(d=>[d.id,d.name]));
-   list('world','Bioma',Object.entries(w.names));list('wave','Onda',Array.from({length:25},(_,i)=>i+1));
+   list('world','Bioma',Object.entries(w.names));list('wave','Onda',Array.from({length:30},(_,i)=>i+1));
    ui('world').onchange=()=>ui('wave').value=1+5*Object.keys(w.names).indexOf(value('world'));
    ui('wave').onchange=()=>ui('world').value=campaignArenaForWave(+value('wave'));
    list('area','Área',[2,4,6,9]);ui('area').value=w.cfg.area;

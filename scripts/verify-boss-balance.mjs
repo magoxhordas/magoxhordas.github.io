@@ -35,6 +35,7 @@ const run=source=>vm.runInContext(source,ctx);
 const html=readGameHtml(),menu=read('src/ui/menu-codex-system.js');
 run(between(menu,'const DIFF = {','// ── Screen manager'));
 run(read('src/campaign/boss-system.js'));
+ctx.Image=class{};for(const f of ['kraken','devorador','white-wolf-frames','white-wolf','dune-breaker-frames','dune-breaker','borralho-frames','borralho','hydra-art','hydra'])run(read(`src/bosses/${f}.js`));
 run(read('src/campaign/boss-data.js'));
 run(read('src/campaign/campaign-objectives.js'));
 run(between(read('src/campaign/campaign-runtime.js'),'const campaignObjectives=','const campaignEvents='));
@@ -48,6 +49,7 @@ const regular=[
   {type:'BossFrostBehemoth',wave:15,hp:4075,damage:98,speed:30},
   {type:'BossSandworm',wave:20,hp:6300,damage:122,speed:50},
   {type:'BossBalrog',wave:25,hp:10000,damage:175,speed:42},
+  {type:'BossHydra',wave:30,hp:8650,damage:135,speed:0},
 ];
 for(const spec of regular){
   const boss=run(`new ${spec.type}(${spec.wave})`);
@@ -156,4 +158,20 @@ cacadora.takeDmg(cacadora.hp);
 equal(agendado,2000,'Vencer o duelo agenda o próximo chefe como um chefe comum');
 equal(ctx.kills,8,'Duelo vencido conta como chefe nos abates');
 equal(objectives.isDuelActive(),false,'Duelo vencido libera a fila');
-console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões, 6 chefes do Boss Rush e o duelo da Caçadora (${checks} verificações).`);
+ctx.spawnNextBossRush();
+equal(ctx.bossMajor.constructor.name,'BossWhiteWolf','Depois da Caçadora vem o Lobo Branco');
+equal(ctx.bossMajor.hp,4140,'Vida base do Lobo Branco');
+close(ctx.bossMajor.damage,69.6,'Dano base do Lobo Branco');
+ctx.spawnNextBossRush();
+equal(ctx.bossMajor.constructor.name,'BossDuneBreaker','Depois do Lobo vem o Quebra-Dunas');
+equal(ctx.bossMajor.hp,4884,'Vida base do Quebra-Dunas');
+close(ctx.bossMajor.damage,84.8,'Dano base do Quebra-Dunas');
+ctx.spawnNextBossRush();
+equal(ctx.bossMajor.constructor.name,'BossBorralho','Depois do Quebra-Dunas vem o Borralho');
+equal(ctx.bossMajor.hp,5706,'Vida base do Borralho');
+close(ctx.bossMajor.damage,99.8,'Dano base do Borralho');
+ctx.spawnNextBossRush();
+equal(ctx.bossMajor.constructor.name,'BossKraken','Boss Rush fecha os guardiões com o Kraken');
+equal(ctx.bossMajor.hp,6240,'Vida base do Kraken');
+close(ctx.bossMajor.damage,127.6,'Dano base do Kraken');
+console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões, 11 chefes do Boss Rush e o duelo da Caçadora (${checks} verificações).`);

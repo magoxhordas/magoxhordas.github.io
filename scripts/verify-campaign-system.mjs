@@ -16,6 +16,7 @@ const files={
   campaign:'src/campaign/campaign-system.js'
 };
 const source=Object.fromEntries(Object.entries(files).map(([key,file])=>[key,read(file)]));
+source.bosses+=read('src/bosses/devorador.js');  // o Verme Devorador mora no próprio arquivo
 let checks=0;
 
 function ok(condition,message){ assert.ok(condition,message); checks++; }
@@ -35,19 +36,20 @@ vm.runInContext(source.bossData,sandbox,{filename:files.bossData});
 vm.runInContext(source.chapterData,sandbox,{filename:files.chapterData});
 const bossData=sandbox.MagoCampaignBossData;
 const chapterData=sandbox.MagoCampaignChapterData;
-ok(bossData.BOSS_RUSH_LIST.length===7,'catálogo do Boss Rush deve ter sete chefes (seis classes e o duelo da Caçadora)');
+ok(bossData.BOSS_RUSH_LIST.length===12,'catálogo do Boss Rush deve ter doze chefes (onze classes e o duelo da Caçadora)');
 ok(bossData.BOSS_RUSH_LIST.filter(item=>item.duel).map(item=>item.id).join(',')==='hunter_spider','só a Caçadora entra como duelo');
+ok(bossData.BOSS_RUSH_LIST.filter(item=>item.guardiao).map(item=>item.id).join(',')==='brute,hunter_spider,white_wolf,dune_breaker,borralho,kraken','a aba dos guardiões mudou');
 ok(bossData.PET_BOSS_RUSH_LIST.length===5,'catálogo do Boss Rush deve manter cinco criaturas');
 for(const [id,wave,arena] of [
   ['skeleton_king',5,'crypt'],['aracne',10,'forest'],['frost',15,'snow'],
-  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hunter_spider',9,'forest']
+  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hydra',30,'ship'],['kraken',28,'ship'],['white_wolf',14,'snow'],['dune_breaker',18,'desert'],['borralho',23,'volcano'],['hunter_spider',9,'forest']
 ]){
   const boss=bossData.BOSS_RUSH_LIST.find(item=>item.id===id);
   ok(boss?.wave===wave&&boss?.arena===arena,`${id} perdeu onda ou arena canônica`);
 }
 ok(chapterData.CAMPAIGN_CHAPTER_DURATION===6000,'capítulos devem durar seis segundos');
-ok(Object.keys(chapterData.CAMPAIGN_CHAPTERS).join(',')==='1,6,11,16,21','marcos dos cinco capítulos foram alterados');
-for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano']]){
+ok(Object.keys(chapterData.CAMPAIGN_CHAPTERS).join(',')==='1,6,11,16,21,26','marcos dos seis capítulos foram alterados');
+for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano'],[26,'ship']]){
   ok(chapterData.CAMPAIGN_CHAPTERS[wave]?.arena===arena,`capítulo da onda ${wave} perdeu a arena ${arena}`);
 }
 
@@ -56,7 +58,7 @@ for(const bossClass of ['BossSkeletonKing','BossAracne','BossFrostBehemoth','Bos
   ok(!html.includes(`class ${bossClass}`),`classe ${bossClass} ainda está duplicada no index.html`);
 }
 for(const contract of [
-  "if(nextWave>=21) return 'volcano'","if(nextWave>=16) return 'desert'",
+  "if(nextWave>=26) return 'ship'","if(nextWave>=21) return 'volcano'","if(nextWave>=16) return 'desert'",
   "if(nextWave>=11) return 'snow'","if(nextWave>=6) return 'forest'","return 'crypt'",
   'function resetCampaignMapObjects()','function advWave()','function endWave()',
   'function maybeStartCampaignChapter(currentWave)','function updateCampaignBiomeAndBoss(wildPetFight)',
@@ -75,7 +77,7 @@ has(source.bossRush,"if(campaignCompletionPending||state==='victory'||state==='d
 for(const contract of [
   'function prepareBossRushArena(b)','resetCampaignMapObjects();','buildBG(arena);',
   'function spawnNextBossRush()','function endBossRush(victory)','function completeCampaign()',
-  "SaveSystem.writeText('mvh_campaign_complete','1')","SaveSystem.writeText('mvh_max_wave',25)",
+  "SaveSystem.writeText('mvh_campaign_complete','1')","SaveSystem.writeText('mvh_max_wave',30)",
   'let campaignVictoryRevealTimer=null;','function cancelPendingVictoryReveal()',
   "scheduleVictoryScreen('bossrush',2600)","scheduleVictoryScreen('campaign',1900)"
 ]) has(source.bossRush,contract);
@@ -110,4 +112,4 @@ ok(orphanVictoryCalls===0,'timer atrasado reabriu vitória depois da troca de te
 has(html,"const initialArena=bossRushMode?(bossRushQueue[0]?.arena||'crypt'):'crypt';",'entrada do Boss Rush perdeu a arena do primeiro chefe');
 has(html,'if(!bossRushMode) maybeStartCampaignChapter(wave);','campanha não inicia o capítulo antes do primeiro frame');
 
-console.log(`OK: campanha modular preserva 5 capítulos, 5 biomas, 6 chefes regulares, 5 criaturas e progressão (${checks} verificações).`);
+console.log(`OK: campanha modular preserva 6 capítulos, 6 biomas, 8 chefes regulares, 5 criaturas e progressão (${checks} verificações).`);

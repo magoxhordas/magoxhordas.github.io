@@ -15,7 +15,7 @@ const capture=process.argv.includes('--capture');
     await ev("state='paused';true");
     const report=await page.evaluate(()=>{
       const test=(ok,msg)=>{if(!ok)throw Error(msg)};
-      const major=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossBrute];
+      const major=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossBalrog,BossBrute];
       const all=[...major,BossOrc,BossSkeleton,BossSpider,...Object.keys(PET_DEFS)];
       const moves={},hits={},normal=[],angles=[];
       const check=(b,px=556,py=510)=>{
@@ -26,7 +26,6 @@ const capture=process.argv.includes('--capture');
       const fresh=T=>{
         const b=typeof T==='string'?new PetWildBoss(T,8):new T(10);
         b.x=385;b.y=480;
-        if(b.bodySegments)b._resetBodyTrail(0);
         return b;
       };
       function waitFor(b){
@@ -156,7 +155,7 @@ const capture=process.argv.includes('--capture');
     report.sounds=await page.evaluate(async code=>{
       const peaks=[];
       const factory=new Function('window','document',code+';return Audio');
-      for(const id of ['boss_skel_king','boss_aracne','boss_frost','boss_sandworm','boss_balrog','boss_brute','muted']){
+      for(const id of ['boss_skel_king','boss_aracne','boss_frost','boss_balrog','boss_brute','muted']){
         const ac=new OfflineAudioContext(2,36000,24000);
         const snd=factory({AudioContext:function(){return ac}},{documentElement:{dataset:{}}});
         snd.init();snd.setAttackEnabled(id!=='muted');

@@ -91,7 +91,7 @@
   }
   function onDamage(){setProgress('damage_100k',number(global.RunStats?.getSnapshot?.()?.team?.damageDealt));}
   function onCritical(){const total=number(global.RunStats?.getSnapshot?.()?.team?.criticals);setProgress('25_crits_run',total);setProgress('100_crits_run',total);}
-  const bossAchievement={skeleton_king:'defeat_skeleton_king',skeletonking:'defeat_skeleton_king',rei_cadaver:'defeat_skeleton_king',aracne:'defeat_arachne',arachne:'defeat_arachne',ice_giant:'defeat_ice_giant',frost:'defeat_ice_giant',frost_giant:'defeat_ice_giant',worm:'defeat_worm',sandworm:'defeat_worm',balrog:'defeat_balrog',brute:'defeat_brutamontes',brutamontes:'defeat_brutamontes'};
+  const bossAchievement={skeleton_king:'defeat_skeleton_king',skeletonking:'defeat_skeleton_king',rei_cadaver:'defeat_skeleton_king',aracne:'defeat_arachne',arachne:'defeat_arachne',ice_giant:'defeat_ice_giant',frost:'defeat_ice_giant',frost_giant:'defeat_ice_giant',worm:'defeat_worm',sandworm:'defeat_worm',balrog:'defeat_balrog',white_wolf:'defeat_white_wolf',dune_breaker:'defeat_dune_breaker',borralho:'defeat_borralho',kraken:'defeat_kraken',hydra:'defeat_hydra',brute:'defeat_brutamontes',brutamontes:'defeat_brutamontes'};
   function onBossKilled(event){
     const id=String(event.id||event.bossId||'').toLowerCase();if(bossAchievement[id])unlock(bossAchievement[id]);
     const total=counter('bossKills',1);setProgress('50_boss_kills',total);

@@ -191,7 +191,10 @@ for(const recipe of allRecipes){
   const reload=harness({saved:Object.fromEntries(h.store)});for(const id of ids)assert.equal(reload.system.quantity(id),2,`${id}: reload`);
   h.setBossRush(true);h.setWave(5);assert.equal(h.system.awardCampaignArtifact('coroa_quebrada',{}),false,'Boss Rush não concede');
   h.setBossRush(false);h.setWave(6);assert.equal(h.system.awardCampaignArtifact('coroa_quebrada',{}),false,'onda incorreta não concede');
-  assert.equal((bossCode.match(/CampProgressionSystem\.awardCampaignArtifact\('/g)||[]).length,5,'somente os cinco bosses principais chamam o drop');
+  assert.equal((bossCode.match(/CampProgressionSystem\.awardCampaignArtifact\('/g)||[]).length,4,'somente os bosses principais chamam o drop');
+  // O Verme Devorador entrega a presa pelo mesmo caminho do Kraken.
+  assert.equal((fs.readFileSync(path.join(root,'src/bosses/devorador.js'),'utf8').match(/MXKraken\.espolio\(this,'worm','Verme Devorador',[^)]*'presa_fossil'\)/g)||[]).length,1,'o Verme Devorador entrega a presa fóssil');
+  assert.match(fs.readFileSync(path.join(root,'src/bosses/kraken.js'),'utf8'),/if\(artefato\)CampProgressionSystem\.awardCampaignArtifact\(artefato,b\)/);
 }
 
 function echoHarness(equipped){

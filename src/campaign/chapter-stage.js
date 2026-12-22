@@ -13,6 +13,7 @@ function pictures(number){
  if(!cache.has(number))cache.set(number,['sky','realm','cliff'].map(layer=>{
   const image=new Image();image.src='assets/crossings/'+number+'-'+layer+'.png';return image;
  }));
+ if(number===6)g.MXTravessiaNavio?.preparar();
  return cache.get(number);
 }
 pictures(1);
@@ -117,6 +118,8 @@ function weather(ch,t){
    rect(x,237+age*40,2,1+j%3,'#ffca58');
   }
   c.globalAlpha=1;
+ }else if(n===6){
+  g.MXTravessiaNavio?.cena(c,t,glow,still());
  }else{
   glow(504,88,67+11*sin(t*3),'#ff8124ac');
   // Projeções da caldeira em trajetórias balísticas.
@@ -142,6 +145,14 @@ function particles(ch,t){
  const n=ch.number;
  if(g.MXWorld?.cfg?.particles===false)return;
  const snow=n===3,desert=n===4,fire=n===5;
+ if(n===6){
+  // Chuva inclinada no lugar das partículas soltas.
+  for(let j=0;j<120;j++){
+   const v=300+j%5*46,x=(j*127-v*.32*t+90000)%720,y=(j*43+v*t)%404;
+   c.globalAlpha=.16+j%4*.06;for(let k=0;k<4;k++)rect(x-k,y+k*3,1,3,'#cdf3f2');
+  }
+  c.globalAlpha=1;return;
+ }
  const wind=desert?68:snow?-24:8;
  for(let j=0;j<(snow?158:87);j++){
   const rate=1+(j%5)*.23;
@@ -188,8 +199,9 @@ function paint(scene,t){
   c.save();
   const x=round(min(704-W,max(0,x0+travel*[3,12,27][i])));
   const y=round(max(0,min(396-H,y0+travel*[2,4,8][i])));
-  c.translate(-x,-y);
+  c.translate(-x,-y+(ch.number===6?g.MXTravessiaNavio?.tremor(t,still())||0:0));
   c.drawImage(im,0,0);
+  if(i===0&&ch.number===6)g.MXTravessiaNavio?.ceu(c,t,still());
   if(i===1)weather(ch,t);
   if(i===2){
    if(ch.number===1){
@@ -328,5 +340,5 @@ window.addEventListener('keydown',e=>{
 },true);
 g.MXChapters=Object.freeze({open,close});
 const tour=Number(new URLSearchParams(location.search).get('capitulos'));
-if(Number.isInteger(tour)&&tour>=1&&tour<=5)window.addEventListener('load',()=>gallery(tour-1),{once:true});
+if(Number.isInteger(tour)&&tour>=1&&tour<=all.length)window.addEventListener('load',()=>gallery(tour-1),{once:true});
 })(window);

@@ -52,7 +52,7 @@ async function save(frames,name,width,height){
    const series=await page.evaluate(()=>{
      const cv=document.createElement('canvas');cv.width=780;cv.height=436;
      const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
-     const boxes=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossBrute].map(T=>new T(5));
+     const boxes=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossBalrog,BossBrute].map(T=>new T(5));
      const labels=['Rei Cadáver','Aracne Ancestral','Gigante de Gelo','Verme Devorador','Balrog','Brutamontes'];
      const colors=['#382340','#301836','#1c3457','#523229','#4f2121','#26362b'];
      const frames=[];

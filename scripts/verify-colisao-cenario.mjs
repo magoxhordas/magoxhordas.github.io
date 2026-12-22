@@ -175,24 +175,21 @@ exigir(/distance\(player,active\.node\)>active\.node\.radius\+64/.test(eventos),
   'o alcance de interacao mudou — com a colisao parando o heroi a raio+16, encolhe-lo trava o evento');
 
 /* ── 5. As luzes ANIMAM (nao sao um valor fixo) ── */
-const linhaTremor=eventos.match(/const tremor=([^;]+);/);
+const linhaTremor=ler('src/campaign/encounter-art.js').match(/const chama=t=>([^;]+);/);
 exigir(!!linhaTremor,'o tremor da lanterna sumiu');
-const tremor=new Function('time','return '+linhaTremor[1]+';');
+const tremor=new Function('t','const {sin}=Math;return '+linhaTremor[1]+';');
 const amostras=[0,120,260,410,700,1300,2600].map(tremor);
 exigir(amostras.every(v=>Number.isFinite(v)&&v>0.2&&v<1.15),
   'o tremor da lanterna saiu da faixa util: '+amostras.map(v=>v.toFixed(2)).join(', '));
 exigir(Math.max(...amostras)-Math.min(...amostras)>0.08,
   'o tremor da lanterna virou praticamente constante — a chama parou de tremer');
-exigir(/globalCompositeOperation='lighter'/.test(eventos),'as luzes deixaram de ser aditivas');
-exigir(/createRadialGradient\(lx,ly/.test(eventos),'o halo da lanterna sumiu');
-exigir(/createRadialGradient\(ax,ay/.test(eventos),'a aura do espirito sumiu');
-exigir(/for\(let i=0;i<7;i\+\+\)\{[\s\S]{0,400}?Math\.sin\(t\*Math\.PI\)/.test(eventos),
-  'as motas do espirito sumiram ou pararam de nascer/sumir suavemente');
-// A fase entra na conta DAS MOTAS, nao em qualquer lugar do arquivo: sem ela
-// dois espiritos seguidos comecariam com as motas exatamente nas mesmas
-// posicoes, e a aparicao ficaria com cara de repeticao.
-exigir(/const t=\(\(time\*[.\d]+\)\+i\/7\+node\.phase\*[.\d]+\)%1;/.test(eventos),
-  'as motas deixaram de usar a fase do proprio no — dois espiritos seguidos sairiam identicos');
+const encontros=ler('src/campaign/encounter-art.js');
+const corpo=nome=>encontros.match(new RegExp('function '+nome+'\\([\\s\\S]*?\\n\\}'))?.[0]||'';
+exigir(/globalCompositeOperation='lighter'/.test(corpo('mercador'))&&/globalCompositeOperation='lighter'/.test(corpo('espirito')),'as luzes deixaram de ser aditivas');
+exigir(/createRadialGradient\(lx,ly/.test(corpo('mercador')),'o halo da lanterna sumiu');
+exigir(/fatuos\(c,x,y,t,\d/.test(corpo('espirito')),'os fogos-fatuos do espirito sumiram');
+exigir(/globalAlpha=sin\(q\*PI\)/.test(corpo('fatuos')),'os fogos-fatuos pararam de nascer e sumir suavemente');
+exigir(!/\.arc\(|\.ellipse\(/.test(encontros),'voltou circulo desenhado por cima do mercador ou do espirito');
 
 console.log('OK: colisao de cenario e luzes verificadas ('+checagens+' verificacoes). '
   +'Heroi e inimigos usam a mesma lista, a fissura segue atravessavel, '

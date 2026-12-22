@@ -362,6 +362,7 @@
   }
  }
  function tile(arena,type,n){
+  if(arena==='ship')return g.MXShipGround.tile(type,n);
   const key=arena+'/'+type+'/'+n;
   if(!tiles.has(key)){
    const w={arena,w:72,h:88,bounds:{l:0,t:0,b:88},seed:175+n,names:g.MXWorld.names,random:g.MXWorld.random};

@@ -116,15 +116,10 @@ function verme(c,tr,t){
  const d=tr.sentido,{x,y}=tr,parado=g.MXWorld?.cfg.motion;
  const onda=parado?0:sin(t*.016)*5;
  c.save();
- // Corpo ainda debaixo da areia, empurrando montes cada vez menores.
- const passo=parado?0:F(t/80);
- for(const [longe,w,h] of [[170,36,9],[128,52,14],[88,60,20]])monte(c,x-d*longe,y+17,w,h+(parado?0:sin(t*.02+longe)*3),longe+F(passo/2));
- const S=g.SandwormSprites;
- const ok=S?.desenhar(c,x,y+30+onda,'side','run',F(t/S.RUN_MS),2.3,d>0);
- if(!ok)monte(c,x,y+20,92,44);
- // A areia fecha em volta da cauda e se amontoa onde a cabeça mergulha.
- monte(c,x-d*46,y+24,52,17,passo+3);
- monte(c,x+d*30,y+36,78,20,passo);
+ // O corpo inteiro passa meio enterrado: a cabeça abre caminho e as corcovas vêm atrás.
+ const S=g.SandwormSprites,q=parado?0:t/80;
+ if(!S?.passa(c,x,y+onda*.4,d,parado?0:t))monte(c,x,y+20,92,44);
+ else for(const [k,h,e] of [[-352,36,.4],[-300,38,.5],[-248,38,.6],[-196,40,.66],[-132,42,.72],[-66,44,.8],[4,48,.9]])S.areia(c,k>-190&&k<-20?'gola':'onda',q-k*.05,x+d*k,y+h,e);
  for(let i=0;i<16;i++){
   const f=((parado?300:t)*.0021+i*.137)%1,lado=i%3?1:-1;
   const a=x+d*(i%5?40:-46)+lado*d*f*(30+i%4*9),b=y+26-sin(f*PI)*(24+(i%4)*13),q=2+i%3;

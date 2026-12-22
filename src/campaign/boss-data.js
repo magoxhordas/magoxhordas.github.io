@@ -6,10 +6,16 @@ const BOSS_RUSH_LIST=[
   {id:'frost',         wave:15,icon:'❄️',name:'Gigante de Gelo',  cls:'BossFrostBehemoth',unlockWave:15,arena:'snow'},
   {id:'sandworm',      wave:20,icon:'🪱',name:'Verme Devorador',  cls:'BossSandworm',     unlockWave:20,arena:'desert'},
   {id:'balrog',        wave:25,icon:'🔥',name:'Balrog',           cls:'BossBalrog',       unlockWave:25,arena:'volcano'},
-  {id:'brute',         wave:12,icon:'🗿',name:'Brutamontes',      cls:'BossBrute',        unlockWave:8,arena:'snow'},
+  {id:'hydra',         wave:30,icon:'🐉',name:'Hidra dos Afogados',cls:'BossHydra',       unlockWave:30,arena:'ship'},
+  // Guardiões: chefes do meio do capítulo, com a própria aba na tela de escolha.
+  {id:'brute',         wave:12,icon:'🗿',name:'Brutamontes',      cls:'BossBrute',        unlockWave:8,arena:'snow',guardiao:true},
   // A Caçadora não é uma classe de chefe: é o objetivo da onda 9, trazido como duelo
   // (campaignObjectives.startDuel). Vida 3600, perto da Aracne deste modo.
-  {id:'hunter_spider', wave:9, icon:'🕷️',name:'Aranha Caçadora', duel:'hunter_spider', hp:3600, unlockWave:9,arena:'forest', lema:'Vigia da trilha de Aracne'},
+  {id:'hunter_spider', wave:9, icon:'🕷️',name:'Aranha Caçadora', duel:'hunter_spider', hp:3600, unlockWave:9,arena:'forest', lema:'Vigia da trilha de Aracne',guardiao:true},
+  {id:'white_wolf',    wave:14,icon:'🐺',name:'Lobo Branco',      cls:'BossWhiteWolf',    unlockWave:14,arena:'snow',lema:'Metade lobo, metade fera',guardiao:true},
+  {id:'dune_breaker',  wave:18,icon:'🦏',name:'Quebra-Dunas',     cls:'BossDuneBreaker',  unlockWave:18,arena:'desert',lema:'Vira areia, volta martelo',guardiao:true},
+  {id:'borralho',      wave:23,icon:'🌋',name:'Borralho',         cls:'BossBorralho',     unlockWave:23,arena:'volcano',lema:'Só queria um abraço',guardiao:true},
+  {id:'kraken',        wave:28,icon:'🐙',name:'Kraken do Porão',  cls:'BossKraken',       unlockWave:28,arena:'ship',guardiao:true},
 ];
 
 const PET_BOSS_RUSH_LIST=[
@@ -25,7 +31,8 @@ const BOSS_RUSH_ARENA_NAMES={
   forest:'BOSQUE ANCESTRAL',
   snow:'FORTALEZA GLACIAL',
   desert:'DESERTO DEVORADOR',
-  volcano:'FORJA INFERNAL'
+  volcano:'FORJA INFERNAL',
+  ship:'NAVIO DOS AFOGADOS'
 };
 
 global.MagoCampaignBossData=Object.freeze({

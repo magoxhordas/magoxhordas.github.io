@@ -7,6 +7,7 @@
    ['snow','Reino Congelado','Cristais flutuam sob a aurora. O gelo guarda as pegadas de quem passa.'],
    ['desert','Cemitério dos Dragões','Uma sombra atravessa as dunas. Os olhos do dragão se acendem sobre a entrada do cemitério.'],
    ['volcano','Coração da Montanha','A caldeira lança brasas sobre o lago de lava. O chão se abre em veios de fogo.'],
+   ['ship','Navio dos Afogados','A lua nasce atrás do timão. A chuva lava o convés e algo grande raspa o casco por baixo.'],
    ['camp','Vale da Fogueira','Siga as pedras até o píer. A lua ilumina o lago e as borboletas cruzam o prado.']
  ];
  const dlg=document.createElement('dialog');dlg.id='mx-atlas';
@@ -22,7 +23,7 @@
  document.body.append(dlg);dlg.showModal();
  const find=s=>dlg.querySelector(s),canvas=find('canvas'),c=canvas.getContext('2d');
  let index=0,camp=null,last=-1e6;
- const keys=['Cripta','Floresta','Geleira','Deserto','Vulcão','Acampamento'];
+ const keys=['Cripta','Floresta','Geleira','Deserto','Vulcão','Navio','Acampamento'];
  const buttons=entries.map((entry,i)=>{
    const btn=document.createElement('button');btn.textContent=keys[i];btn.title=entry[1];btn.onclick=()=>choose(i);
    find('nav').append(btn);return btn;
@@ -34,7 +35,7 @@
    history.replaceState(null,'','#'+key);
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
    buttons[index].scrollIntoView({block:'nearest',inline:'nearest'});
-   find('small').textContent=base?'REFÚGIO  /  SUL':'CAPÍTULO '+['I','II','III','IV','V'][index]+'   /   ONDAS '+(index*5+1)+' A '+(index*5+5);
+   find('small').textContent=base?'REFÚGIO  /  SUL':'CAPÍTULO '+['I','II','III','IV','V','VI'][index]+'   /   ONDAS '+(index*5+1)+' A '+(index*5+5);
    find('h1').textContent=title;find('p').textContent=description;
    canvas.setAttribute('aria-label','Vista completa de '+title);
    const play=find('#ma-enter');play.textContent=base?'Visitar acampamento  →':'Explorar bioma  →';play.href='index.html?lab=1&bioma='+key;
@@ -52,7 +53,7 @@
    if(t-last<1000/24||document.hidden)return;
    MXWorld.cfg.motion=GameSettings.getCombatFx().reduzirMovimento;
    c.imageSmoothingEnabled=false;
-   if(index===5){
+   if(entries[index][0]==='camp'){
      c.drawImage(camp,0,0,camp.width*2,camp.height*2);
      MXLife.camp(c,t,0,0);
    }else MXScene.panorama(c,t);

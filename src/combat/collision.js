@@ -154,12 +154,11 @@ function collide(){
     // intangivel. Mas o contato continuava machucando: por 1 segundo a cada
     // 3 ele batia sem poder ser revidado. As duas metades da mecanica
     // discordavam; atravessar agora vale para os dois lados.
-    if((e.isSpecter&&e.phased)||e._emergeUntil>MXWorld.elapsed) continue;
+    if((e.isSpecter&&e.phased)||e._emergeUntil>MXWorld.elapsed||globalThis.MXBestiario?.semToque(e)) continue;
     for(const pl of allPlayers){
       if(Math.hypot(pl.x-e.x,pl.y-e.y)<pl.radius+e.radius){
         if(pl._dashActive&&e.damage>0){pl.takeDmg(e.damage);continue;}
         pl.takeDmg(e.damage);
-        globalThis.MXActors?.contact(e,pl);
         // Veneno do Escorpiao Obsidiana. A bandeira poison/isScorpion existia
         // na configuracao dele e nao era lida em lugar nenhum: ele picava como
         // um inimigo comum. Renova a cada picada e continua fora de contato.

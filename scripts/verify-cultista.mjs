@@ -38,8 +38,9 @@ if(process.argv[2])console.log('Escapes andando de lado:',resumo);
 else{
   const a=voo({hz:60,dist:280,angulo:Math.PI/2}).pontos,b=voo({hz:120,dist:280,angulo:Math.PI/2}).pontos;
   for(let i=0;i<Math.min(a.length,b.length);i++)ok(Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1])<3,`o voo muda com a taxa de quadros no ponto ${i}`);
-  const inimigo=fs.readFileSync('src/enemies/enemy.js','utf8');
-  const recarga=Number(inimigo.match(/this\.isCultist=true; this\.shotCd=(\d+)/)?.[1]);
+  const golpes=fs.readFileSync('src/enemies/bestiario.js','utf8');
+  // A recarga sorteada vai de 85% a 125% do valor da tabela.
+  const recarga=Number(golpes.match(/cultist:Object\.freeze\(\{[^}]*recarga:(\d+)/)?.[1])*.85;
   ok(recarga>=2600,`o Cultista voltou a atirar rápido demais: ${recarga}`);
   console.log(`OK: bola do Cultista acerta parado, erra quem desvia e voa igual em 60 e 120 Hz (${checagens} verificações).`);
 }

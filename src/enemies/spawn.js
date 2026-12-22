@@ -3,6 +3,14 @@
 // Enemy type weights per wave
 function pickType(wave){
   const pool=[];
+  // Bioma 6: Navio dos Afogados (26+)
+  if(wave>=26){
+    pool.push(...Array(6).fill('grumete'));
+    pool.push(...Array(2).fill('pistoleiro'));
+    if(wave>=27||Math.random()<.5) pool.push(...Array(2).fill('bucaneiro'));
+    pool.push(...Array(2).fill('caranguejo'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
   // Bioma 5: Profundezas Vulcânicas (21+)
   if(wave>=21){
     pool.push(...Array(3).fill('fire_imp'));      // menos kamikazes
@@ -47,7 +55,7 @@ function spawnEnemy(){
   const {x,y}=MXDirector.position(group,corposDeCenario(),enemies);
   const enemy=new Enemy(x,y,wave,type);
   if(MXCamera.visible(enemy,0))enemy._emergeUntil=MXWorld.elapsed+.43;
-  if(enemy.isArcher||enemy.isCultist||enemy.isSpitter||MXCamera.visible(enemy,0))
+  if(enemy.isArcher||enemy.isPirateGunner||enemy.isCultist||enemy.isSpitter||MXCamera.visible(enemy,0))
     MXDirector.signals.push({x,y,life:.85});
   enemies.push(enemy);
   if(typeof campaignObjectives!=='undefined')campaignObjectives.onEnemySpawn(enemy);

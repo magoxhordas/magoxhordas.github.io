@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
 const html=readGameHtml();
 const campaignFiles=[
-  'src/campaign/boss-data.js','src/campaign/boss-rush-system.js','src/campaign/boss-system.js',
+  'src/campaign/boss-data.js','src/campaign/boss-rush-system.js','src/campaign/boss-system.js','src/bosses/devorador.js',
   'src/campaign/chapter-data.js','src/campaign/campaign-system.js'
 ];
 const campaignSource=[html,...campaignFiles.map(read)].join('\n');
@@ -84,13 +84,13 @@ assert(/const CS_CLASSES\s*=\s*\[['"]mage['"],['"]warrior['"],['"]archer['"],['"
 
 // Campanha: biomas e marcos de capitulos devem continuar iguais.
 const arenaBounds=between(html,'const CAMPAIGN_ARENA_BOUNDS=Object.freeze({','});','arenas da campanha');
-for(const arena of ['crypt','forest','snow','desert','volcano']){
+for(const arena of ['crypt','forest','snow','desert','volcano','ship']){
   assert(new RegExp(`\\b${arena}:\\s*\\{`).test(arenaBounds),`arena da campanha ausente: ${arena}`);
 }
 assert(/crypt:\s*\{[^}]*top:240/.test(arenaBounds),'limite do castelo permite inimigos sobre a muralha/portao');
 assert(html.includes('MXDirector.position(group,corposDeCenario(),enemies)')&&read('src/ai/director.js').includes('w.confine('),'spawn de inimigo nao respeita o limite visual da arena');
 const chapters=between(campaignSource,'const CAMPAIGN_CHAPTERS={','};','capitulos da campanha');
-for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano']]){
+for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano'],[26,'ship']]){
   assert(new RegExp(`${wave}:\\s*\\{[^}]*arena:['"]${arena}['"]`).test(chapters),`capitulo da onda ${wave} nao aponta para ${arena}`);
 }
 includesAll(campaignSource,['function beginGame()','class Player','class Enemy','function spawnEnemy()','function endWave()'],'fluxo de campanha/combate');
@@ -170,7 +170,7 @@ for(const bossClass of ['BossSkeletonKing','BossAracne','BossFrostBehemoth','Bos
 const bossRush=between(campaignSource,'const BOSS_RUSH_LIST=[','];','registro de chefes');
 for(const [id,wave,arena] of [
   ['skeleton_king',5,'crypt'],['aracne',10,'forest'],['frost',15,'snow'],
-  ['sandworm',20,'desert'],['balrog',25,'volcano'],
+  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hydra',30,'ship'],['kraken',28,'ship'],['white_wolf',14,'snow'],['dune_breaker',18,'desert'],['borralho',23,'volcano'],
 ]){
   assert(new RegExp(`id:['"]${id}['"][^\\n]*wave:${wave}[^\\n]*arena:['"]${arena}['"]`).test(bossRush),`registro do chefe ${id} foi alterado`);
 }

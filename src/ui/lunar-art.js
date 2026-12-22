@@ -43,6 +43,7 @@
  target:'020 0f8 124 222 272 777 272 222 124 0f8 020',
  arrow:'000 010 018 00c 006 7ff 006 00c 018 010 000',
  bone:'000 060 1f0 3fc 3ff 27d 1fc 0f8 0f0 070 000',
+ ancora:'070 050 070 020 1fc 020 020 421 623 3ae 0f8',
  note:'000 00e 07e 042 042 042 04e 1ce 1c0 000 000'
  };
  const aliases={book:'livro',skull:'cranio',play:'arrow',sword:'espada',backpack:'pouch',spark:'star',sprout:'broto',herb:'broto',water:'drop',shadow:'moon',chest:'pouch',training:'target',map:'livro',stew:'goblet'};

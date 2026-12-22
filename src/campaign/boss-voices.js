@@ -16,6 +16,11 @@ voice('boss_frost','Gigante de Gelo','Guardião do último degelo','snow','#90e7
 voice('boss_sandworm','Verme Devorador','A fome sob as dunas','desert','#ffce74','crítico gastronômico que avalia o herói como prato');
 voice('boss_balrog','Balrog','O coração da forja','volcano','#ff9550','estrela do metal, dramática e fácil de ofender');
 voice('boss_brute','Brutamontes da Guerra','O quebra-muralhas','snow','#ffbc77','valentão de bom coração que não sabe contar e aposta tudo');
+voice('boss_white_wolf','Lobo Branco','O uivo da nevasca','snow','#cfe9ff','fera orgulhosa que jura não ser cachorro, mas abana o rabo sem querer');
+voice('boss_dune_breaker','Quebra-Dunas','O martelo do deserto','desert','#ffe08a','mestre de obras míope que constrói castelos de areia e jura enxergar muito bem');
+voice('boss_borralho','Borralho','O abraço mais quente do vulcão','volcano','#ffc05a','grandão carente que só quer um abraço, faz drama e não entende por que todo mundo foge');
+voice('boss_kraken','Kraken do Porão','O antiquário das profundezas','ship','#ff9fb6','antiquário acumulador que põe preço em tudo e em todos');
+voice('boss_hydra','Hidra dos Afogados','O tribunal do abismo','ship','#8ff0dc','três juízas que falam por uma: tudo vira sentença, sempre por três votos a zero');
 voice('ignis','Ignis','Cérbero vulcânico','volcano','#ff9560','três cabeças que discutem entre si');
 voice('zefiro','Zéfiro','Roc da tempestade','desert','#86eaff','celebridade vaidosa que só pensa no próprio ângulo');
 voice('aurora','Aurora','Loba do inverno eterno','snow','#a0eeff','fala pouco, seca e corta fundo');

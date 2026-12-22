@@ -34,6 +34,11 @@ const BOSS_RUSH_ART={
   balrog:{path:'assets/bosses/balrog/icon.png',color:'#cc4400'},
   brute:{path:'assets/bosses/orc/icon.png',color:'#8fbf4a'},
   hunter_spider:{path:'assets/enemies/spider2/codex.png',color:'#b98bd8'},
+  white_wolf:{path:'assets/bosses/whitewolf/icon.png',color:'#bfe0ff'},
+  dune_breaker:{path:'assets/bosses/dunebreaker/icon.png',color:'#f3d068'},
+  borralho:{path:'assets/bosses/borralho/icon.png',color:'#ff9a3d'},
+  kraken:{path:'assets/bosses/kraken/icon.png',color:'#e2557f'},
+  hydra:{path:'assets/bosses/hydra/icon.png',color:'#3aa898'},
 };
 
 function bossRushPixelIcon(b,size=46){
@@ -44,7 +49,6 @@ function bossRushPixelIcon(b,size=46){
   if(b.id==='skeleton_king'&&typeof SKING_DOWN!=='undefined'&&typeof PAL_SKELETON_KING!=='undefined')data={spr:SKING_DOWN[0],pal:PAL_SKELETON_KING};
   else if(b.id==='aracne'&&typeof ARACNE_FRONT!=='undefined'&&typeof PAL_ARACNE_ANCESTRAL!=='undefined')data={spr:ARACNE_FRONT[0],pal:PAL_ARACNE_ANCESTRAL};
   else if(b.id==='frost'&&typeof FROST_GIANT_FRONT!=='undefined'&&typeof PAL_FROST_GIANT!=='undefined')data={spr:FROST_GIANT_FRONT[0],pal:PAL_FROST_GIANT};
-  else if(b.id==='sandworm'&&typeof DEVOURER_ICON!=='undefined'&&typeof PAL_DEVOURER!=='undefined')data={spr:DEVOURER_ICON[0],pal:PAL_DEVOURER};
   else if(b.id==='balrog'&&typeof BALROG_BODY!=='undefined'&&typeof PAL_BOSS_BALROG!=='undefined')data={spr:BALROG_BODY[0],pal:PAL_BOSS_BALROG};
   else if(b.id==='brute'&&typeof BRUTE_BODY!=='undefined'&&typeof PAL_BOSS_BRUTE!=='undefined')data={spr:BRUTE_BODY[0],pal:PAL_BOSS_BRUTE};
   return gamePixelIconHtml(data||collGameIcon(b.id==='balrog'?'fire':'skull'),size);
@@ -56,15 +60,15 @@ function bossRushPixelIcon(b,size=46){
    espaço tem o mesmo tamanho, o trancado continua no lugar (escuro, com cadeado) e
    o nome mora na ficha, não espremido embaixo do retrato. Antes eram duas fileiras
    soltas de cartões que rolavam e quebravam linha a cada chefe novo.
-   Cada grupo (senhores, criaturas) vira páginas de até BR_POR_PAGINA: chefe novo
+   Cada grupo (senhores, guardiões, criaturas) vira páginas de até BR_POR_PAGINA: chefe novo
    ganha página nova sozinho, sem mexer no desenho. */
 const BR_POR_PAGINA=8;
-const BR_GRUPOS=[['senhor','SENHORES'],['criatura','CRIATURAS']];
+const BR_GRUPOS=[['senhor','SENHORES'],['guardiao','GUARDIÕES'],['criatura','CRIATURAS']];
 // Apelido do chefe nas falas (boss-voices.js); a Caçadora traz o dela em boss-data.
 // Nome curto embaixo do retrato (o inteiro fica na ficha): uma linha só, sem quebrar no meio.
-const BR_CURTO={skeleton_king:'Rei',aracne:'Aracne',frost:'Gigante',sandworm:'Verme',brute:'Bruto',hunter_spider:'Caçadora'};
+const BR_CURTO={skeleton_king:'Rei',aracne:'Aracne',frost:'Gigante',sandworm:'Verme',brute:'Bruto',hunter_spider:'Caçadora',white_wolf:'Lobo',dune_breaker:'Dunas',borralho:'Borralho',kraken:'Kraken',hydra:'Hidra'};
 const brCurto=b=>(b.petId&&typeof PET_DEFS!=='undefined'?PET_DEFS[b.petId]?.name:BR_CURTO[b.id])||b.name;
-const BR_VOZES={skeleton_king:'boss_skel_king',aracne:'boss_aracne',frost:'boss_frost',sandworm:'boss_sandworm',balrog:'boss_balrog',brute:'boss_brute'};
+const BR_VOZES={skeleton_king:'boss_skel_king',aracne:'boss_aracne',frost:'boss_frost',sandworm:'boss_sandworm',balrog:'boss_balrog',brute:'boss_brute',white_wolf:'boss_white_wolf',dune_breaker:'boss_dune_breaker',borralho:'boss_borralho',kraken:'boss_kraken',hydra:'boss_hydra'};
 let brPagina=0,brFoco=null,brArrasto=null,brEngolir=0;
 
 const brEsc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -75,7 +79,7 @@ function brPetConhecido(pb){
 function brEntradas(){
   const maxWave=SaveSystem.readNumber('mvh_max_wave',0);
   return [
-    ...BOSS_RUSH_LIST.map(b=>({b,grupo:'senhor',livre:maxWave>=b.unlockWave})),
+    ...BOSS_RUSH_LIST.map(b=>({b,grupo:b.guardiao?'guardiao':'senhor',livre:maxWave>=b.unlockWave})),
     ...PET_BOSS_RUSH_LIST.map(b=>({b,grupo:'criatura',livre:brPetConhecido(b),capturado:!!capturedPets[b.petId]})),
   ];
 }
@@ -102,7 +106,7 @@ function brFicha(ent){
   const codex=typeof CODEX_BOSS_DATA!=='undefined'?CODEX_BOSS_DATA.find(c=>c.id===b.id):null;
   const lema=b.lema||pet?.bossName||voz?.title||'';
   const golpes=pet?[pet.bossSpecial].filter(Boolean):(codex?.powers||[]).slice(0,3).map(p=>p[0]);
-  const tipo=ent.grupo==='criatura'?`CRIATURA · ONDA ${b.wave}`:b.duel?`DUELO · ONDA ${b.unlockWave}`:`SENHOR · ONDA ${b.unlockWave}`;
+  const tipo=ent.grupo==='criatura'?`CRIATURA · ONDA ${b.wave}`:b.duel?`DUELO · ONDA ${b.unlockWave}`:b.guardiao?`GUARDIÃO · ONDA ${b.unlockWave}`:`SENHOR · ONDA ${b.unlockWave}`;
   const pos=brPosicao(b.id);
   let estado;
   if(!ent.livre)estado=ent.grupo==='criatura'?'Encontre esta criatura numa expedição para liberar.':`Chegue à onda ${b.unlockWave} da campanha para liberar.`;
@@ -306,6 +310,8 @@ function prepareBossRushArena(b){
     bossOrc=null;bossSkel=null;bossSpider=null;bossMajor=null;
     if(typeof petBoss!=='undefined')petBoss=null;
   }
+  // O convés que a hidra quebrou volta inteiro para o próximo da fila.
+  globalThis.MXNavio?.reset();
   buildBG(arena);
   const arrivals=[];
   if(player&&!player.dead)arrivals.push(player);
@@ -361,7 +367,7 @@ function spawnNextBossRush(){
     // Regular boss
     const petHpWrap=document.getElementById('pet-enc-hpbar-wrap');
     if(petHpWrap)petHpWrap.classList.remove('visible');
-    const ctors={BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossOrc,BossBrute};
+    const ctors={BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossOrc,BossBrute,BossWhiteWolf,BossDuneBreaker,BossBorralho,BossKraken,BossHydra};
     const ctor=ctors[b.cls]||BossOrc;
     bossMajor=new ctor(b.wave||5);
     bossMajor.x=W/2; bossMajor.y=240; globalThis.MXRun?.boss(bossMajor);
@@ -430,7 +436,7 @@ function showVictoryScreen(mode='bossrush'){
   if(raf){cancelAnimationFrame(raf);raf=null;}
   if(typeof PostRunScreen!=='undefined'){
     savePersistentData(true);
-    PostRunScreen.finishAndOpen('victory',{wave:mode==='campaign'?25:Math.max(1,bossRushCurrent),level:Math.max(player?.level||1,player2?.level||1)});
+    PostRunScreen.finishAndOpen('victory',{wave:mode==='campaign'?30:Math.max(1,bossRushCurrent),level:Math.max(player?.level||1,player2?.level||1)});
     return;
   }
   const campaignClear=mode==='campaign';
@@ -439,7 +445,7 @@ function showVictoryScreen(mode='bossrush'){
   document.getElementById('vic-emblem').textContent=campaignClear?'👑':'🏆';
   document.getElementById('vic-title').textContent=campaignClear?'JOGO CONCLUÍDO!':'VITÓRIA!';
   document.getElementById('vic-sub').textContent=campaignClear
-    ?'— O BALROG CAIU · A CAMPANHA FOI ZERADA —'
+    ?'— A HIDRA AFUNDOU · A CAMPANHA FOI ZERADA —'
     :'— Todas as criaturas foram derrotadas —';
   const hubBtn=document.getElementById('vic-hub-btn');
   hubBtn.style.display=campaignClear?'none':'';
@@ -447,7 +453,7 @@ function showVictoryScreen(mode='bossrush'){
   // Stats
   const p2line=gameMode===2&&player2?`<br>Nível P2: <b>${player2.level}</b>`:'';
   document.getElementById('vic-stats').innerHTML=
-    (campaignClear?`Campanha concluída: <b>Onda 25</b><br>`:`Ondas sobrevividas: <b>${totalWavesSurvived}</b><br>`)+
+    (campaignClear?`Campanha concluída: <b>Onda 30</b><br>`:`Ondas sobrevividas: <b>${totalWavesSurvived}</b><br>`)+
     `Monstros eliminados: <b>${kills}</b><br>`+
     `Nível P1: <b>${player?player.level:1}</b>${p2line}`;
   // Boss chips
@@ -458,7 +464,8 @@ function showVictoryScreen(mode='bossrush'){
     {icon:'🕷',name:'Aracne'},
     {icon:'❄',name:'Behemoth Glacial'},
     {icon:'🐍',name:'Verme da Areia'},
-    {icon:'🔥',name:'Balrog'}
+    {icon:'🔥',name:'Balrog'},
+    {icon:'🐉',name:'Hidra dos Afogados'}
   ]:(bossRushQueue||[]);
   clearedBosses.forEach((b,i)=>{
     const chip=document.createElement('div');
@@ -529,13 +536,13 @@ function completeCampaign(){
   totalWavesSurvived++;
   growFarm(1);
   const d=DIFF[difficulty]||DIFF.medium;
-  totalCoins+=Math.max(1,Math.round(d.waveBonusBase+25*d.waveBonusRate));
-  if(SaveSystem.readNumber('mvh_max_wave',0)<25) SaveSystem.writeText('mvh_max_wave',25);
+  totalCoins+=Math.max(1,Math.round(d.waveBonusBase+30*d.waveBonusRate));
+  if(SaveSystem.readNumber('mvh_max_wave',0)<30) SaveSystem.writeText('mvh_max_wave',30);
   SaveSystem.writeText('mvh_campaign_complete','1');
   savePersistentData(true);
   spawnParts(W/2,H/2,'#ffcc44',36,145);
-  spawnParts(W/2,H/2,'#ff4a18',30,125);
-  spawnLevelUpNotice(W/2,H/2-44,'👑 O BALROG CAIU!',0);
+  spawnParts(W/2,H/2,'#6fe6dd',30,125);
+  spawnLevelUpNotice(W/2,H/2-44,'👑 A HIDRA AFUNDOU!',0);
   if(typeof Audio!=='undefined') Audio.stopMusic(.9);
   scheduleVictoryScreen('campaign',1900);
 }

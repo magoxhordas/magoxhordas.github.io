@@ -105,7 +105,7 @@ vm.createContext(sandbox);
 vm.runInContext(source,sandbox,{filename:'src/core/audio-system.js'});
 const audio=vm.runInContext('Audio',sandbox);
 
-assert(Object.keys(audio).join(',')==='reforged,init,stopMusic,playMenuMusic,playCryptMusic,playHauntedForestMusic,playFrozenMusic,playFossilDesertMusic,playAncientVolcanoMusic,playCombatMusic,playBossMusic,playCampMusic,playDeathStinger,playBossDefeat,playBossSpawn,playDeityArrival,playChapterIntro,sfxSword,sfxBow,sfxAxe,sfxHit,sfxPlayerHit,sfxCoin,sfxEnemyDeath,sfxLevelUp,sfxWaveClear,sfxMenuClick,sfxShopBuy,sfxPetCapture,sfxNecroSoul,sfxNecroSummon,sfxNecroCurse,sfxNecroScythe,sfxNecroBell,setMusicVol,setSfxVol,setAttackVol,setAttackEnabled,toggle,enabled,attackEnabled,activeMusicTheme','API publica do Audio foi alterada');
+assert(Object.keys(audio).join(',')==='reforged,init,stopMusic,playMenuMusic,playCryptMusic,playHauntedForestMusic,playFrozenMusic,playFossilDesertMusic,playAncientVolcanoMusic,playDrownedShipMusic,playCombatMusic,playBossMusic,playCampMusic,playDeathStinger,playBossDefeat,playBossSpawn,playDeityArrival,playChapterIntro,sfxSword,sfxBow,sfxAxe,sfxHit,sfxPlayerHit,sfxCoin,sfxEnemyDeath,sfxLevelUp,sfxWaveClear,sfxMenuClick,sfxShopBuy,sfxPetCapture,sfxNecroSoul,sfxNecroSummon,sfxNecroCurse,sfxNecroScythe,sfxNecroBell,setMusicVol,setSfxVol,setAttackVol,setAttackEnabled,toggle,enabled,attackEnabled,activeMusicTheme','API publica do Audio foi alterada');
 assert(audio.enabled===true&&audio.attackEnabled===true&&audio.activeMusicTheme==='none','estado inicial do Audio foi alterado');
 
 audio.init();
@@ -142,7 +142,7 @@ const retired=playingMenu.some(node=>node.stops.length>1&&node.stops.at(-1)<=10.
 assert(audio.activeMusicTheme==='haunted-forest','mapeamento da campanha para a floresta foi alterado');
 assert(retired&&cleared.length>0,'trocar de musica nao encerrou nos/timeouts da faixa anterior');
 
-for(const [action,name] of [['playCampMusic','camp'],['playCryptMusic','crypt'],['playFrozenMusic','frozen'],['playFossilDesertMusic','fossil-desert'],['playAncientVolcanoMusic','ancient-volcano'],['playBossMusic','boss:default']]){
+for(const [action,name] of [['playCampMusic','camp'],['playCryptMusic','crypt'],['playFrozenMusic','frozen'],['playFossilDesertMusic','fossil-desert'],['playAncientVolcanoMusic','ancient-volcano'],['playDrownedShipMusic','drowned-ship'],['playBossMusic','boss:default']]){
   const before=scheduled.filter(t=>t.ms>1000).length;
   audio[action]();
   assert(audio.activeMusicTheme===name&&scheduled.filter(t=>t.ms>1000).length===before+1,'partitura ausente '+name);
