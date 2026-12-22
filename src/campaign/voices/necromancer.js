@@ -253,6 +253,216 @@ MXBossVoices.hero('necromancer',{
    C: Caveirinha ganha sempre! Levou bota!
    H: Treinei bem. Hoje eles levam o resto.`
  },
+ boss_white_wolf:{
+  any:`
+   C: Você cheira a coveiro. A minha comida favorita vem com terra.
+   H: O senhor cava muito bem. Já pensou em estágio?
+   C: Eu cavo por instinto! E não sou empregado de ninguém!
+   H: Os melhores funcionários começam assim. Desenterrando.
+
+   C: Seus esqueletos são só ossos, bruxo. Sabe o que eu faço com ossos?
+   H: Era o que o pessoal ali atrás queria conversar com o senhor.
+   C: Eu enterro! Digo... eu TRITURO!
+   H: Eles pediram distância. Um já perdeu a canela para um poodle.
+
+   C: Cada uivo meu anuncia um enterro!
+   H: Excelente. Eu cobro caro por anúncio, e o senhor faz de graça.
+   C: Não trabalho para você!
+   H: Já trabalha há anos. Só não recebeu o crachá.
+
+   C: O último que me chamou de cachorro virou poeira.
+   H: Tenho um lote ótimo no cemitério de animais. Com vista e poste.
+   C: Poste? Que... que tipo de poste?
+   H: De madeira nobre. Reservo no seu nome.`,
+  won:`
+   C: Você pôs flores no meu túmulo, e eu nem estava morto!
+   H: Foi cortesia. O senhor respirava muito pouco.
+   C: Eram flores de PLÁSTICO!
+   H: Duram mais que o cliente. É o nosso lema.
+
+   C: Acordei dentro de uma casinha de madeira. Com telhado e tudo!
+   H: Era um caixão com porta. Linha animal.
+   C: Tinha uma tigela escrita "descanse em paz"!
+   H: A tigela é brinde. Pode ficar.`,
+  lost:`
+   C: Da última vez, roubei o fêmur do seu ajudante. Uma delícia.
+   H: Ele anda de muleta agora. Mandou lembranças e um advogado.
+   C: Advogado morto não me assusta!
+   H: Deveria. São os que têm mais tempo.
+
+   C: Persegui os seus defuntos por três dias. Foi o melhor passeio do inverno.
+   H: Eles voltaram cansados e com marcas de dente.
+   C: Um deles jogou o próprio braço para eu buscar!
+   H: Demitido. Mas admito que foi um bom arremesso.`
+ },
+ boss_dune_breaker:{
+  any:`
+   C: Até que enfim, o carvão chegou! Pode deixar no canto.
+   H: Sou agente funerário, senhor. Vim tirar as suas medidas.
+   C: Medida é comigo! Dois metros de altura por... quem é você?
+   H: O seu último cliente. Aceitamos parcelar.
+
+   C: Meus ajudantes viraram esqueletos de tanto esperar o almoço.
+   H: Eu conversei com eles. Querem processar o senhor.
+   C: Eles têm hora extra?
+   H: Quatrocentos anos dela. Com juros e ossos.
+
+   C: Enterro, eu faço melhor que você! Uma martelada e pronto!
+   H: Sem velório? Sem flores? O senhor é um amador.
+   C: Eu ponho uma bandeirinha!
+   H: Bandeirinha. Que falta de respeito com a categoria.
+
+   C: Você está muito branco. Faltou tinta ou é infiltração?
+   H: É elegância fúnebre. E o senhor está esfarelando.
+   C: Eu sempre esfarelo quando fico emocionado!
+   H: Guarde um pouco. Fica lindo em ampulheta.`,
+  won:`
+   C: Você me enterrou! Em AREIA! Eu SOU areia!
+   H: Admito que foi um funeral confuso.
+   C: Fiquei uma semana sem saber onde eu terminava!
+   H: Desta vez eu trouxe uma urna. Com tampa.
+
+   C: O carvão voltou! Da outra vez você me apagou!
+   H: Sepultei, senhor. E mandei a nota.
+   C: Eu não enxerguei nota nenhuma!
+   H: Estava na sua testa. Em vermelho.`,
+  lost:`
+   C: Martelei você e saíram dois esqueletos. Comprei um, levei três!
+   H: Eram meus sócios. Pediram demissão.
+   C: Estão rebocando a parede leste. Trabalham bem!
+   H: Vim buscá-los. E levo o patrão de brinde.
+
+   C: Fiz um mausoléu para você. De areia. Já desabou.
+   H: Foi um gesto comovente. E de péssima engenharia.
+   C: A culpa é da umidade!
+   H: Estamos num deserto, senhor. Deite-se, por gentileza.`
+ },
+ boss_borralho:{
+  any:`
+   C: Você parece triste! Quem está triste precisa de um abraço!
+   H: É a minha cara de trabalho, senhor. Mas agradeço a intenção.
+   C: Então um abraço profissional!
+   H: Recuso. A cremação é um serviço que eu só ofereço, nunca recebo.
+
+   C: Seus amigos são só ossos! Eu queimei os músculos deles?
+   H: Já vieram assim. O senhor não pode levar crédito.
+   C: Eles me abraçaram! Estalou tudo!
+   H: O nome disso é acidente de trabalho. Mando a fatura.
+
+   C: Ninguém vai chorar no meu enterro, vai?
+   H: Temos um pacote com carpideiras. Choram até por credor.
+   C: E elas abraçam?
+   H: Com luvas de forno, mediante uma taxa extra.
+
+   C: Minha família foi embora e me deixou na lareira!
+   H: Eu os atendi, um por um. Falavam muito bem da lareira.
+   C: ...E de mim?
+   H: Disseram que o senhor soltava fumaça. Sinto muito. Vamos começar?`,
+  won:`
+   C: Você fez um velório para mim! Com flores! Eu vi!
+   H: O senhor acordou no meio e queimou as coroas.
+   C: Eu me emocionei com o discurso!
+   H: Era o orçamento. Hoje eu leio as letras miúdas.
+
+   C: Você me varreu para dentro de uma latinha!
+   H: Urna modelo Lareira, a mais vendida para o inverno.
+   C: Era apertada! Quase parecia um abraço!
+   H: Fico comovido. Fechei outra, no seu tamanho novo.`,
+  lost:`
+   C: Que bom que você voltou! O último abraço foi tão curto!
+   H: Durou o tempo de uma cremação completa. Eu cronometrei.
+   C: Eu mandei suas cinzas de volta com um lacinho!
+   H: Embrulho impecável. É o que me impede de odiar o senhor.
+
+   C: Fiquei tão feliz que contei para os seus esqueletos!
+   H: Contou o quê, exatamente?
+   C: Que a gente agora é família!
+   H: Então cuidarei do senhor como de um parente. Sete palmos.`
+ },
+ boss_kraken:{
+  any:`
+   C: Um caixão de carvalho? Dou seis moedas. É para guardar talheres.
+   H: Este foi feito sob medida para o senhor. São oito alças.
+   C: Que acabamento! Quanto custa?
+   H: O senhor paga com o corpo. É à vista.
+
+   C: Coleciono navios afundados. É um hobby elegante.
+   H: Eu coleciono o pessoal que estava dentro.
+   C: Somos praticamente sócios!
+   H: Falta só o senhor passar para o meu lado do balcão.
+
+   C: Oito braços e nenhum aperto de mão, coveiro?
+   H: Já tirei as suas medidas com os olhos. Vai sair caro.
+   C: Eu pechincho!
+   H: Todos pechincham. No fim, todos deitam.
+
+   C: Nada se perde aqui embaixo. Eu guardo tudo!
+   H: Inclusive os clientes que me deve. São trezentos afogados.
+   C: Eles são decoração!
+   H: São contratos vencidos. Vim renovar.`,
+  won:`
+   C: Você me enterrou na areia! Eu sou um bicho MARINHO!
+   H: Foi o terreno que coube no seu orçamento.
+   C: Veio um caranguejo fazer o discurso!
+   H: E foi comovente. Ele andou de lado o tempo todo.
+
+   C: Quero o meu dinheiro de volta. O seu caixão fazia água!
+   H: O senhor pediu vista para o mar.
+   C: A vista! Não o mar inteiro!
+   H: Da próxima vez, leia as letras miúdas. Estão na lápide.`,
+  lost:`
+   C: Vendi o seu caderno de clientes como livro de receitas.
+   H: Isso explica as cartas que recebi sobre o ensopado.
+   C: Cinco estrelas. Todos morreram felizes.
+   H: Então o lucro, no fim, foi meu.
+
+   C: Da última vez, coloquei você na seção de usados.
+   H: Achei justo. Eu já vim de segunda mão.
+   C: Ninguém levou. Você assustava os fregueses!
+   H: É o que eu faço. Depois eles assinam.`
+ },
+ boss_hydra:{
+  any:`
+   C: Declare ao tribunal o que traz nessa maleta!
+   H: Três caixões pequenos e um desconto de família.
+   C: Isso é uma ameaça ou uma oferta?
+   H: É um pacote, meritíssimas.
+
+   C: Três votos a zero: os seus mortos estão proibidos de testemunhar!
+   H: Que pena. Eles foram as vítimas das senhoras.
+   C: Justamente! Falam demais para quem morreu!
+   H: É o primeiro dia deles. Ainda estão animados.
+
+   C: Somos eternas, coveiro! Corte uma cabeça, e nascem outras!
+   H: Esplêndido. É o que chamamos de cliente recorrente.
+   C: Nós NÃO somos clientes!
+   H: Assinaram três vezes na entrada. Uma por cabeça.
+
+   C: Levante-se para ouvir a sentença!
+   H: Prefiro levantar os outros. É a minha especialidade.
+   C: A sentença é a morte!
+   H: Ótimo. Aceitam o meu próprio plano? Tenho cupom.`,
+  won:`
+   C: Você enterrou só uma de nós e cobrou pelas três!
+   H: Taxa de ocupação. Os pescoços invadiram o jazigo vizinho.
+   C: O vizinho reclamou!
+   H: Ele está morto há cem anos. Foi o que me impressionou.
+
+   C: Contestamos o epitáfio: "Falava por três, pensava por meia".
+   H: A versão original era pior.
+   C: E qual era?
+   H: "Por três votos a zero, já foram tarde."`,
+  lost:`
+   C: Da última vez, o coveiro coube na própria cova. Que ironia!
+   H: Medidas exatas. Sou um profissional.
+   C: Você elogiou o acabamento enquanto caía!
+   H: O veludo estava impecável, meritíssima.
+
+   C: Engolimos você, e os seus esqueletos aplaudiram!
+   H: Eles recebem por evento.
+   C: Um deles pediu o seu cargo!
+   H: Já foi demitido. E desmontado.`
+ },
  ignis:{
   any:`
    C: — Ele tem OSSOS! — Ele tem um MONTE de ossos! — EU AMO ESSE HOMEM!

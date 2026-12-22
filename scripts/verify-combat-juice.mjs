@@ -270,7 +270,8 @@ function bancada(preferencias){
   // e o modulo nao pode manter o chefe "vivo" de nenhuma forma
   exigir(!/\.dead\s*=\s*false/.test(modulo),'o juice nao pode reviver nem segurar entidade');
   const bossSrc=ler('src/campaign/boss-system.js');
-  exigir((bossSrc.match(/CombatJuiceSystem\.morteDeChefe/g)||[]).length>=6,
+  exigir((bossSrc.match(/CombatJuiceSystem\.morteDeChefe/g)||[]).length>=5
+    &&ler('src/bosses/devorador.js').includes('MXKraken.espolio(this,')&&ler('src/bosses/kraken.js').includes('CombatJuiceSystem.morteDeChefe'),
     'todos os seis chefes da campanha precisam disparar a sequencia');
   // o gatilho fica no _dropLoot, que roda com o chefe JA' marcado como morto
   const numaLinha=bossSrc.replace(/\s+/g,' ');

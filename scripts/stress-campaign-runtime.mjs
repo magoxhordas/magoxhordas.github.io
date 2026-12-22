@@ -28,7 +28,7 @@ function runCampaign(runIndex){
   };
   let objectives;
   const common={
-    random,getPlayers:()=>players,getEnemies:()=>enemies,getWave:()=>wave,getArena:()=>wave>=21?'volcano':wave>=16?'desert':wave>=11?'snow':wave>=6?'forest':'crypt',
+    random,getPlayers:()=>players,getEnemies:()=>enemies,getWave:()=>wave,getArena:()=>wave>=26?'ship':wave>=21?'volcano':wave>=16?'desert':wave>=11?'snow':wave>=6?'forest':'crypt',
     isBossRush:()=>false,isDungeon:()=>false,spawnEnemy,spawnParts(){},spawnNotice(){},showChoice:value=>{choice=value;},hideChoice:()=>{choice=null;},setHud(){},setAction(){},now:()=>1000,
   };
   objectives=sandbox.CampaignObjectives.create({...common,isCampaignActive:()=>true,getObjectiveHpScale:()=>1,damagePlayer:(player,amount)=>player.takeDmg(amount),

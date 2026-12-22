@@ -15,22 +15,24 @@ body #bossrush-screen *{box-sizing:border-box}
 body #bossrush-screen>*{zoom:1}
 body #bossrush-screen :focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:var(--um)}
 body #bossrush-screen .br-palco{grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:stretch;gap:var(--br-gap)!important;
- width:100%;max-width:calc(var(--um) * 470);margin:0 auto;padding:calc(var(--um) * 6) calc(var(--um) * 8)!important}
+ width:100%;max-width:calc(var(--um) * 560);margin:0 auto;padding:calc(var(--um) * 6) calc(var(--um) * 8)!important}
 body #bossrush-screen .mn-cabecalho{justify-self:center;padding-top:0}
 body #bossrush-screen .mn-rodape{justify-self:center}
 
 /* ── Miolo: ficha à esquerda, grade à direita ── */
-body #bossrush-screen .br-corpo{min-height:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--br-gap)}
+body #bossrush-screen .br-corpo{min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--br-gap)}
 body #bossrush-screen :is(.br-ficha,.br-roster){min-width:0;min-height:0;margin:0;background:none!important;box-shadow:none!important;border-radius:0!important;
  border:var(--br-moldura)!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
 
-/* ── Ficha ── */
-body #bossrush-screen .br-ficha{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-content:start;
+/* ── Ficha ──
+   O texto pega a altura que precisa e o retrato fica com o resto: com nome de duas
+   linhas ele encolhe, em vez de cortar a arena e os golpes. */
+body #bossrush-screen .br-ficha{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
  gap:calc(var(--um) * 4);padding:calc(var(--um) * 6)!important;text-align:center}
-body #bossrush-screen .br-ficha-retrato{position:relative;width:min(100%,calc(var(--um) * 92));aspect-ratio:1;display:grid;place-items:center;
+body #bossrush-screen .br-ficha-retrato{position:relative;flex:1 1 0;min-height:calc(var(--um) * 42);max-height:calc(var(--um) * 92);max-width:100%;aspect-ratio:1;display:grid;place-items:center;
  padding:calc(var(--um) * 5);border:var(--br-moldura);border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
 body #bossrush-screen .br-ficha.br-marcado .br-ficha-retrato{border-image-source:var(--vk-gold)}
-body #bossrush-screen .br-ficha-texto{min-width:0;min-height:0;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:calc(var(--um) * 2)}
+body #bossrush-screen .br-ficha-texto{flex:0 1 auto;min-width:0;min-height:0;width:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:calc(var(--um) * 2)}
 body #bossrush-screen .br-ficha-texto>*{margin:0;max-width:100%}
 body #bossrush-screen .br-ficha .br-ficha-tipo{color:var(--br-azul)!important}
 body #bossrush-screen .br-ficha.br-pet .br-ficha-tipo{color:var(--br-lilas)!important}
@@ -46,8 +48,11 @@ body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes li::before{background:va
 body #bossrush-screen .br-ficha .br-ficha-estado{color:var(--br-calmo)!important}
 body #bossrush-screen .br-ficha.br-marcado .br-ficha-estado{color:var(--br-ouro)!important}
 body #bossrush-screen .br-ficha.br-locked .br-ficha-estado{color:#e8c27a!important}
-body #bossrush-screen .br-ficha .br-ficha-acao{justify-self:stretch;width:100%;min-width:0;margin:0;cursor:pointer}
+body #bossrush-screen .br-ficha .br-ficha-acao{flex:none;justify-self:stretch;width:100%;max-width:none!important;min-width:0;margin:0;cursor:pointer}
 body #bossrush-screen .br-ficha.br-marcado .br-ficha-acao:not(:hover):not(:focus-visible){border-image-source:var(--vk-gold)!important;color:var(--br-ouro)!important}
+
+/* Com o botão logo embaixo, só o trancado e a criatura precisam da frase de estado. */
+@media (min-height:561px){body #bossrush-screen .br-ficha:not(.br-locked,.br-pet) .br-ficha-estado{display:none}}
 
 /* ── Retratos ── */
 body #bossrush-screen .br-face{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;user-select:none}
@@ -70,6 +75,8 @@ body #bossrush-screen .br-abas .br-aba{flex:1 1 0;min-width:0;display:flex;align
 body #bossrush-screen .br-abas .br-aba:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
 body #bossrush-screen .br-abas .br-aba.active{border-image-source:var(--vk-gold)!important;color:var(--br-ouro)!important}
 body #bossrush-screen .br-aba small{color:var(--br-calmo)!important}
+/* Três abas: com o selo da fila à mostra, a contagem de liberados sai para o nome caber. */
+body #bossrush-screen .br-aba:has(b) small{display:none}
 body #bossrush-screen .br-aba b{min-width:calc(var(--um) * 10);padding:0 var(--um);text-align:center;background:var(--br-ouro);color:#03060c!important;text-shadow:none!important}
 
 /* A grade é um contêiner: cada espaço mede o menor entre um quarto da largura e metade da
@@ -138,9 +145,9 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
  body #bossrush-screen .mn-ornamento,body #bossrush-screen .br-sub .mn-leg-linha{display:none}
  body #bossrush-screen .mn-cabecalho .br-title{font-size:var(--fs2)!important}
  body #bossrush-screen .br-sub{margin:0}
- body #bossrush-screen .br-ficha{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:start;justify-items:stretch;
+ body #bossrush-screen .br-ficha{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:start;justify-items:stretch;
   gap:calc(var(--um) * 3) calc(var(--um) * 4);padding:calc(var(--um) * 4)!important;text-align:left}
- body #bossrush-screen .br-ficha-retrato{width:auto;height:100%;max-width:calc(var(--um) * 60);max-height:calc(var(--um) * 60);padding:calc(var(--um) * 3)}
+ body #bossrush-screen .br-ficha-retrato{width:auto;height:100%;min-height:0;max-width:calc(var(--um) * 60);max-height:calc(var(--um) * 60);padding:calc(var(--um) * 3)}
  body #bossrush-screen .br-ficha-texto{align-items:flex-start;gap:var(--um)}
  body #bossrush-screen .br-ficha .br-ficha-nome{font-size:var(--fs1)!important}
  body #bossrush-screen .br-ficha-golpes{align-items:flex-start}
@@ -151,7 +158,11 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
  body #bossrush-screen .br-paginas{grid-column:2;grid-row:1;gap:calc(var(--um) * 2)}
  body #bossrush-screen .br-grade{grid-column:1 / -1;grid-row:2}
  body #bossrush-screen .br-abas .br-aba{min-height:calc(var(--um) * 16);gap:calc(var(--um) * 2)}
- body #bossrush-screen .br-aba small{display:none}
+ /* Três nomes mais os pontos na mesma linha: a contagem e as setas saem. A ordem já aparece
+    nos retratos e na faixa de baixo, e a página muda pela aba, pelo ponto ou arrastando. */
+ body #bossrush-screen :is(.br-aba small,.br-aba b,.br-seta){display:none}
+ body #bossrush-screen .br-abas .br-aba{padding:0 var(--um)}
+ body #bossrush-screen .br-corpo{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
  body #bossrush-screen .br-grade{--br-g:calc(var(--um) * 2);--br-prop:1}
  body #bossrush-screen .br-grade .br-boss-card{padding:calc(var(--um) * 2)!important}
  body #bossrush-screen .br-grade .br-slot-nome{display:none}
@@ -183,7 +194,7 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
 /* ── Janela em pé (o celular joga deitado; isto é para o navegador estreito) ── */
 @media (orientation:portrait) and (max-width:760px){
  body #bossrush-screen .br-corpo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
- body #bossrush-screen .br-ficha{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;text-align:left}
+ body #bossrush-screen .br-ficha{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;text-align:left}
  body #bossrush-screen .br-ficha-retrato{width:calc(var(--um) * 56)}
  body #bossrush-screen .br-ficha-texto{align-items:flex-start}
  body #bossrush-screen .br-ficha-golpes{align-items:flex-start}

@@ -5,7 +5,7 @@ const {round:R,floor:F,sin,cos,PI,min,max,abs}=Math;
 const unit=n=>max(0,min(n,1)),smooth=n=>unit(n)**2*(3-2*unit(n));
 const sheets={
  boss_skel_king:['SkelKingSprites',2.45,'cast'],boss_aracne:['AracneSprites',2.6,'egg'],
- boss_frost:['IceGolemSprites',2.85,'aura'],boss_sandworm:['SandwormSprites',2.62,'hit'],
+ boss_frost:['IceGolemSprites',2.85,'aura'],
  boss_balrog:['BalrogSprites',2.85,'aura'],boss_brute:['OrcSprites',2.8,'atk'],
  boss_orc:['OrcSprites',1.91,'walk']
 };
@@ -43,6 +43,12 @@ function ring(c,x,y,rx,ry,col,width=1){
 }
 function actor(c,id,x,y,t,p,echo=false){
  const q=F(t*8),hit=p>.46&&p<.95&&!echo,frame=min(8,F(unit((p-.46)/.49)*9));
+ if(id==='boss_kraken')return g.MXKraken.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0,eco:echo});
+ if(id==='boss_white_wolf')return g.MXLobo.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_dune_breaker')return g.MXRino.retrato(c,x+6,y+6,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_borralho')return g.MXBorralho.retrato(c,x+12,y+18,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_sandworm')return g.MXDevorador.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_hydra')return g.MXHidra.retrato(c,x,y,t,{ruge:hit,eco:echo});
  const spec=sheets[id];
  if(spec){
   const [key,scale,move]=spec;
@@ -113,6 +119,16 @@ function arrival(c,scene,p,t){
    a=d;b=h;
   }
  }
+ // Coluna de água em degraus, que abre para os lados enquanto o chefe sobe.
+ function water(force){
+  const cs=['#154b54','#247377','#84d4bd','#eafff8'];
+  for(let i=0;i<46;i++){
+   const q=(i*37%46)/46,side=i%2?1:-1,d=(16+62*f)*(.3+q),h=(34+96*burst*force)*(1-q*.8)*(.45+.55*((i*13)%7)/7)*(1-.55*smooth((p-.8)*5));
+   const s=max(2,R(8-5*q));
+   box(c,X+side*d,Y-h*(.4+.6*abs(sin(t*3+i))),s,s+4,cs[i%4]);
+  }
+  for(let i=0;i<18;i++){const a=i*.35,r=.9+.1*sin(t*4+i);box(c,X+cos(a)*70*r-4,Y+sin(a)*9*r,8,3,i%2?'#eafff8':'#84d4bd')}
+ }
  c.save();
  switch(id){
   case 'boss_skel_king':{
@@ -151,6 +167,26 @@ function arrival(c,scene,p,t){
     line(c,a,Y,a+d*j,Y-h*.65,'#ffcf57',3);
    }
    y-=39*k;alpha=f;
+   break;
+  case 'boss_white_wolf':
+   // Chega num salto, com a neve levantando onde ele pisa.
+   x+=150*k;y-=abs(sin(f*PI*1.5))*46*k;
+   for(let j=0;j<16;j++){const a=X-66+j*9,h=(6+(j*29)%23)*burst;box(c,a,Y-h,3+j%3,3+j%2,j%3?'#ffffff':'#a8dcff')}
+   break;
+  case 'boss_dune_breaker':
+   // Ergue-se do chão já com o martelo no alto, com a areia espirrando em volta.
+   for(let j=0;j<22;j++){const a=X-84+j*8,h=(8+(j*31)%40)*burst;box(c,a,Y-h,3+j%3,3+j%2,['#f3d068','#dba940','#fff0ac'][j%3])}
+   break;
+  case 'boss_borralho':
+   // Brota de uma poça de lava, com as fagulhas subindo em volta.
+   for(let j=0;j<20;j++){const a=X-80+j*8.4,h=(10+(j*37)%58)*burst;box(c,a,Y-h,2+j%3,4+j%4,['#ffd051','#fd9d26','#dc3a16'][j%3])}
+   break;
+  case 'boss_kraken':
+   // Sobe do porão agarrando a borda, com a água caindo em volta.
+   y+=150*k;water(1);
+   break;
+  case 'boss_hydra':
+   y+=190*k;water(1.6);
    break;
   case 'boss_brute':
    x+=69*k;y-=212*(1-f*f);
@@ -195,14 +231,14 @@ function arrival(c,scene,p,t){
    ring(c,X,111,57,57,col,2);y-=107*k;alpha=f;
    break;
  }
- if(burst>.01&&(id==='boss_brute'||id==='boss_sandworm')){
+ if(burst>.01&&['boss_brute','boss_sandworm','boss_hydra'].includes(id)){
   for(const d of [-1,1])for(let j=0;j<10;j++){
    const u=X+d*(22+j*7),v=Y-(10+cos(j*7.4)*9+j*4)*burst;
    box(c,u,v,5+j%3,4+j%5,ink);box(c,u,v,6,2,col);
   }
  }
  MXMeetingGround.sombra(c,x,Y,R(46-18*k),.55*alpha*(1-min(1,abs(Y-y)/150)));
- c.save();c.beginPath();c.rect(0,0,512,198);c.clip();
+ c.save();c.beginPath();c.rect(0,0,512,['boss_dune_breaker','boss_borralho'].includes(id)?240:198);c.clip();
  c.globalAlpha=alpha;
  const ready=actor(c,id,R(x),R(y),t,p);
  c.restore();

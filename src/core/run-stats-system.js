@@ -130,7 +130,7 @@
     ensure();const active=run._boss||{id:String(meta.id||'boss'),name:String(meta.name||'Chefão'),startedAtMs:run.combatMs,playerDamageStart:run.team.damageTaken};
     const fight={id:String(meta.id||active.id),name:String(meta.name||active.name),durationMs:Math.max(0,run.combatMs-active.startedAtMs),victory:meta.victory!==false,damageTaken:Math.max(0,run.team.damageTaken-active.playerDamageStart),endedAtMs:run.combatMs};
     run.bossFights.push(fight);run._boss=null;
-    if(fight.victory){run.team.bosses++;const player=getPlayer(meta.playerIndex);player.bosses++;const id=fight.id;if(run.mode==='campaign'&&!run.campaignBosses.includes(id)&&['skeleton_king','aracne','ice_giant','worm','balrog'].includes(id))run.campaignBosses.push(id);}
+    if(fight.victory){run.team.bosses++;const player=getPlayer(meta.playerIndex);player.bosses++;const id=fight.id;if(run.mode==='campaign'&&!run.campaignBosses.includes(id)&&['skeleton_king','aracne','ice_giant','worm','balrog','hydra'].includes(id))run.campaignBosses.push(id);}
     emit(fight.victory?'bossKilled':'bossFightEnded',{...fight,playerIndex:getPlayer(meta.playerIndex).index,mode:run.mode});return clone(fight);
   }
   function recordWaveCompleted(meta={}){

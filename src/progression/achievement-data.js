@@ -45,8 +45,13 @@
     ['defeat_ice_giant','Quebra-Gelo','Derrote o Gigante de Gelo.','bosses','flag',1,'❄'],
     ['defeat_worm','Não Era Indestrutível','Derrote o Verme Devorador.','bosses','flag',1,'◉'],
     ['defeat_balrog','A Sombra Caiu','Derrote o Balrog.','bosses','flag',1,'♨'],
+    ['defeat_white_wolf','Nem Bom, Nem Garoto','Derrote o Lobo Branco.','bosses','flag',1,'☾'],
+    ['defeat_dune_breaker','Obra Embargada','Derrote o Quebra-Dunas.','bosses','flag',1,'⚒'],
+    ['defeat_borralho','Abraço Recusado','Derrote o Borralho.','bosses','flag',1,'♥'],
+    ['defeat_kraken','Acervo Liquidado','Derrote o Kraken do Porão.','bosses','flag',1,'✺'],
+    ['defeat_hydra','Caso Encerrado','Derrote a Hidra dos Afogados.','bosses','flag',1,'♆'],
     ['defeat_brutamontes','Mais Bruto que Ele','Derrote o Brutamontes.','bosses','flag',1,'♟'],
-    ['all_campaign_bosses_run','Matador de Chefes','Derrote os cinco chefes principais da Campanha em uma única run.','bosses','run',5,'♚'],
+    ['all_campaign_bosses_run','Matador de Chefes','Derrote os seis chefes principais da Campanha em uma única run.','bosses','run',6,'♚'],
     ['boss_under_60','Contra o Relógio','Derrote um chefão em menos de 60 segundos.','bosses','run',60,'⌛'],
     ['flawless_boss','Você Não Me Tocou','Derrote um chefão sem receber dano durante a batalha.','bosses','flag',1,'◈',true],
     ['50_boss_kills','Colecionador de Cabeças','Derrote 50 chefes ao longo de todas as runs.','bosses','counter',50,'☠'],
@@ -79,7 +84,7 @@
      window.RECURSOS elas saem do CATALOGO — nao da' para conquistar o que
      nao se pode jogar. O dado continua aqui e no save do jogador: religar
      o recurso traz tudo de volta, inclusive o que ja' estava conquistado.
-     A conferencia de 60 abaixo segue valendo — nada saiu da lista. */
+     A conferencia de 65 abaixo segue valendo — nada saiu da lista. */
   const RECURSO_POR_ID=Object.freeze({
     enter_dungeon:'dungeon',
     first_dungeon_boss:'dungeon',
@@ -91,8 +96,8 @@
     order:index+1,id:entry[0],name:entry[1],description:entry[2],category:entry[3],
     progressType:entry[4],target:entry[5],icon:entry[6],hidden:entry[7]===true
   })));
-  if(ACHIEVEMENTS.length!==60) throw new Error(`Catálogo de conquistas inválido: ${ACHIEVEMENTS.length}/60`);
-  if(new Set(ACHIEVEMENTS.map(item=>item.id)).size!==60) throw new Error('IDs de conquistas duplicados.');
+  if(ACHIEVEMENTS.length!==65) throw new Error(`Catálogo de conquistas inválido: ${ACHIEVEMENTS.length}/65`);
+  if(new Set(ACHIEVEMENTS.map(item=>item.id)).size!==65) throw new Error('IDs de conquistas duplicados.');
 
   global.AchievementData=Object.freeze({VERSION:1,CATEGORIES,ACHIEVEMENTS,RECURSO_POR_ID});
 })(typeof window!=='undefined'?window:globalThis);

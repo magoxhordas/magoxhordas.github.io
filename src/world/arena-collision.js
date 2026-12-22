@@ -8,6 +8,8 @@ const CAMPAIGN_ARENA_BOUNDS=Object.freeze({
   snow:   {left:38,right:38,top:205,bottom:24},
   desert: {left:38,right:38,top:205,bottom:24},
   volcano:{left:48,right:48,top:205,bottom:28},
+  // As amuradas ficam dentro da margem: ninguém cai no mar.
+  ship:   {left:56,right:56,top:205,bottom:44},
   castle: {left:38,right:38,top:205,bottom:24},
 });
 

@@ -159,24 +159,24 @@
 /* ═══ LEGIBILIDADE v5.3 — zoom responsivo em TODAS as telas ═══
    Escala os FILHOS das telas (o container fixo não estoura). */
 @media (min-width:1280px){
-  #collection-screen > *, #char-select > *, #pause-menu > *, #gameover > *,
-  #temple-screen > *, #bossrush-screen > *,
+  #collection-screen > *, #pause-menu > *, #gameover > *,
+  #bossrush-screen > *,
   #cooking-panel, #expedition-map-panel,
   #dng-pause-overlay > *, #dng-inv-overlay > *, #dng-shop-overlay > *, #dng-swap-overlay > *,
   #shd-upg-overlay > *, #dng-gameover-overlay > *,
   #extraction-overlay { zoom:1.15; }
 }
 @media (min-width:1600px){
-  #collection-screen > *, #char-select > *, #pause-menu > *, #gameover > *,
-  #temple-screen > *, #bossrush-screen > *,
+  #collection-screen > *, #pause-menu > *, #gameover > *,
+  #bossrush-screen > *,
   #cooking-panel, #expedition-map-panel,
   #dng-pause-overlay > *, #dng-inv-overlay > *, #dng-shop-overlay > *, #dng-swap-overlay > *,
   #shd-upg-overlay > *, #dng-gameover-overlay > *,
   #extraction-overlay { zoom:1.32; }
 }
 @media (min-width:1900px){
-  #collection-screen > *, #char-select > *, #pause-menu > *, #gameover > *,
-  #temple-screen > *, #bossrush-screen > *,
+  #collection-screen > *, #pause-menu > *, #gameover > *,
+  #bossrush-screen > *,
   #cooking-panel, #expedition-map-panel,
   #dng-pause-overlay > *, #dng-inv-overlay > *, #dng-shop-overlay > *, #dng-swap-overlay > *,
   #shd-upg-overlay > *, #dng-gameover-overlay > *,

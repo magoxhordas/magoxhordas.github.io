@@ -123,6 +123,8 @@ body.vg-band #vg-hud .vh-wave-label{padding:0}
 body.vg-band #vg-hud .vh-clock{display:block}
 body.vg-band #vg-hud .vh-clock-label{display:none}
 body.vg-band #vg-hud .vh-zone{display:none}
+/* "DUELO 1/2" já diz que é chefe: sem o relógio a linha cabe na moldura. */
+body.vg-band.boss-rush-no-coins #vg-hud .vh-clock{display:none}
 /* Cofre numa linha. */
 body.vg-band #vg-hud .vh-purse{flex-direction:row;gap:calc(var(--u) * 2)}
 body.vg-band #vg-hud .vh-chip{flex:1 1 0;width:auto;min-width:0;height:calc(var(--u) * 16);gap:var(--u)}
@@ -162,6 +164,15 @@ body.vg-band #mobile-context-btn{right:var(--sr)!important;bottom:calc(var(--sb)
  border:calc(var(--u) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--u) * 4) stretch!important;
  font:normal calc(var(--u) * 8)/1.25 var(--vg-font)!important;letter-spacing:0!important;color:#fbe7a6!important;
  text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;-webkit-font-smoothing:none}
+/* Segurar canhão, fogueira ou altar: o mesmo botão, no mesmo lugar (e acima, se os dois aparecem). */
+body.vg-band #campaign-action-button{position:fixed!important;right:var(--sr)!important;bottom:calc(var(--sb) + var(--u) * 50)!important;
+ width:calc(var(--u) * 58)!important;height:calc(var(--u) * 34)!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box;
+ border:calc(var(--u) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--u) * 4) stretch!important;
+ font:normal calc(var(--u) * 8)/1.25 var(--vg-font)!important;letter-spacing:0!important;color:#fbe7a6!important;
+ text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;-webkit-font-smoothing:none}
+body.vg-band:has(#mobile-context-btn.ativo) #campaign-action-button{bottom:calc(var(--sb) + var(--u) * 80)!important}
+body.vg-band:has(#campaign-action-button.visible) #blessings-hud{bottom:calc(var(--sb) + var(--u) * 88)!important}
+@media (pointer:coarse){body.vg-band #campaign-interact-key{display:none!important}}
 body.vg-band:has(#mobile-context-btn.ativo) #blessings-hud{bottom:calc(var(--sb) + var(--u) * 82)!important}
 
 body:not(.vg-live) :is(#campaign-objective-panel,#blessings-hud){visibility:hidden!important}
@@ -370,6 +381,52 @@ body #char-select .cs-atributo{grid-template-columns:max-content minmax(calc(var
 body #char-select .cs-atributo-trilho{height:calc(var(--um) * 4)!important;padding:var(--um);background:#03060c!important;box-sizing:border-box}
 body #char-select .cs-atributo-barra{height:100%!important;background:linear-gradient(#d6f5ff 0 var(--um),#3683b4 var(--um))!important}
 body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-rendering:pixelated}
+/* No PC a tela cabe inteira, sem rolar: a ficha ocupa o que precisa, os cinco heróis dividem
+   a altura que sobra e o retrato cresce ou encolhe com ela. O celular fica no celular.css. */
+@media (min-width:821px) and (min-height:561px){
+ body #char-select .cs-palco{gap:calc(var(--um) * 6);padding:calc(var(--um) * 10) calc(var(--um) * 16) calc(var(--um) * 8)}
+ body #char-select .cs-cabecalho{gap:calc(var(--um) * 2);padding:0}
+ body #char-select .cs-legenda{margin:0}
+ body #char-select .cs-rolavel{overflow:hidden;grid-template-rows:minmax(0,calc(var(--um) * 188)) auto;align-content:center;gap:calc(var(--um) * 6);padding:0}
+ body #char-select .cs-grade{height:100%;max-width:calc(var(--um) * 700);grid-template-rows:minmax(0,1fr);gap:calc(var(--um) * 6)}
+ body #char-select .cs-heroi{min-width:0;min-height:0;grid-template-rows:minmax(0,1fr) auto auto;gap:calc(var(--um) * 3);padding:calc(var(--um) * 3) calc(var(--um) * 3) calc(var(--um) * 5)}
+ body #char-select .cs-heroi canvas{width:auto;height:100%;min-height:0;max-width:100%;object-fit:contain}
+ body #char-select .cs-heroi-badge{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding:0 calc(var(--um) * 4)}
+ body #char-select .cs-aba{max-width:calc(var(--um) * 700)}
+ body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:calc(var(--um) * 12);margin:0;padding:calc(var(--um) * 5) calc(var(--um) * 8)}
+ body #char-select .cs-ficha-id{gap:calc(var(--um) * 2)}
+ body #char-select .cs-ficha-desc{margin:0}
+ body #char-select .cs-ficha-atributos{gap:calc(var(--um) * 4)}
+ body #char-select .cs-atributo{grid-template-columns:calc(var(--um) * 66) minmax(0,1fr)!important}
+ body #char-select .cs-ficha-poder{padding:calc(var(--um) * 3) calc(var(--um) * 5);gap:calc(var(--um) * 4)}
+ body #char-select .cs-rodape{padding:0;gap:calc(var(--um) * 8)}
+}
+@media (min-width:821px) and (min-height:561px) and (max-aspect-ratio:3/2){body #char-select .cs-rolavel{grid-template-rows:minmax(0,calc(var(--um) * 136)) auto}}
+/* Modo e dificuldade em janela baixa: sem enfeite, cartões justos e o nível de ameaça numa linha só. */
+@media (min-width:821px) and (min-height:561px) and (max-height:800px){
+ body :is(#mode-menu,#play-menu) .mn-ornamento{display:none}
+ body :is(#mode-menu,#play-menu) .mn-palco{gap:calc(var(--um) * 5);padding-block:calc(var(--um) * 6)}
+ body :is(#mode-menu,#play-menu) .mn-cabecalho{padding:0}
+ body :is(#mode-menu,#play-menu) .mn-rolavel{gap:calc(var(--um) * 6);padding-block:0}
+ body #play-menu .mn-cartao{padding-block:calc(var(--um) * 5);gap:calc(var(--um) * 2)}
+ body #play-menu .mn-cartao-icone{margin:0 0 calc(var(--um) * 2)}
+ body #play-menu .mn-cartao-linhas{margin:0;padding:0}
+ body #play-menu .mn-ameaca{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--um) * 8);width:min(100%,calc(var(--um) * 520));max-width:none;
+  margin:0 auto;padding:calc(var(--um) * 2) calc(var(--um) * 8);box-sizing:border-box}
+ body #play-menu .mn-ameaca :is(.mn-ameaca-titulo,.mn-ameaca-linha,.mn-ameaca-detalhe,.threat-pips){margin:0;min-width:0}
+ body #play-menu .mn-ameaca-titulo{white-space:nowrap}
+ body #play-menu .mn-ameaca-titulo .mn-leg-linha{display:none}
+ body #play-menu .mn-ameaca-detalhe{text-align:left}
+ body .mn-rodape{padding:0}
+}
+/* Janela baixa ou estreita: some o enfeite, o título desce um tamanho e a tarja do cartão sai
+   (ela se repete na ficha). */
+@media (min-width:821px) and (min-height:561px) and (max-height:960px){body #char-select .cs-ornamento{display:none}}
+@media (min-width:821px) and (min-height:561px) and (max-height:800px){
+ body #char-select .cs-titulo{font-size:var(--fs2)!important}
+ body #char-select .cs-heroi-badge{display:none}
+ body #char-select .cs-palco{gap:calc(var(--um) * 4);padding-block:calc(var(--um) * 6)}
+}
 /* Loja: nome das ofertas em 1× e em ouro; o texto denso não cresce. */
 body #shop .s-card-name{color:#fbe7a6!important}
 /* Pausa: armas equipadas numa fileira, o nome na cor da raridade. */
@@ -469,12 +526,6 @@ body #camp2-screen #camp2-hint{white-space:normal!important;text-align:center;li
 #village-dialog button{border-radius:0!important;background:none!important;box-shadow:none!important;border:calc(var(--um) * 4) solid transparent!important;
  border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;color:#dbe5f0!important}
 #village-dialog button:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
-/* Templo: os textos marrons do tema antigo sumiam no fundo azul. */
-body #temple-screen>div[style],body #temple-screen .temple-sub,body #temple-screen #temple-chance-label{color:#9fb0c6!important}
-body #temple-screen .temple-choice-btn{border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;transform:none!important;
- border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important}
-body #temple-screen .temple-choice-btn:is(:hover,:focus-visible){border-image-source:var(--vk-gold)!important}
-body #temple-screen .tcb-name{color:#fbe7a6!important}
 /* Aviso de conquista: placa dourada em pixel, como o resto. */
 body .achievement-toast{border-radius:0!important;background:none!important;box-shadow:none!important;
  border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--um) * 4) stretch!important}

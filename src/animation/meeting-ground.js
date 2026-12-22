@@ -13,6 +13,8 @@ const tons={
  snow:['#122140','#213c68','#386094','#5a8abb','#8bb7db','#c0dff2','#f4fcff'],
  desert:['#24130f','#412519','#643d25','#8d5c36','#b7824d','#d9ab70','#f5d8a4'],
  volcano:['#09060a','#140e14','#21181f','#33272e','#4a3a3f','#6a5554','#93796c'],
+ ship:['#120b10','#22151a','#372222','#51332a','#6f4b36','#956c4c','#c4995f'],
+ mar:['#06151c','#0c2b34','#154b54','#247377','#439f95','#84d4bd','#e2fff3'],
  lava:['#3d0c0e','#741a12','#b53516','#ee641e','#ffa532','#ffd65c','#fff6b8']
 };
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -69,6 +71,15 @@ const terreno={
   if(d<.05)return ['lava',5.2-d*46,1-d*12];
   if(d<.1)return ['volcano',.4,0];
   return ['volcano',1.7+id*1.5+(d<.2?1:0)+(ruido(u*5,v*5,3)-.5)*1.2,0];
+ },
+ ship(u,v,x,y){
+  // Tábuas do convés correndo para o fundo, com emendas, pregos e água empoçada.
+  const k=u*1.35,c=F(k),f=k-c,p=hash(c,3,1),e=v*.55+p*3,l=F(e),fv=e-l,q=hash(c,l,6),veio=sin(k*21+sin(v*2.3+p*9)*1.5);
+  const poca=ruido(u*.42+7,v*.75,5);
+  if(poca>.71)return ['mar',1.2+(poca-.71)*7+sin(y*1.1+x*.05)*.8,poca>.8&&hash(x>>2,y>>1,2)>.88?.45:0];
+  if(f<.055||fv<.05)return ['ship',.4,0];
+  if((f<.2||f>.86)&&fv>.08&&fv<.15)return ['ship',5.6,0];
+  return ['ship',2.1+q*1.7+veio*.42+(ruido(u*6,v*6,8)-.5)*.8+(f>.9?-.6:f<.14?.5:0),0];
  }
 };
 // Tampo do pedestal em coordenadas polares: r vai de 0 (centro) a 1 (borda).
@@ -107,6 +118,16 @@ const tampo={
   if(b<.05&&r>.22&&r<.9)return ['lava',4.6-b*38,1-b*12];
   if(b<.1)return ['volcano',.7,0];
   return ['volcano',2.5+id*1.7-e*.7+(b<.22?1:0)+(r>.94?.9:0),0];
+ },
+ ship(r,a,d,e){
+  // Tampa de escotilha: corda trançada na borda e uma rosa dos ventos no meio.
+  if(r>.88){const k=(a/TAU*46+r*4)%1;return ['ship',k<.18?2.2:5.2+k*1.2-e*.4,0]}
+  if(r>.8)return ['ship',.7,0];
+  const pontas=.2+.46*max(0,cos(a*4))**5+(cos(a*8)<-.6?.12:0);
+  if(r<pontas)return ['ship',(a*8/TAU+.5)%1<.5?6:4.6,r>.1?.8:.4];
+  if(abs(r-.7)<.022)return ['ship',5.4,.45];
+  const k=d*6.2+20,c=F(k),f=k-c;
+  return ['ship',f<.07?.9:2.6+hash(c,4)*1.3+sin(k*18+e*3)*.35-e*.6,0];
  }
 };
 // Lateral: s dá a volta no pedestal e h desce de 0 (borda) a 1 (pé).
@@ -137,6 +158,13 @@ const lateral={
   if(h<.13+p*.16)return ['volcano',5.4-p,0];
   if(f<.12)return h>.35&&p>.35?['lava',1.5+h*3.4,h*.9]:['volcano',.4,0];
   return ['volcano',1.4+p*1.8-h*.5,0];
+ },
+ ship(s,h,n){
+  // Costado de barril: aduelas, dois aros de ferro e rebites.
+  const k=s*19,c=F(k),f=k-c;
+  if(h<.1)return ['ship',5.7,0];
+  if((h>.22&&h<.4)||h>.82)return ['crypt',(f>.4&&f<.62&&h<.4)?5.6:h<.27?4.4:2.6,0];
+  return ['ship',f<.1?.7:2.4+hash(c,n,5)*1.5-h*.9+sin(f*9)*.3,0];
  }
 };
 const natural=r=>r==='forest'||r==='snow'||r==='desert';
@@ -177,13 +205,18 @@ const pele={
  W:'#e9e2cf',w:'#b3a68f',k:'#15101a',
  m:'#f2664f',M:'#ffc9a1',s:'#e7d6b4',
  g:'#7fa04a',G:'#3f5f2c',
- v:'#fff2cf',V:'#d8b98a'
+ v:'#fff2cf',V:'#d8b98a',
+ b:'#7b5238',B:'#a9774f',i:'#5d6c80',I:'#a9bccd',c:'#a98455',C:'#dcbb83'
 };
 const bonecos={
  caveira:['.WWWWWW.','WWWWWWWW','WkkWWkkW','WkkWWkkW','wWWkkWWw','.wWWWWw.','.w.ww.w.'],
  osso:['W.......W','WWwwwwwWW','w.......w'],
  vela:['.v.','.v.','VvV','VvV','VvV','VvV'],
  cogu:['..mmm..','.mMmmm.','mmmmMmm','..sss..','..sss..'],
+ barril:['.kbbbbk.','kbBbbBbk','kiiiiiik','kbBbbBbk','kbBbbBbk','kiiiiiik','.kbbbbk.'],
+ bala:['.kk.','kIik','kiik','.kk.'],
+ ancora:['....ii....','...i..i...','....ii....','..iiIIii..','....Ii....','....Ii....','i...Ii...i','ii..Ii..ii','.iiiIiiii.','...iiii...'],
+ corda:['..cccccc..','.cCccccCc.','cCc....cCc','.cCccccCc.','..cccccc..'],
  capim:['g..G..g','Gg.g.gG','.GgGgG.','.GGGGG.']
 };
 function boneco(c,nome,x,y,s=GRAO,troca={}){
@@ -216,6 +249,10 @@ function enfeites(c,regiao,cor){
  }else if(regiao==='desert'){
   costela(c,214,214,52,1);costela(c,298,214,52,-1);costela(c,234,200,34,1);costela(c,278,200,34,-1);
   boneco(c,'caveira',256,228);boneco(c,'osso',14,216);boneco(c,'osso',494,218);
+ }else if(regiao==='ship'){
+  boneco(c,'barril',222,206);boneco(c,'barril',240,212);boneco(c,'ancora',276,214);
+  for(const [x,y] of [[262,226],[270,226],[266,220]])boneco(c,'bala',x,y);
+  boneco(c,'corda',236,232);boneco(c,'corda',306,226);boneco(c,'barril',8,216);boneco(c,'barril',504,218);
  }else{
   const rocha=['#0c070b','#33272e','#6a5554','#93796c'];
   for(const [x,y,h,w,l] of [[230,212,20,8,-3],[241,217,12,6,3],[282,226,17,8,3],[12,216,30,10,-4],[500,216,32,10,4]])cristal(c,x,y,h,w,l,rocha);
@@ -245,7 +282,7 @@ function montar(regiao,heroi,chefe){
  guardado={chave,base,luz};
  return guardado;
 }
-const metal={crypt:['#494a68','#8a8fae'],forest:['#4c3524','#9c7249'],snow:['#35608f','#c0dff2'],desert:['#6b4127','#f0dfb8'],volcano:['#33272e','#c5603a']};
+const metal={crypt:['#494a68','#8a8fae'],forest:['#4c3524','#9c7249'],snow:['#35608f','#c0dff2'],desert:['#6b4127','#f0dfb8'],volcano:['#33272e','#c5603a'],ship:['#4a3026','#c4995f']};
 function tocha(c,x,t,cor,regiao){
  const [a,b]=metal[regiao],q=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(R(x),R(y),w,h)};
  q(x-12,204,24,6,'#05060f');q(x-10,202,20,4,a);q(x-10,202,20,2,b);

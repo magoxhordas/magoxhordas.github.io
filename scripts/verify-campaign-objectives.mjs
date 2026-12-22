@@ -20,10 +20,10 @@ const sandbox={console,Math,Date,performance:{now:()=>1000}};sandbox.window=sand
 vm.createContext(sandbox);vm.runInContext(source,sandbox,{filename:'campaign-objectives.js'});
 const {CampaignObjectives}=sandbox;
 ok(CampaignObjectives,'módulo CampaignObjectives não foi publicado');
-// A onda 14 saiu do mapa quando o Portao Congelado foi removido do jogo.
-ok(Object.keys(CampaignObjectives.OBJECTIVE_WAVES).join(',')==='2,3,4,7,8,9,12,13,17,18,19,22,23,24','mapa canônico de objetivos foi alterado');
-for(const wave of [2,3,4,7,9,13,17,22,24])ok(CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria bloquear conclusão`);
-for(const wave of [8,12,18,19,23])ok(!CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria permanecer opcional/ambiental`);
+// A onda 14 ficou vazia depois do Portao Congelado e hoje e a luta do Lobo Branco.
+ok(Object.keys(CampaignObjectives.OBJECTIVE_WAVES).join(',')==='2,3,4,7,8,9,12,13,14,16,17,18,19,21,22,23,24,27,28,29,30','mapa canônico de objetivos foi alterado');
+for(const wave of [2,3,4,7,9,13,14,17,18,22,23,24,27,28,29])ok(CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria bloquear conclusão`);
+for(const wave of [8,12,16,19,21])ok(!CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria permanecer opcional/ambiental`);
 
 function harness(){
   let currentWave=1,choice=null,hud=null,action=null,waveTimer=0,requestedEnds=0,coins=0,xp=0;
@@ -151,7 +151,7 @@ h.setWave(9);h.system.startWave(9);targets=h.system.getCombatTargets();
 ok(targets.length===1&&targets[0].kind==='hunter_spider','onda 9 não criou Aranha Caçadora');
 close(targets[0].maxHp,2400,.001,'Aranha Caçadora deve ter 2400 de vida-base');
 ok(targets[0].radius===40&&targets[0].healthOffset===96,'porte de chefe não ajustou colisão e barra da Aranha Caçadora');
-ok(source.includes("quadro,flip,3.2)"),'Aranha Caçadora perdeu escala equivalente à Aracne');
+ok(source.includes("quadro,flip,2.85)"),'Aranha Caçadora perdeu escala equivalente à Aracne');
 const hunter=targets[0];h.players[0].x=hunter.x+55;h.players[0].y=hunter.y;h.players[0].hp=100;hunter.attackTimer=0;
 h.system.update(.016);ok(h.players[0].hp<100,'mordida não acompanha o alcance do corpo maior');
 targets[0].takeDmg(99999);
@@ -200,21 +200,23 @@ ok(h.system.canEndWave(13),'três fogueiras não concluíram a onda 13');
 close(h.system.movementMultiplier(h.players[0]),1.08,.0001,'Bênção do Fogo não aumentou velocidade');
 close(h.system.modifyOutgoingDamage(h.players[0],{frozen:true},100),126.5,.001,'Bênção do Fogo não combinou com o bônus da run');
 
-// O Portao Congelado foi removido do jogo: a onda 14 nao tem mais objetivo.
+// Sem a classe do lobo carregada, a onda 14 se libera sozinha. A luta e conferida em verify-lobo-branco.
 h.setWave(14);h.system.startWave(14);
-ok(h.system.canEndWave(14),'onda 14 deveria estar livre depois da remocao do Portao');
+ok(h.system.canEndWave(14),'onda 14 nao pode prender o jogador se o lobo nao aparecer');
 
 h.setWave(17);h.system.startWave(17);
 for(const [x,y] of CampaignObjectives.POSITIONS.obelisks){h.players[0].x=x;h.players[0].y=y;ok(h.system.handleActionDown(0),'obelisco não ativou');}
 h.players[0].x=320;h.players[0].y=268;ok(h.system.handleActionDown(0),'baú ancestral não abriu');
 ok(h.system.canEndWave(17),'baú ancestral não concluiu o objetivo');
 
-h.setWave(18);h.system.startWave(18);const emerging={speed:70,dead:false};h.enemies.push(emerging);h.system.onEnemySpawn(emerging);h.system.applyEnemySpeed(emerging);close(emerging.speed,0,.0001,'inimigo emergiu sem telegraph');
+h.setWave(18);h.system.startWave(18);ok(h.system.canEndWave(18),'onda 18 nao pode prender o jogador se o Quebra-Dunas nao aparecer');
+h.setWave(16);h.system.startWave(16);const emerging={speed:70,dead:false};h.enemies.push(emerging);h.system.onEnemySpawn(emerging);h.system.applyEnemySpeed(emerging);close(emerging.speed,0,.0001,'inimigo emergiu sem telegraph');
 h.system.update(.8);h.system.applyEnemySpeed(emerging);close(emerging.speed,70,.0001,'inimigo permaneceu travado após telegraph');
 
 h.setWave(22);h.system.startWave(22);targets=h.system.getCombatTargets();ok(targets.length===3,'onda 22 deve criar três fissuras');targets.forEach(target=>target.takeDmg(99999));ok(h.system.canEndWave(22),'fissuras seladas não liberaram a onda');
 
-h.setWave(23);h.system.startWave(23);h.players[0].x=320;h.players[0].y=265;h.players[0].hp=100;h.players[1].hp=80;
+h.setWave(23);h.system.startWave(23);ok(h.system.canEndWave(23),'onda 23 nao pode prender o jogador se o Borralho nao aparecer');
+h.setWave(21);h.system.startWave(21);h.players[0].x=320;h.players[0].y=265;h.players[0].hp=100;h.players[1].hp=80;
 ok(h.system.handleActionDown(0),'altar demoníaco não abriu escolha');h.choice.options.find(option=>option.id==='use').onChoose();
 close(h.players[0].hp,75,.001,'pacto não cobrou 25% da vida atual P1');close(h.players[1].hp,60,.001,'pacto não cobrou 25% da vida atual P2');
 close(h.system.modifyOutgoingDamage(h.players[0],{},100),138,.001,'pacto não adicionou 20% ao dano da run');

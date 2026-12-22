@@ -6,7 +6,7 @@
   const distance=(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0));
   const EVENT_CHANCE=.25;
   const MAX_EVENTS_PER_RUN=3;
-  const CHAPTER_WAVES=new Set([1,6,11,16,21]);
+  const CHAPTER_WAVES=new Set([1,6,11,16,21,26]);
   const EVENT_DEFS=Object.freeze([
     Object.freeze({id:'lost_merchant',title:'Mercador Perdido',kind:'merchant',weight:18,positive:true}),
     Object.freeze({id:'god_altar',title:'Altar do Véu',kind:'god_altar',weight:15,positive:true}),
@@ -86,6 +86,7 @@
         const world=globalThis.MXWorld,p=players()[0]||world.origin;
         Object.assign(active.node,world.free({x:p.x+(p.x>world.w/2?-168:168),y:p.y+52},world.props,42));
       }
+      global.MXEncontros?.preparar({merchant:'mercador',spirit:'espirito'}[definition.kind]);
       history.push(definition.id);completedCount++;
       deps.setEncounterMode(true);deps.spawnNotice(320,200,definition.title.toUpperCase(),0);deps.spawnParts(active.node.x,active.node.y,eventColor(definition.id),20,80);
       refreshUi(true);
@@ -114,6 +115,7 @@
       if(arena==='snow')return ['ice_zombie','wind_specter','crystal_golem'];
       if(arena==='desert')return ['cultist','obsidian_scorpion','sand_worm_small'];
       if(arena==='volcano')return ['fire_imp','lava_bat','demon_knight'];
+      if(arena==='ship')return ['grumete','pistoleiro','caranguejo'];
       return ['runner_goblin','archer_skeleton','shield_orc'];
     }
 
@@ -261,35 +263,14 @@
     }
 
     function eventColor(id){return {lost_merchant:'#e6bd63',god_altar:'#8ccfff',mysterious_fountain:'#65e0ca',cursed_chest:'#b552d2',wandering_spirit:'#b7a4ff',profaned_treasure:'#ff6742'}[id]||'#fff';}
+    const pertoDoNo=node=>players().some(pl=>distance(pl,node)<node.radius+96);
     function drawNode(ctx,time,node){
       const x=node.x,y=node.y,pulse=.5+.5*Math.sin(time*.006+node.phase),color=eventColor(active.id);ctx.save();
-      ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+17,30,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      const vivo=node.kind==='merchant'||node.kind==='spirit';   // estes trazem sombra e luz proprias
+      if(!vivo){ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+17,30,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
       if(node.kind==='merchant'){
-        // Mesma linguagem do Altar do Véu: arte dedicada quando ela ja'
-        // carregou, blocos a mao enquanto nao.
-        const arteMercador=deps.drawObject?.(ctx,'mercador_perdido',x,y+19,44);
-        if(arteMercador){
-          /* A lanterna e' a unica fonte de luz do mercador. Ela treme como
-             chama, nao como um pulso senoidal limpo: duas senoides de
-             periodos que nao se dividem, entao o pico nunca se repete igual. */
-          const tremor=.72+.18*Math.sin(time*.011)+.10*Math.sin(time*.027);
-          const lx=x+11, ly=y-7, raio=26*tremor+8;   // posicao da lanterna na arte
-          ctx.save();
-          ctx.globalCompositeOperation='lighter';
-          const halo=ctx.createRadialGradient(lx,ly,0,lx,ly,raio);
-          halo.addColorStop(0,`rgba(255,214,120,${(.55*tremor).toFixed(3)})`);
-          halo.addColorStop(.45,`rgba(240,160,60,${(.22*tremor).toFixed(3)})`);
-          halo.addColorStop(1,'rgba(0,0,0,0)');
-          ctx.fillStyle=halo;ctx.beginPath();ctx.arc(lx,ly,raio,0,Math.PI*2);ctx.fill();
-          // brasas subindo: nascem na lanterna e apagam antes do chapeu
-          for(let i=0;i<3;i++){
-            const t=((time*.0006)+i/3)%1;
-            ctx.globalAlpha=(1-t)*.7*tremor;
-            ctx.fillStyle='#ffd27a';
-            ctx.fillRect(Math.round(lx+Math.sin(time*.003+i*2.1)*3),Math.round(ly-t*16),1,1);
-          }
-          ctx.restore();
-        }
+        // Animado em src/campaign/encounter-art.js; os blocos ficam de reserva.
+        const arteMercador=global.MXEncontros?.mercador(ctx,x,y+22,time,pertoDoNo(node));
         if(!arteMercador){
         ctx.fillStyle='#5a3c2a';ctx.fillRect(x-10,y-14,20,31);ctx.fillStyle='#c49458';ctx.fillRect(x-8,y-26,16,13);ctx.fillStyle='#513b70';ctx.fillRect(x-14,y-15,28,12);ctx.fillStyle='#e4c06b';ctx.fillRect(x-18,y+7,11,12);ctx.fillRect(x+7,y+7,11,12);
         }
@@ -310,39 +291,20 @@
         ctx.fillStyle='#32192f';ctx.fillRect(x-24,y-10,48,28);ctx.fillStyle=node.kind==='cursed_chest'?'#7e328d':'#8a3527';ctx.fillRect(x-21,y-16,42,28);ctx.fillStyle=color;ctx.fillRect(x-3,y-4,6,12);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(x-21,y-16,42,28);
         }
       }else if(node.kind==='spirit'){
-        const necromanteDaQuinta=deps.getArena()==='volcano'||active.wave>=21;
+        const necromanteDaQuinta=['volcano','ship'].includes(deps.getArena())||active.wave>=21;
         let desenhado=false;
         if(necromanteDaQuinta){
           desenhado=desenharAparicao(ctx,x,y+23);
-          if(desenhado){ctx.globalAlpha=.42;ctx.strokeStyle='#9f6cff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+16,18,6,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+          if(desenhado)global.MXEncontros?.fatuos(ctx,x,y+20,time,6,['#efdcff','#9f6cff']);
         }
         // Fora do capitulo 5 (onde o necromante e' a aparicao proposital),
         // o espirito tem arte propria. A sombra ja' foi desenhada acima, por
-        // isso a arte entregue veio sem a sombra assada dela.
-        if(!desenhado) desenhado=!!deps.drawObject?.(ctx,'espirito_errante',x,y+23,36);
-        /* Aura fria e motas subindo. Sao desenhadas pela fase do proprio no',
-           nao pelo pool de particulas do jogo: assim nao competem com o
-           combate por particulas nem sobrevivem ao fim do evento. */
-        ctx.save();
-        ctx.globalCompositeOperation='lighter';
-        const ax=x, ay=y-6, araio=34+6*pulse;
-        const aura=ctx.createRadialGradient(ax,ay,0,ax,ay,araio);
-        aura.addColorStop(0,`rgba(183,164,255,${(.30+.12*pulse).toFixed(3)})`);
-        aura.addColorStop(.5,`rgba(120,96,220,${(.14+.06*pulse).toFixed(3)})`);
-        aura.addColorStop(1,'rgba(0,0,0,0)');
-        ctx.fillStyle=aura;ctx.beginPath();ctx.arc(ax,ay,araio,0,Math.PI*2);ctx.fill();
-        for(let i=0;i<7;i++){
-          const t=((time*.00045)+i/7+node.phase*.16)%1;   // sobe e reaparece embaixo
-          const orbita=13+Math.sin(i*2.7)*5;
-          ctx.globalAlpha=Math.sin(t*Math.PI)*.85;        // nasce e some sem piscar
-          ctx.fillStyle=i%3?'#d9ccff':'#ffffff';
-          const lado=i%3?1:2;
-          ctx.fillRect(Math.round(ax+Math.cos(time*.0016+i*.9)*orbita),Math.round(ay+18-t*34),lado,lado);
-        }
-        ctx.restore();
+        // isso a arte veio sem sombra propria.
+        if(!desenhado)desenhado=!!global.MXEncontros?.espirito(ctx,x,y+22,time,pertoDoNo(node));
         if(!desenhado){ctx.globalAlpha=.70;ctx.fillStyle='#c9baff';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x-13,y-6);ctx.quadraticCurveTo(x-18,y+16,x-5,y+23);ctx.lineTo(x,y+14);ctx.lineTo(x+7,y+23);ctx.quadraticCurveTo(x+18,y+14,x+13,y-6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-5,y-15,3,3);ctx.fillRect(x+3,y-15,3,3);ctx.globalAlpha=1;}
       }
-      const glow=ctx.createRadialGradient(x,y,0,x,y,48);glow.addColorStop(0,`${color}44`);glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(x-50,y-50,100,100);ctx.restore();
+      if(!vivo){const glow=ctx.createRadialGradient(x,y,0,x,y,48);glow.addColorStop(0,`${color}44`);glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(x-50,y-50,100,100);}
+      ctx.restore();
     }
     function draw(ctx,time){
       if(!active||!ctx)return;drawNode(ctx,time,active.node);

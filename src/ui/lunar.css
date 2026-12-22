@@ -295,17 +295,16 @@ body #mobile-controls .mobile-action-btn span{font-family:var(--l-body)!importan
 }
 body .cs-atributo{grid-template-columns:82px 1fr}
 body .cs-atributo-nome{font-size:10px;letter-spacing:.07em;color:#b7d3e4}
-body :is(#campaign-objective-panel,#campaign-interact-prompt,#campaign-choice-card,#campaign-action-button,.temple-scene-wrap,.temple-choice-btn,.vic-panel,.go-stats,.achievement-toast){
+body :is(#campaign-objective-panel,#campaign-interact-prompt,#campaign-choice-card,#campaign-action-button,.vic-panel,.go-stats,.achievement-toast){
  border:1px solid #587e9d!important;border-radius:0!important;color:var(--paper)!important;background:linear-gradient(120deg,#142742f7,#071226f7)!important;box-shadow:inset 0 0 0 3px #09162a,0 5px 18px #0006!important;font-family:var(--l-body)!important
 }
-body :is(#campaign-choice-title,#campaign-objective-title,#temple-screen .temple-title,.tcb-name,#vic-title,#gameover h1,.achievement-toast strong){color:#e5f5ff!important;font-family:var(--l-face)!important;text-shadow:none!important}
-body :is(#campaign-objective-kicker,#campaign-objective-detail,.temple-sub,.tcb-desc,.vic-sub,.vic-stats,.vic-auto-return,.achievement-toast small){color:#aac9dc!important;letter-spacing:.035em;font-family:var(--l-body)!important}
+body :is(#campaign-choice-title,#campaign-objective-title,#vic-title,#gameover h1,.achievement-toast strong){color:#e5f5ff!important;font-family:var(--l-face)!important;text-shadow:none!important}
+body :is(#campaign-objective-kicker,#campaign-objective-detail,.vic-sub,.vic-stats,.vic-auto-return,.achievement-toast small){color:#aac9dc!important;letter-spacing:.035em;font-family:var(--l-body)!important}
 body #campaign-choice-card:before{border-color:#395973}
 body #campaign-choice-layer{background:#050e1cba}
 body #campaign-interact-key{background:#9adcf2;color:#0a1521}
 body #campaign-choice-ornamento b,body #campaign-objective-fill{background:#81c8e9;box-shadow:none}
 body #campaign-choice-options .campaign-choice-option-detail{font-size:12px;line-height:1.4}
-body .temple-choice-btn:is(:focus-visible,:hover){background:#244867!important;border-color:#d1f2ff!important}
 body #gameover{background:var(--l-sky)!important}
 body :is(.vic-btn,.achievement-toast-icon){background:#10243d;color:var(--ice);border:1px solid #6385a0;font-family:var(--l-body)}
 body .achievement-toast small{font-size:10px;font-weight:600;letter-spacing:.12em}

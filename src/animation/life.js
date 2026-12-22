@@ -251,7 +251,8 @@
        }
      }
    }
-   if(whole||cam.y<2*T+40)horizon(c,t,map,pool,seen,X,T,W,B,q);
+   if(arena==='ship')g.MXShipGround.vivo(c,t,map,seen,pool,q,X,T,W,B);
+   else if(whole||cam.y<2*T+40)horizon(c,t,map,pool,seen,X,T,W,B,q);
    if(effects){
      for(let i=0;i<q*16*w.area/4;i++){
        const f=i*7.81+t,x=(i*113+t*9)%W,y=T+13+(i*53.4)%(B-T-17);

@@ -27,8 +27,13 @@
     BossSkeletonKing:  { nome: 'REI CADÁVER',           icone: 'skelking', marcos: [] },
     BossAracne:        { nome: 'ARACNE ANCESTRAL',      icone: 'aracne',   marcos: [] },
     BossFrostBehemoth: { nome: 'GIGANTE DE GELO',       icone: 'icegolem', marcos: [], escudo: 'ESCUDO DE GELO' },
-    BossSandworm:      { nome: 'VERME DEVORADOR',       icone: 'sandworm', marcos: [] },
+    BossSandworm:      { nome: 'VERME DEVORADOR',       icone: 'sandworm', marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
     BossBalrog:        { nome: 'BALROG',                icone: 'balrog',   marcos: [{ pct: 0.30, texto: 'FÚRIA' }] },
+    BossWhiteWolf:     { nome: 'LOBO BRANCO',           icone: 'whitewolf', marcos: [{ pct: 0.50, texto: 'FERA' }] },
+    BossDuneBreaker:   { nome: 'QUEBRA-DUNAS',          icone: 'dunebreaker', marcos: [{ pct: 0.50, texto: 'TEMPESTADE' }] },
+    BossBorralho:      { nome: 'BORRALHO',              icone: 'borralho', marcos: [{ pct: 0.50, texto: 'FOGO AZUL' }] },
+    BossKraken:        { nome: 'KRAKEN DO PORÃO',       icone: 'kraken',   marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
+    BossHydra:         { nome: 'HIDRA DOS AFOGADOS',    icone: 'hydra',    marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 

@@ -41,13 +41,14 @@ function loop(ts){
       if(e._emergeUntil>MXWorld.elapsed)continue;
       campaignObjectives.applyEnemySpeed(e);
       const aggro=campaignObjectives.enemyAggroTarget(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||(player.dead&&player2&&!player2.dead?player2:player);
-      const goal=MXDirector.steer(e,aggro,scenery);
+      const goal=MXDirector.steer(e,aggro,scenery);e._alvo=aggro;
       e.update(dt,goal.x,goal.y); clampCampaignEntity(e);
     }
     // Depois de TODOS andarem, pelo mesmo motivo do heroi: separar durante o
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
+    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
     if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
@@ -67,7 +68,7 @@ function loop(ts){
     clampCampaignEntity(player);
     if(gameMode===2&&player2&&!player2.dead) clampCampaignEntity(player2);
     for(const e of enemies) clampCampaignEntity(e);
-    for(const e of enemies)if(e.dead&&MXRun.deaths.length<22&&MXCamera.visible(e))MXRun.deaths.push({e,ttl:.34});
+    for(const e of enemies)if(e.dead&&!e._explodiu&&MXRun.deaths.length<22&&MXCamera.visible(e)){const dura=window.InimigosNormais?.DEFS[e.type]?.nMorte?.6:.34;MXRun.deaths.push({e,ttl:dura,dura});}
     enemies=enemies.filter(e=>!e.dead);
     projs=projs.filter(p=>!p.dead);
     coins=coins.filter(c=>!c.dead);
@@ -133,14 +134,14 @@ function loop(ts){
       bossMajor=null;
       if(typeof Audio!=='undefined'){
         Audio.playBossDefeat();
-        if(!bossRushMode&&defeatedBossWave!==25)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
+        if(!bossRushMode&&defeatedBossWave!==30)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
       }
       // In boss rush: trigger next boss after brief pause
       if(bossRushMode){
         spawnParts(W/2,H/2,'#ffcc44',20,120);
         spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
         bossRushAgendarProximo(2000);
-      }else if(defeatedBossWave===25){
+      }else if(defeatedBossWave===30){
         completeCampaign();
         return;
       }else if(wave>=5&&wave%5===0){
@@ -189,6 +190,7 @@ function loop(ts){
   for(const wp of webPuddles) wp.draw();
   drawFirePatches(t);
   MXScene.under(ctx,t);
+  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t);
   campaignEvents.draw(ctx,t);
@@ -214,6 +216,7 @@ function loop(ts){
       drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
+    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),
     ...(verme?[{y:verme.y+24,fn:()=>MXTremorFx.verme(ctx,verme,t)}]:[]),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
@@ -238,6 +241,7 @@ function loop(ts){
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
+  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);
   MXScene.over(ctx,t);
   drawLevelNotices();
   ctx.restore();

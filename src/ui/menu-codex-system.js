@@ -1192,7 +1192,10 @@ function collIconHtml(icon,size=54){
 }
 function codexArtIconHtml(path,size=46,extraClass='',ringColor='#c8a84b'){
   const px=Math.max(20,Number(size)||46);
-  return `<span class="codex-art-medallion ${extraClass}" style="--codex-art-size:${px}px;--codex-art-ring:${ringColor||'#c8a84b'};" aria-hidden="true"><img class="codex-art-image" src="${path}" alt=""></span>`;
+  // Quem tem folha própria aparece respirando: a tira "vivo.png" traz o retrato em vários quadros.
+  const bicho=/^assets\/enemies\/(\w+)\/codex\.png$/.exec(path),quadros=bicho&&window.InimigosNormais?.FOLHAS?.[bicho[1]]?.quadros.idle;
+  const vivo=quadros?`<span class="codex-vivo" style="--n:${quadros};background-image:url(${path.replace('codex.png','vivo.png')})"></span>`:'';
+  return `<span class="codex-art-medallion ${vivo?'tem-vivo ':''}${extraClass}" style="--codex-art-size:${px}px;--codex-art-ring:${ringColor||'#c8a84b'};" aria-hidden="true"><img class="codex-art-image" src="${path}" alt="">${vivo}</span>`;
 }
 function gamePixelIconHtml(icon,size=26,pal,extraClass=''){
   // 'peixe:truta' → o desenho daquele peixe, em múltiplos da grade quando couber.
@@ -1530,6 +1533,10 @@ const BESTIARY=[
   {id:'fire_imp',       icon:'😈',name:'Diabrete de Fogo',   biome:'Vulcão',  color:'#cc2200',hp:30,hpGrow:7,  dmg:20,dmgGrow:2.5, spr:()=>IMP_SPR[0], pal:()=>PAL_IMP, art:'assets/enemies/fireimp/codex.png'},
   {id:'demon_knight',   icon:'⚔️',name:'Cavaleiro Demônio',  biome:'Vulcão',  color:'#880030',hp:90,hpGrow:20, dmg:22,dmgGrow:2.8, spr:()=>DKNIGHT_SPR[0], pal:()=>PAL_DKNIGHT, art:'assets/enemies/demonknight/codex.png'},
   {id:'lava_bat',       icon:'🦇',name:'Morcego de Lava',    biome:'Vulcão',  color:'#cc3800',hp:25,hpGrow:6,  dmg:12,dmgGrow:1.4, spr:()=>LAVABAT_SPR[0], pal:()=>PAL_LAVABAT, art:'assets/enemies/lavabat/codex.png'},
+  {id:'grumete',        icon:'🗡️',name:'Grumete Saqueador',  biome:'Navio',   color:'#c9402a',hp:32,hpGrow:4.4,dmg:10,dmgGrow:1.3, art:'assets/enemies/grumete/codex.png'},
+  {id:'pistoleiro',     icon:'🔫',name:'Pistoleiro Afogado', biome:'Navio',   color:'#4fb09c',hp:34,hpGrow:4.6,dmg:13,dmgGrow:1.5, art:'assets/enemies/pistoleiro/codex.png'},
+  {id:'bucaneiro',      icon:'🛢️',name:'Bucaneiro do Barril',biome:'Navio',   color:'#b87842',hp:70,hpGrow:8,  dmg:15,dmgGrow:1.6, art:'assets/enemies/bucaneiro/codex.png'},
+  {id:'caranguejo',     icon:'🦀',name:'Caranguejo de Casco',biome:'Navio',   color:'#d8624a',hp:135,hpGrow:16,dmg:20,dmgGrow:1.9, art:'assets/enemies/caranguejo/codex.png'},
 ];
 function renderCollEnemies(grid){
   BESTIARY.forEach(e=>{
@@ -1562,21 +1569,21 @@ function showCollEnemyDetail(e0){
   const enemyIcon=e.art?{artPath:e.art,color:e.color}
                   :e.spr?{spr:e.spr(),pal:e.pal()}:collGameIcon('skull');
   const kills=defeatedEnemies[e.id]||0;
-  const hpMax=e.hp+25*e.hpGrow;
-  const hpBars=Array.from({length:25},(_,i)=>{const hp=Math.round(e.hp+(i+1)*e.hpGrow);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
+  const hpMax=e.hp+30*e.hpGrow;
+  const hpBars=Array.from({length:30},(_,i)=>{const hp=Math.round(e.hp+(i+1)*e.hpGrow);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
   // A Aranha Cuspidora nao causa dano nenhum: sem dano de contato, e a teia
   // dela so' reduz velocidade. Sem esta guarda o grafico dividia 0 por 0 e
   // saia com height:NaN%.
-  const dmgMax=e.dmg+25*e.dmgGrow;
+  const dmgMax=e.dmg+30*e.dmgGrow;
   const semDano=!(dmgMax>0);
-  const dmgBars=semDano?'':Array.from({length:25},(_,i)=>{const dmg=Math.round((e.dmg+(i+1)*e.dmgGrow)*10)/10;const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
+  const dmgBars=semDano?'':Array.from({length:30},(_,i)=>{const dmg=Math.round((e.dmg+(i+1)*e.dmgGrow)*10)/10;const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
   det.innerHTML=`<div class="coll-det-header"><div class="coll-det-icon">${collIconHtml(enemyIcon,54)}</div><div class="coll-det-info"><div class="coll-det-name">${e.name}</div><div class="coll-det-type">${e.biome}</div><div class="coll-det-kills">${kills} eliminados</div></div></div>`
     +`<div class="coll-det-stats">${collStatBar('Vida onda 1',Math.round(e.hp+e.hpGrow),300,'#44cc66')}${collStatBar('Dano onda 1',Math.round((e.dmg+e.dmgGrow)*10)/10,50,'#ff5555')}</div>`
     +`<div style="font-size:12px;color:#8a6830;margin-top:2px;">+${e.hpGrow} HP / +${e.dmgGrow} dano por onda</div>`
-    +`<div class="coll-chart-wrap"><div class="coll-chart-title">VIDA POR ONDA (1-25)</div><div class="coll-chart">${hpBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div></div>`
+    +`<div class="coll-chart-wrap"><div class="coll-chart-title">VIDA POR ONDA (1-30)</div><div class="coll-chart">${hpBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div>`
     +(semDano
-      ?`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-25)</div><div style="font-size:12px;color:#8a6830;padding:6px 2px;">Não causa dano direto — atrapalha em vez de ferir.</div></div>`
-      :`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-25)</div><div class="coll-chart">${dmgBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div></div>`);
+      ?`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-30)</div><div style="font-size:12px;color:#8a6830;padding:6px 2px;">Não causa dano direto — atrapalha em vez de ferir.</div></div>`
+      :`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-30)</div><div class="coll-chart">${dmgBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div>`);
 }
 
 // ── CLASSES ──
@@ -1639,7 +1646,7 @@ function renderCollClasses(grid){
 function renderCollBosses(grid){
   const BOSS_DATA=CODEX_BOSS_DATA;
   // A onda da campanha também revela os mini-chefes nos saves existentes;
-  // o Brutamontes não depende de uma onda 30 fora dos cinco capítulos.
+  // o Brutamontes não depende de uma onda 30 fora dos capítulos.
   const maxWave=SaveSystem.readNumber('mvh_max_wave',0);
   BOSS_DATA.forEach(b=>{
     const unlocked=maxWave>=b.wave;
@@ -1667,7 +1674,7 @@ function renderCollBosses(grid){
         <div class="coll-det-stats">
           ${collStatBar('Vida',b.hp,10000,'#44cc66')}
           ${collStatBar('Dano',b.dmg,175,'#ff5555')}
-          ${collStatBar('Onda',b.wave,25,'#ffcc44')}
+          ${collStatBar('Onda',b.wave,30,'#ffcc44')}
         </div>
         <p class="coll-det-copy coll-det-note">${b.statsNote||'Valores antes dos modificadores de dificuldade, raridade e progressão do capítulo. Vida, dano e escudos podem variar na partida.'}</p>
       `;
@@ -1693,15 +1700,35 @@ const CODEX_BOSS_DATA=[
   {id:'aracne',name:'Aracne Ancestral',wave:10,biome:'Floresta',color:'#aa66dd',hp:3600,dmg:60,art:'assets/bosses/aracne/icon.png',
     story:'Aracne tecia seus primeiros ninhos quando o bosque ainda era jovem. Por séculos, suas teias protegeram as raízes mais antigas. A corrupção envenenou esse pacto e transformou abrigo em armadilha. Hoje, a floresta inteira vibra em seus fios, anunciando cada passo de quem se aproxima de sua ninhada.',
     powers:[['Ninhada ancestral','Espalha ovos que eclodem em aranhas.'],['Salto Predatório','Salta sobre a posição marcada; se errar o primeiro ataque, tenta um segundo salto.'],['Teia cônica','Lança uma teia em cone que prende e desacelera por 2,5 segundos.'],['Mordida ancestral','Fere quem permanece perto de suas presas.']]},
+  {id:'white_wolf',name:'Lobo Branco',wave:14,biome:'Neve',color:'#bfe0ff',hp:4140,dmg:70,art:'assets/bosses/whitewolf/icon.png',
+    story:'Os caçadores da montanha contavam duas histórias: a de um lobo branco que guiava os perdidos até a trilha e a de uma fera que os seguia de volta. Levaram anos para perceber que era o mesmo bicho. O inverno sem fim calou o guia e soltou a fera. Ele ainda leva os perdidos para casa. A dele.',
+    powers:[['Bote e investida','Na forma de lobo ele cerca o herói, salta no círculo marcado e cruza a arena em três retas seguidas.'],['Gelo no pelo','Sacode o corpo e solta duas voltas de lascas. Passe pelo vão entre elas.'],['Matilha de neve','Uiva e chama vultos que correm pelas faixas marcadas, primeiro de um lado e depois do outro.'],['Transformação','Com metade da vida fica em pé, recupera um quarto dela e troca todos os golpes.'],['Garras','Rasga duas vezes em leque e fecha com uma palmada no chão.'],['Caçada','Mira, salta longe e segura quem encontrar para arranhar cinco vezes. A esquiva desvia do salto e também solta o herói. Se ele errar, fica tonto: é a hora de atacar.'],['Rasgo glacial e bloco','Crava a garra e levanta fileiras de gelo, ou arranca um bloco do chão e arremessa. O bloco se parte em lascas.'],['Uivo do inverno','Um anel de gelo corre pelo chão e deixa lento quem for tocado. Atravesse com a esquiva.'],['Sede de sangue','Quando um herói fica com menos de 35% da vida, ele fareja, corre mais, ataca com mais frequência e se cura mais quando agarra.']],
+    statsNote:'Valores base da onda 14. A vida varia com a dificuldade e o cooperativo.'},
   {id:'frost',name:'Gigante de Gelo',wave:15,biome:'Neve',color:'#88ccee',hp:4075,dmg:98,art:'assets/bosses/icegolem/icon.png',
     story:'Esculpido para guardar a fortaleza glacial, o Gigante carregava no peito a última chama de um inverno antigo. Quando seus criadores desapareceram, ele selou os salões sob camadas de gelo. O silêncio tornou-se sua única lei. Despertá-lo é fazer a própria montanha lembrar como se luta.',
     powers:[['Barreira glacial','Começa com um escudo de 2.000 pontos e cria outro de 1.000 ao chegar à metade da vida. Enquanto protegido, recupera 18 de vida por segundo.'],['Erupção de gelo','Ergue linhas de espinhos que causam 60% do dano base e congelam por 1 segundo.'],['Punho congelante','O soco de perto congela por 0,6 segundo.'],['Nevasca','Empurra os heróis lateralmente e, ao terminar, congela por 0,6 segundo.']]},
+  {id:'dune_breaker',name:'Quebra-Dunas',wave:18,biome:'Deserto',color:'#f3d068',hp:4884,dmg:85,art:'assets/bosses/dunebreaker/icon.png',
+    story:'Foi o mestre de obras que ergueu os obeliscos do deserto. O último caiu antes da inauguração, e ele jurou só parar quando a obra ficasse reta. Trabalhou tantos séculos que virou parte da duna. O martelo é a pedra que caiu. Ele continua construindo castelos de areia, e o vento continua derrubando. Ele tem certeza de que a culpa é das visitas.',
+    powers:[['Sumiço na areia','Desmancha o corpo, corre por baixo do chão e volta com o martelo descendo na marca. Na segunda metade da vida repete três vezes e a última solta um anel.'],['Investida','Raspa o pé, abaixa o chifre e atravessa a faixa marcada. Se bater na borda da arena, fica tonto: é a melhor hora de atacar.'],['Muralha de areia','Crava o martelo e empurra uma parede de areia. Depois da metade da vida são três, com vãos entre elas.'],['Martelo giratório','Gira atrás do herói por alguns segundos e termina tonto.'],['Arremesso','Joga o martelo, que para no ar e volta por cima de onde você estiver. Sem ele nas mãos, o Quebra-Dunas fica indefeso.'],['Areia movediça','Pisa forte e abre poços que prendem os pés e puxam para o centro. A esquiva tira você de lá.'],['Miragem','Com pouca vida cerca o herói com três cópias de areia. Só o verdadeiro tem os olhos acesos, e ele bate por último.']],
+    statsNote:'Valores base da onda 18. A vida varia com a dificuldade e o cooperativo.'},
   {id:'sandworm',name:'Verme Devorador',wave:20,biome:'Deserto',color:'#ffd22b',hp:6300,dmg:122,art:'assets/bosses/sandworm/icon.png',
     story:'As caravanas chamavam os tremores do deserto de passos de gigantes. Só descobriram a verdade quando uma cidade inteira desapareceu sob a areia. O Devorador percorre túneis entre ossadas de eras esquecidas, guiado pelas vibrações da superfície. As ruínas não são seu lar: são tudo o que sobrou de suas refeições.',
-    powers:[['Sumidouro','Abre uma zona de areia que puxa os heróis para o centro e machuca quem fica no núcleo.'],['Chuva e cuspe ácido','Espalha poças e dispara ácido em linha reta; o projétil também deixa uma poça ao cair.'],['Mergulho Triplo','Cruza a arena em três investidas. O ataque causa 50% do dano base e tem recarga base de 10 segundos, contada enquanto está na superfície.'],['Mordida do devorador','Ataca de perto quando está fora do mergulho.']]},
+    powers:[['Bote','Recua, abre as pétalas da boca e desce de cabeça na faixa marcada. A pancada solta um anel de areia. A cabeça fica presa por um instante: é a hora de atacar.'],['Mergulho Triplo','Some na areia, salta em arco por cima do herói e cai no círculo marcado, três vezes seguidas. Cada queda causa 50% do dano base. A recarga é de 10 segundos, contada enquanto está na superfície.'],['Redemoinho','A areia afunda e puxa todos para o meio, onde a boca mastiga. Corra para fora ou use a esquiva.'],['Cauda','A ponta da cauda fura o chão embaixo dos heróis, uma vez atrás da outra.'],['Bile ácida','Cospe globos nos círculos marcados. Cada um deixa uma poça que fere e prende os pés.'],['Abraço','Com metade da vida, o corpo fecha uma roda em volta do herói. Saia pelo vão antes que a boca suba no centro.']]},
+  {id:'borralho',name:'Borralho',wave:23,biome:'Vulcão',color:'#ff9a3d',hp:5706,dmg:100,art:'assets/bosses/borralho/icon.png',
+    story:'Nasceu da última brasa de uma lareira onde uma família se reunia todo inverno. A casa foi embora, a família também, e a brasa ficou esperando. Cresceu até virar isso aí. Borralho ainda abre os braços para quem passa, do jeito que aprendeu, e nunca entendeu por que as visitas correm. Ele guarda as botas de quem não correu.',
+    powers:[['Pulos de slime','Derrete e salta nos círculos marcados, deixando uma poça de lava em cada queda. No fim volta ao corpo com uma explosão, se apaga e vira pedra: é a melhor hora de atacar.'],['Braço elástico','Estica o braço pela faixa marcada. A mão fica presa no chão por um instante.'],['Bafo de fornalha','Enche o peito e varre um leque de fogo para um dos lados.'],['Chuva de cabelo','Arranca o fogo da própria cabeça e joga para o alto. Enquanto está careca, sente mais os golpes.'],['Os meninos','Cospe pingos vivos que pulam atrás do herói e estouram. A esquiva atravessa e estoura antes.'],['Paredes de fogo','Bate palma e duas paredes se fecham. Corra para o vão marcado em azul-claro.'],['Ricochete','Vira slime e escorrega batendo nas bordas da arena, sempre pela rota marcada. Termina apagado.'],['Abraço quentinho','Pula de boca aberta e engole quem encontrar. A esquiva tira você de dentro. Se ninguém for abraçado, ele se apaga de tristeza.'],['Fogo azul','Com metade da vida ele ferve: dá mais saltos, espirra gotas, estica o braço duas vezes e fecha as paredes nos dois sentidos.']],
+    statsNote:'Valores base da onda 23. A vida varia com a dificuldade e o cooperativo.'},
   {id:'balrog',name:'Balrog',wave:25,biome:'Vulcão',color:'#cc4400',hp:10000,dmg:175,art:'assets/bosses/balrog/icon.png',
     story:'Nas profundezas do vulcão, uma forja esquecida alimentava suas chamas com juramentos quebrados. Dela nasceu Balrog, carcereiro de brasas e cinzas. Por muito tempo, as correntes mantiveram sua ira sob a montanha. Agora, cada erupção anuncia sua marcha, e ele pretende transformar o reino inteiro em sua fornalha.',
     powers:[['Chicote Infernal','Varre uma grande faixa do lado escolhido após preparar o estalo.'],['Chicotada curta','Castiga quem se aproxima pela frente.'],['Chuva de meteoros','Marca cinco pontos da arena antes de provocar os impactos.'],['Fúria desperta','Abaixo de 30% de vida, dobra a velocidade e deixa um rastro de fogo que causa dano.']]},
+  {id:'kraken',name:'Kraken do Porão',wave:28,biome:'Navio',color:'#e2557f',hp:6240,dmg:128,art:'assets/bosses/kraken/icon.png',
+    story:'Todo navio que afunda deixa alguma coisa para trás, e o Kraken guarda tudo. Ele entrou no porão ainda filhote, atrás de um brilho, e cresceu entre baús, âncoras e lustres até não caber mais na escotilha. Hoje trata o navio inteiro como parte da coleção. Quem pisa no convés, também.',
+    powers:[['Martelada','Ergue um braço, marca a faixa no chão e desce com tudo. O braço fica preso por um instante: é a hora de atacar.'],['Puxão','Dispara um tentáculo comprido. Quem for pego é arrastado até o bico. Se ele errar, o braço fica esticado e exposto.'],['Barris','Arremessa barris do porão nos círculos marcados. Eles explodem ao cair.'],['Redemoinho','Abre os oito braços e gira atrás do herói. Quando para, fica tonto e sente mais os golpes.'],['Varrida','Gira dois tentáculos em volta do corpo e acerta quem está perto.'],['Jato de tinta','Espirra tinta em leque e deixa poças que prendem os pés.'],['Mergulho','Some pelo porão, fura o convés com lanças embaixo dos heróis e sai em outro lugar.'],['Fúria','Com metade da vida, dá três marteladas seguidas e descansa menos.']],
+    statsNote:'Valores base da onda 28. A vida varia com a dificuldade e o cooperativo.'},
+  {id:'hydra',name:'Hidra dos Afogados',wave:30,biome:'Navio',color:'#3aa898',hp:8650,dmg:135,art:'assets/bosses/hydra/icon.png',
+    story:'Os marujos juravam que o mar tinha juízas. Três cabeças, uma sentença só, e nenhum réu voltou para contar. A Hidra subiu pelo casco quando o Kraken deixou de tapar o buraco, e transformou o convés no último tribunal. As cabeças menores protegem a maior, e nenhuma aceita morrer sem barulho de canhão.',
+    powers:[['Três cabeças','As duas menores protegem a maior, que quase não sente dano enquanto uma delas viver.'],['Cabeça no convés','Quem fica sem vida cai no chão. Dispare um canhão antes que ela levante com parte da vida de volta.'],['Bote e varrida','Marca o ponto e morde, ou arrasta a cabeça pelo convés em arco. De vez em quando as duas menores mordem uma depois da outra.'],['Cabeçada','Sobe bem alto e desce com o queixo. As tábuas saltam em anel: afaste-se ou atravesse na hora certa.'],['Chuva salgada','Cospe bolas de água do mar que deixam poças no convés.'],['Jato de mar','A maior gira um jato de água pelo convés. As setas no chão mostram o lado.'],['Rugido','O vento empurra e fere quem estiver na frente. Saia pelos lados.'],['Tragada','Na fúria, puxa todos para a boca e fecha os dentes. Corra para longe do círculo.'],['Destroços','Na fúria, o urro derruba pedaços do mastro nos pontos marcados.'],['Onda no convés','Na fúria, uma onda cruza o navio. Só as brechas acesas são seguras.']],
+    statsNote:'Valores base da onda 30. As cabeças menores têm 30% da vida da maior. A vida varia com a dificuldade e o cooperativo.'},
 ];
 
 // ── PETS ──

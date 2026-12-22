@@ -30,6 +30,11 @@ function statsInimigo(wave,type){
     fire_imp:         {hp:20+wave*3,  spd:75+wave*5,  dmg:14+wave*1.6, r:11, xp:6,  sc:0.9,  kamikaze:true},
     demon_knight:     {hp:110+wave*15,spd:50+wave*2.5,dmg:20+wave*2,   r:17, xp:15, sc:1.3,  immune:true},
     lava_bat:         {hp:28+wave*4,  spd:60+wave*3,  dmg:10+wave*1.5, r:11, xp:5,  sc:0.9,  flyer:true},
+    // ── Bioma 6: Navio dos Afogados ──
+    grumete:          {hp:32+wave*4.4, spd:92+wave*1.9,dmg:10+wave*1.3, r:12, xp:6,  sc:1.0},
+    pistoleiro:       {hp:34+wave*4.6, spd:48+wave*1.3,dmg:13+wave*1.5, r:12, xp:9,  sc:1.0,  hold:true},
+    bucaneiro:        {hp:70+wave*8,   spd:42+wave*1.2,dmg:15+wave*1.6, r:16, xp:13, sc:1.2,  hold:true},
+    caranguejo:       {hp:135+wave*16, spd:40+wave*1.1,dmg:20+wave*1.9, r:19, xp:18, sc:1.4},
     // ── Legacy (fallback) ──
     goblin:    {hp:28+wave*7,  spd:50+wave*3,  dmg:7+wave*0.8, r:13, xp:3, sc:1.0},
     orc:       {hp:75+wave*16, spd:36+wave*2,  dmg:15+wave*1.8,r:17, xp:8, sc:1.2},
@@ -66,20 +71,21 @@ class Enemy {
     this.radius=cfg.r; this.xpVal=cfg.xp; this.scale=cfg.sc;
     // Special flags from cfg
     if(cfg.shield)        { this.hasShield=true; this.shieldDir=0; }
-    if(cfg.archer)        { this.isArcher=true; this.shotCd=2200+Math.random()*800; this.shotTimer=this.shotCd*0.5; }
+    if(cfg.archer)        { this.isArcher=true; }
     if(cfg.spitter)       { this.isSpitter=true; this.shotCd=2100; this.shotTimer=450+Math.random()*500; }
     if(cfg.ent)           { this.isEnt=true; }
-    if(cfg.wolf)          { this.isWolf=true; this.wolfState='idle'; this.wolfAimTimer=0; this.wolfDashVx=0; this.wolfDashVy=0; this.wolfDashTimer=0; }
+    if(cfg.wolf)          { this.isWolf=true; }
     if(cfg.iceTouch)      { this.iceTouch=true; }
     if(cfg.crystalSplit)  { this.crystalSplit=true; }
-    if(cfg.specter)       { this.isSpecter=true; this.phaseTimer=3000; this.phased=false; }
-    if(cfg.burrower)      { this.isBurrower=true; this.burrowState='surface'; this.burrowTimer=2000+Math.random()*1000; this.targetPx=0; this.targetPy=0; }
-    if(cfg.cultist)       { this.isCultist=true; this.shotCd=2900; this.shotTimer=900+Math.random()*1400; }
+    if(cfg.specter)       { this.isSpecter=true; this.phased=false; }
+    if(cfg.burrower)      { this.isBurrower=true; this.burrowState='surface'; }
+    if(cfg.cultist)       { this.isCultist=true; }
     if(cfg.poison)        { this.isScorpion=true; }
-    if(cfg.kamikaze)      { this.isKamikaze=true; this.fuseTimer=-1; }
+    if(cfg.kamikaze)      { this.isKamikaze=true; }
     if(cfg.shroom)        { this.isShroom=true; this.shotCd=1450; this.shotTimer=300+Math.random()*350; }
     if(cfg.immune)        { this.slowImmune=true; this.freezeImmune=true; }
-    if(cfg.flyer)         { this.isFlyer=true; this.shotCd=1800; this.shotTimer=Math.random()*900; this.floatPhase=Math.random()*Math.PI*2; }
+    if(cfg.hold)          { this.isPirateGunner=true; }
+    if(cfg.flyer)         { this.isFlyer=true; }
   }
 
   update(dt,px,py){
@@ -106,94 +112,10 @@ class Enemy {
       if(Math.abs(vx)>Math.abs(vy)) this.dir=vx>0?'right':'left';
       else if(Math.abs(vy)>1) this.dir=vy>0?'down':'up';
     }
-    // Specter phase (invulnerable)
-    if(this.isSpecter){
-      this.phaseTimer-=dt*1000;
-      if(this.phaseTimer<=0){
-        this.phased=!this.phased;
-        this.phaseTimer=this.phased?1000:3000;
-        if(this.phased) spawnParts(this.x,this.y,'#aaddff',5,30);
-      }
-    }
-    // Burrower (sand worm small)
-    if(this.isBurrower){
-      this.burrowTimer-=dt*1000;
-      if(this.burrowState==='surface'){
-        if(this.burrowTimer<=0){
-          this.burrowState='burrowing'; this.burrowTimer=800;
-          // afundar e emergir tem desenhos proprios; esta bandeira diz qual
-          this.emergindo=false;
-          this.golpeAnim=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('sand_worm_small'):800;
-          spawnParts(this.x,this.y,'#c8a860',6,30);
-        }
-      } else if(this.burrowState==='burrowing'){
-        if(this.burrowTimer<=0){
-          // teleport under player
-          const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-          if(allPl.length){ const tpl=allPl[Math.floor(Math.random()*allPl.length)]; this.targetPx=tpl.x; this.targetPy=Math.max(210,Math.min(MXWorld.h-20,tpl.y)); }
-          this.x=this.targetPx; this.y=this.targetPy;
-          this.burrowState='emerging'; this.burrowTimer=600;
-          this.emergindo=true;
-          this.golpeAnim=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('sand_worm_small'):800;
-          spawnParts(this.x,this.y,'#c8a860',10,45);
-        }
-        return; // underground, no movement
-      } else {
-        if(this.burrowTimer<=0){ this.burrowState='surface'; this.burrowTimer=2500+Math.random()*1000; }
-      }
-    }
     // Frozen
     if(campaignStatusEffects.updateFrozen(this,dt))return;
-    // Wolf dash mechanics
-    if(this.isWolf){
-      if(this.wolfState==='idle'){
-        this.wolfAimTimer+=dt*1000;
-        // Aim for 1s then dash
-        const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-        if(d>1){ this.x+=(dx/d)*22*dt; this.y+=(dy/d)*22*dt; } // slow stalk
-        if(this.wolfAimTimer>1000){
-          this.wolfState='dashing';
-          const ang=Math.atan2(py-this.y,px-this.x);
-          const spd=Math.min(480, 360+wave*6); // cap to prevent instakill
-          this.wolfDashVx=Math.cos(ang)*spd; this.wolfDashVy=Math.sin(ang)*spd;
-          this.wolfDashTimer=360;
-          this.golpeAnim=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('hungry_wolf'):520;
-          spawnParts(this.x,this.y,'#aa6622',5,40);
-        }
-      } else if(this.wolfState==='dashing'){
-        this.wolfDashTimer-=dt*1000;
-        this.x+=this.wolfDashVx*dt; this.y+=this.wolfDashVy*dt;
-        this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
-        if(this.wolfDashTimer<=0){ this.wolfState='idle'; this.wolfAimTimer=0; }
-      }
-      this.frameTick+=dt*1000; if(this.frameTick>180){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
-      this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
-      return;
-    }
-    // Archer skeleton — stands still and shoots
-    if(this.isArcher){
-      this.shotTimer-=dt*1000;
-      if(this.shotTimer<=0){
-        // So' arma o arco aqui; a flecha parte quando ele SOLTA, logo abaixo.
-        this.shotTimer=this.shotCd; this.golpeAnim=520;
-        this.miraFlecha=Math.atan2(py-this.y,px-this.x); this.soltou=false;
-      }
-      if(this.golpeAnim>0&&!this.soltou&&1-this.golpeAnim/520>=0.7){
-        this.soltou=true;
-        const ang=this.miraFlecha;
-        // sai da altura do arco, e nao do centro do corpo
-        const bx=this.x+Math.cos(ang)*10, by=this.y-4+Math.sin(ang)*8;
-        projs.push(new EnemyProj(bx,by,ang,this.damage*0.7,'#d4d0a0','flecha'));
-        spawnParts(bx,by,'#e8e2c0',4,30);
-      }
-      // Slowly drift away from player
-      const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-      if(d>305){this.x+=dx/d*this.speed*dt;this.y+=dy/d*this.speed*dt;}
-      if(d<180 && d>1){ this.x-=(dx/d)*28*dt; this.y-=(dy/d)*28*dt; }
-      this.x=Math.max(14,Math.min(MXWorld.w-14,this.x)); this.y=Math.max(205,Math.min(MXWorld.h-16,this.y));
-      this.frameTick+=dt*1000; if(this.frameTick>250){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
-      return;
-    }
+    // Os golpes vivem em módulos: os do navio em pirates.js, os outros em bestiario.js.
+    if(globalThis.MXPirates?.step(this,dt,px,py)||globalThis.MXBestiario?.step(this,dt,px,py))return;
     // Spitting spider — shoots web slow projectiles
     if(this.isSpitter){
       this.shotTimer-=dt*1000;
@@ -205,13 +127,14 @@ class Enemy {
       }
       if(this.golpeAnim>0&&!this.cuspiu&&1-this.golpeAnim/durCuspe>=0.6){
         this.cuspiu=true;
-        const ang=this.miraCuspe;
+        // Sai da boca, e nao do meio do corpo.
+        const ang=this.miraCuspe, bx=this.x+Math.cos(ang)*17, by=this.y+2+Math.sin(ang)*12;
         if(this.isShroom){
-          projs.push(new AcidShotProj(this.x,this.y,ang,Math.max(6,this.damage*0.75)));
-          spawnParts(this.x,this.y,'#42f044',5,28);
+          projs.push(new AcidShotProj(bx,by,ang,Math.max(6,this.damage*0.75)));
+          spawnParts(bx,by,'#42f044',5,28);
         } else {
-          projs.push(new WebShotProj(this.x,this.y,ang));
-          spawnParts(this.x,this.y,'#dceee6',4,22);
+          projs.push(new WebShotProj(bx,by,ang));
+          spawnParts(bx,by,'#dceee6',4,22);
         }
       }
       // Mantém distância para que teias e ácido sejam vistos antes do combate corpo a corpo.
@@ -225,69 +148,7 @@ class Enemy {
       this.frameTick+=dt*1000; if(this.frameTick>220){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
       return;
     }
-    // Cultist — fire homing ball
-    if(this.isCultist){
-      const durConj=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('cultist'):560;
-      this.shotTimer-=dt*1000;
-      if(this.shotTimer<=0){
-        // So' comeca a conjurar aqui; a bola parte quando ele SOLTA, abaixo.
-        this.shotTimer=this.shotCd; this.golpeAnim=durConj; this.conjurou=false;
-      }
-      if(this.golpeAnim>0&&!this.conjurou&&1-this.golpeAnim/durConj>=0.6){
-        this.conjurou=true;
-        const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-        if(allPl.length){
-          const tgt=allPl.reduce((a,b)=>Math.hypot(b.x-this.x,b.y-this.y)<Math.hypot(a.x-this.x,a.y-this.y)?b:a);
-          projs.push(new HomingFireball(this.x,this.y-6,tgt,this.damage*0.7));
-          spawnParts(this.x,this.y-6,'#ff6600',4,30);
-        }
-      }
-    }
-    // Flyer bat — spread shot
-    if(this.isFlyer){
-      this.floatPhase+=dt*2.2;
-      this.y+=Math.sin(this.floatPhase)*0.4;
-      const durBote=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('lava_bat'):520;
-      this.shotTimer-=dt*1000;
-      if(this.shotTimer<=0){
-        this.shotTimer=this.shotCd; this.golpeAnim=durBote;
-        this.miraBote=Math.atan2(py-this.y,px-this.x); this.cuspiuBote=false;
-      }
-      if(this.golpeAnim>0&&!this.cuspiuBote&&1-this.golpeAnim/durBote>=0.6){
-        this.cuspiuBote=true;
-        const ang=this.miraBote;
-        [-0.4,0,0.4].forEach(spread=>projs.push(new EnemyProj(this.x,this.y,ang+spread,this.damage*0.5,'#ff6600','lava')));
-        spawnParts(this.x,this.y,'#ff6600',3,25);
-      }
-    }
-    // Kamikaze fire imp — run fast then explode near player
-    if(this.isKamikaze){
-      const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
-      if(d<40 && this.fuseTimer<0){
-        this.fuseTimer=350;
-        // a animacao de auto-destruicao corre junto com o pavio
-        this.golpeAnim=window.InimigosNormais?window.InimigosNormais.duracaoGolpe('fire_imp'):350;
-        spawnLevelUpNotice(this.x,this.y-20,'💥',0);
-      }
-      if(this.fuseTimer>0){
-        this.fuseTimer-=dt*1000;
-        if(this.fuseTimer<=0){
-          // Explode
-          const allPl=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
-          for(const pl of allPl) if(Math.hypot(pl.x-this.x,pl.y-this.y)<60) pl.takeDmg(this.damage*1.6);
-          spawnParts(this.x,this.y,'#ff4400',20,80); spawnParts(this.x,this.y,'#ffcc00',10,55);
-          this.dead=true; kills++; spawnCoin(this.x,this.y,this.xpVal); rollLootDrop(this.x,this.y);
-          return;
-        }
-        this.frameTick+=dt*1000; if(this.frameTick>80){this.frameTick=0;this.frameIdx=(this.frameIdx+1)%3;}
-        return;
-      }
-    }
-
     const speedMult=campaignStatusEffects.updateEnemy(this,dt);
-    // Burrower underground — no move
-    if(this.isBurrower && this.burrowState==='burrowing') return;
-
     const dx=px-this.x, dy=py-this.y, d=Math.hypot(dx,dy);
     if(d>1){this.x+=(dx/d)*this.speed*speedMult*dt; this.y+=(dy/d)*this.speed*speedMult*dt;}
     if(this.golpeAnim<=0){
@@ -309,6 +170,8 @@ class Enemy {
 
   takeDmg(a){
     const hpAntes=Number(this.hp)||0;
+    if(this.type==='caranguejo')a=globalThis.MXPirates?.bloqueia(this,a)??a;
+    else a=globalThis.MXBestiario?.bloqueia(this,a)??a;
     return campaignDamageSystem.damageEnemy(this,a,()=>{
       this._juiceUltimoDano=Math.max(0,hpAntes-(Number(this.hp)||0));
       this._juiceHpAntes=hpAntes;
@@ -391,14 +254,6 @@ class Enemy {
 
   draw(t){
     const fi=this.frameIdx, fl=this.dir==='right', sc=this.scale;
-    // Enterrado = invisivel. So' que a animacao de AFUNDAR corre DENTRO
-    // deste mesmo estado, e este return a engolia no primeiro quadro: o
-    // verme piscava para fora da tela em vez de submergir. Fica visivel
-    // enquanto ela roda, e some quando ela acaba. So' vale quando ha arte
-    // de verdade — o desenho de reserva nao tem essa animacao.
-    if(this.isBurrower && this.burrowState==='burrowing'
-       && !(this.golpeAnim>0 && window.InimigosNormais
-            && window.InimigosNormais.suporta(this.type))) return;
     // Specter transparency
     if(this.isSpecter && this.phased){ ctx.save(); ctx.globalAlpha=0.28; }
     // Shadow
@@ -410,7 +265,7 @@ class Enemy {
 
     if(this.isSpecter && this.phased) ctx.restore();
     // HP bar
-    if(this.hp<this.maxHp||this.isElite)drawHPBar(this.x,this.y-this.radius-20,this.hp/this.maxHp,Math.round(27*sc));
+    if(this.hp<this.maxHp||this.isElite)drawHPBar(this.x,this.y-(this._altura||this.radius+20),this.hp/this.maxHp,Math.round(27*sc));
     // Indicador de escudo: um arco fixo do lado esquerdo. Ele existia para o
     // sprite antigo, desenhado a mao. A arte real do orc ja' traz o escudo
     // pintado — e do outro lado —, entao o arco virava um SEGUNDO escudo,
@@ -418,26 +273,6 @@ class Enemy {
     if(this.hasShield&&!(window.InimigosNormais&&window.InimigosNormais.suporta(this.type))){
       ctx.save(); ctx.globalAlpha=0.8; ctx.strokeStyle='#4488ff'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(this.x,this.y,this.radius+4,Math.PI*0.7,Math.PI*1.3); ctx.stroke();
-      ctx.restore();
-    }
-    // Phased shimmer
-    if(this.isSpecter){
-      const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.radius+6);
-      g.addColorStop(0,'rgba(180,200,255,0.18)'); g.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g; ctx.fillRect(this.x-20,this.y-20,40,40);
-    }
-    // Burrower emerging dust
-    if(this.isBurrower && this.burrowState==='emerging'){
-      ctx.save(); ctx.globalAlpha=0.6;
-      ctx.fillStyle='#c8a850';
-      ctx.beginPath(); ctx.arc(this.x,this.y,this.radius+8,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
-    // Kamikaze fuse flash
-    if(this.isKamikaze && this.fuseTimer>0){
-      const flash=(Math.sin(Date.now()*0.025)*0.5+0.5);
-      ctx.save(); ctx.globalAlpha=flash*0.7; ctx.fillStyle='#ff4400';
-      ctx.beginPath(); ctx.arc(this.x,this.y,this.radius+5,0,Math.PI*2); ctx.fill();
       ctx.restore();
     }
   }
@@ -448,20 +283,36 @@ class Enemy {
     // abaixo sao desenhados a mao por cima — por isso o return.
     if(window.InimigosNormais&&window.InimigosNormais.suporta(this.type)){
       const I=window.InimigosNormais;
-      let estado='idle', q=0;
-      if(this.golpeAnim>0){
+      const arte=I.DEFS[this.type], quieto=MXWorld.cfg.motion;
+      let estado='idle', q=arte.nIdle&&!quieto?Math.floor(t/135%240+(this._respira??=Math.random()*8)):0;
+      if(this._queda!==undefined&&arte.nMorte){
+        estado='morte'; q=Math.floor(this._queda*arte.nMorte);
+      }else if(this.frozen&&this._ultimoQuadro){
+        // Congelado segura a pose em que estava, em vez de respirar no gelo.
+        estado=this._ultimoQuadro.estado; q=this._ultimoQuadro.idx;
+      }else if(this._pose){
+        // bestiario.js escolhe o quadro pela fase do golpe.
+        estado=this._pose; q=this._poseQ;
+      }else if(this.golpeAnim>0){
         // cada inimigo declara a propria duracao no modulo
         estado=this.emergindo?'surge':'hit';
         q=I.quadroGolpe(this.type,this.golpeAnim,estado);
-      }else if(this._andouX!==undefined&&(this._andouX!==this.x||this._andouY!==this.y)){
+      }else if((this._andouX!==undefined&&(this._andouX!==this.x||this._andouY!==this.y))||t-this._andouT<90){
         // O quadro anda pela DISTANCIA percorrida, e nao pelo relogio. Com
         // um ritmo fixo o esqueleto (38 px/s) ciclava as pernas quase 3x
         // mais rapido do que o corpo avancava, e o pe deslizava — e' isso
         // que dava a sensacao de caminhada dura.
-        this._passo=(this._passo||0)+Math.hypot(this.x-this._andouX,this.y-this._andouY);
-        estado='walk'; q=Math.floor(this._passo/I.PX_POR_QUADRO);
+        // Recuando de frente para o heroi, as pernas andam para tras. O prazo
+        // curto evita piscar entre andar e parar em tela de 120 Hz.
+        const mx=this.x-this._andouX, my=this.y-this._andouY;
+        if(mx||my){
+          const re=(this.dir==='right'?mx:this.dir==='left'?-mx:this.dir==='up'?-my:my)<-.4*Math.hypot(mx,my);
+          this._passo=(this._passo||0)+Math.hypot(mx,my)*(re?-1:1); this._andouT=t;
+        }
+        estado='walk'; q=Math.floor((this._passo||0)/(arte.passo||I.PX_POR_QUADRO));
       }
       this._andouX=this.x; this._andouY=this.y;
+      if(this._semBarril&&(estado==='idle'||estado==='walk')) estado='sem_'+estado;
       if(I.desenhar(ctx,this.type,this.x,this.y+this.radius,this.dir,estado,q,fl,this.scale)){
         this._ultimoQuadro={tipo:this.type,x:this.x,pesY:this.y+this.radius,dir:this.dir,estado,idx:q,flip:fl,escala:this.scale};
         return;

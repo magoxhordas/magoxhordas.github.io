@@ -252,6 +252,216 @@ MXBossVoices.hero('mage',{
    C: Contra bota. Bota achou que mago ganhava.
    H: Até a bota tem mais juízo que você.`
  },
+ boss_white_wolf:{
+  any:`
+   C: Sinto cheiro de livro velho e medo. O medo é novo.
+   H: Que cachorro culto! Quem te ensinou a falar, totó?
+   C: Eu NÃO sou cachorro! Sou o terror da montanha!
+   H: O terror da montanha está abanando o rabo.
+
+   C: Cem inimigos ouviram o meu uivo. Nenhum voltou para casa.
+   H: Claro. Com essa afinação, eu também mudaria de cidade.
+   C: Meu uivo é uma obra-prima, vareta de vestido!
+   H: É TÚNICA! E obra-prima não faz a neve querer derreter.
+
+   C: Largue o cajado e eu mato você sem morder muito.
+   H: Este cajado? Quer que eu jogue? Quer? Quer?
+   C: Não me... para de balançar isso! Eu não olho para gravetos!
+   H: O gênio aqui viu a sua orelha levantar.
+
+   C: Vou roer os seus ossos até sobrar só o chapéu.
+   H: Meus ossos têm três doutorados. Vai ser a sua primeira leitura.
+   C: Eu sei ler! Sei ler pegadas!
+   H: Parabéns. Leia esta: bola de fogo.`,
+  won:`
+   C: Você queimou o meu pelo! Levei dois invernos para ficar branco de novo!
+   H: Eu chamei aquilo de tosa arcana. Ficou elegante.
+   C: Os coelhos riram de mim! OS COELHOS!
+   H: Coelhos têm bom gosto. Vamos ao segundo corte.
+
+   C: O seu feitiço me fez correr atrás do próprio rabo por uma hora!
+   H: Aquilo não foi feitiço. Você fez sozinho.
+   C: ...Isso não sai daqui.
+   H: Já escrevi um artigo. Com desenhos.`,
+  lost:`
+   C: Da última vez, enterrei você no quintal para comer depois.
+   H: Eu estava meditando embaixo da terra! Voluntariamente!
+   C: De cabeça para baixo e gritando pela sua mãe.
+   H: É um mantra muito antigo.
+
+   C: O seu chapéu virou a minha cama. Fofo. Pinica um pouco.
+   H: Aquele chapéu guarda o segredo do universo!
+   C: Guardava. Agora guarda pulgas.
+   H: Vou recuperar o universo e lavar com água quente.`
+ },
+ boss_dune_breaker:{
+  any:`
+   C: Alto lá! Quem deixou este abajur no meio da minha obra?
+   H: Abajur?! Eu sou um mago, sua britadeira de tanga!
+   C: Abajur falante. O cliente vai pedir desconto.
+   H: Vou acender na sua cara. Aí você me enxerga.
+
+   C: Está pisando no meu castelo! Levei quatro séculos nele!
+   H: Isto é um castelo? Eu jurava que era cocô de camelo.
+   C: É a torre norte! Tem até varanda!
+   H: Tem é mosca, mestre de obras.
+
+   C: Eu enxergo longe! Sou o melhor olho deste deserto!
+   H: Ótimo. Quantos dedos eu tenho aqui?
+   C: Nenhum. Isso aí é um cacto.
+   H: É a minha mão. E ela está ficando bem quente.
+
+   C: Este martelo já derrubou reis, templos e um vendedor de tapetes.
+   H: O vendedor reagiu?
+   C: Era um tapete. Descobri depois.
+   H: Você é um perigo para a decoração, não para mim.`,
+  won:`
+   C: Você derreteu minha testa! Virou vidro! Eu refleti a mim mesmo!
+   H: E gostou do que viu?
+   C: Vi um hipopótamo. Bati nele por uma hora.
+   H: Era você. Continue, está me poupando trabalho.
+
+   C: Voltou o abajur! Desta vez eu trouxe o alicate!
+   H: Da última vez você trouxe a cara. Funcionou para mim.
+   C: Minha cara é estrutural!
+   H: Então hoje eu começo pela fundação.`,
+  lost:`
+   C: Você ficou ótimo de alicerce. Bem quietinho.
+   H: Eu estava desmaiado embaixo do seu martelo!
+   C: E a parede nunca esteve tão reta. Volte para o buraco.
+   H: Hoje quem vai para o buraco tem chifre.
+
+   C: O chapeuzinho pontudo voltou! Ficou lindo na minha torre.
+   H: Você usou o meu chapéu de telhado?!
+   C: Pingava um pouco. Dei nota seis.
+   H: Seis é o seu QI somado ao do martelo.`
+ },
+ boss_borralho:{
+  any:`
+   C: Uma visita! Finalmente! Vem cá, me dá um abraço!
+   H: Você está literalmente pegando fogo.
+   C: Todo mundo tem um defeito! O seu é esse chapéu!
+   H: Pronto. Perdeu o abraço e ganhou um raio na testa.
+
+   C: Fiz bolo para você! Demorou, mas ficou assado por igual!
+   H: Isso é uma pedra preta e fumegante.
+   C: É de chocolate! Quer dizer, era de farinha.
+   H: Já vi maldições com uma cara mais gostosa.
+
+   C: Por que ninguém passa a noite aqui em casa?
+   H: Porque o sofá é lava, a cama é lava e o anfitrião é lava.
+   C: Conceito aberto! Você não entende nada de decoração!
+   H: Entendo de incêndio. E você é um que aprendeu a falar.
+
+   C: Eu sei virar slime! Quer ver? Todo mundo ri!
+   H: Rir de nervoso não conta, pudim quente.
+   C: Pudim! Ele me deu um apelido! Somos melhores amigos!
+   H: Vou levar um balde de água para o nosso aniversário.`,
+  won:`
+   C: Você me apagou e foi embora! Nem um bilhete!
+   H: Deixei um bilhete. Você queimou.
+   C: Então era uma carta de amor?
+   H: Era a conta da minha capa nova, seu fogareiro carente.
+
+   C: Voltou! Eu sabia que você ia sentir saudade de mim!
+   H: Vim terminar o serviço. Você é uma brasa teimosa.
+   C: Teimosa e ABRAÇÁVEL!
+   H: Da última vez virou pedra de tristeza. Vou repetir a dose.`,
+  lost:`
+   C: Aquele abraço foi o melhor dia da minha vida!
+   H: Foi o último minuto da minha barba!
+   C: Guardei os pelinhos! Fiz um travesseiro!
+   H: Você é assustador de um jeito que os livros não previram.
+
+   C: Você saiu correndo no meio da nossa festa do pijama!
+   H: Eu saí em cinzas. Dentro de um vaso.
+   C: Um vaso lindo! Dormi abraçado nele!
+   H: Hoje eu que vou guardar você. Numa caixinha de fósforos.`
+ },
+ boss_kraken:{
+  any:`
+   C: Ora, um chapéu pontudo! Avaliando... dois cobres. Com você embaixo, um.
+   H: Este chapéu foi consagrado por sete arquimagos!
+   C: Então foram sete enganados. Posso embrulhar?
+   H: Pode. Vou precisar de papel para embrulhar os seus pedaços.
+
+   C: Cuidado onde pisa, mago! Cada naufrágio aqui tem etiqueta e história.
+   H: Isto é um depósito de lixo com correnteza.
+   C: É um ACERVO! Tenho quarenta e duas âncoras!
+   H: E nenhuma vassoura, pelo visto.
+
+   C: Diploma de mago? Tenho um baú cheio. Forram muito bem a gaveta das meias.
+   H: Você não usa meias! Você nem tem pés!
+   C: Tenho oito gavetas vazias. Não mude de assunto.
+   H: Vou doutorar você em fritura.
+
+   C: Compro, vendo e afundo. O que o senhor deseja hoje?
+   H: Sair deste barco, inteiro e sem cheiro de peixe.
+   C: O cheiro já era seu. Eu só não quis comentar.
+   H: Isto é incenso arcano, seu balde de ventosas!`,
+  won:`
+   C: Você quebrou o meu vaso favorito na última luta! Tinha mil anos!
+   H: Tinha uma alface dentro.
+   C: Era uma alga DE ÉPOCA!
+   H: Da época em que você era menos pegajoso?
+
+   C: Voltou para pagar o prejuízo? Deu sete navios e um pedido de desculpas.
+   H: Eu pago em bolas de fogo. Quer o troco?
+   C: Fogo? Aqui embaixo, na água?
+   H: Foi o que o último perguntou. Ele ainda está boiando.`,
+  lost:`
+   C: Da última vez, guardei o seu cajado. Serve muito bem de palito.
+   H: Aquele cajado tem quatro mil anos de poder!
+   C: E um pedaço de atum na ponta. De nada.
+   H: Vou recuperar os dois.
+
+   C: Lembra de mim? Coloquei você na prateleira dos enfeites quebrados.
+   H: Eu estava estudando a prateleira. Por dentro.
+   C: Chorando e abraçado num abajur.
+   H: Era um abajur muito compreensivo.`
+ },
+ boss_hydra:{
+  any:`
+   C: Silêncio no convés! Por três votos a zero, o seu chapéu é ridículo.
+   H: Exijo um segundo tribunal! Com menos baba!
+   C: Recurso negado. Três a zero também.
+   H: Vou recorrer com fogo. Nas três instâncias.
+
+   C: Declare nome, profissão e o motivo dessa cara feia.
+   H: Mago Supremo, gênio. E a cara é de quem sentiu o seu bafo. Os três.
+   C: Anote-se: o réu confessou a feiura.
+   H: Anote-se: a juíza vai virar sopa.
+
+   C: Três cabeças pensam melhor que uma, mago.
+   H: Já fiz a conta. Três vezes zero continua zero.
+   C: Protesto! ...Aceito! ...Aceito!
+   H: Viu? Nem precisei usar magia.
+
+   C: O réu é acusado de magia sem licença e de se achar demais.
+   H: Culpado da segunda. Com louvor e diploma.
+   C: A pena é ser mastigado. Em três vias.
+   H: Carimbe com cuidado. Eu explodo.`,
+  won:`
+   C: Você explodiu o nosso martelo no meio da sentença!
+   H: E duas das senhoras. Ninguém comenta essa parte.
+   C: Elas nasceram de novo. Vieram com mais rancor.
+   H: E com a mesma falta de argumento.
+
+   C: O processo da nossa derrota corre em segredo de justiça.
+   H: Eu contei para todo mundo. Fiz até desenho.
+   C: Nós ficamos HORROROSAS naquele desenho!
+   H: Foi o mais bonito que deu, sendo sincero.`,
+  lost:`
+   C: Na última audiência, o réu tentou virar sapo e ficou preso no meio.
+   H: Foi estratégia! Sapo não pode ser processado!
+   C: Ficou com o corpo de mago e a dignidade de sapo.
+   H: Hoje quem vai engolir sapo é a senhora.
+
+   C: Reincidente! Da última vez, ficou duas horas preso entre os nossos dentes.
+   H: Fiz uma limpeza. A senhora devia me agradecer.
+   C: Achamos um livro seu na gengiva. Muito chato.
+   H: Ninguém pediu resenha!`
+ },
  ignis:{
   any:`
    C: — Esse é o jantar? — Não, é o palito! — Eu quero o palito!

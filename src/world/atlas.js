@@ -3,7 +3,7 @@
 (function(g){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function random(seed){let n=seed>>>0;return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
-  const names={crypt:'Castelo dos Mortos',forest:'Teia Ancestral',snow:'Reino Congelado',desert:'Cemitério dos Dragões',volcano:'Coração da Montanha'};
+  const names={crypt:'Castelo dos Mortos',forest:'Teia Ancestral',snow:'Reino Congelado',desert:'Cemitério dos Dragões',volcano:'Coração da Montanha',ship:'Navio dos Afogados'};
   const profiles={
     Baixo:[0,0,.25,0,1],Médio:[6,1,.55,0,1],Alto:[14,2,.8,1,1.5],Ultra:[26,2,1,1,2]
   };
@@ -44,11 +44,13 @@
     generate(){
       const {l,r,t,b}=this.bounds, rand=this.rng;
       const reserve=[[132,274],[320,226],[508,274],[116,270],[242,388],[398,388],[524,270],[145,286],[320,390],[495,286],[320,270],[320,330],[320,238],[138,300],[502,300]].map(a=>this.project(...a));
+      // No navio, nada nasce em cima das escotilhas nem dos canhões.
+      const nave=this.arena==='ship'&&g.MXShipGround?[...g.MXShipGround.escotilhas(this).map(o=>({...o,m:104})),...g.MXShipGround.postos(this).map(o=>({...o,m:82}))]:[];
       const scatter=(u,v)=>({x:Math.round(l+(r-l)*u),y:Math.round(t+(b-t)*v)});
       const add=(type,p,radius)=>this.props.push({...p,type,radius,phase:rand()*6.28,hp:2});
       add('vault',scatter(.12,.76),17);add('shrine',scatter(.88,.76),18);
       add('rune',this.confine(scatter(.5,.89),48),16);
-      const ok=(p,sep)=>Math.min(p.x-l,r-p.x,p.y-t,b-p.y)>=48&&dist(p,this.origin)>134&&this.props.every(o=>dist(o,p)>sep)&&reserve.every(o=>dist(o,p)>62);
+      const ok=(p,sep)=>Math.min(p.x-l,r-p.x,p.y-t,b-p.y)>=48&&dist(p,this.origin)>134&&this.props.every(o=>dist(o,p)>sep)&&reserve.every(o=>dist(o,p)>62)&&nave.every(o=>dist(o,p)>o.m);
       const columns=Math.ceil((r-l)/198),rows=Math.ceil((b-t)/174);
       for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
         for(let n=0;n<18;n++){

@@ -1,0 +1,64 @@
+/* Templo Antigo: o cenário ocupa a tela inteira e as escolhas ficam embaixo, sem rolar.
+   Medidas em --um (pixel da interface), textos em múltiplos de 8 px da fonte.
+   Carrega antes do vigil.css; ":root body" dá a força que as regras dele têm. */
+:root body #temple-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0!important;overflow:hidden!important;
+ background:#050814!important;box-sizing:border-box;font-family:var(--vg-font)!important;color:#dbe5f0;-webkit-user-select:none;user-select:none}
+:root body #temple-screen>*{zoom:1!important}
+:root body #temple-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 42%;image-rendering:pixelated}
+:root body #temple-screen .temple-painel{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--um) * 8);box-sizing:border-box;
+ padding:calc(var(--um) * 30) max(calc(var(--um) * 12),env(safe-area-inset-right)) max(calc(var(--um) * 12),env(safe-area-inset-bottom)) max(calc(var(--um) * 12),env(safe-area-inset-left));
+ background:linear-gradient(#05081400,#050814b3 42%,#050814e6);transition:opacity .25s,transform .25s;animation:temploSobe .5s .55s backwards}
+@keyframes temploSobe{from{opacity:0;transform:translateY(calc(var(--um) * 14))}}
+:root body #temple-screen .temple-topo{text-align:center;pointer-events:none}
+:root body #temple-screen .temple-title{margin:0;font:normal var(--fs2)/1.2 var(--vg-font)!important;letter-spacing:.08em!important;color:#fbe7a6!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+:root body #temple-screen .temple-sub{margin:calc(var(--um) * 3) 0 0;font:normal var(--fs1)/1.4 var(--vg-font)!important;letter-spacing:0!important;color:#c3d3e6!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+:root body #temple-screen .temple-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--um) * 8);width:min(100%,calc(var(--um) * 560))}
+:root body #temple-screen .temple-choice-btn{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;column-gap:calc(var(--um) * 6);row-gap:calc(var(--um) * 2);
+ min-width:0;min-height:calc(var(--um) * 58);padding:calc(var(--um) * 5) calc(var(--um) * 6);box-sizing:border-box;cursor:pointer;text-align:left;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+:root body #temple-screen .temple-choice-btn:is(:hover,:focus-visible){border-image-source:var(--vk-gold);transform:translateY(calc(var(--um) * -3));outline:0}
+:root body #temple-screen .temple-choice-btn:active{transform:none}
+:root body #temple-screen .tcb-icon{grid-row:1/3;display:grid;place-items:center;place-content:center;width:calc(var(--um) * 36);height:calc(var(--um) * 36);color:#ffb35c;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch;box-sizing:border-box}
+:root body #temple-screen .tcb-icon svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important;display:block}
+:root body #temple-screen .temple-choice-btn:nth-child(2) .tcb-icon{color:#a9dcff}
+:root body #temple-screen .temple-choice-btn:nth-child(3) .tcb-icon{color:#c3d3e6}
+:root body #temple-screen .tcb-name{align-self:end;font:normal var(--fs1)/1.25 var(--vg-font)!important;letter-spacing:.04em!important;color:#eaf6ff!important}
+:root body #temple-screen .temple-choice-btn:is(:hover,:focus-visible) .tcb-name{color:#fbe7a6!important}
+:root body #temple-screen .tcb-desc{align-self:start;font:normal var(--fs1)/1.35 var(--vg-font)!important;letter-spacing:0!important;color:#a9bdd3!important}
+
+/* Escolha feita: as cartas descem e o que a pessoa ganhou aparece no lugar. */
+:root body #temple-screen[data-escolha] .temple-painel{opacity:0;transform:translateY(calc(var(--um) * 20));pointer-events:none}
+:root body #temple-screen .temple-ganho{position:absolute;inset:auto 0 max(calc(var(--um) * 34),env(safe-area-inset-bottom)) 0;display:flex;justify-content:center;flex-wrap:wrap;gap:calc(var(--um) * 6);pointer-events:none}
+:root body #temple-screen .temple-selo{display:none;padding:calc(var(--um) * 4) calc(var(--um) * 8);font:normal var(--fs1)/1.2 var(--vg-font);color:#fbe7a6;white-space:nowrap;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-gold) 4 fill / calc(var(--um) * 4) stretch}
+:root body #temple-screen[data-escolha="rest"] .temple-selo[data-de="rest"],:root body #temple-screen[data-escolha="bless"] .temple-selo[data-de="bless"]{display:block;animation:temploSelo .28s steps(5) backwards}
+:root body #temple-screen[data-escolha="rest"] .temple-selo[data-de="rest"]{animation-delay:1s}
+:root body #temple-screen .temple-selo:nth-child(2){animation-delay:1.55s!important}
+:root body #temple-screen .temple-selo:nth-child(3){animation-delay:1.8s!important}
+:root body #temple-screen .temple-selo:nth-child(4){animation-delay:2.05s!important}
+@keyframes temploSelo{from{opacity:0;transform:translateY(calc(var(--um) * 10))}}
+
+/* Tela larga (navegador no PC, celular deitado): o título vai para o canto e o grupo fica livre. */
+@media (min-aspect-ratio:19/10),(orientation:landscape) and (max-height:560px){
+ :root body #temple-canvas{object-position:50% 48%}
+ :root body #temple-screen .temple-painel{inset:0;justify-content:space-between;gap:0;padding-top:max(calc(var(--um) * 12),env(safe-area-inset-top));
+  background:linear-gradient(#05081400 68%,#050814cc),radial-gradient(ellipse at 0 0,#050814e6,#05081400 52%)}
+ :root body #temple-screen .temple-topo{align-self:flex-start;text-align:left}
+}
+/* Celular deitado: cartas mais baixas. */
+@media (orientation:landscape) and (max-height:560px){
+ :root body #temple-screen .temple-painel{padding-top:max(calc(var(--um) * 7),env(safe-area-inset-top));padding-bottom:max(calc(var(--um) * 6),env(safe-area-inset-bottom))}
+ :root body #temple-screen .temple-choices{width:100%;gap:calc(var(--um) * 4)}
+ :root body #temple-screen .temple-choice-btn{min-height:calc(var(--um) * 40);padding:var(--um) calc(var(--um) * 3);column-gap:calc(var(--um) * 4);row-gap:var(--um)}
+ :root body #temple-screen .tcb-icon{width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
+ :root body #temple-screen .tcb-icon svg{width:calc(var(--um) * 16)!important;height:calc(var(--um) * 16)!important}
+ :root body #temple-screen .temple-ganho{bottom:max(calc(var(--um) * 18),env(safe-area-inset-bottom))}
+}
+/* Janela estreita (retrato): uma carta por linha. */
+@media (max-width:640px) and (orientation:portrait){
+ :root body #temple-screen .temple-choices{grid-template-columns:minmax(0,1fr)}
+ :root body #temple-screen .temple-choice-btn{min-height:calc(var(--um) * 40)}
+}
+@media (prefers-reduced-motion:reduce){:root body #temple-screen .temple-painel,:root body #temple-screen .temple-selo{animation:none!important;transition:none!important}}
+:root body.rv-still #temple-screen .temple-painel,:root body.rv-still #temple-screen .temple-selo{animation:none!important;transition:none!important}

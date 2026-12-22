@@ -9,7 +9,6 @@
     boss_skel_king:['#c197ff','Corte dos espectros','Sentença real'],
     boss_aracne:['#f98ada','Fio da caçadora','Ninhada explosiva'],
     boss_frost:['#69ddff','Presas de gelo','Maré glacial'],
-    boss_sandworm:['#b8ef56','Fenda faminta','Bile cruzada'],
     boss_balrog:['#ff753d','Sol partido','Eclipse de cinzas'],
     boss_brute:['#ffb353','Abalo sísmico','Investida brutal'],
     boss_orc:['#ff975b','Ruptura'],
@@ -87,14 +86,6 @@
         }else{
           for(const i of [-1,1])cross(900,a+i*.73,16,'ice');
           cross(1510,a+PI/2,22,'ice');
-        }
-        break;
-      case 'boss_sandworm':
-        if(second){
-          cross(850,a,21,'acid');cross(1380,a+PI/2,21,'acid');
-          if(rage)cross(1890,a+.78,18,'acid');
-        }else{
-          for(let i=-1;i<=(rage?2:1);i++)disc(1150+330*i,px+i*ux*78,py+i*uy*78,49,'maw');
         }
         break;
       case 'boss_balrog':
@@ -208,7 +199,7 @@
   function busy(b){
     return b.swordBoomerang||b.isSpinning||b.spinWarning||b.summonAnim>0||b.resurrectAnim>0||
       b.atkAnim>0||b.hitAnim>0||b.isConing||b.eggAnim>0||b.shieldAnim>0||b.eruptionAnim>0||
-      b.blizzardActive||b.iceLines?.length||b.sinkhole||b.acidAnim>0||b.acidShots?.length||
+      b.blizzardActive||b.iceLines?.length||
       b.roarTimer>0||b.whipAnim>0||b.lavaAnim>0||b.meteors?.length||b.rockWind>0||
       b.rockThrowAnim>0||b.impactTimer>0||b.rocks?.length||b.isCharging||b.specialAnim>0||b.introTimer>0||
       (b.jumpState&&b.jumpState!=='ground')||(b.leapState&&b.leapState!=='ground')||b.diveState==='diving';
@@ -292,7 +283,7 @@
   }
   function stride(b,fallback){
     const s=states.get(b);
-    return s?Math.floor(s.miles/(b.type==='boss_aracne'?4.5:b.type==='boss_sandworm'?6:7)):fallback;
+    return s?Math.floor(s.miles/(b.type==='boss_aracne'?4.5:7)):fallback;
   }
 
 
@@ -332,9 +323,6 @@
         state=c.second?'aura':'hit';
         if(c.second)q=[8,7,6,5,4,1,0,4,7][q];
         break;
-      case 'boss_sandworm':
-        atlas=g.SandwormSprites;scale=b.vermeEscala;feet=38;
-        state=c.second?'acid':'hit';break;
       case 'boss_balrog':
         atlas=g.BalrogSprites;scale=b.balrogEscala;feet=29;
         state=c.second?'aura':'lava';
@@ -351,7 +339,7 @@
     if(!atlas)return false;
     if(dt>260)state='idle';
     const reduced=MXWorld.cfg.motion;
-    const force=c.dash?4:c.id==='boss_sandworm'?17:c.id==='boss_balrog'?5:10;
+    const force=c.dash?4:c.id==='boss_balrog'?5:10;
     const thrust=reduced?0:force*(push-prep*.56);
     const rise=reduced?0:prep*(c.id==='boss_balrog'?15:c.second?8:-3);
     const x=round(b.x+c.ux*thrust),y=round(b.y+feet+c.uy*thrust-rise);
@@ -374,7 +362,7 @@
   function airborne(b){
     if(!b)return false;
     const a=current(b);
-    return b.jumpState==='jumping'||b.leapState==='air'||
+    return b.semCorpo===true||b.jumpState==='jumping'||b.leapState==='air'||
       !!(a?.dash&&a.time>=a.dash.t-160&&a.time<a.dash.t);
   }
   function contact(b){

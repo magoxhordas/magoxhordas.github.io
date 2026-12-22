@@ -186,6 +186,18 @@
   vertical-align:middle;
   transform:none !important;
 }
+/* Retrato que respira: tira de quadros lado a lado, um passo por vez. */
+.codex-art-medallion.tem-vivo > .codex-art-image { display:none; }
+.codex-vivo {
+  width:88%;
+  aspect-ratio:1;
+  background-repeat:no-repeat;
+  background-size:calc(100% * var(--n)) 100%;
+  image-rendering:pixelated;
+  animation:codex-vivo calc(var(--n) * 150ms) steps(var(--n)) infinite;
+}
+@keyframes codex-vivo { to { background-position-x:calc(100% * var(--n) / (var(--n) - 1)); } }
+@media (prefers-reduced-motion:reduce) { .codex-vivo { animation:none; } }
 .codex-art-image {
   width:100%;
   height:100%;

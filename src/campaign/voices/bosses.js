@@ -109,6 +109,96 @@ MXBossVoices.taunts({
    Quebrou? Brutamonte cola! Depois esmaga!
    Pequeno ficou vermelho! Brutamonte gosta de vermelho!`
  },
+ boss_white_wolf:{
+  high:`
+   Isso foi um latido? NÃO! Foi um rosnado! Muito grave!
+   Encoste no meu pelo de novo e perde a mão!
+   Já apanhei de avalanche melhor que você!
+   Minha cauda não está abanando! É o vento!`,
+  low:`
+   Eu não choro! É neve! Está nevando dentro do olho!
+   Um lobo cai de pé! Ou de barriga... mas cai com raiva!
+   Ninguém conta isto para os coelhos!
+   Mais um passo e eu... eu mordo com MUITA força!`,
+  long:`
+   Podemos fazer uma pausa? Eu vi um esquilo.
+   Se demorar mais, eu vou ter que marcar território.`,
+  hurt:`
+   Que cheiro bom! É você, vazando!
+   Isso, manca um pouco! Abre o apetite!`
+ },
+ boss_dune_breaker:{
+  high:`
+   Sai da frente! Tem obra passando!
+   Eu vi você! Está bem ali! Ou ali! Um dos dois!
+   Cuidado com o castelo! O CASTELO!
+   Isso não doeu! Foi só reforma!`,
+  low:`
+   Estou esfarelando, mas é de charme!
+   Quem apagou a luz? Ah, eu fechei os olhos.
+   Ninguém embarga a minha obra!
+   Caiu um pedaço meu aí? Devolve! É peça original!`,
+  long:`
+   Eu cobro por hora, sabia?
+   Você já bateu tanto que ficou quase no prumo.`,
+  hurt:`
+   Ouvi um gemido! Então o prego é você!
+   Mais uma martelada e fica nivelado!`
+ },
+ boss_borralho:{
+  high:`
+   Isso foi um tapa? Tapa também é carinho!
+   Por que você foge? Eu nem comecei a apertar!
+   Ei! Eu mostrei o meu cabelo e você nem elogiou!
+   Vem cá, seu graveto ingrato! É só um ABRAÇO!`,
+  low:`
+   Está ficando frio... me abraça? Por favorzinho?
+   Você é a pior visita que eu já tive! E uma delas me roubou!
+   Eu não estou chorando! É lava escorrendo!
+   Se eu apagar, a culpa é da sua frieza!`,
+  long:`
+   Você ficou esse tempo todo comigo? Isso é amizade!
+   Quer sentar um pouco? O chão está quase morno!`,
+  hurt:`
+   Desculpa! Apertei demais? Vou apertar de novo!
+   Você ficou vermelhinho! Combina comigo!`
+ },
+ boss_kraken:{
+  high:`
+   Cuidado! Esse tentáculo era de exposição!
+   Quebrou, levou! Está escrito na placa!
+   Perdi valor de mercado com essa pancada.
+   Ei! Ainda tenho sete braços para revidar!`,
+  low:`
+   Liquidação total! Tudo pela metade! Inclusive eu!
+   Meu acervo! Quem vai tirar o pó de tudo?
+   Aceito devolver uma âncora. Duas! Duas âncoras!
+   Estou sendo desmontado por peças!`,
+  long:`
+   Esta negociação está se arrastando. Literalmente.
+   Deu tempo de polir três âncoras enquanto você errava.`,
+  hurt:`
+   Está rachando! Perdeu metade do valor!
+   Assim, estragado, eu não compro.`
+ },
+ boss_hydra:{
+  high:`
+   Agressão à autoridade! E à outra! E à outra!
+   Protesto! Isso arrancou uma escama histórica!
+   Conste nos autos: doeu nas três.
+   O réu está batendo fora do horário de audiência!`,
+  low:`
+   Esta sessão está suspensa! Suspensa, eu disse!
+   Três votos a zero: estamos com medo.
+   Mudem a ata! Digam que a gente venceu!
+   Pedimos vista! Pedimos tempo! Pedimos socorro!`,
+  long:`
+   Este processo vai prescrever antes de você acertar.
+   As três já bocejaram. É recorde.`,
+  hurt:`
+   O réu está pingando nos autos!
+   Sentença quase cumprida. Só falta assinar.`
+ },
  ignis:{
   high:`
    — Doeu em mim! — Em mim também! — Em mim mais!

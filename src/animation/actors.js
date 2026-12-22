@@ -159,12 +159,7 @@
  }
  // Normal creatures. The feet are the origin for the silhouettes. Keep
  // the world shadow, hit points and freeze overlay outside these transforms.
- const offsets=new WeakMap(),contacts=new WeakMap();
- function contact(e,pl){
-   const now=g.MXWorld.elapsed;
-   if(!e.isScorpion&&!e.isSpecter&&e.type!=='skeleton'&&e.type!=='spider')return;
-   if((contacts.get(e)?.end||0)<now)contacts.set(e,{end:now+.42,a:Math.atan2(pl.y-e.y,pl.x-e.x)});
- }
+ const offsets=new WeakMap();
  function legs(c,r,f,k){
    for(const s of [-1,1]){
      const v=sin(f+s*2),a=s*r*(1.34+.17*v),b=-r*(1.6+k+.2*v);
@@ -176,80 +171,16 @@
      box(c,a-1,b,3,2,'#e2a374');
    }
  }
+ /* Quem tem folha própria (scripts/build-bonecos.cjs) já respira, pisa, arma o
+    golpe e cai no desenho. O balanço daqui é só do caranguejo e dos antigos. */
  function monster(c,e,t,fi,fl,sc){
-   const w=g.MXWorld,cfg=w.cfg,draw=()=>e._drawSprite(t,fi,fl,sc);
-   if(cfg.motion||e.frozen)return draw();
+   const w=g.MXWorld,draw=()=>e._drawSprite(t,fi,fl,sc);
+   if(w.cfg.motion||e.frozen||g.InimigosNormais?.DEFS[e.type]?.nIdle)return draw();
    if(!offsets.has(e))offsets.set(e,(e.x*1.34+e.y*.092)%6.28);
-   const f=t*.005+offsets.get(e),r=e.radius,id=e.type,foot=e.y+r,now=w.elapsed;
-   const touch=contacts.get(e),sting=touch?sat((touch.end-now)/.42):0;
-   const dur=g.InimigosNormais?.duracaoGolpe(id)||520;
-   const u=e.golpeAnim>0?sat(1-e.golpeAnim/dur):0,k=sin(u*PI)+sin(sting*PI);
-   const impact=sin(sat(1-(now-(e._rvImpact??-1))/.16)*PI);
-   const aim=e.dir==='right'?1:e.dir==='left'?-1:0;
-   const light=e.isFlyer||e.isSpecter||e.isKamikaze;
-   const lunge=sin(PI*2*u)*-3*k+sin(sting*PI)*3;
-   const sink=e.isWolf&&e.wolfState==='idle'?sat((e.wolfAimTimer-530)/470)*4:0;
-   const detail=cfg.particles&&w.quality[2]>.3;
-   c.save();c.translate(R(e.x),R(foot));
-   c.translate(R(aim*lunge),R(sink+(light?-3+sin(f*1.5)*3:sin(f)*.83)));
-   c.rotate((aim||1)*(.075*lunge/3+(id==='ice_zombie'?sin(f)*.075:0)));
-   if(e.isScorpion){
-     // Five linked tail segments curl forward to deliver the sting on contact.
-     const a=touch?.a??(fl?0:PI);
-     let x=0,y=-7;
-     for(let i=0;i<6;i++){
-       const angle=-2.65+i*.48+sin(f+i*.6)*.22+sin(sting*PI)*.39;
-       const nx=x+cos(angle)*5*(cos(a)<0?-1:1),ny=y+sin(angle)*5+sin(a)*sin(sting*PI)*2;
-       line(c,x,y,nx,ny,4,ink);line(c,x,y,nx,ny,2,i%2?'#835089':'#522d58');x=nx;y=ny;
-     }
-     jewel(c,x,y,4,'#a0e054');
-   }else if(id==='spider'||id==='spitting_spider'){
-     legs(c,r*.93,f*2.7,k*.57);
-   }else if(e.isEnt){
-     for(const s of [-1,1]){
-       let x=s*8,y=-14;
-       for(let i=0;i<5;i++){
-         const u=x+s*(5+i),v=y+sin(f+i*.9)*3-4*k+2;
-         line(c,x,y,u,v,3,'#291921');line(c,x,y,u,v,1,'#926941');
-         box(c,u,v-3,3,4,'#74b258');x=u;y=v;
-       }
-     }
-   }else if(e.isSpecter){
-     for(let i=0;i<3;i++)for(let j=0;j<9;j++){
-       const x=sin(f*1.5-j*.45+i)*7+(i-1)*(6+k*8);
-       box(c,x,-17+j*2,4-F(j/3),3,j<6?'#8ad4faad':'#70bfe176');
-     }
-   }else if(id==='runner_goblin'||id==='goblin'||id==='skeleton'){
-     c.save();c.scale(fl?-1:1,1);plume(c,2,-r*1.5,f*3,1,id==='skeleton'?'#3f4574':'#9f3732',ivory);c.restore();
-   }
-   c.save();c.translate(-R(e.x),-R(foot));draw();c.restore();
-   if(sting>0)grasp(c,id,touch.a,r,sting);
-   if(e.hasShield||id==='orc'){
-     if(sin(f)>.84||impact>0)glint(c,(fl?-1:1)*r*.75,-r+sin(f*2)*5,3,'#d6f6ff');
-   }else if(id==='archer_skeleton'||id==='cultist'){
-     const charge=u>0?sat(u*1.55):0;
-     if(u>0&&u<.73){
-       const s=aim||1,y=-r*1.65;
-       if(e.isArcher){
-         const x=s*(r+4);line(c,x,y-8,x-s*charge*7,y,1,ivory);line(c,x,y+8,x-s*charge*7,y,1,ivory);
-         glint(c,x+s*5,y,1+R(charge*3),ivory);
-       }else for(let i=0;i<4;i++)jewel(c,cos(f+i*1.57)*12,y-7+sin(f+i*1.57)*6,2+R(charge*2),'#df6cff');
-     }else if(!e.isArcher)jewel(c,13,-22+sin(f)*2,3,'#dc8cf4');
-   }else if(e.isWolf||id==='snow_tiger'){
-     if(sink>0)glint(c,(aim||1)*10,-r*1.25,R(sink),'#ffc75c');
-     if(e.wolfState==='dashing'&&detail)for(let i=0;i<3;i++)box(c,-(aim||1)*(18+sin(f*4+i)*6),-4-i*6,9,1,'#ffc784b3');
-   }else if(e.isBurrower){
-     for(let i=0;i<9;i++)box(c,cos(f+i*.7)*(16+5*k),sin(f+i*.7)*4-k*(i%4)*3,3,2,'#e1ac6f');
-   }else if(e.crystalSplit||e.iceTouch||id==='ice_golem'||id==='snow_zombie'){
-     for(const s of [-1,1])jewel(c,s*r*.95,-r*(1.16+sin(f+s)*.31+k*.66),e.crystalSplit?5:3,'#62c8ff');
-   }else if((e.isSpitter||e.isShroom||e.isFlyer||e.isKamikaze||id==='demon_knight')&&detail){
-     const hue=e.isSpitter?'#9bee77':e.fuseTimer>0?'#fff198':'#ff7840';
-     for(let i=0;i<5;i++){
-       const z=(f*.53+i*.22)%1;
-       box(c,cos(f+i*7)*(r*.87+k*5),-r*(1.15+z*1.35),2,1+R(2*k),hue);
-     }
-   }
-   c.restore();
+   const f=t*.005+offsets.get(e),foot=e.y+e.radius,u=e.golpeAnim>0?sat(1-e.golpeAnim/(g.InimigosNormais?.duracaoGolpe(e.type)||520)):0;
+   const aim=e.dir==='right'?1:e.dir==='left'?-1:0,lunge=sin(PI*2*u)*-3*sin(u*PI);
+   c.save();c.translate(R(e.x+aim*lunge),R(foot+sin(f)*.83));c.rotate((aim||1)*.025*lunge);
+   c.translate(-R(e.x),-R(foot));draw();c.restore();
  }
  function death(c,e,k){
    const w=g.MXWorld;if(w.cfg.motion||!w.cfg.particles)return;
@@ -298,31 +229,6 @@
    const crown=R(9*sin(PI*sat(u/.78)));
    c.drawImage(im,22,11,24,13,x-12,y-22-crown,24,13);
    c.restore();return true;
- }
- function arm(c,s,x,y,u,v,w,h,base,edge){
-   for(const [size,col] of [[w+3,ink],[w,base],[2,edge]]){
-     const d=size/2,edgeOffset=size===2&&w>4?R(w*.29):0;
-     line(c,s*x-d,y-d-edgeOffset,u-d,v-d-edgeOffset,size,col);
-     line(c,u-d,v-d-edgeOffset,h.x-d,h.y-d-edgeOffset,size,col);
-   }
- }
- // The four contact-only species have no attack strip. Extend paired
- // pincers, forelegs or hands along the actual contact direction.
- function grasp(c,id,angle,r,amount){
-   const k=sin(PI*(1-amount)**.67),ghost=id==='wind_specter',bone=id==='skeleton',claw=id==='obsidian_scorpion';
-   const base=ghost?'#689fd1':bone?'#b19682':claw?'#6a4167':'#773f6f';
-   const tip=ghost?'#b6faff':bone?ivory:claw?'#fc952e':'#cb77ce';
-   c.save();c.translate(0,-r);c.rotate(angle);c.globalAlpha=min(1,k*3);
-   for(const s of [-1,1]){
-     const x=R(r*(.52+1.13*k)),y=s*R(r*(1.22-.76*k));
-     const elbowX=bone?r*.32:claw?r*.87:r*.6,elbowY=s*(r+(ghost?-1:2));
-     arm(c,1,0,s*r*.61,elbowX,elbowY,2,{x,y},base,tip);
-     jewel(c,elbowX,elbowY,2,base);
-     if(claw||id==='spider'){
-       for(const j of [-1,1])line(c,x,y+j*2,x+5,y+j*(4-3*k),2,tip);
-     }else for(let j=-1;j<=1;j++)line(c,x,y+j*2,x+5-A(j)*2,y+j*3-s*2,1,tip);
-   }
-   c.restore();
  }
  // Offset only the body during stance changes. Projectiles and attack markers
  // are drawn in world coordinates, outside the pose.
@@ -385,13 +291,6 @@
        jewel(c,x,y,4+R(k*6),'#59cfff');
        if(fx)glint(c,x,y-6,2,'#cefaff');
      }
-   }else if(id==='boss_sandworm'){
-     const dive=b.diveState==='diving',k=(b.acidAnim||0)>0;
-     for(let i=0;i<13;i++){
-       const a=f+i*2.42,u=(.3*f+i*.32)%1;
-       box(c,cos(a)*(r+12+u*8),r*.68+sin(a)*15-sin(u*PI)*(dive?32:11),5,3,'#df9155');
-       if(k&&fx)jewel(c,cos(a)*39,-u*76,3,'#bdff65');
-     }
    }else if(id==='boss_balrog'){
      const flare=b.phase2||b.lavaAnim>0||b.roarTimer>0;
      for(let i=0;i<(flare?18:7);i++){
@@ -417,5 +316,5 @@
      glint(c,x+cos(f)*r,y+sin(f)*6-(attack?9:1),attack?2:1,col);
    }
  }
- g.MXActors={hero,fallen,monster,contact,death,body,boss,companion};
+ g.MXActors={hero,fallen,monster,death,body,boss,companion};
 })(globalThis);

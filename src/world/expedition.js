@@ -1,6 +1,6 @@
 (function(g){
  const w=g.MXWorld,cam=g.MXCamera,d=g.MXDirector,f=g.MXCombat;
- const hazard={crypt:'Selo antigo',forest:'Raízes',snow:'Geada',desert:'Areia movediça',volcano:'Erupção'};
+ const hazard={crypt:'Selo antigo',forest:'Raízes',snow:'Geada',desert:'Areia movediça',volcano:'Erupção',ship:'Laço de corda'};
  function reward(o,p){
    o.dead=true;f.summary.treasures++;
    const notice=label=>spawnLevelUpNotice(p.x,p.y-40,label,p.idx);
@@ -25,11 +25,11 @@
    Audio.reforged('pulse',w.arena);spawnParts(o.x,o.y,'#f9c465',12,65);
  }
  const run={
-   hazard,start(){w.arena=null;this.bosses=new WeakSet();f.reset();this.deaths=[];this.time=0;this.ambience=0},
+   hazard,start(){w.arena=null;this.bosses=new WeakSet();f.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();this.deaths=[];this.time=0;this.ambience=0},
    enter(arena){
      if(w.arena===arena)return;
      w.configure(arena,CAMPAIGN_ARENA_BOUNDS[arena]||CAMPAIGN_ARENA_BOUNDS.castle);
-     d.reset();f.floors=[];f.rings=[];this.deaths=[];
+     d.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();f.floors=[];f.rings=[];this.deaths=[];
      if(bossRushMode){w.props=[];w.zones=[]}
      const players=campaignSharedPlayers();
      players.forEach((p,i)=>{
@@ -71,7 +71,7 @@
          if(w.dist(p,z)>z.radius||z.used&bit)continue;
          z.used|=bit;
          if(p._dashActive){f.dodge(p);continue}
-         if(['forest','snow','desert'].includes(w.arena))p._rvSnare=w.elapsed+1.25;
+         if(['forest','snow','desert','ship'].includes(w.arena))p._rvSnare=w.elapsed+1.25;
          else p.takeDmg(Math.max(4,p.maxHp*(w.arena==='volcano'?.09:.06)));
          spawnLevelUpNotice(p.x,p.y-38,hazard[w.arena],p.idx);
        }

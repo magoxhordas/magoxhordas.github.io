@@ -516,7 +516,8 @@
     if(cfg.shake>0)shake(cfg.shake,200);
 
     // fantasma: copia do ultimo quadro, so' para o fade
-    if(alvo&&alvo._ultimoQuadro&&fantasmas.length<CONFIG.MAX_FANTASMAS){
+    // Quem tem queda desenhada nao precisa de fantasma por cima dela.
+    if(alvo&&alvo._ultimoQuadro&&!global.InimigosNormais?.DEFS?.[alvo.type]?.nMorte&&fantasmas.length<CONFIG.MAX_FANTASMAS){
       fantasmas.push({quadro:Object.assign({},alvo._ultimoQuadro),
         nasceu:agora(),dur:cfg.dur,escalaFim:cfg.escala,
         cor:info.critico?'#fff2c0':corDoElemento(elemento)});

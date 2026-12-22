@@ -46,6 +46,7 @@ for(const expected of [
   "id:'frost',         wave:15,icon:'❄️',name:'Gigante de Gelo',  cls:'BossFrostBehemoth',unlockWave:15,arena:'snow'",
   "id:'sandworm',      wave:20,icon:'🪱',name:'Verme Devorador',  cls:'BossSandworm',     unlockWave:20,arena:'desert'",
   "id:'balrog',        wave:25,icon:'🔥',name:'Balrog',           cls:'BossBalrog',       unlockWave:25,arena:'volcano'",
+  "id:'hydra',         wave:30,icon:'🐉',name:'Hidra dos Afogados',cls:'BossHydra',       unlockWave:30,arena:'ship'",
 ]) assert(campaignSource.includes(expected),`arena incorreta para chefe: ${expected.slice(4,28)}`);
 
 const rushList=bossDataSource.slice(bossDataSource.indexOf('const BOSS_RUSH_LIST=['),bossDataSource.indexOf('const PET_BOSS_RUSH_LIST=['));

@@ -2,17 +2,10 @@
    INIMIGOS NORMAIS — arte real, vinda de assets/enemies/.
    Script classico (o jogo tambem abre por file://).
 
-   Cobre as duas primeiras fases. Cada inimigo declara o proprio quadro,
-   linha do pe e numero de quadros, porque a arte nao veio uniforme:
-
-     primeira fase   canvas 40x40, pe na linha 33, caminhada de 6 quadros
-     segunda fase    canvas 48x48, pe na linha 40 (o Ent chega a 48px na
-                     origem), e a caminhada do Ent tem 9 quadros
-
-   O perfil ('side') olha para a ESQUERDA — a convencao que o jogo ja usa
-   nos inimigos, que espelham quando dir==='right'. As lacunas da arte
-   (vistas que nao existem na origem) foram resolvidas na exportacao, para
-   este modulo receber sempre south/north/side.
+   Quase todos sao bonecos articulados: uma folha por bicho, com parado,
+   andando, golpe e morte em tres vistas. So' o caranguejo ainda usa um PNG
+   por quadro. O perfil ('side') olha para a ESQUERDA — a convencao do jogo,
+   que espelha quando dir==='right'.
    ═══════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
@@ -24,70 +17,77 @@
   const PX_POR_QUADRO = 7;
   const WALK_MS = 110;      // guardado para quem quiser ritmo por tempo
 
-  /* tipo do jogo -> pasta, escala e formato da arte */
-  const DEFS = {
-    // ── primeira fase ──
-    runner_goblin:   { pasta: 'goblin',     escala: 1.50, quadro: 40, pe: 33, nWalk: 6, nHit: 9, escBase: 0.90, contato: true },
-    archer_skeleton: { pasta: 'skelarcher', escala: 1.50, quadro: 40, pe: 33, nWalk: 6, nHit: 9, escBase: 0.95 },
-    shield_orc:      { pasta: 'shieldorc',  escala: 1.90, quadro: 40, pe: 33, nWalk: 6, nHit: 9, escBase: 1.20, contato: true },
-    // ── segunda fase ──
-    // Escalas calibradas contra o resto da lista: a largura desenhada fica em
-    // torno de 2,8 vezes o raio de colisao (a mediana dos 16), e os altos e
-    // estreitos seguem a ALTURA em vez da largura.
-    // A aranha e o cogumelo tiveram a arte trocada por pacotes de recorte mais
-    // largo; com a escala antiga desenhavam a 4,6 e 5,0 vezes o raio, quase o
-    // dobro dos vizinhos de bioma. Os valores aqui refazem a conta.
-    spitting_spider: { pasta: 'spider2',    escala: 1.32, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 0.90 },
-    shroom:          { pasta: 'shroom',     escala: 1.51, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 1.05 },
-    corrupt_ent:     { pasta: 'ent',        escala: 1.90, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 1.40, contato: true },
-    hungry_wolf:     { pasta: 'wolf',       escala: 1.60, quadro: 48, pe: 40, nWalk: 6, nHit: 9, escBase: 1.00 },
-    // ── terceira fase ──
-    // O espectro nao tem arte de ataque: ele so' encosta. nHit 0 faz o
-    // modulo cair na caminhada quando alguem pedir 'hit'.
-    // O zumbi e o espectro sao estreitos e altos na origem, entao aqui a
-    // calibragem segue a ALTURA: na primeira fase ela fica entre 3,3 e 3,8
-    // vezes o raio de colisao. Calibrar pela largura deixaria os dois
-    // atarracados perto dos vizinhos.
-    ice_zombie:      { pasta: 'icezombie',    escala: 2.10, quadro: 48, pe: 40, nWalk: 6, nHit: 6, escBase: 1.00, contato: true },
-    crystal_golem:   { pasta: 'crystalgolem', escala: 1.90, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 1.50, contato: true },
-    wind_specter:    { pasta: 'windspecter',  escala: 1.44, quadro: 48, pe: 40, nWalk: 9, nHit: 0, escBase: 0.95 },
-    // ── quarta fase ──
-    // O Verme nao anda: a arte nao tem caminhada, e o 'walk' e' um quadro so'
-    // (copia do idle). O golpe dele e' afundar/emergir. O Escorpiao veio so'
-    // com vistas diagonais e sem ataque nenhum.
-    // nSurge e' a animacao de EMERGIR, separada da de enterrar (nHit). O jogo
-    // ja' tinha as duas transicoes na maquina de estados do verme; ate' agora
-    // as duas usavam o mesmo desenho, o de afundar.
-    sand_worm_small:   { pasta: 'sandworm2',   escala: 1.56, quadro: 48, pe: 40, nWalk: 1, nHit: 9, nSurge: 9, escBase: 1.10 },
-    cultist:           { pasta: 'cultist',     escala: 1.90, quadro: 48, pe: 40, nWalk: 6, nHit: 6, escBase: 0.95 },
-    obsidian_scorpion: { pasta: 'scorpion',    escala: 1.60, quadro: 48, pe: 40, nWalk: 9, nHit: 0, escBase: 1.10 },
-    // ── quinta fase ──
-    // Diabrete e Morcego voam de asa aberta: medindo pela largura eles davam
-    // 4,5 e 4,8 vezes o raio de colisao, quase o dobro dos vizinhos. Com asa
-    // a largura engana, entao aqui a referencia e' a ALTURA.
-    fire_imp:          { pasta: 'fireimp',     escala: 1.15, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 0.90 },
-    demon_knight:      { pasta: 'demonknight', escala: 1.45, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 1.30, contato: true },
-    lava_bat:          { pasta: 'lavabat',     escala: 1.10, quadro: 48, pe: 40, nWalk: 9, nHit: 9, escBase: 0.90 },
-    // ── tipos ANTIGOS, ainda usados pelos objetivos de onda ──
-    // O Altar de Ossos gera 'skeleton' e o Ninho gera 'spider' — nomes da
-    // tabela legada, que nao estavam aqui. Sem entrada, os dois caiam no
-    // desenho procedural: era a arte velha aparecendo nessas duas ondas.
-    // Reaproveitam a arte dos primos, com nHit 0 porque nenhum dos dois tem
-    // gatilho de golpe (so' correm e encostam) — assim nunca pedem uma
-    // animacao de ataque que nao combina com o que fazem.
-    skeleton:          { pasta: 'skelarcher',  escala: 1.50, quadro: 40, pe: 33, nWalk: 6, nHit: 0, escBase: 0.95 },
-    spider:            { pasta: 'spider2',     escala: 1.21, quadro: 48, pe: 40, nWalk: 9, nHit: 0, escBase: 0.85 },
+  /* Bichos articulados: um PNG por inimigo (scripts/build-bonecos.cjs). Cada
+     linha da folha e' uma animacao numa vista, na ordem south/north/side. */
+  const PASSOS = { idle: 6, walk: 8, hit: 12, morte: 8 };
+  const FOLHAS = {
+    grumete:    { lado: 88, quadros: PASSOS },
+    pistoleiro: { lado: 88, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
+    bucaneiro:  { lado: 88, quadros: { idle: 6, walk: 8, hit: 14, surge: 8, sem_idle: 6, sem_walk: 8, morte: 8 } },
+    spider2:    { lado: 76, quadros: PASSOS },
+    shroom:     { lado: 76, quadros: { idle: 8, walk: 8, hit: 12, morte: 8 } },
+    goblin:     { lado: 88, quadros: PASSOS },
+    skelarcher: { lado: 88, quadros: { idle: 6, walk: 8, hit: 12, surge: 8, morte: 8 } },
+    shieldorc:  { lado: 88, quadros: PASSOS },
+    ent:        { lado: 112, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
+    wolf:       { lado: 112, quadros: PASSOS },
+    icezombie:  { lado: 96, quadros: PASSOS },
+    crystalgolem: { lado: 96, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
+    windspecter: { lado: 96, quadros: { idle: 8, walk: 8, hit: 12, morte: 8 } },
+    sandworm2:  { lado: 96, quadros: { idle: 8, walk: 8, hit: 12, surge: 9, afunda: 8, morte: 8 } },
+    cultist:    { lado: 96, quadros: { idle: 6, walk: 8, hit: 12, surge: 10, morte: 8 } },
+    scorpion:   { lado: 96, quadros: PASSOS },
+    fireimp:    { lado: 96, quadros: { idle: 6, walk: 8, hit: 10, morte: 8 } },
+    demonknight: { lado: 96, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
+    lavabat:    { lado: 96, quadros: { idle: 6, walk: 8, hit: 10, surge: 8, morte: 8 } },
   };
 
-  /* Duracao da animacao de golpe, em ms. Quem chama usa isso para saber
-     em que quadro esta; o dano em si continua com a logica de sempre. */
+  /* tipo do jogo -> pasta, escala e formato da arte.
+     passo: quantos px de mundo valem um quadro da caminhada (o normal e' 7). */
+  const DEFS = {
+    // Todos vem de scripts/build-bonecos.cjs, menos o caranguejo (build-piratas.cjs).
+    // A escala segue a ALTURA do corpo em relacao ao raio de colisao; asa, lanca
+    // e cauda enganam quem mede pela largura.
+    // ── primeira fase ──
+    runner_goblin:    { pasta: 'goblin',       escala: 1.25, quadro: 88, pe: 70, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 4, escBase: 0.90 },
+    archer_skeleton:  { pasta: 'skelarcher',   escala: 1.10, quadro: 88, pe: 70, nIdle: 6, nWalk: 8, nHit: 12, nSurge: 8, nMorte: 8, passo: 3.3, escBase: 0.95 },
+    shield_orc:       { pasta: 'shieldorc',    escala: 1.16, quadro: 88, pe: 70, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 3.4, escBase: 1.20 },
+    // ── segunda fase ──
+    spitting_spider:  { pasta: 'spider2',      escala: 1.12, quadro: 76, pe: 56, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 3, escBase: 0.90 },
+    shroom:           { pasta: 'shroom',       escala: 1.20, quadro: 76, pe: 56, nIdle: 8, nWalk: 8, nHit: 12, nMorte: 8, passo: 2.6, escBase: 1.05 },
+    corrupt_ent:      { pasta: 'ent',          escala: 1.06, quadro: 112, pe: 90, nIdle: 6, nWalk: 8, nHit: 14, nMorte: 8, passo: 2.8, escBase: 1.40 },
+    hungry_wolf:      { pasta: 'wolf',         escala: 1.24, quadro: 112, pe: 90, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 6, escBase: 1.00 },
+    // ── terceira fase ──
+    ice_zombie:       { pasta: 'icezombie',    escala: 1.22, quadro: 96, pe: 78, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 3.2, escBase: 1.00 },
+    crystal_golem:    { pasta: 'crystalgolem', escala: 1.14, quadro: 96, pe: 78, nIdle: 6, nWalk: 8, nHit: 14, nMorte: 8, passo: 3.2, escBase: 1.50 },
+    wind_specter:     { pasta: 'windspecter',  escala: 1.00, quadro: 96, pe: 78, nIdle: 8, nWalk: 8, nHit: 12, nMorte: 8, passo: 8, escBase: 0.95 },
+    // ── quarta fase ──
+    // O 'walk' do verme e' a corcova que viaja por baixo da areia.
+    sand_worm_small:  { pasta: 'sandworm2',    escala: 1.30, quadro: 96, pe: 76, nIdle: 8, nWalk: 8, nHit: 12, nSurge: 9, nMorte: 8, passo: 7, escBase: 1.10 },
+    cultist:          { pasta: 'cultist',      escala: 1.10, quadro: 96, pe: 76, nIdle: 6, nWalk: 8, nHit: 12, nSurge: 10, nMorte: 8, passo: 3.1, escBase: 0.95 },
+    obsidian_scorpion:{ pasta: 'scorpion',     escala: 1.10, quadro: 96, pe: 76, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 4, escBase: 1.10 },
+    // ── quinta fase ──
+    fire_imp:         { pasta: 'fireimp',      escala: 0.95, quadro: 96, pe: 76, nIdle: 6, nWalk: 8, nHit: 10, nMorte: 8, passo: 9, escBase: 0.90 },
+    demon_knight:     { pasta: 'demonknight',  escala: 1.14, quadro: 96, pe: 76, nIdle: 6, nWalk: 8, nHit: 14, nMorte: 8, passo: 4, escBase: 1.30 },
+    lava_bat:         { pasta: 'lavabat',      escala: 0.95, quadro: 96, pe: 76, nIdle: 6, nWalk: 8, nHit: 10, nSurge: 8, nMorte: 8, passo: 10, escBase: 0.90 },
+    // ── sexta fase, o navio ──
+    grumete:          { pasta: 'grumete',      escala: 1.15, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 5, escBase: 1.00 },
+    pistoleiro:       { pasta: 'pistoleiro',   escala: 1.12, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 14, nMorte: 8, passo: 4, escBase: 1.00 },
+    bucaneiro:        { pasta: 'bucaneiro',    escala: 1.30, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 14, nSurge: 8, nMorte: 8, passo: 3.8, escBase: 1.20 },
+    caranguejo:       { pasta: 'caranguejo',   escala: 1.55, quadro: 72, pe: 62, nWalk: 6, nHit: 6, escBase: 1.40 },
+    // ── tipos ANTIGOS, ainda usados pelos objetivos de onda ──
+    // O Altar de Ossos gera 'skeleton' e o Ninho gera 'spider'. Reaproveitam a
+    // arte dos primos: o esqueleto crava a flecha com a mao e a aranha morde.
+    skeleton:         { pasta: 'skelarcher',   escala: 1.10, quadro: 88, pe: 70, nIdle: 6, nWalk: 8, nHit: 12, nSurge: 8, nMorte: 8, passo: 3.3, escBase: 0.95 },
+    spider:           { pasta: 'spider2',      escala: 1.03, quadro: 76, pe: 56, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 3, escBase: 0.85, contato: true },
+  };
+
+  /* Duracao da animacao de golpe, em ms, para quem ainda conta pelo relogio
+     (aranha, cogumelo e piratas). Os outros escolhem o quadro pela fase do
+     golpe, em src/enemies/bestiario.js. */
   const DUR_GOLPE = {
-    runner_goblin: 460, archer_skeleton: 520, shield_orc: 560,
-    spitting_spider: 620, shroom: 560, corrupt_ent: 700, hungry_wolf: 520,
-    ice_zombie: 520, crystal_golem: 720, wind_specter: 0,
-    sand_worm_small: 800, cultist: 560, obsidian_scorpion: 0,
-    fire_imp: 350, demon_knight: 640, lava_bat: 520,
-    skeleton: 0, spider: 0,
+    spitting_spider: 620, shroom: 560, spider: 620,
+    grumete: 780, pistoleiro: 1400, bucaneiro: 1100, caranguejo: 1400,
   };
 
   const cache = {};
@@ -99,6 +99,21 @@
 
   function mod(n, m) { return ((n % m) + m) % m; }
 
+  /* Recorta da folha o quadro pedido, uma vez so'. */
+  const VISTAS = { south: 0, north: 1, side: 2 }, recortes = {};
+  function daFolha(pasta, estado, d, i) {
+    const f = FOLHAS[pasta], n = f.quadros[estado];
+    const c = estado === 'hit' || estado === 'surge' || estado === 'morte' ? Math.min(n - 1, Math.max(0, i)) : mod(i, n);
+    const chave = pasta + estado + d + c;
+    if (recortes[chave]) return recortes[chave];
+    const im = img(pasta + '/folha');
+    if (!im || typeof document === 'undefined') return im;
+    const t = document.createElement('canvas'), linha = Object.keys(f.quadros).indexOf(estado) * 3 + VISTAS[d];
+    t.width = t.height = f.lado;
+    t.getContext('2d').drawImage(im, c * f.lado, linha * f.lado, f.lado, f.lado, 0, 0, f.lado, f.lado);
+    return (recortes[chave] = t);
+  }
+
   function normDir(dir) {
     if (dir === 'up' || dir === 'north') return 'north';
     if (dir === 'left' || dir === 'right' || dir === 'side') return 'side';
@@ -108,7 +123,7 @@
   function suporta(tipo) { return !!DEFS[tipo]; }
   function duracaoGolpe(tipo) { return DUR_GOLPE[tipo] || 520; }
 
-  /* estado: 'idle' | 'walk' | 'hit' */
+  /* estado: 'idle' | 'walk' | 'hit' | 'surge' | 'morte' (e 'sem_*': o bucaneiro sem barril) */
   function quadro(tipo, estado, dir, idx) {
     const def = DEFS[tipo];
     if (!def) return null;
@@ -116,6 +131,7 @@
     const i = idx | 0;
     if (estado === 'hit' && !def.nHit) estado = 'walk';       // sem arte de golpe
     if (estado === 'surge' && !def.nSurge) estado = 'hit';    // sem arte de emergir
+    if (FOLHAS[def.pasta]) return daFolha(def.pasta, FOLHAS[def.pasta].quadros[estado] ? estado : 'idle', d, i);
     if (estado === 'walk')  return img(def.pasta + '/walk_'  + d + '_' + mod(i, def.nWalk));
     if (estado === 'hit')   return img(def.pasta + '/hit_'   + d + '_' + Math.min(def.nHit - 1, Math.max(0, i)));
     if (estado === 'surge') return img(def.pasta + '/surge_' + d + '_' + Math.min(def.nSurge - 1, Math.max(0, i)));
@@ -192,6 +208,7 @@
   (function precarregar() {
     for (const tipo in DEFS) {
       const def = DEFS[tipo];
+      if (FOLHAS[def.pasta]) { img(def.pasta + '/folha'); continue; }
       for (const d of ['south', 'north', 'side']) {
         img(def.pasta + '/idle_' + d);
         for (let i = 0; i < def.nWalk; i++) img(def.pasta + '/walk_' + d + '_' + i);
@@ -205,10 +222,19 @@
      dispara a animacao ao encostar, em vez de manter uma lista de tipos. */
   function golpeDeContato(tipo) { const d = DEFS[tipo]; return !!(d && d.contato && d.nHit); }
 
+  /* Quanto o desenho ocupa em volta do centro do corpo, para os efeitos nao
+     cortarem o sabre, o clarao do tiro nem as pernas da aranha. */
+  function caixa(tipo, raio, escalaJogo) {
+    const def = DEFS[tipo];
+    if (!def || !FOLHAS[def.pasta]) return null;
+    const k = def.escala * (escalaJogo > 0 ? escalaJogo / def.escBase : 1);
+    return { lado: def.quadro / 2 * k + 4, cima: def.pe * k - raio + 4, baixo: raio + (def.quadro - def.pe) * k, pe: raio };
+  }
+
   const API = {
-    desenhar, tingir, quadro, quadroGolpe, suporta, duracaoGolpe, golpeDeContato, DEFS, DUR_GOLPE,
+    desenhar, tingir, quadro, quadroGolpe, suporta, duracaoGolpe, golpeDeContato, caixa, DEFS, FOLHAS, DUR_GOLPE,
     WALK_MS, PX_POR_QUADRO,
-    pronto() { return !!img('goblin/idle_south'); },
+    pronto() { return !!img('goblin/folha'); },
   };
 
   global.InimigosNormais = API;

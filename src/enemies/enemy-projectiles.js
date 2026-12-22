@@ -2,13 +2,30 @@
 // ENEMY PROJECTILES (new types)
 // ═══════════════════════════════════════════════════════
 class EnemyProj {
-  constructor(x,y,angle,dmg,color,tipo){ this.x=x; this.y=y; this.dmg=dmg; this.color=color||'#ff8800'; this.tipo=tipo||'bola'; this.dead=false; this.born=Date.now(); this.life=1800; this.radius=6; const spd=this.tipo==='flecha'?420:280; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[]; }
+  constructor(x,y,angle,dmg,color,tipo){ this.x=x; this.y=y; this.dmg=dmg; this.color=color||'#ff8800'; this.tipo=tipo||'bola'; this.dead=false; this.born=Date.now(); this.life=1800; this.radius=this.tipo==='vento'?11:6; const spd=this.tipo==='flecha'?420:this.tipo==='bala'?470:this.tipo==='vento'?300:280; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[]; }
   update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>8) this.trail.shift(); this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true; }
   draw(){
     if(this.tipo==='flecha'){ this._desenharFlecha(); return; }
     if(this.tipo==='lava'){ this._desenharLava(); return; }
+    if(this.tipo==='bala'){ this._desenharBala(); return; }
+    if(this.tipo==='vento'){ this._desenharVento(); return; }
     for(let i=0;i<this.trail.length;i++){ const a=i/this.trail.length; ctx.globalAlpha=a*0.4; ctx.fillStyle=this.color; ctx.fillRect(this.trail[i].x-2,this.trail[i].y-2,4,4); }
     ctx.globalAlpha=1; const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,10); g.addColorStop(0,this.color+'cc'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.fillRect(this.x-10,this.y-10,20,20);
+  }
+  // Chumbo do Pistoleiro Afogado: bolinha de ferro com fiapos de fumaça verde.
+  _desenharBala(){
+    const q=(x,y,s,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);};
+    this.trail.forEach((p,i)=>{ctx.globalAlpha=(i+1)/this.trail.length*.6;q(p.x,p.y-(this.trail.length-i)*.7,i>4?4:2,i>5?'#d9fff1':'#5fb8a6');});
+    ctx.globalAlpha=1;q(this.x,this.y,10,'#0b1220');q(this.x,this.y,8,'#46546b');q(this.x-1,this.y-1,4,'#a9bccb');q(this.x-2,this.y-2,2,'#f2fffb');
+  }
+  // Lâmina do Espectro: uma lua fina que corta de lado e deixa fiapos de vento.
+  _desenharVento(){
+    const a=Math.atan2(this.vy,this.vx),q=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x-w/2),Math.round(y-h/2),w,h);};
+    this.trail.forEach((p,i)=>{ctx.globalAlpha=(i+1)/this.trail.length*.5;const s=(i%2?1:-1)*(3+i);q(p.x-Math.sin(a)*s,p.y+Math.cos(a)*s,5,2,'#9fc4f0');});
+    ctx.globalAlpha=1;
+    for(const [cor,de,ate,rec] of [['#0f1c3f',-9,9,-1.6],['#5f86cf',-8,8,-.8],['#b9d8f8',-7,7,.4],['#ffffff',-4,4,1.4]])for(let k=de;k<=ate;k++){
+      const f=7-k*k*.13+rec,x=this.x+Math.cos(a)*f-Math.sin(a)*k*1.35,y=this.y+Math.sin(a)*f+Math.cos(a)*k*1.35;q(x,y,cor==='#0f1c3f'?5:3,cor==='#0f1c3f'?5:3,cor);
+    }
   }
   // Cuspe do Morcego de Lava: uma gota de rocha derretida, com crosta
   // escura por fora e a racha incandescente dentro. Antes era o mesmo
@@ -69,7 +86,7 @@ class EnemyProj {
     ctx.fillStyle='#c9c3a6'; ctx.fillRect(-10,-3,3,3); ctx.fillRect(-10,1,3,3);
     ctx.restore();
   }
-  hitPlayer(pl){ const d=Math.hypot(pl.x-this.x,pl.y-this.y); if(d<pl.radius+this.radius){ pl.takeDmg(this.dmg); marcarElemento(pl,this.tipo==='lava'?'fire':'physical',this.tipo==='lava'?900:400); this.dead=true; return true; } return false; }
+  hitPlayer(pl){ const d=Math.hypot(pl.x-this.x,pl.y-this.y); if(d<pl.radius+this.radius){ pl.takeDmg(this.dmg); if(this.tipo==='vento')globalThis.MXBestiario?.sopra(pl,Math.atan2(this.vy,this.vx)); marcarElemento(pl,this.tipo==='lava'?'fire':this.tipo==='vento'?'wind':'physical',this.tipo==='lava'?900:400); this.dead=true; return true; } return false; }
 }
 
 class WebShotProj {

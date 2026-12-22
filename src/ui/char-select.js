@@ -152,6 +152,13 @@ function duploConfirmar(cartao, escolher, confirmar){
   confirmar();
 }
 
+/* O retrato e' desenhado em 1:1 e so' o CSS amplia: ampliar duas vezes (no canvas e na tela)
+   deixava pixels de larguras diferentes. O 0.9 e' a mesma folga passada a csAnimarRetrato. */
+function csLadoRetrato(cid){
+  const corte=typeof HERO_IMG_SETS!=='undefined'&&HERO_IMG_SETS[cid]?.crop;
+  return corte?Math.ceil(Math.max(corte.w,corte.h)/0.9):110;
+}
+
 function buildCharSelectUI(playerIdx){
   csJogadorAtual=playerIdx;
   csHeroiEscolhido=null;
@@ -175,7 +182,7 @@ function buildCharSelectUI(playerIdx){
     cartao.setAttribute('aria-selected','false');
     cartao.setAttribute('aria-label',`${def.name} — ${def.badge}`);
     cartao.innerHTML=`
-      <canvas width="110" height="110" aria-hidden="true"></canvas>
+      <canvas width="${csLadoRetrato(cid)}" height="${csLadoRetrato(cid)}" aria-hidden="true"></canvas>
       <span class="cs-heroi-nome">${def.name}</span>
       <span class="cs-heroi-badge">${def.badge}</span>`;
 

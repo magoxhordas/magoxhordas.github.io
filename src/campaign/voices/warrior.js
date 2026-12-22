@@ -252,6 +252,216 @@ MXBossVoices.hero('warrior',{
    C: Deu gosto!
    H: Vou cobrar pela receita.`
  },
+ boss_white_wolf:{
+  any:`
+   C: Você cheira a ferro e a coragem. Vou arrancar um dos dois.
+   H: Senta.
+   C: Eu não obedeço a... por que eu estou sentado?!
+   H: Bom garoto.
+
+   C: Uma montanha inteira treme quando eu mostro os dentes!
+   H: Tem carne presa. Ali. No canto.
+   C: Onde? Aqui? Saiu?
+   H: Do outro lado.
+
+   C: Minha matilha já teve quarenta lobos. Todos me temiam.
+   H: Cadê?
+   C: ...Foram comprar carne.
+   H: Sei.
+
+   C: Esconda-se atrás do escudo, lata! Eu tenho a noite toda!
+   H: Eu também.
+   C: Eu tenho garras, presas e um faro que não falha!
+   H: Eu tenho banho tomado.`,
+  won:`
+   C: Você me derrubou com o escudo. No focinho! Existe honra, sabia?
+   H: O escudo é honrado.
+   C: Eu espirrei por três dias!
+   H: Saúde.
+
+   C: Voltei mais forte. Treinei uivando para a lua todas as noites.
+   H: Os vizinhos reclamaram.
+   C: Nem tenho vizinhos!
+   H: Agora faz sentido.`,
+  lost:`
+   C: Da última vez, usei a sua bota de brinquedo. Durou uma semana.
+   H: Era a esquerda?
+   C: Era. Muito boa de morder.
+   H: Vim buscar.
+
+   C: Lembra de quando arrastei você montanha abaixo pelo pé?
+   H: Economizei a descida.
+   C: Você bateu em onze pedras!
+   H: Doze. Uma eu quebrei.`
+ },
+ boss_dune_breaker:{
+  any:`
+   C: Finalmente entregaram a minha geladeira!
+   H: É uma armadura.
+   C: E ainda veio falando. Modelo novo.
+   H: Vem com murro incluso.
+
+   C: Essa parede está torta. Vou ter que derrubar.
+   H: Isso sou eu.
+   C: Por isso está torta. Quem fez o reboco da sua cara?
+   H: Uma guerra. Quer o contato?
+
+   C: Quatrocentos anos de obra e nunca atrasei uma entrega!
+   H: E cadê a obra?
+   C: O vento levou. Mas foi entregue!
+   H: Vou entregar você também. Em baldes.
+
+   C: Capacete, bota, cara de poucos amigos. Você veio pela vaga!
+   H: Vim matar você.
+   C: Isso não conta como experiência.
+   H: Conta. São dezoito ondas.`,
+  won:`
+   C: Eu lembro de você! Você é o armário que me bateu!
+   H: Guerreiro.
+   C: Armário guerreiro. Descontei do seu salário!
+   H: Eu desconto no seu focinho.
+
+   C: Você rachou o meu martelo! Sabe quanto custa pedra importada?
+   H: Menos que o seu dentista.
+   C: Rinoceronte não vai ao dentista!
+   H: Hoje abre uma vaga.`,
+  lost:`
+   C: Martelei você tão bem que quase pendurei um quadro.
+   H: Doeu.
+   C: Era um quadro bonito. Um pôr do sol.
+   H: Olhe bem para este. É o seu.
+
+   C: Voltou, prego? Da outra vez você entrou até a cabeça.
+   H: Prego torto volta.
+   C: Prego torto eu jogo fora!
+   H: Tenta.`
+ },
+ boss_borralho:{
+  any:`
+   C: Vem cá, grandão! Abraço de urso! Eu começo!
+   H: Não.
+   C: Nem um aperto de mão?
+   H: A última mão que eu apertei soltou do braço.
+
+   C: Você é de metal! Metal esquenta gostoso! Vamos ser amigos?
+   H: Estou cozinhando aqui dentro.
+   C: É o calor da amizade!
+   H: É a minha cueca. Afaste-se.
+
+   C: Ninguém nunca fica para o jantar! O que eu faço de errado?
+   H: Você come a visita.
+   C: Eu abraço com a boca! É diferente!
+   H: Eu abraço com a espada. É parecido.
+
+   C: Olha o meu cabelo novo! Pode elogiar!
+   H: Está pegando fogo.
+   C: Obrigado! Ninguém repara!
+   H: Não foi elogio. Você parece uma tocha gorda.`,
+  won:`
+   C: Você me deixou frio e sozinho! Virei uma estátua!
+   H: Ficou melhor. Calado.
+   C: Um pombo sentou em mim! Foi meu único amigo!
+   H: Bom pombo. Mira boa.
+
+   C: O homem-panela voltou! Eu perdoei você!
+   H: Eu não pedi.
+   C: Perdoei assim mesmo! Porque eu sou maduro!
+   H: Está passado. Vou cortar.`,
+  lost:`
+   C: Você ficou tão macio depois do abraço!
+   H: Eu derreti.
+   C: Fiz uma colher com você! Tomo sopa todo dia!
+   H: Devolva a colher.
+
+   C: Senti a sua falta! Você tem gosto de prego!
+   H: Você me mastigou por uma hora.
+   C: Foi um carinho demorado!
+   H: Hoje o carinho é meu. Tem dois gumes.`
+ },
+ boss_kraken:{
+  any:`
+   C: Que armadura pitoresca! Quanto quer por ela?
+   H: Estou usando.
+   C: Eu embrulho com você dentro, sem problema.
+   H: Eu tenho problema.
+
+   C: Tenho oito braços, guerreiro! O que você faria com oito braços?
+   H: Oito escudos.
+   C: Que falta de imaginação!
+   H: Oito espadas, então.
+
+   C: Esse capacete é peça rara. Feio assim, só existe um.
+   H: Ganhei da minha mãe.
+   C: ...É feio com muito carinho, então.
+   H: Melhor.
+
+   C: Toque em qualquer coisa do meu acervo, e será o seu fim!
+   H: Toquei.
+   C: Em QUÊ?
+   H: Em tudo. Estava no caminho.`,
+  won:`
+   C: Você cortou o meu braço predileto! O que segurava o chá!
+   H: Cresceu outro.
+   C: Mas este não sabe segurar xícara!
+   H: Treina.
+
+   C: Vendi a história da nossa luta como tragédia em três atos.
+   H: Durou pouco.
+   C: Eu enfeitei! Disse que você chorou.
+   H: Vou enfeitar você.`,
+  lost:`
+   C: Guardei você num pote, lembra? Com etiqueta e tudo.
+   H: A etiqueta estava errada.
+   C: Dizia "guerreiro".
+   H: Dizia "sardinha".
+
+   C: Ninguém quis comprar você da última vez. Nem em liquidação.
+   H: Ainda bem.
+   C: Uma senhora perguntou se vinha com pedestal.
+   H: Vem com espada.`
+ },
+ boss_hydra:{
+  any:`
+   C: Que o réu fale em sua defesa!
+   H: Escudo.
+   C: Isso não é argumento, é um objeto!
+   H: Funciona.
+
+   C: Por três votos a zero, você é culpado!
+   H: De quê?
+   C: Ainda vamos decidir. O importante é a pena.
+   H: Eu não tenho pena.
+
+   C: Nós somos a lei, a ordem e o apetite!
+   H: Quem é quem?
+   C: Isso... isso nunca foi definido.
+   H: Decidam. Eu espero.
+
+   C: Olhe nos nossos olhos, guerreiro!
+   H: Quais?
+   C: TODOS!
+   H: Não dá. Vou começar pelos da esquerda.`,
+  won:`
+   C: Você acabou com a sessão jogando a mesa longe, com o júri em cima!
+   H: Estava torta.
+   C: A mesa?
+   H: A sessão.
+
+   C: Da outra vez, saímos daqui com três dores de cabeça.
+   H: Uma para cada.
+   C: Exato! É uma injustiça!
+   H: Foi bem dividido.`,
+  lost:`
+   C: O réu foi condenado, mastigado e devolvido. Estava duro demais.
+   H: É o ferro.
+   C: Quebramos dois dentes e um precedente!
+   H: Cobrem do precedente.
+
+   C: Na sua última derrota, nem um gemido. Achamos falta de educação.
+   H: Doeu.
+   C: Só isso? "Doeu"?
+   H: Doeu bastante.`
+ },
  ignis:{
   any:`
    C: — Esse faz barulho de lata! — É comida enlatada! — ABRE! ABRE!

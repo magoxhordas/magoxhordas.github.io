@@ -1,5 +1,5 @@
-/* Verificador das ARTES de objeto entregues pelo usuario:
- * Espirito Errante, Mercador Perdido e Casulo do Sobrevivente.
+/* Verificador das artes de objeto: Casulo do Sobrevivente (entregue pelo usuario) e os
+ * quadros animados do Mercador Perdido e do Espirito Errante (scripts/build-encontros.cjs).
  *
  * Nao e' so' "o arquivo existe": o PNG e' DECODIFICADO aqui e conferido
  * pixel a pixel — fundo mesmo removido, sem contorno escuro de reducao,
@@ -25,28 +25,32 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const ler=a=>fs.readFileSync(path.join(root,a),'utf8').replace(/\r\n/g,'\n');
 const html=readGameHtml();
 const eventos=ler('src/campaign/campaign-events.js');
+const encontros=ler('src/campaign/encounter-art.js');
 const objetivos=ler('src/campaign/campaign-objectives.js');
 
 let checagens=0;
 const exigir=(c,m)=>{ if(!c) throw new Error(`FALHA: ${m}`); checagens++; };
 
 /* ── Decodificador de PNG suficiente para estes arquivos ──
-   (RGBA de 8 bits, sem entrelacamento — que e' o que o Pillow gerou) */
+   (8 bits, sem entrelacamento: RGBA direto ou paleta com transparencia) */
 function lerPNG(rel){
   const b=fs.readFileSync(path.join(root,rel));
   exigir(b.readUInt32BE(0)===0x89504e47,`${rel} nao e' PNG`);
-  let i=8, largura=0, altura=0, cor=-1, prof=0, idat=[];
+  let i=8, largura=0, altura=0, cor=-1, prof=0, idat=[], paleta=null, alfas=null;
   while(i<b.length){
     const tam=b.readUInt32BE(i), tipo=b.toString('ascii',i+4,i+8), dados=b.subarray(i+8,i+8+tam);
     if(tipo==='IHDR'){ largura=dados.readUInt32BE(0); altura=dados.readUInt32BE(4); prof=dados[8]; cor=dados[9];
       exigir(dados[12]===0,`${rel} esta entrelacado; o jogo espera PNG simples`); }
+    else if(tipo==='PLTE') paleta=dados;
+    else if(tipo==='tRNS') alfas=dados;
     else if(tipo==='IDAT') idat.push(dados);
     else if(tipo==='IEND') break;
     i+=12+tam;
   }
-  exigir(cor===6&&prof===8,`${rel} nao e' RGBA de 8 bits (cor=${cor} prof=${prof}) — sem canal alfa nao ha transparencia`);
+  exigir(prof===8&&(cor===6||cor===3&&paleta&&alfas),`${rel} sem transparencia (cor=${cor} prof=${prof})`);
   const cru=zlib.inflateSync(Buffer.concat(idat));
-  const canais=4, passo=largura*canais, px=Buffer.alloc(altura*passo);
+  const canais=cor===3?1:4;
+  let passo=largura*canais, px=Buffer.alloc(altura*passo);
   let p=0;
   for(let y=0;y<altura;y++){
     const filtro=cru[p++]; const linha=cru.subarray(p,p+passo); p+=passo;
@@ -61,14 +65,17 @@ function lerPNG(rel){
       px[y*passo+x]=v&255;
     }
   }
+  if(cor===3){   // paleta: abre cada indice em RGBA
+    const cheio=Buffer.alloc(largura*altura*4);
+    for(let k=0;k<px.length;k++){ const n=px[k]; paleta.copy(cheio,k*4,n*3,n*3+3); cheio[k*4+3]=n<alfas.length?alfas[n]:255; }
+    px=cheio; passo=largura*4;
+  }
   return {largura,altura,px,passo,
     em:(x,y)=>{const i=y*passo+x*4;return [px[i],px[i+1],px[i+2],px[i+3]];}};
 }
 
-/* ── 1. As tres artes, com a largura em que sao desenhadas ── */
+/* ── 1. O casulo, com a largura em que e' desenhado ── */
 const ARTES=[
-  {arq:'assets/objects/espirito_errante.png',    largura:36, semVerde:false},
-  {arq:'assets/objects/mercador_perdido.png',    largura:44, semVerde:false},
   {arq:'assets/objects/casulo_sobrevivente.png', largura:30, semVerde:true },
 ];
 for(const {arq,largura,semVerde} of ARTES){
@@ -101,6 +108,25 @@ for(const {arq,largura,semVerde} of ARTES){
   if(semVerde) exigir(verdes===0,`${arq} ainda tem ${verdes} pixels verdes do chroma key`);
 }
 
+/* ── 1b. Mercador e Espirito: oito quadros por pose, todos do mesmo tamanho, com o fundo
+   limpo e realmente diferentes entre si (senao a animacao nao existe) ── */
+for(const [quem,poses] of [['mercador',['parado','acena']],['espirito',['parado','olha']]]){
+  for(const pose of poses){
+    const vistos=new Set();
+    for(let i=0;i<8;i++){
+      const arq=`assets/objects/${quem}/${pose}_${i}.png`;
+      exigir(fs.existsSync(path.join(root,arq)),`${arq} nao existe`);
+      const im=lerPNG(arq);
+      exigir(im.largura===64&&im.altura===72,`${arq} fora do quadro 64x72`);
+      let opacos=0;for(let k=3;k<im.px.length;k+=4)if(im.px[k]>120)opacos++;
+      exigir(opacos>700,`${arq} quase vazio (${opacos})`);
+      exigir(im.em(63,71)[3]===0&&im.em(0,71)[3]===0,`${arq} com o chao pintado no quadro`);
+      vistos.add(im.px.toString('base64'));
+    }
+    exigir(vistos.size>=5,`${quem}/${pose} repete quadros demais (${vistos.size} diferentes)`);
+  }
+}
+
 /* ── 2. Ligadas no codigo, com o desenho a mao de reserva ── */
 exigir(/desenharObjeto\(ctx,'casulo_sobrevivente',x,y\+\d+,\d+,target\)/.test(objetivos),
   'o casulo do sobrevivente nao e desenhado no alvo survivor_web');
@@ -109,23 +135,23 @@ exigir(/desenharObjeto\(ctx,'casulo_sobrevivente',x,y\+\d+,\d+,target\)/.test(ob
    dele. Uma janela apertada quebra sozinha quando alguem documenta o trecho. */
 exigir(/survivor_web'\)\{[\s\S]{0,1200}?ctx\.strokeStyle='#e0ebe4'/.test(objetivos),
   'o desenho a mao do casulo sumiu — ele e a reserva enquanto o PNG nao carrega');
-exigir(/drawObject\?\.\(ctx,'mercador_perdido',x,y\+\d+,\d+\)/.test(eventos),
+exigir(/MXEncontros\?\.mercador\(ctx,x,y\+\d+,time,pertoDoNo\(node\)\)/.test(eventos)&&encontros.includes("quadro('mercador'"),
   'o mercador perdido nao usa a arte dedicada');
 exigir(/if\(!arteMercador\)\{[\s\S]{0,400}?ctx\.fillStyle='#5a3c2a'/.test(eventos),
   'o desenho a mao do mercador deixou de ser reserva');
-exigir(/drawObject\?\.\(ctx,'espirito_errante',x,y\+\d+,\d+\)/.test(eventos),
+exigir(/MXEncontros\?\.espirito\(ctx,x,y\+\d+,time,pertoDoNo\(node\)\)/.test(eventos)&&encontros.includes("quadro('espirito'"),
   'o espirito errante nao usa a arte dedicada');
 exigir(/if\(!desenhado\)\{ctx\.globalAlpha=\.70;ctx\.fillStyle='#c9baff'/.test(eventos),
   'o desenho a mao do espirito deixou de ser reserva');
 // o necromante do capitulo 5 e' proposital e vem ANTES da arte generica
-exigir(eventos.indexOf("drawHero?.(ctx,'necromancer'")<eventos.indexOf("drawObject?.(ctx,'espirito_errante'"),
+exigir(eventos.indexOf("drawHero?.(ctx,'necromancer'")<eventos.indexOf('MXEncontros?.espirito(ctx'),
   'a arte generica passou na frente do necromante do capitulo 5, que e uma aparicao proposital');
 
 /* ── 3. Os modulos que desenham a arte continuam carregados ── */
-for(const script of ['src/campaign/campaign-events.js','src/campaign/campaign-objectives.js']){
+for(const script of ['src/campaign/encounter-art.js','src/campaign/campaign-events.js','src/campaign/campaign-objectives.js']){
   // A marca ?v= de todos os arquivos e' conferida por verify-versao-dos-arquivos.mjs.
   exigir(html.includes(`<script src="${script}`),`${script} saiu do index.html`);
 }
 
 console.log(`OK: artes de objeto verificadas (${checagens} verificacoes). `
-  +`3 PNGs RGBA na largura de desenho, fundo removido e sem chroma, ligados com o desenho a mao de reserva.`);
+  +`casulo na largura de desenho, mercador e espirito com 8 quadros por pose, ligados com o desenho a mao de reserva.`);

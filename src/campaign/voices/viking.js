@@ -253,6 +253,216 @@ MXBossVoices.hero('viking',{
    C: "Ganhei."
    H: GÊNIO! Vou te bater no ritmo!`
  },
+ boss_white_wolf:{
+  any:`
+   C: Pare de gritar. Vai derrubar a montanha na nossa cabeça.
+   H: CACHORRÃO! OLHA O TAMANHO DO CACHORRÃO!
+   C: Eu sou um LOBO! Uma lenda! Um pesadelo!
+   H: QUEM É O PESADELO MAIS FOFO DO PAPAI?
+
+   C: Você não tem medo de mim? Todo mundo tem medo de mim!
+   H: Minha avó tinha um igual! Puxava o trenó e lavava a louça!
+   C: Eu não lavo louça!
+   H: Por isso que não arruma EMPREGO!
+
+   C: Se encostar na minha barriga, eu arranco o seu braço.
+   H: Só um cafuné! Pequenininho! Atrás da orelha!
+   C: Jamais! Nem pens... mais para a esquerda... NÃO! PARE!
+   H: A PERNA DELE MEXEU! EU VI!
+
+   C: Vou uivar, e o inverno vai cair sobre você!
+   H: Eu também sei uivar! AUUUUUUU!
+   C: ...Isso foi uma ofensa à minha língua materna.
+   H: O que foi que eu disse? Foi coisa feia? TOMARA!`,
+  won:`
+   C: Você me deu um abraço no meio da luta! Eu tinha uma reputação!
+   H: E você LAMBEU a minha cara!
+   C: Eu estava provando! PROVANDO!
+   H: Provou e quis bis, Totonho!
+
+   C: Quando acordei, eu estava de coleira. Com o meu nome. Errado.
+   H: TOTONHO é um nome lindo! Era do meu tio!
+   C: Tirei com os dentes!
+   H: Fiz outra! Esta tem SININHO!`,
+  lost:`
+   C: Da última vez, joguei você no lago congelado. Você saiu cantando.
+   H: Banho gelado! Melhor que o do ano passado!
+   C: Você toma um banho por ano?
+   H: Só quando o ano é BOM!
+
+   C: Mordi a sua perna, e você me agradeceu. Eu não durmo direito desde então.
+   H: Coçava ali fazia semanas! Obrigado de novo!
+   C: Isso não é normal, homem!
+   H: Hoje coça a OUTRA!`
+ },
+ boss_dune_breaker:{
+  any:`
+   C: Quem amarrou este bode no meu canteiro?
+   H: BODE É O SEU AVÔ! Eu sou o Vic, e o cheiro é de vitória!
+   C: O bode fala! E mente sobre o cheiro!
+   H: HAHA! Vem cá que eu te dou uma cabeçada de bode!
+
+   C: Meu martelo pesa o mesmo que uma casa!
+   H: O meu machado pesa o mesmo que a minha sogra!
+   C: Isso é muito?
+   H: Ela quebrou o barco, Testudo! Só de reclamar!
+
+   C: Construí esta torre com as minhas próprias mãos!
+   H: Que torre? Eu acabei de fazer xixi num montinho ali!
+   C: NA TORRE?!
+   H: Agora ela tem fosso! De nada!
+
+   C: Eu sou feito da areia mais antiga do mundo!
+   H: Achei areia na minha cueca hoje cedo! É parente sua?
+   C: ...De que duna?
+   H: HAHAHA! Ele foi conferir! Adorei esse bicho! Vou bater nele!`,
+  won:`
+   C: O bode barbudo! Você urinou no meu alicerce e me venceu!
+   H: Um dia cheio! Comi bem também!
+   C: Refiz tudo com areia limpa! Está proibido beber perto da obra!
+   H: Tarde demais, Testudo! Já vim abastecido!
+
+   C: Meu chifre ficou torto por sua causa!
+   H: Ficou charmoso! Dá para pendurar o caneco!
+   C: Pendure e eu te enterro com ele!
+   H: Se for cheio, eu topo! HAHA! Vem!`,
+  lost:`
+   C: Enterrei você de pé. Ficou um belo poste.
+   H: Eu gostei! Um passarinho morou na minha barba!
+   C: E pagou aluguel para mim.
+   H: LADRÃO DE ALUGUEL! Agora eu fiquei bravo de verdade!
+
+   C: O bode voltou! Pensei que tivesse virado tapete.
+   H: Virei! Dormi três dias no chão! Que descanso!
+   C: Eu limpei os pés em você.
+   H: Bem que senti cheiro de queijo, Testudo!`
+ },
+ boss_borralho:{
+  any:`
+   C: Abraço? Alguém? Prometo que só queima no começo!
+   H: ABRAÇO! VEM CÁ, TOCHUDO! AI! AI! QUENTE! HAHA! DE NOVO!
+   C: Ele voltou para o segundo! Ninguém volta para o segundo!
+   H: A minha vó abraça mais forte! E ela morde!
+
+   C: Você cheira a peixe defumado! Que delícia de amigo!
+   H: É a minha barba! Você acabou de defumar!
+   C: Desculpa! Quer que eu apague com um beijo?
+   H: Beija este machado aqui, seu forno babão!
+
+   C: Tenho um buraco enorme no peito, de tanta solidão!
+   H: Dá para assar um javali aí dentro?
+   C: Ninguém nunca pediu para jantar em mim!
+   H: ENTÃO ABRE A BOCA, QUE O VIC TROUXE A LENHA!
+
+   C: Olha, sei virar um slime! É fofinho! Pode apertar!
+   H: HAHA! Parece o mingau que a minha tia esqueceu em 1015!
+   C: E ele era gostoso?
+   H: Ele comeu a minha tia! Vou vingar a velha!`,
+  won:`
+   C: O barbudo do abraço! Você me bateu e depois me cobriu!
+   H: Você ficou frio, Tochudo! Eu não sou nenhum monstro!
+   C: Eu queimei o cobertor de emoção!
+   H: Era a minha CUECA DE INVERNO! Agora é guerra!
+
+   C: Fiquei apagado três dias! Alguém assou batata em mim!
+   H: Fui eu! Ficaram uma maravilha!
+   C: Você nem guardou uma para mim!
+   H: Guardei! Está no meu bigode! Vem buscar, fogão chorão!`,
+  lost:`
+   C: Você dormiu no meu colo! Bem douradinho!
+   H: Acordei com gosto de torresmo! Era EU!
+   C: Foi a nossa melhor festa!
+   H: Então segura, que hoje eu trouxe o hidromel e a raiva!
+
+   C: Você ficou! Até o fim! Ninguém nunca fica!
+   H: Você estava sentado em cima de mim, bicho!
+   C: Sentar é um abraço de costas!
+   H: HAHA! Então toma um abraço de machado, de frente!`
+ },
+ boss_kraken:{
+  any:`
+   C: Que barba! Daria um tapete excelente para a entrada!
+   H: TAPETE? Minha avó mora nesta barba!
+   C: Sua avó mora... aí?
+   H: Só aos DOMINGOS! Fala oi para ela, Perninha!
+
+   C: Machado cego, bota furada, hálito de peixe. Você não vale um anzol.
+   H: Obrigado! É de arenque! Café da manhã!
+   C: Isso não foi elogio!
+   H: Foi, sim! Eu ouvi com o CORAÇÃO!
+
+   C: Largue esse barril! É peça única do século passado!
+   H: JÁ BEBI!
+   C: Aquilo era óleo de lamparina!
+   H: Por isso eu estou me sentindo ILUMINADO!
+
+   C: Oito braços, viking! Consegue imaginar o tamanho do abraço?
+   H: VEM CÁ, PERNINHA!
+   C: Era uma ameaça! Solta! Você está amassando o meu acervo!
+   H: Minha avó dizia: abraço bom quebra três costelas!`,
+  won:`
+   C: Você comeu um dos meus braços! COMEU!
+   H: Com limão! Estava uma DELÍCIA!
+   C: Eu usava aquele para escrever!
+   H: Por isso tinha gosto de livro!
+
+   C: Depois da sua visita, o meu acervo virou lenha e farelo.
+   H: De nada! Estava muito cheio! Não dava para dançar!
+   C: Ninguém ia dançar!
+   H: Por isso que você é TRISTE, Perninha!`,
+  lost:`
+   C: Da última vez, joguei você longe. Três vezes. Você pedia mais.
+   H: FOI O MELHOR BRINQUEDO DO MAR!
+   C: Era uma execução!
+   H: Hoje eu quero ir na frente! Com vento na barba!
+
+   C: Fiz de você um peso de porta. Muito eficiente. Só roncava.
+   H: Foi a melhor soneca do ano!
+   C: Os clientes reclamaram do cheiro.
+   H: Que clientes? Você mora num BURACO, amigo!`
+ },
+ boss_hydra:{
+  any:`
+   C: O réu deve ficar calado diante deste tribunal!
+   H: EU NÃO SEI FAZER ISSO!
+   C: Por três votos a zero: cale a boca!
+   H: Por um voto a zero: VAMOS BEBER!
+
+   C: Cada uma de nós vai devorar um pedaço seu!
+   H: Eu fico com a coxa!
+   C: Você não come! Você É a comida!
+   H: Então eu quero meia coxa! Não precisa brigar!
+
+   C: Jure dizer a verdade, somente a verdade!
+   H: Minha avó já derrubou um urso com um ESPIRRO!
+   C: ...Anote-se. Não, espere. Isso é verdade?
+   H: Pergunta para o urso! Mas com jeito, ele guarda mágoa!
+
+   C: Três bocas, viking! Três fileiras de dentes!
+   H: TRÊS CANECAS DE UMA VEZ? Nunca senti tanta inveja!
+   C: Nós não bebemos em serviço!
+   H: Que vida SECA, Três-Goelas!`,
+  won:`
+   C: Você deu um nó nos nossos pescoços e foi embora cantando!
+   H: Era um laço! De presente!
+   C: Levamos um mês para desfazer!
+   H: Minha avó que ensinou! Ela amarra até cachoeira!
+
+   C: Consta nos autos que você nos bateu com o próprio banco dos réus.
+   H: Era um banco muito bom! Só quebrou na terceira!
+   C: Na terceira pancada?
+   H: Na terceira de VOCÊS!`,
+  lost:`
+   C: Da última vez, engolimos você, e você pediu sobremesa lá de dentro.
+   H: Estava quentinho! E tinha peixe de graça!
+   C: Passamos a noite com azia. As três!
+   H: Hoje eu trago PIMENTA!
+
+   C: Condenado, afogado e arquivado! O que faz aqui de novo?
+   H: Esqueci o meu machado na sua garganta!
+   C: Era isso que estava coçando?
+   H: ABRE A BOCA! Todas! Não lembro qual foi!`
+ },
  ignis:{
   any:`
    C: — Ele cheira a carne! — Ele cheira a peixe! — Ele cheira a BODE!

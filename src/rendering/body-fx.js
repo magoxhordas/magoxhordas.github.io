@@ -100,8 +100,8 @@ function estado(e){
  const on=k=>(fx?.[k]||0)>n;
  const preso=Boolean(e.frozen),teia=preso?0:nivelTeia(e);
  const ativos=preso?[]:ORDEM.filter(k=>on(k)
-  ||(k==='fire'&&e.weaponBurn?.timer>0)
-  ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2))  // a teia também deixa lento, mas não é gelo
+  ||(k==='fire'&&(e.weaponBurn?.timer>0||e._lavaAte>n))
+  ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2&&!(e._lavaAte>n)))  // teia e lava também deixam lento, mas não são gelo
   ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
  // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
  return {preso,teia,ativos:ativos.slice(0,leve?1:2)};
@@ -204,7 +204,7 @@ function banho(c,w,h,de,ate,cima,baixo){
 
 function paint(e,c,t,desenhar,caixa){
  if(!precisa(e)||typeof document==='undefined'||!c.getTransform)return desenhar(c);
- const op=cfg(),st=estado(e),h=golpeAtual(e),b=caixa||caixaPadrao(e);
+ const op=cfg(),st=estado(e),h=golpeAtual(e),b=caixa||g.InimigosNormais?.caixa?.(e.type,e.radius,e.scale)||caixaPadrao(e);
  const aro=e._aro,furia=e._furia;
  if(!h&&!st.preso&&!st.teia&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
  pintados++;

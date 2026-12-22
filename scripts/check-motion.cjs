@@ -42,7 +42,6 @@ const fs=require('node:fs'),{once}=require('node:events');
      }
      for(const id of Object.keys(InimigosNormais.DEFS)){
        const e=new Enemy(160,150,3,id);
-       MXActors.contact(e,{x:200,y:150});
        report.mobs[id]=sample((t,i)=>{
          e.golpeAnim=InimigosNormais.duracaoGolpe(id)*(1-i/8);
          MXWorld.elapsed=i*.055;MXActors.monster(ctx,e,t,0,false,e.scale);

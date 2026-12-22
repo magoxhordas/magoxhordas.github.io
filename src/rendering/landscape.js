@@ -51,11 +51,29 @@
    }
    c.restore();
  }
+ // Chuva de vento no navio: riscos inclinados e respingos no convés.
+ function chuva(c,t,w,cam,whole){
+   const n=150*w.quality[2]*w.area/4,W=w.w+80,H=w.h+60;
+   c.save();c.fillStyle='#bfeef0';
+   for(let i=0;i<n;i++){
+     const v=.42+(i%5)*.05,x=(i*211.3-t*v*.34+1e7)%W-40,y=(i*97.7+t*v)%H-20;
+     if(!whole&&!cam.visible({x,y},24))continue;
+     c.globalAlpha=.16+(i%4)*.05;
+     for(let j=0;j<5;j++)c.fillRect(R(x-j*1.7),R(y+j*4),1,4);
+   }
+   for(let i=0;i<n*.5;i++){
+     const k=(t*.0021+i*.619)%1,s=Math.floor(t*.0021+i*.619),x=(i*331+s*173)%w.w,y=w.bounds.t+(i*127+s*89)%(w.h-w.bounds.t);
+     if(!whole&&!cam.visible({x,y},12))continue;
+     c.globalAlpha=.4*(1-k);c.fillRect(R(x-2-4*k),R(y-3*k),2,1);c.fillRect(R(x+2+4*k),R(y-3*k),2,1);c.fillRect(R(x),R(y-5*k),1,2);
+   }
+   c.restore();
+ }
  function weather(c,t,whole=false){
    const w=g.MXWorld,cam=g.MXCamera,arena=w.arena,theme=g.MXGround.themes[arena];
    if(!theme||!w.cfg.particles)return;
    if(w.cfg.motion)t=0;
-   const ice=arena==='snow',forest=arena==='forest',sand=arena==='desert',lava=arena==='volcano';
+   if(arena==='ship')return chuva(c,t,w,cam,whole);
+  const ice=arena==='snow',forest=arena==='forest',sand=arena==='desert',lava=arena==='volcano';
    const width=w.w+20,height=w.h+60;
    const amount=(ice?175:forest?98:sand?83:lava?135:68)*w.quality[2]*w.area/4;
    c.save();

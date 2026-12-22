@@ -20,11 +20,10 @@ module.exports=async(page,out)=>{
     const cv=document.createElement('canvas');cv.width=900;cv.height=484;
     const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
     const frames=[],colors=['#432e62','#4b2145','#1f476e','#544226','#551e26','#522c23'];
-    const bosses=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossBrute];
+    const bosses=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossBalrog,BossBrute];
     const group=bosses.map(T=>{
       const b=new T(10);
       b.x=345;b.y=525;b.phase=.93;
-      if(b.bodySegments)b._resetBodyTrail(0);
       if(b.shieldActive)b.shieldActive=false;
       return b;
     });
