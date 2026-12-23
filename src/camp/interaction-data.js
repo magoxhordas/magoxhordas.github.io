@@ -12,9 +12,9 @@
     {id:'santuario',rotulo:'Santuário dos Pets',  cor:'#7de89a'},
     {id:'fogueira',fx:.525, fy:.548, raio:70, rotulo:'Descansar (Códex)',   cor:'#ffb347',
       volta:{x:764,y:560,raio:84}},
-    // O portal olha para o sul: a escadaria tambem abre, alem da trilha do norte.
-    {id:'portal',  fx:.497, fy:.825, raio:90, rotulo:'Iniciar Expedição',   cor:'#6ad8f0',
-      frente:{x:749,y:1044,w:84,raio:62}},
+    // O portal olha para o sul, mas quem chega pela estrada do norte tambem abre.
+    {id:'portal',  fx:.517, fy:.980, raio:62, rotulo:'Iniciar Expedição',   cor:'#6ad8f0',
+      frente:{x:749,y:1044,w:84,raio:62}, volta:{x:748,y:966,raio:88}},
     {id:'lago',    fx:.678, fy:.248, raio:62, rotulo:'Pescar',              cor:'#7ab8ff'},
     {id:'arqueiro',fx:.452, fy:.560, raio:58, rotulo:'Falar com o Arqueiro', cor:'#9fe08a'},
     {id:'contratos',fx:.480,fy:.253, raio:58, rotulo:'Quadro de Contratos', cor:'#e0b060'},

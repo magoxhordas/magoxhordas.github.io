@@ -19,19 +19,24 @@
 
 ## collision-map.js
 
-Camada de dados de colisao do acampamento, separada do desenho. Ela preserva as mesmas formas e coordenadas usadas anteriormente dentro de `CampV2`.
+Lista única do que existe no vale. `CampValley.objetos` diz o nome e o pé de cada peça, `BASES` diz a parte sólida desse pé, e tanto o desenho quanto a colisão leem daí. Para mudar uma casa, um poste ou uma árvore de lugar, altere só esta lista.
 
-Principios mantidos:
+- Só a base é sólida. Telhado, copa e arco do portal são apenas desenho, e o herói passa por trás deles.
+- Rio e lago bloqueiam; pontes e píer abrem passagem.
+- `ninhos` são os lugares onde ficam os pets soltos, e `nodes` são os recursos para coletar.
+- Quem carrega um salvamento dentro de um bloqueio volta para `chegada`.
 
-- colisao invisivel e independente da arte;
-- personagem validado pela area dos pes;
-- estruturas, pedras, troncos, agua e obstaculos solidos permanecem bloqueados;
-- caminhos, zonas de circulacao e pontos de interacao permanecem acessiveis;
-- passagens explicitas continuam tendo prioridade sobre bloqueios;
-- NPCs e detalhes baixos nao ganham collider automaticamente;
-- o sistema de resgate de save continua reposicionando o jogador se ele carregar dentro de um bloqueio.
+No acampamento, **F2** mostra as bases sólidas por cima da cena.
 
-Este arquivo nao desenha nada e nao controla estado do jogo. Ele apenas fornece o mapa de colliders ao `CampV2`.
+## valley-scene.js
+
+Junta as peças altas, o herói e os moradores por profundidade, abre a porta de quem se aproxima e deixa translúcida a peça que esconde o herói. `vista()` devolve o retrato do vale usado no mapa. As casas vêm de `assets/camp/casas.png`, gerado por `node scripts/build-casas.cjs` junto com `casas-atlas.js`.
+
+## passatempos.js
+
+Banco, caldeirão, bigorna, boneco de treino, alvo, cristal, espantalho e carinho nos pets. As falas de cada classe ficam em `passatempos-falas.js`. O recorde do alvo e a maior série do boneco usam a chave `mvh_camp_passatempos_v1`.
+
+`node scripts/verify-acampamento.mjs` confere se tudo é alcançável a pé, se não há parede invisível, se a água está fechada, se nada ficou grudado ou escondido e se os passatempos funcionam.
 
 ## layout-data.js
 

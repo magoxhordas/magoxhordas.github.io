@@ -562,6 +562,7 @@ function drawDngTile(c,t,sx,sy,tx,ty,lf,flicker,ts2,biome){
   }
   if(t===T_CHEST){
     c.globalAlpha=0.2+lf*0.8;
+    if(globalThis.MXBaus?.agora(c,'comum',sx+DTS/2,sy+DTS-7,ts2+h%97*400,{escala:.8})){c.globalAlpha=1;return;}
     const cw=Math.floor(DTS*0.68),ch2=Math.floor(DTS*0.5),cx=sx+(DTS-cw)/2,cy=sy+(DTS-ch2)/2+3;
     // sombra
     c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(cx+cw/2,cy+ch2,cw*0.55,4,0,0,Math.PI*2);c.fill();
@@ -1672,7 +1673,7 @@ const DNG={
       const x=summon.x-this.camX,y=summon.y-this.camY;
       if(summon.spawnAnim>0){const p=1-summon.spawnAnim/420;c.globalAlpha=.55*(1-p);c.strokeStyle='#a95cff';c.lineWidth=2;c.beginPath();c.arc(x,y,6+p*18,0,Math.PI*2);c.stroke();}
       c.globalAlpha=summon.hurtAnim>0?.62:(summon.permanent?1:.82);
-      const screenSummon={...summon,type:summon.type==='skeleton'?'skeleton_warrior':summon.type,x,y};
+      const screenSummon={...summon,type:summon.type==='skeleton'?'skeleton_warrior':summon.type,x,y,arte:summon.arte||(summon.arte={})};
       const detailed=typeof drawNecromancerSummon==='function'&&drawNecromancerSummon(c,screenSummon,ts)===true;
       if(!detailed){
         const bob=Math.sin(ts*.006+summon.phase);c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+9,9,3,0,0,Math.PI*2);c.fill();c.fillStyle=summon.permanent?'#8d74a3':'#68457e';

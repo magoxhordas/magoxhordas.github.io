@@ -32,24 +32,25 @@
     const settings=GameSettings.getCombatFx();
     cfg.motion=settings.reduzirMovimento;cfg.flash=!settings.reduzirFlashes;cfg.shake=settings.shake>0;
     document.body.classList.toggle('rv-still',!!cfg.motion);
-    $('#wav').previousElementSibling.textContent=bossRushMode?'Duelo':'Onda';
-    $('#tiv').previousElementSibling.textContent=bossRushMode||wave%5===0?'Fase':'Tempo';
-    zone.textContent=w.names[w.arena]||'Arena';
+    txtSeMudou($('#wav').previousElementSibling,bossRushMode?'Duelo':'Onda');
+    txtSeMudou($('#tiv').previousElementSibling,bossRushMode||wave%5===0?'Fase':'Tempo');
+    txtSeMudou(zone,w.names[w.arena]||'Arena');
     zone.classList.toggle('long',zone.textContent.length>15);
     const stage=(wave-1)%5;
-    for(let i=0;i<5;i++)track.children[i].className=i===stage?'here':i<stage?'done':'';
+    for(let i=0;i<5;i++){const c=i===stage?'here':i<stage?'done':'';if(track.children[i].className!==c)track.children[i].className=c}
     bar.style.width=(bossRushMode||wave%5===0?1:w.clamp(waveTimer/DIFF[difficulty].waveLen,0,1))*100+'%';
     const group=[player,gameMode===2?player2:null].filter(Boolean);
     const id=group.map(p=>p.classId).join();
     if(stamp!==id){stamp=id;party.innerHTML=group.map(card).join('')}
     group.forEach((p,i)=>{
       const node=party.children[i],def=CLASS_DEFS[p.classId],dash=p._dashCd>0?(p._dashCd/1000).toFixed(1)+'s':'Pronta';
-      node.title=def.ability+' · '+Math.floor(p.xp)+' / '+p.xpToNext+' XP · Esquiva '+dash;
+      const dica=def.ability+' · '+Math.floor(p.xp)+' / '+p.xpToNext+' XP · Esquiva '+dash;
+      if(node.title!==dica)node.title=dica;
       node.classList.toggle('low',p.hp<.25*p.maxHp&&cfg.flash&&!p.dead);
       node.classList.toggle('fallen',!!p.dead);
-      node.querySelector('b').textContent=(group.length>1?'P'+(i+1)+' · ':'')+def.name;
-      node.querySelector('strong').textContent='NV. '+p.level;
-      node.querySelector('.rv-hp span').textContent=p.dead?'Caído':Math.ceil(p.hp)+' / '+Math.ceil(p.maxHp);
+      txtSeMudou(node.querySelector('b'),(group.length>1?'P'+(i+1)+' · ':'')+def.name);
+      txtSeMudou(node.querySelector('strong'),'NV. '+p.level);
+      txtSeMudou(node.querySelector('.rv-hp span'),p.dead?'Caído':Math.ceil(p.hp)+' / '+Math.ceil(p.maxHp));
       const meters=node.querySelectorAll('i');
       const pct=v=>Math.round(w.clamp(v,0,1)*10000)/100+'%';
       const hp=pct(p.dead?0:p.hp/p.maxHp),lag=node.querySelector('em');
@@ -59,9 +60,9 @@
       }
       meters[1].style.width=pct(p.xp/p.xpToNext);
       meters[2].style.width=pct(1-p._dashCd/p._dashMaxCd);
-      node.querySelector('.rv-dash span').textContent=dash;
+      txtSeMudou(node.querySelector('.rv-dash span'),dash);
       const active=p.berserkActive,seconds=(active?p.berserkTimer:p.abilityTimer)/1000;
-      node.querySelector('.rv-skill').textContent=seconds>0?(active?'Fúria ':def.ability+' ')+seconds.toFixed(1)+'s':'';
+      txtSeMudou(node.querySelector('.rv-skill'),seconds>0?(active?'Fúria ':def.ability+' ')+seconds.toFixed(1)+'s':'');
 
     });
   }

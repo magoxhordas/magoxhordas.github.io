@@ -150,11 +150,11 @@ Os cinco companheiros receberam novos desenhos, movimentos, sons e ataques. Eles
 
 | Companheiro | Ataque e especial | Forma selvagem | Três golpes novos |
 | --- | --- | --- | --- |
-| Ignis | Mordida e três brasas teleguiadas | Cérbero Vulcânico | Mandíbulas de lava, Salto da caldeira, Erupção em cadeia |
-| Zéfiro | Rajada e raio em cadeia | Roc da Tempestade | Mergulho do trovão, Penas fulminantes, Tesoura de vento |
-| Aurora | Lasca de gelo e cristais em área | Loba do Inverno Eterno | Uivo do inverno, Bote polar, Pilares de geada |
-| Umbra | Garras e execução de alvos feridos | Pantera do Eclipse | Garras da meia-noite, Passo espectral, Lua vazia |
-| Aegis | Patada, escudo de um golpe e repulsão | Leão Solar Blindado | Juba radiante, Investida real, Sóis gêmeos |
+| Ignis | Mordida e três brasas teleguiadas | Cérbero Vulcânico | Uma cabeça de cada vez, Vai buscar!, Pegadas em brasa, O chão é lava |
+| Zéfiro | Rajada e raio em cadeia | Roc da Tempestade | Varal de raios, Para-raios, Olho da tempestade, Rasante em oito |
+| Aurora | Lasca de gelo e cristais em área | Loba do Inverno Eterno | Estátua!, Floco gigante, Bola de neve, Lago congelado |
+| Umbra | Garras e execução de alvos feridos | Pantera do Eclipse | Sombra atrasada, Apagou a luz, Três luas, Toca de gato |
+| Aegis | Patada, escudo de um golpe e repulsão | Leão Solar Blindado | Relógio de sol, Dê a volta, Sol a pino, Selos do rei |
 
 A versão preserva capturas, expedições e o bônus de treino de 15% por nível. A captura acontece na campanha. Vencer no laboratório ou no Modo Chefão mantém a coleção intacta.
 
@@ -176,9 +176,9 @@ O contorno marca o alcance do ataque. O traço claro indica quanto falta para o 
 | --- | --- | --- |
 | Rei Cadáver | Corte dos espectros abre um leque depois do corte central | Sentença real faz espadas caírem no centro e nos flancos |
 | Aracne Ancestral | Fio da caçadora combina uma investida com uma teia no destino | Ninhada explosiva fecha as saídas laterais antes de atingir o centro |
-| Gigante de Gelo | Presas de gelo cruza duas fileiras de cristais e ataca a transversal | Maré glacial passa do centro para um anel com interior seguro |
+| Gigante de Gelo | Presas de gelo cruza duas fileiras de cristais e ataca a transversal | Maré glacial passa do centro para um anel com interior seguro. Depois ganhou Bola de neve, Pedra de curling e Jaula de cristal |
 | Verme Devorador | Fenda faminta faz mandíbulas brotarem em sequência | Bile cruzada alterna duas faixas perpendiculares |
-| Balrog | Sol partido intercala dois leques de fogo | Eclipse de cinzas fecha o cerco de fora para dentro |
+| Balrog | Sol partido intercala dois leques de fogo | Eclipse de cinzas fecha o cerco de fora para dentro. Depois ganhou Corda de fogo, Rachadura gulosa e Três arautos |
 | Brutamontes | Abalo sísmico cria uma sequência de fissuras | Investida brutal termina em uma pancada no solo |
 
 Também há um golpe para cada um dos cinco pets selvagens e três para os minichefes do código legado, um por tipo. A fila de treino inclui os seis principais e os cinco pets. Os minichefes legados foram verificados por simulação.

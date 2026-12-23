@@ -37,6 +37,8 @@
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 
+  const CACADORA = { nome: 'ARANHA CAÇADORA', icone: 'huntress', marcos: [{ pct: 0.50, texto: 'FÚRIA' }] };
+
   // Painel em pixel art (vigil-canvas.js): moldura de 4 px, retrato num
   // espaço de 30 px e a barra ao lado. Medidas em pixels lógicos do jogo.
   const CX = { w: 252, ic: 22, pad: 4 };
@@ -60,8 +62,8 @@
   function ficha(chefe) {
     if (!chefe || chefe.dead || chefe.tamed) return null;
     if (chefe.type==='boss_pet') return {nome:chefe.def.bossName.toUpperCase(),icone:'pet/'+chefe.petId,marcos:[{pct:.4,texto:'FÚRIA'}]};
-    // A Caçadora só ganha o painel no duelo do Modo Chefão; na onda 9 ela é objetivo.
-    if (chefe.kind==='hunter_spider' && chefe.duelo) return {nome:'ARANHA CAÇADORA',icone:'arte:assets/enemies/spider2/codex.png',marcos:[{pct:.5,texto:'FÚRIA'}]};
+    // A Caçadora é um objetivo, não uma classe de chefe: na onda 9 e no duelo ela usa o mesmo painel.
+    if (chefe.kind==='hunter_spider') return CACADORA;
     const nome = chefe.constructor && chefe.constructor.name;
     return FICHAS[nome] || null;
   }

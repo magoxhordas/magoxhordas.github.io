@@ -7,6 +7,7 @@
   const EVENT_CHANCE=.25;
   const MAX_EVENTS_PER_RUN=3;
   const CHAPTER_WAVES=new Set([1,6,11,16,21,26]);
+  const BAUS=Object.freeze({cursed_chest:'amaldicoado',profaned_treasure:'profanado'});   // evento -> arte
   const EVENT_DEFS=Object.freeze([
     Object.freeze({id:'lost_merchant',title:'Mercador Perdido',kind:'merchant',weight:18,positive:true}),
     Object.freeze({id:'god_altar',title:'Altar do Véu',kind:'god_altar',weight:15,positive:true}),
@@ -87,12 +88,17 @@
         Object.assign(active.node,world.free({x:p.x+(p.x>world.w/2?-168:168),y:p.y+52},world.props,42));
       }
       global.MXEncontros?.preparar({merchant:'mercador',spirit:'espirito'}[definition.kind]);
+      if(BAUS[definition.kind])global.MXBaus?.preparar(BAUS[definition.kind]);
       history.push(definition.id);completedCount++;
       deps.setEncounterMode(true);deps.spawnNotice(320,200,definition.title.toUpperCase(),0);deps.spawnParts(active.node.x,active.node.y,eventColor(definition.id),20,80);
       refreshUi(true);
     }
     function cleanup(reason='cleanup'){
+      if(reason!=='complete')global.MXBaus?.limpar();
       if(!active)return;
+      // O evento acabou, mas o bau ainda se desfaz em cena.
+      const bau=reason==='complete'&&BAUS[active.node.kind];
+      if(bau)global.MXBaus?.partir(bau,active.node.x,active.node.y+20,{aberto:active.data.abriu>=0});
       const callback=active.onDone;
       for(const enemy of active.enemies||[]){if(enemy&&!enemy.dead){enemy.noEventReward=true;enemy.dead=true;}}
       active.rewards.length=0;active.node.dead=true;active.finished=true;active=null;
@@ -183,7 +189,7 @@
     }
 
     function startCursedFight(){
-      if(active.phase!=='waiting')return;active.phase='fight';active.timeout=Infinity;
+      if(active.phase!=='waiting')return;active.phase='fight';active.timeout=Infinity;active.data.abriu=active.elapsed;
       const types=arenaEnemies(),eliteType=types[2];
       spawnEventEnemy(eliteType,320,230,enemy=>{enemy.isElite=true;enemy.hp=Math.round(enemy.hp*1.55);enemy.maxHp=enemy.hp;enemy.damage*=1.12;});
       for(let index=0;index<3;index++)spawnEventEnemy(types[index%2],220+index*100,330+(index%2)*35);
@@ -199,7 +205,7 @@
     }
 
     function startProfanedTreasure(){
-      if(active.phase!=='waiting')return;active.phase='collect';active.timeout=Infinity;active.data.remaining=active.data.duration;
+      if(active.phase!=='waiting')return;active.phase='collect';active.timeout=Infinity;active.data.abriu=active.elapsed;active.data.remaining=active.data.duration;
       deps.spawnNotice(320,200,'20 SEGUNDOS · COLETE O QUE PUDER',0);
     }
     function spawnRewardOrb(){
@@ -265,6 +271,9 @@
     function eventColor(id){return {lost_merchant:'#e6bd63',god_altar:'#8ccfff',mysterious_fountain:'#65e0ca',cursed_chest:'#b552d2',wandering_spirit:'#b7a4ff',profaned_treasure:'#ff6742'}[id]||'#fff';}
     const pertoDoNo=node=>players().some(pl=>distance(pl,node)<node.radius+96);
     function drawNode(ctx,time,node){
+      // Bau animado, na fila de profundidade (src/campaign/chest-art.js).
+      const bau=BAUS[node.kind];
+      if(bau&&global.MXBaus?.por(bau,node.x,node.y+20,{perto:pertoDoNo(node),aberto:active.data.abriu>=0?active.elapsed-active.data.abriu:-1}))return;
       const x=node.x,y=node.y,pulse=.5+.5*Math.sin(time*.006+node.phase),color=eventColor(active.id);ctx.save();
       const vivo=node.kind==='merchant'||node.kind==='spirit';   // estes trazem sombra e luz proprias
       if(!vivo){ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+17,30,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
@@ -282,10 +291,8 @@
       }else if(node.kind==='fountain'){
         ctx.fillStyle='#354d57';ctx.beginPath();ctx.ellipse(x,y+8,27,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6ba9b2';ctx.beginPath();ctx.ellipse(x,y+5,21,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b7fff1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+3);ctx.quadraticCurveTo(x+10,y-27,x,y-33);ctx.quadraticCurveTo(x-10,y-27,x,y+3);ctx.stroke();
       }else if(node.kind==='cursed_chest'||node.kind==='profaned_treasure'){
-        /* So' o tesouro profano tem arte dedicada. O bau amaldicoado e' outra
-           coisa (roxo, maldicao) e continua no desenho a mao ate' ganhar a
-           propria arte — usar a mesma imagem para os dois apagaria a diferenca
-           entre um evento bom e um ruim. */
+        /* Reserva, enquanto a folha dos baus baixa. Cada um tem a sua: usar a
+           mesma imagem nos dois apagaria a diferenca entre ouro e maldicao. */
         const arteArca=node.kind==='profaned_treasure'&&deps.drawObject?.(ctx,'tesouro_profano',x,y+18,48);
         if(!arteArca){
         ctx.fillStyle='#32192f';ctx.fillRect(x-24,y-10,48,28);ctx.fillStyle=node.kind==='cursed_chest'?'#7e328d':'#8a3527';ctx.fillRect(x-21,y-16,42,28);ctx.fillStyle=color;ctx.fillRect(x-3,y-4,6,12);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(x-21,y-16,42,28);

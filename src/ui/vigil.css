@@ -23,6 +23,8 @@ body.vg-hud #vg-hud.on{display:block;position:fixed;inset:0;z-index:10;pointer-e
 body.vg-hud #vg-hud *{box-sizing:border-box;font-weight:normal;font-style:normal;letter-spacing:0}
 body.campaign-chapter-active #vg-hud{display:none!important}
 /* As peças antigas continuam no DOM (o jogo escreve nelas), só não aparecem. */
+/* A HUD antiga continua na página como fonte de dados. Escondida, ela não pode seguir animando brilho. */
+body.vg-hud.campaign-hud-active :is(#ui-top,#rv-party,#weapon-slots-wrap,#dash-bar-wrap,#br-hud) *{animation:none!important;transition:none!important;filter:none!important}
 body.vg-hud.campaign-hud-active :is(#ui-top,#rv-party,#weapon-slots-wrap,#dash-bar-wrap,#xp-bar-wrap,#xp2-bar-wrap,#br-hud){
  visibility:hidden!important;pointer-events:none!important}
 
@@ -92,8 +94,15 @@ body.vg-frame #campaign-objective-panel{
 body.vg-frame #blessings-hud{
  position:fixed!important;right:auto!important;left:calc(var(--gl) + var(--u) * 3)!important;
  top:calc(var(--gt) + var(--u) * 60)!important;flex-direction:column!important;max-height:calc(var(--gh) * .5);flex-wrap:wrap}
-body.vg-frame.campaign-hud-active #necromancer-resource-hud{
- left:calc(var(--gl) + var(--u) * 3)!important;bottom:calc(var(--gb) + var(--u) * 43 + var(--sl))!important;top:auto!important;transform:none!important}
+/* Ficha do Necromante: mesma largura do cartão, logo em cima da foto. */
+body.vg-frame.campaign-hud-active #necromancer-resource-hud{--cartao:calc(var(--sl) * 5 + var(--u) * 63);
+ left:calc(var(--gl) + var(--u) * 3)!important;right:auto!important;top:auto!important;bottom:calc(var(--gb) + var(--u) * 41 + var(--sl))!important;
+ width:max-content!important;max-width:none!important;transform:none!important}
+body.vg-frame #necromancer-resource-hud .necro-ficha{width:var(--cartao);display:flex;justify-content:space-between;gap:calc(var(--u) * 2)}
+body.vg-frame #necromancer-resource-hud .necro-ficha[data-vaga="1"]:first-child{margin-left:calc(var(--cartao) + var(--u) * 3)}
+body.vg-frame #necromancer-resource-hud .necro-resource{flex:none;display:grid;grid-template-columns:auto auto auto;justify-content:start;column-gap:calc(var(--u) * 2);align-items:center}
+body.vg-frame #necromancer-resource-hud .necro-nome{grid-column:1/-1}
+body.vg-frame #necromancer-resource-hud .necro-icone{grid-row:2}
 
 /* ── 2b. Celular deitado: pouca coisa, grande e nos cantos ──────────
    Alto à esquerda: herói (retrato, vida, XP), a onda numa linha e o cofre numa linha.
@@ -143,8 +152,16 @@ body.vg-band #blessings-hud{
  bottom:calc(var(--sb) + var(--u) * 52)!important;width:var(--bwr);max-width:none!important;
  flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u) * 2)!important}
 body.vg-band.campaign-hud-active #necromancer-resource-hud{
- left:var(--sl)!important;right:auto!important;top:calc(var(--st) + var(--u) * 78)!important;bottom:auto!important;
- width:var(--bw)!important;max-width:none!important;transform:none!important;flex-wrap:wrap}
+ left:var(--sl)!important;right:auto!important;top:calc(var(--st) + var(--u) * 84)!important;bottom:auto!important;
+ width:max-content!important;min-width:var(--bw)!important;max-width:none!important;transform:none!important;flex-flow:column!important;align-items:stretch!important}
+body.vg-band.campaign-coop-active #necromancer-resource-hud{top:calc(var(--st) + var(--u) * 104)!important}
+body.vg-band #necromancer-resource-hud .necro-ficha{display:grid}
+/* Em dupla, cada ficha diz de quem é: aqui elas não ficam em cima do cartão. */
+body.vg-band.campaign-coop-active #necromancer-resource-hud .necro-ficha::before{content:"P1";color:#fbe7a6}
+body.vg-band.campaign-coop-active #necromancer-resource-hud .necro-ficha[data-vaga="1"]::before{content:"P2"}
+body.vg-band #necromancer-resource-hud .necro-icone svg{width:calc(var(--u) * 10);height:calc(var(--u) * 10)}
+body.vg-band #necromancer-resource-hud .necro-resource{display:flex;align-items:center;gap:calc(var(--u) * 2)}
+body.vg-band #necromancer-resource-hud .necro-resource b{margin-left:auto}
 body.vg-band.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{display:none!important}
 /* Pausa: só o ícone, no canto. Esquiva: grande, no polegar, e escurece enquanto recarrega. */
 body.vg-band #mobile-controls [data-mobile-action="pause"]{top:var(--st)!important;right:var(--sr)!important;
@@ -196,9 +213,14 @@ body.vg-frame.campaign-coop-active #campaign-interact-prompt{bottom:calc(var(--g
 body #blessings-hud .blessing-pip{width:calc(var(--u) * 20)!important;height:calc(var(--u) * 20)!important;box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
  border-image:var(--vk-slot) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;filter:none!important;
  font-size:calc(var(--u) * 10)!important}
-body.campaign-hud-active #necromancer-resource-hud{box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
- border-image:var(--vk-plate) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;
- font:normal calc(var(--u) * 8)/calc(var(--u) * 10) var(--vg-font)!important;color:#b3e2b6!important;text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important;gap:var(--u) calc(var(--u) * 4)!important;padding:var(--u) calc(var(--u) * 2)!important}
+body.campaign-hud-active #necromancer-resource-hud{box-sizing:border-box;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+ align-items:flex-end!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:calc(var(--u) * 3)!important;
+ font:normal calc(var(--u) * 8)/calc(var(--u) * 10) var(--vg-font)!important;color:#b3e2b6!important;text-shadow:var(--u) var(--u) 0 var(--vg-ink)!important}
+#necromancer-resource-hud .necro-ficha{box-sizing:border-box;border:calc(var(--u) * 4) solid transparent;border-image:var(--vk-plate) 4 fill / calc(var(--u) * 4) stretch}
+#necromancer-resource-hud .necro-icone{display:block;line-height:0}
+#necromancer-resource-hud .necro-icone svg{width:calc(var(--u) * 12);height:calc(var(--u) * 12)}
+body.campaign-hud-active #necromancer-resource-hud .necro-resource-detail{color:#fbe7a6!important}
+#necromancer-resource-hud .necro-resource-detail:empty{display:none}
 body.campaign-hud-active #necromancer-resource-hud *{font:inherit!important;letter-spacing:0!important}
 body.campaign-hud-active #necromancer-resource-hud b{color:#eaf6ff!important}
 body.campaign-hud-active #necromancer-resource-hud .necro-resource-guide{color:#8fadcc!important}

@@ -754,24 +754,31 @@
     if(!ctx)return;
     const P=global.MXPixelFx;
     if(P)desenharMarcas(ctx,P);
+    if(!numeros.length)return;
+    // Trocar ctx.font faz o navegador recalcular o estilo da pagina. A letra e' escolhida uma vez
+    // por quadro e cada numero muda de tamanho pela escala.
+    const LETRA=16;
+    ctx.save();
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=`bold ${LETRA}px "Press Start 2P", monospace`;
     for(const n of numeros){
       const cfg=CONFIG.NUMEROS[n.classe]||CONFIG.NUMEROS.normal;
       // Salta maior e assenta em 120 ms. O critico salta mais.
       const idade=agora()-n.nasceu,pulo=clamp(1-idade/120,0,1);
       const fonte=Math.round(cfg.fonte*(1+pulo*(n.classe==='critico'?.7:.35)));
       const x=Math.round(n.x),y=Math.round(n.y);
-      ctx.save();
       ctx.globalAlpha=clamp(n.vida*1.8,0,1);
-      ctx.font=`bold ${fonte}px "Press Start 2P", monospace`;
-      ctx.textAlign='center'; ctx.textBaseline='middle';
+      const esc=fonte/LETRA;
+      ctx.save(); ctx.translate(x,y); ctx.scale(esc,esc);
       const texto=n.classe==='critico'?`${n.valor}!`:`${n.valor}`;
       // Contorno em vez de shadowBlur, que e' a operacao mais cara do canvas.
       ctx.fillStyle='#12081a';
-      for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,2]])ctx.fillText(texto,x+dx,y+dy);
+      for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,2]])ctx.fillText(texto,dx/esc,dy/esc);
       ctx.fillStyle=pulo>.5?'#ffffff':cfg.cor;
-      ctx.fillText(texto,x,y);
+      ctx.fillText(texto,0,0);
       ctx.restore();
     }
+    ctx.restore();
   }
 
   /* Marcas de golpe em pixel: a forma diz a familia da arma, a cor diz o elemento.

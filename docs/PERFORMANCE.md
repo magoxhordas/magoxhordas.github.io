@@ -59,3 +59,27 @@ O intervalo médio foi de aproximadamente 8,33 ms. As duas colunas de chamadas m
 Em [125 segundos de execução](evidence/endurance.json), a simulação avançou 124,67 s e renderizou 7.482 quadros, média aproximada de 59,9 FPS de parede. Houve 306 abates e no máximo seis inimigos observados simultaneamente. O teste prolonga a onda inicial, equipa dois cajados raros e neutraliza o dano recebido. A finalidade é verificar continuidade, ataques e descarte de efeitos. Esse ensaio não substitui uma sessão longa com chefes.
 
 Baixo, Médio, Alto e Ultra ajustam a quantidade de luzes de projéteis (0, 6, 14, 26), o volume de partículas ambientais, a sombra adicional e a resolução do cache. Limites de 30, 60, 90 e 120 FPS são tetos de apresentação. O modo Livre acompanha o navegador. Verificar consumo em perfis Baixo e Ultra no mesmo dispositivo antes de selecionar um padrão móvel definitivo.
+
+## Alívio das últimas ondas · 22 de dezembro de 2026
+
+Nenhum efeito saiu. O que mudou foi quantas vezes cada um é refeito:
+
+| O que pesava | Como ficou |
+| --- | --- |
+| A labareda de cada corpo era remontada em todo quadro | Fica pronta numa folha e só troca de forma a cada 70 a 130 ms, no máximo três por quadro ([body-fx.js](../src/rendering/body-fx.js)) |
+| Pintar numa folha já usada na tela, o que obriga o navegador a copiá-la | Cada pedido do quadro recebe uma folha limpa |
+| Pescoços da Hidra e tentáculos do Kraken calculavam a cor de pontos que seriam cobertos | A cor é calculada uma vez por ponto, com o mesmo resultado ([limbs.js](../src/rendering/limbs.js)) |
+| Dois degradês por moeda em todo quadro | Carimbo de uma folha com doze giros ([coins.js](../src/world/coins.js)) |
+| A aba Conquistas era refeita a cada golpe, mesmo fechada | Só é refeita aberta, no máximo quatro vezes por segundo |
+| Textos da HUD trocavam nós da página e `:has([style])` reavaliava a página inteira | `txtSeMudou` altera só as letras; as duas regras viraram seletores de vizinhança |
+
+Medido no mesmo computador, Chrome sem janela, 1.920 × 1.056, versão publicada / nova. Onda 24 com 22 inimigos em chamas, 40 moedas e o exército do Necromante:
+
+| Situação | Quadros por segundo |
+| --- | --- |
+| Placa de vídeo ligada | 83 / 118 |
+| Sem placa de vídeo | 4 / 31 |
+| Processador quatro vezes mais lento | 7 / 14 |
+| Hidra, processador quatro vezes mais lento | 28 / 44 |
+
+As três últimas linhas foram medidas com as duas versões rodando ao mesmo tempo. Quarenta segundos de luta e a passagem pelos seis mapas não acumularam memória. [verify-leveza.mjs](../scripts/verify-leveza.mjs) conta as chamadas e impede que esses custos voltem.

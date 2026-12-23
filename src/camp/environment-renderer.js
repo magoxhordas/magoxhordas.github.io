@@ -70,21 +70,7 @@
         if(global.MXWorld?.cfg.motion)t=0;
         c.save(); c.translate(-S.camX,-S.camY);
         desenharAgua(c,t);
-        for(const [x,y,cor,raio,fase] of LUZES_ACAMPAMENTO){
-          const pul=.5+.5*Math.sin(t*.0027+fase);
-          brilho(c,x,y,cor,raio,.035+.07*pul);
-          c.globalAlpha=.65+.3*pul; c.fillStyle=cor; c.fillRect(Math.round(x-1),Math.round(y-2),3,4);
-        }
-        c.globalAlpha=1;
         desenharFogueira(c,t);
-
-        // O portal respira devagar e os dois aneis nunca piscam no mesmo ritmo.
-        const pp=.5+.5*Math.sin(t*.0022);
-        brilho(c,748,978,'#22a8ff',72,.05+.07*pp);
-        c.strokeStyle='rgba(74,205,255,'+(.24+.22*pp)+')'; c.lineWidth=2;
-        c.beginPath(); c.ellipse(748,977,46+pp*3,67+pp*4,0,0,Math.PI*2); c.stroke();
-        c.strokeStyle='rgba(125,96,255,'+(.18+.18*(1-pp))+')'; c.lineWidth=1;
-        c.beginPath(); c.ellipse(748,977,53-pp*2,73-pp*3,0,0,Math.PI*2); c.stroke();
 
         for(const v of VAGALUMES){
           const pul=Math.max(0,Math.sin(t*.0018+v.fase));
@@ -96,7 +82,18 @@
         c.restore(); c.globalAlpha=1;
       }
 
-    return {desenharAmbiente};
+      // Janelas, forno, cristais e portal respiram por cima das fachadas, depois da cena pronta.
+      function desenharLuzes(c,t){
+        if(global.MXWorld?.cfg.motion)t=0;
+        c.save(); c.translate(-S.camX,-S.camY);
+        for(const [x,y,cor,raio,fase] of LUZES_ACAMPAMENTO){
+          if(x+raio<S.camX||x-raio>S.camX+c.canvas.width||y+raio<S.camY||y-raio>S.camY+c.canvas.height)continue;
+          brilho(c,x,y,cor,raio,.06+.1*(.5+.5*Math.sin(t*.0027+fase)));
+        }
+        c.restore(); c.globalAlpha=1;
+      }
+
+    return {desenharAmbiente,desenharLuzes};
   }
 
   global.CampEnvironmentRenderer=Object.freeze({create});

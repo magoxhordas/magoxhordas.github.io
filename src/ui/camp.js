@@ -237,11 +237,11 @@
  for(const btn of document.querySelectorAll('#camp-shortcuts button'))btn.insertAdjacentHTML('afterbegin',icon(btn.dataset.glyph,24));
 
  // Each investment lights a stone on the corresponding pavilion.
- function insignia(c,cx,cy,ms){
-   const t=g.MXWorld.cfg.motion?0:ms*.004;
+ // As flâmulas de progresso ficam encostadas na fachada: `x`,`y` é a soleira da casa.
+ function insignia(c,casa,x,y,s){
+   const t=s*4;
    function banner(x,y,levels,max,color){
-     x=Math.round(x-cx);y=Math.round(y-cy);
-     if(!levels||x< -28||x>c.canvas.width+28||y< -82||y>c.canvas.height)return;
+     if(!levels)return;
      const box=(u,v,w,h,col)=>{c.fillStyle=col;c.fillRect(u,v,w,h)};
      box(x-3,y,6,74,'#231921');box(x-1,y,2,74,'#ba7750');
      box(x-19,y+5,38,5,'#381d29');box(x-18,y+6,36,2,'#f5c169');
@@ -255,8 +255,8 @@
        if(lit)box(u-1,a-1,2,2,'#ffefd1');
      }
    }
-   banner(396,854,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),17,'#ff7631');
-   banner(1110,511,META_UPGRADE_DEFS.reduce((n,d)=>n+Number(metaUpgrades[d.id]||0),0),META_UPGRADE_DEFS.reduce((n,d)=>n+d.maxLevel,0),'#b993ff');
+   if(casa==='oficina')banner(x+22,y-78,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),17,'#ff7631');
+   if(casa==='merlin')banner(x+44,y-78,META_UPGRADE_DEFS.reduce((n,d)=>n+Number(metaUpgrades[d.id]||0),0),META_UPGRADE_DEFS.reduce((n,d)=>n+d.maxLevel,0),'#b993ff');
  }
  g.MXCampUI={show,close,notice,insignia};
 })(globalThis);

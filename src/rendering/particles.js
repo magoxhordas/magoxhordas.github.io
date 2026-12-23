@@ -13,9 +13,10 @@ class Part {
   }
   update(){this.x+=this.vx;this.y+=this.vy;this.vx*=0.9;this.vy*=0.9;this.life-=this.decay;if(this.life<=0)this.dead=true;}
   draw(){
-    ctx.save();ctx.globalAlpha=this.life;ctx.fillStyle=this.c;
-    const s=Math.max(1,Math.ceil(this.r*this.life*PX));
-    ctx.fillRect(this.x-s/2,this.y-s/2,s,s);ctx.restore();
+    // São centenas por quadro: devolve só o que mudou, sem guardar a tela inteira.
+    const antes=ctx.globalAlpha,s=Math.max(1,Math.ceil(this.r*this.life*PX));
+    ctx.globalAlpha=Math.max(0,this.life);ctx.fillStyle=this.c;
+    ctx.fillRect(this.x-s/2,this.y-s/2,s,s);ctx.globalAlpha=antes;
   }
 }
 function spawnParts(x,y,c,n,spd){

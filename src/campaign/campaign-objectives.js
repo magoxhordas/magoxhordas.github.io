@@ -141,8 +141,8 @@
      sua propria vida, e o jogador enxerga qual esta mais perto de cair. */
   function drawTargetHealth(ctx,target,x,barY){
     if(!target?.damageable||!(target.maxHp>1))return;
-    // No duelo do Modo Chefão a vida dela fica no painel do alto, como a dos outros chefes.
-    if(target.duelo&&global.BossHUD?.cobre?.(target))return;
+    // A vida da Caçadora fica no painel do alto, como a dos outros chefes: na onda 9 e no duelo.
+    if(target.kind==='hunter_spider'&&global.BossHUD?.cobre?.(target))return;
     const pct=clamp(target.hp/target.maxHp,0,1),altar=ALTAR_KINDS.includes(target.kind);
     const width=Math.max(altar?50:34,target.radius*(altar?2.5:2));
     if(altar){
@@ -337,7 +337,7 @@
           // Enroscada no próprio fio depois de errar a queda, ela sofre 25% a mais.
           adjustDamage:(amount,owner,target)=>target.drop?.stuck?amount*HUNTER_SKILLS.dropStuckBonus:amount,
           cleanup(){cleanupHunterSpider(this);},
-          onDestroyed:target=>{cleanupHunterSpider(target);aoVencer(target);}});
+          onDestroyed:target=>{cleanupHunterSpider(target);global.MXCacadora?.morre(target);aoVencer(target);}});
       hunter.isElite=true;
       return hunter;
     }
@@ -368,7 +368,8 @@
       return {deps,makeTarget,complete,spawnObjectiveEnemy,hpScale:Math.max(.8,Number(deps.getObjectiveHpScale?.()||1))};
     }
     function isDuelActive(){return Boolean(current.duel&&current.active&&!current.complete);}
-    function getDuelTarget(){return current.duel?alive(current.targets)[0]||null:null;}
+    /* Quem usa a barra grande de chefe: a Caçadora, na onda 9 da campanha e no duelo. */
+    function getBossTarget(){return current.active?alive(current.targets).find(target=>target.kind==='hunter_spider')||null:null;}
 
     function startWave(wave){
       cleanupCurrent('wave-change');global.MXNavio?.novaOnda(wave);
@@ -615,7 +616,7 @@
     }
 
     function hunterCd(target,ms){return ms*(target.fury?HUNTER_SKILLS.furyCooldownMult:1);}
-    function hunterMouth(target){return {x:target.x+(target.facing==='left'?-12:target.facing==='right'?12:0),y:target.y-14};}
+    function hunterMouth(target){return global.MXCacadora?global.MXCacadora.ponto(target,target.lasso?'ponta':'boca'):{x:target.x+(target.facing==='left'?-12:target.facing==='right'?12:0),y:target.y-14};}
     function hunterRest(target,state='hunt'){
       target.combatState=state;target.gapTimer=HUNTER_SKILLS.gapMs;target.attackTimer=Math.max(target.attackTimer,600);
     }
@@ -793,10 +794,11 @@
       target.spitTimer-=ms;target.lassoTimer-=ms;target.dropTimer-=ms;target.gapTimer=Math.max(0,target.gapTimer-ms);
       if(target.campaignWebTimer>0)target.campaignWebTimer=Math.max(0,target.campaignWebTimer-ms);
       if(target.impactFx&&(target.impactFx.ms+=ms)>420)target.impactFx=null;
+      target.furyMs=Math.max(0,(target.furyMs||0)-ms);target.biteMs=Math.max(0,(target.biteMs||0)-ms);
       if(!target.fury&&target.hp<=target.maxHp*HUNTER_SKILLS.furyAt){
         // Ferida, ela para de economizar: tudo volta mais cedo, o cuspe ganha duas gotas
         // e a raiva sai da silhueta (MXBodyFx), sem nada desenhado por cima.
-        target.fury=true;target._furia=true;
+        target.fury=true;target._furia=true;target.furyMs=900;
         deps.spawnNotice(target.x,target.y-44,'A CAÇADORA ENFURECEU',0);deps.shake?.(3,220);
       }
       if(target.combatState==='charge_wind'){
@@ -837,9 +839,10 @@
           }
         }
         const angle=Math.atan2(nearest.y-target.y,nearest.x-target.x),d=distance(target,nearest);
-        if(d>reach-5){target.x+=Math.cos(angle)*94*dt;target.y+=Math.sin(angle)*94*dt;}
+        target.parada=d<=reach-5;
+        if(!target.parada){target.x+=Math.cos(angle)*94*dt;target.y+=Math.sin(angle)*94*dt;target.passo=(target.passo||0)+94*dt;}
         target.attackTimer-=ms;
-        if(d<reach+3&&target.attackTimer<=0){target.attackTimer=950;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.biteHpCap,HUNTER_SKILLS.biteDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,1900);}
+        if(d<reach+3&&target.attackTimer<=0){target.attackTimer=950;target.biteMs=420;deps.damagePlayer(nearest,Math.min(nearest.maxHp*HUNTER_SKILLS.biteHpCap,HUNTER_SKILLS.biteDamage));nearest.campaignWebTimer=Math.max(nearest.campaignWebTimer||0,1900);}
         if(target.phaseTimer<=0){target.combatState='phase_wind';target.stateTimer=680;target._aro='#ffffff';deps.spawnNotice(target.x,target.y-32,'FASE PARCIAL',0);}
       }
       target.x=clamp(target.x,target.radius,(world?.w||640)-target.radius);target.y=clamp(target.y,top(5),bottom(0));
@@ -1043,6 +1046,7 @@
     }
     function openAncientChest(target){
       target.dead=true;target.interactive=false;deps.addCoins(18);deps.addXp(24);
+      global.MXBaus?.partir('ancestral',target.x,target.y+20,{abrir:true});
       for(const pl of players())pl.hp=Math.min(pl.maxHp,pl.hp+pl.maxHp*.15);
       runtime.parts(target.x,target.y,'#f2cc72',26,90);complete('TESOURO ANCESTRAL RECOLHIDO');
     }
@@ -1654,9 +1658,13 @@
     function drawTarget(ctx,time,target){
       // O que o navio desenha na fila de profundidade não passa por aqui.
       if(!ctx||target.dead||target.foraDaFila)return;const x=target.x,y=target.y,pulse=['bone_altar','dark_altar'].includes(target.kind)?.5:.5+.5*Math.sin(time*.006+target.phase);
-      if(target.kind==='hunter_spider')drawHunterGround(ctx,target,time);
+      const cacadora=target.kind==='hunter_spider'&&global.MXCacadora;
+      if(target.kind==='hunter_spider'&&!target._soCorpo)drawHunterGround(ctx,target,time);
+      // Na partida o corpo dela entra na fila de profundidade (bodyEnts); aqui fica só o chão.
+      if(cacadora&&naFila&&!target._soCorpo)return;
       ctx.save();
-      if(!target.airborne){ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+      if(cacadora){if(!target.airborne)cacadora.sombra(ctx,x,y+cacadora.PE+2,56,14,.34);}
+      else if(!target.airborne){ctx.globalAlpha=.30;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+15,target.radius*1.05,target.radius*.34,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
       if(target.kind==='bone_altar'){
         const altarY=y+14;
         if(desenharObjeto(ctx,'altar_ossos',x,altarY,50,target)){
@@ -1857,30 +1865,12 @@
         if(aliado){ctx.globalAlpha=.5+.2*Math.sin(time*.005);ctx.strokeStyle='#ffdf9a';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(x,y+14,15,6,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
         desenharBalao(ctx,target,x,y-56);
       }else if(target.kind==='hunter_spider'){
-        const st=target.combatState,emFase=st==='phase_wind',golpe=st==='phase_strike';
-        const prepara=st==='charge_wind',tecendo=st==='silk_wind',recupera=st==='charge_recover';
-        const cospe=st==='spit_wind'||st==='spit_recover',lanca=st==='lasso_throw',segura=st==='lasso_wind'||st==='lasso_pull'||st==='lasso_return';
-        const laEmCima=st==='drop_stalk'||st==='drop_lock',enroscada=Boolean(target.drop?.stuck),lift=Math.round(target.drop?.lift||0);
-        const dir=target.facing==='up'?'up':target.facing==='down'?'down':'side';
-        const flip=target.facing==='right';
-        const estado=golpe||tecendo||cospe||lanca?'hit':emFase||prepara||recupera||segura||enroscada?'idle':'walk';
-        // 12 quadros: 0-6 empina e carrega, 7 cospe, 8-11 assenta.
-        const passo=(dur,n)=>Math.floor((1-target.stateTimer/dur)*n);
-        const quadro=golpe?passo(500,12):tecendo?passo(HUNTER_SKILLS.silkWindMs,8):st==='spit_wind'?passo(HUNTER_SKILLS.spitWindMs,7):st==='spit_recover'||lanca?8:estado==='idle'?Math.floor(time/120):Math.floor(target.walkFrame||0);
-        if(!laEmCima){
-        ctx.globalAlpha=emFase?.48:1;
-        ctx.save();
-        if(lift)ctx.translate(0,-lift);
-        if(prepara){ctx.translate(x,y+34);ctx.scale(1,.84);ctx.translate(-x,-y-34);}
-        else if(st==='spit_wind'){ctx.translate(x,y+34);ctx.scale(1,1.06);ctx.translate(-x,-y-34);}
-        // Corpo visivel ~122px: o mesmo porte da Aracne (42px * 2.9).
-        const sprite=noCorpo(ctx,target,null,c=>Boolean(global.InimigosNormais?.desenhar?.(c,'spitting_spider',x,y+34,dir,estado,quadro,flip,2.85)));
-        if(!sprite){ctx.fillStyle='#262231';ctx.beginPath();ctx.ellipse(x,y,50,37,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805296';ctx.beginPath();ctx.arc(x,y-15,27,0,Math.PI*2);ctx.fill();}
-        ctx.restore();
-        ctx.globalAlpha=1;
+        // Lá no alto ela some do quadro: só a sombra e o fio contam onde está.
+        const st=target.combatState;
+        if(st!=='drop_stalk'&&st!=='drop_lock'&&!global.MXCacadora?.pinta(ctx,target,HUNTER_SKILLS,time)){
+          ctx.fillStyle='#262231';ctx.beginPath();ctx.ellipse(x,y,50,37,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#805296';ctx.beginPath();ctx.arc(x,y-15,27,0,Math.PI*2);ctx.fill();
         }
         drawHunterOver(ctx,target,time);
-        if(recupera||enroscada){ctx.fillStyle='#ffe1a4';for(let i=0;i<3;i++)ctx.fillRect(x-9+i*8,y-69,3,3);}
       }else if(target.kind==='fire'){
         // a arte veio em par: o mesmo braseiro apagado e aceso. As duas
         // larguras-alvo saem do MESMO fator de escala, senao a pedra mudava
@@ -1931,6 +1921,8 @@
           ctx.fillStyle=g;ctx.fillRect(x-38,y-46,76,60);
         }
       }else if(target.kind==='ancient_chest'){
+        // Bau animado, na fila de profundidade (src/campaign/chest-art.js).
+        if(global.MXBaus?.por('ancestral',x,y+20,{perto:players().some(pl=>Math.hypot(pl.x-x,pl.y-y)<120)})){ctx.restore();return;}
         if(desenharObjetoAnimado(ctx,'bau_antigo',x,y+17,46,target,time,
           {brilho:.26,corBrilho:'#c86bff',ritmoBrilho:.0030})){
           ctx.globalAlpha=1;drawTargetHealth(ctx,target,x,y-26);ctx.restore();return;
@@ -1972,7 +1964,13 @@
       ctx.restore();
     }
 
-    function draw(ctx,time){if(!current.active||!validCampaign())return;for(const target of current.targets)target.draw(ctx,time);drawObjectiveTelegraphs(ctx,time);}
+    let naFila=false;
+    /* `fila`: o corpo da Caçadora fica de fora e vem depois por bodyEnts, na ordem de profundidade. */
+    function draw(ctx,time,fila=false){if(!current.active||!validCampaign())return;naFila=fila;for(const target of current.targets)target.draw(ctx,time);naFila=false;drawObjectiveTelegraphs(ctx,time);}
+    function bodyEnts(ctx,time){
+      const target=current.active&&validCampaign()&&global.MXCacadora?getBossTarget():null;if(!target)return [];
+      return [{y:target.y,fn(){target._soCorpo=true;try{target.draw(ctx,time);}finally{target._soCorpo=false;}}}];
+    }
     function drawObjectiveTelegraphs(ctx,time){
       // Só o chão; o verme entra na fila de profundidade em game-loop.js.
       const tremor=getTremor();if(tremor)global.MXTremorFx?.chao(ctx,tremor,time);
@@ -2006,7 +2004,7 @@
     }
 
     return Object.freeze({
-      resetRun,startWave,startDuel,startSupport,isDuelActive,getDuelTarget,update,draw,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
+      resetRun,startWave,startDuel,startSupport,isDuelActive,getBossTarget,update,draw,bodyEnts,drawOverlay,getTremor,cleanup,onWaveEnd,onBossSpawn,onEnemySpawn,
       getCombatTargets,getSolidTargets,getTodosAlvos,getCurrentDefinition,canEndWave,controlsWaveTimer,allowNormalSpawns,normalSpawnCap,spawnIntervalMultiplier,
       modifyOutgoingDamage,movementMultiplier,cooldownDurationMultiplier,cooldownRecoveryMultiplier,
       enemySpeedMultiplier,applyEnemySpeed,enemyAggroTarget,hitSurvivorWithProjectile,handleActionDown,handleActionUp,addTimedModifier,debugSnapshot,

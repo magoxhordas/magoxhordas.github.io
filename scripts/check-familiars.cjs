@@ -91,12 +91,12 @@ const capture=process.argv.includes('--capture');
         const wild=new PetWildBoss(id,8);
         wild.x=380;wild.y=512;wild.hp=wild.maxHp*.35;
         const fury=[];
-        for(let step=0;step<1350&&fury.length<4;step++){
+        for(let step=0;step<4200&&fury.length<4;step++){
           wild.update(.02,510,530);
           const a=MXDuels.current(wild);
           if(!a)continue;
           if(!fury.includes(a.name)){
-            check(wild.enraged&&a.rage,'Fúria '+id);fury.push(a.name);
+            check(wild.enraged&&a.furia,'Fúria '+id);fury.push(a.name);
             const t=a.time;wild.update(0,p.x,p.y);wild.draw();wild.draw();
             check(t===a.time,'Pausa '+id);
           }

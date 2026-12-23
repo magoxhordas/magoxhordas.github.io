@@ -76,8 +76,8 @@ assert(collisionSource.includes('Object.freeze([-8,-3])')&&collisionSource.inclu
   html.includes('const sola=window.CampCollisionMap.FOOTPRINT;'),'colisao do heroi nao usa a mesma area dos pes');
 assert(html.includes('function reposicionarSeBloqueado()')&&html.includes('dimensionar();\n    reposicionarSeBloqueado();\n    retomar();'),'jogador salvo dentro de objeto nao e resgatado');
 
-// Reconstroi as formas diretamente do codigo e testa os pontos vistos nas
-// capturas: tetos, tendas, tocos, santuario e portal precisam estar bloqueados.
+// Reconstroi as formas diretamente do codigo. So' o pe' de cada peca e' solido: paredes, toco e
+// portal bloqueiam na base, e o telhado e' apenas desenho (passar por tras em verify-acampamento).
 const camp=html.slice(html.indexOf('window.CampV2 = (function(){'),html.indexOf('// [/CAMP-V2]'));
 assert(!camp.includes('const BLOQUEIOS = ['),'dados de colisao voltaram a ficar presos no index');
 assert(!camp.includes('function usarCanteiro(k)')&&!camp.includes('function desenharHorta(c,t)')&&!camp.includes('function camadasDasPlantas(c,t)'),
@@ -102,10 +102,8 @@ const {BLOQUEIOS:rects,BLOQUEIOS_CIRCULARES:ellipses,PASSAGENS:passages}=geom;
 const bloqueado=(x,y)=>rects.some(([rx,ry,rw,rh])=>x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh) ||
   ellipses.some(([cx,cy,ex,ey=ex])=>((x-cx)/ex)**2+((y-cy)/ey)**2<=1);
 for(const [nome,x,y] of [
-  ['telhado da cabana',.17,.27], ['torre do Merlin',.85,.34], ['Casa de Treino',1788/1447,300/1087],
-  ['tenda da oficina',.18,.64], ['santuario',.83,.70],
-  ['portal sul',.50,.80], ['toco da cabana',.321,.470],
-  ['toco do lago',.605,.386],
+  ...world.CampValley.homes.map(([id,x,y])=>['parede: '+id,x/1447,(y-30)/1087]),
+  ['portal',748/1447,1020/1087], ['toco do lago',.605,.382], ['fogueira',764/1447,560/1087],
 ]) assert(bloqueado(x,y),`captura ainda atravessavel: ${nome}`);
 for(const [nome,x,y] of [
   ...world.CampValley.homes.filter(([id])=>['cozinha','merlin','oficina','santuario','treino'].includes(id))
@@ -130,7 +128,7 @@ const casas=world.CampValley.homes.filter(([id])=>['cozinha','merlin','oficina',
 assert(casas.length===4,'casas com porta sumiram do mapa do acampamento');
 const targets=[
   ['fazenda',.328,.418,74], ...casas.map(([id,x,y])=>[id,x/1447,(y+22)/1087,60]), ['fogueira',.525,.548,70],
-  ['portal',.497,.825,90], ['lago',.678,.248,62], ['arqueiro',.452,.560,58],
+  ['portal',748/1447,966/1087,88], ['lago',.678,.248,62], ['arqueiro',.452,.560,58],
 ];
 const horta={fx:.2025,fy:.1352,fw:.2336,fh:.2410,cols:4,linhas:4};
 assert(layoutSource.includes('fx:.2025, fy:.1352, fw:.2336, fh:.2410, cols:4, linhas:4')&&

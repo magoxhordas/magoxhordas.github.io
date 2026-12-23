@@ -62,14 +62,14 @@
     saved.currentProgress=Math.max(saved.currentProgress,Math.min(saved.totalProgress,Math.max(0,number(value))));
     if(saved.currentProgress>=saved.totalProgress)return unlock(id,{silent:!!options.silent,postRun:!!options.postRun,source:options.source});
     if(saved.currentProgress===previousProgress&&saved.totalProgress===previousTotal)return false;
-    persist();renderSettings();return false;
+    persist();atualizarPainel();return false;
   }
   function increment(id,amount=1,options={}){const saved=entry(id);return saved?setProgress(id,saved.currentProgress+Math.max(0,number(amount)),options):false;}
   function unlock(id,options={}){
     const def=byId().get(id),saved=entry(id);if(!def||!saved||saved.unlocked)return false;
     saved.unlocked=true;saved.unlockedAt=options.at||iso();saved.currentProgress=saved.totalProgress;persist(true);
     const unlocked={...def,unlockedAt:saved.unlockedAt,currentProgress:saved.currentProgress,totalProgress:saved.totalProgress};session.unlocked.push(unlocked);
-    if(!options.silent&&!options.postRun)queueToast(unlocked);renderSettings();return true;
+    if(!options.silent&&!options.postRun)queueToast(unlocked);atualizarPainel();return true;
   }
   function counter(name,delta=0){state.counters[name]=Math.max(0,number(state.counters[name])+number(delta));persist();return state.counters[name];}
   function classKill(classId,count){if(!Object.hasOwn(state.counters.classKills,classId))return;state.counters.classKills[classId]+=Math.max(0,number(count));setProgress(`${classId}_1000_kills`,state.counters.classKills[classId]);}
@@ -77,7 +77,7 @@
   function onRunStarted(event){
     session={unlocked:[],run:event.meta||null};
     for(const def of catalog())if(def.progressType==='run'){const saved=entry(def.id);if(saved&&!saved.unlocked)saved.currentProgress=0;}
-    persist();renderSettings();
+    persist();atualizarPainel();
   }
   function onWaveCompleted(event){
     if(event.wave===1)unlock('first_steps');
@@ -159,6 +159,15 @@
     items.sort((a,b)=>{
       const rank=item=>item.unlocked?0:item.hidden?3:progress(item)>0?1:2;return rank(a)-rank(b)||(b.unlockedAt||'').localeCompare(a.unlockedAt||'')||progress(b)-progress(a)||a.order-b.order;
     });return items;
+  }
+  // O progresso muda a cada golpe. O painel fica fechado durante a luta e é refeito ao abrir a
+  // aba; com ele aberto, uma atualização por vez basta.
+  let painelMarcado=null;
+  function atualizarPainel(){
+    if(typeof document==='undefined'||painelMarcado)return;
+    const refazer=()=>{painelMarcado=null;if(document.getElementById('settings-achievements-root')?.getClientRects?.().length)renderSettings();};
+    if(typeof global.setTimeout!=='function')return refazer();
+    painelMarcado=global.setTimeout(refazer,250);
   }
   function renderSettings(){
     if(typeof document==='undefined')return;const root=document.getElementById('settings-achievements-root');if(!root)return;const info=summary();

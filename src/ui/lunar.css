@@ -309,7 +309,7 @@ body #gameover{background:var(--l-sky)!important}
 body :is(.vic-btn,.achievement-toast-icon){background:#10243d;color:var(--ice);border:1px solid #6385a0;font-family:var(--l-body)}
 body .achievement-toast small{font-size:10px;font-weight:600;letter-spacing:.12em}
 body .achievement-toast strong{font-size:17px;letter-spacing:.045em}
-body:has(#shop[style*="display: flex"]) #achievement-toast-host{inset:12px auto auto 50%;transform:translateX(-50%)}
+body #shop[style*="display: flex"]~#achievement-toast-host{inset:12px auto auto 50%;transform:translateX(-50%)}
 #shop .s-weapon-summary span{color:var(--quiet)!important}
 body #shop .s-card-top .s-card-icon svg.l-glyph{max-width:65%;color:#abe3ff}
 body #shop .s-card-top .s-card-icon svg.l-glyph path{filter:none}

@@ -1,70 +1,85 @@
-// As coordenadas dos módulos da horta e dos postos usam a escala da vila
-// original. Terreno, arte, navegação e seleção usam unidades de mundo.
+// O mapa do Vale da Fogueira: o que existe, onde fica e a parte de cada coisa que é sólida.
+// O desenho (assets/source/camp.js e src/camp/valley-scene.js), a colisão, as rotas e os testes
+// leem daqui. Terreno, arte, navegação e seleção usam unidades de mundo; a horta e os serviços
+// antigos continuam na escala da vila original (1.447 × 1.087).
 (function(global){
  'use strict';
  const width=2080,height=1512,bridges=[616,1210];
  const river=y=>2*Math.round(752+16*Math.sin(y*.007)+7*Math.cos(y*.014));
+ const RIO=60;                                  // meia largura, com as pedras da margem
+ const lago={x:1118,y:212,rx:284,ry:150},pier={x:948,y:226,w:76,h:134};
+ // Centro da fachada, linha da soleira, meia largura e altura do prédio.
  const homes=[
-   // Centro, soleira, meia largura e altura em pixels de mundo
-   ['cozinha',232,540,138,284],['oficina',286,918,152,250],
-   ['merlin',1240,588,136,248],['santuario',1216,912,146,242],
+   ['cozinha',232,540,136,276],['oficina',286,918,150,262],
+   ['merlin',1262,592,104,316],['santuario',1180,972,112,322],
    ['treino',1788,536,156,290]
  ];
- const pines=[[105,1128],[215,1180],[350,1246],[466,1170],[571,1326],[674,1186],[803,1360],
-   [1024,1250],[1360,1140],[1312,1378],[1655,255],[1960,200],[1628,758],[1756,892],
-   [1970,950],[1838,1112],[1640,1408],[1948,1410],[880,1184],[254,1384],[1680,1024]];
- const rocks=[[118,630,30],[594,742,22],[944,690,24],[976,918,24],[1668,143,41],
-   [1760,148,22],[1852,106,27],[1938,320,34],[1952,750,31],[1898,803,20],
-   [1338,1284,28],[1136,1406,19],[712,1372,30],[1140,1156,20],[554,1110,25]];
+ // A porta da oficina fica fora do meio: metade da fachada é o galpão da forja.
+ const portas={oficina:-58};
+ /* Pé sólido de cada peça, contado do ponto em que ela toca o chão:
+    [x, y, largura, altura] para um bloco, ou {rx, ry, y} para um pé redondo.
+    O que passa disso para cima (copa, telhado, torre) é só desenho: dá para andar por trás. */
+ const BASES={
+   cozinha:[-124,-88,248,88],oficina:[-140,-84,280,84],merlin:[-70,-70,170,70],santuario:[-100,-66,200,66],treino:[-146,-92,292,92],
+   portal:[-108,-44,216,48],fogueira:{rx:56,ry:33,y:0},
+   pinheiro:{rx:15,ry:9,y:-6},ambar:{rx:15,ry:9,y:-6},verde:{rx:15,ry:9,y:-6},
+   rocha:{rx:1,ry:.42,y:-5},cristal:{rx:30,ry:13,y:-7},toco:{rx:28,ry:14,y:-10},
+   banco:[-27,-10,54,14],poste:[-6,-6,12,10],estandarte:[-6,-6,12,10],mural:[-32,-8,58,12],
+   caldeirao:{rx:22,ry:11,y:-5},bigorna:[-26,-14,56,18],pedestal:[-14,-10,30,14],espantalho:[-6,-6,12,10],boneco:{rx:12,ry:7,y:-3},alvo:[-20,-8,40,12]
+ };
+ const varias=(nome,...l)=>l.map(([x,y,v])=>({nome,x,y,v:v||0}));
+ const objetos=[
+   ...homes.map(([id,x,y])=>({nome:id,casa:true,x,y,v:0})),
+   ...varias('portal',[748,1040]),...varias('fogueira',[764,560]),
+   ...varias('toco',[876,424]),...varias('banco',[676,484],[852,484]),
+   ...varias('mural',[695,266]),                  // Quadro de Contratos
+   ...varias('pedestal',[1050,462]),
+   ...varias('caldeirao',[436,560]),...varias('bigorna',[404,978]),...varias('espantalho',[256,238]),
+   ...varias('boneco',[1856,628]),...varias('alvo',[1938,628]),
+   // Varais de bandeirinhas só na praça: dois postes cada um.
+   ...varias('poste',[488,600],[611,600],[928,592],[1061,592]),
+   ...varias('poste',[648,340,1],[928,470,1],[150,604,1],[664,752,1],[840,752,1],[520,884,1],[1010,836,1],[1600,560,1]),
+   ...varias('estandarte',[588,846],[908,846],[924,363]),
+   ...varias('ambar',[105,1128],[222,1206,1],[352,1296,2],[482,1196],[590,1350,1],[782,1372],[216,1400,1],[892,1226,2]),
+   ...varias('verde',[1024,1262],[1312,1390,1],[1640,1408],[1948,1410,1]),
+   ...varias('pinheiro',[1972,196,1],[1628,768,2],[1756,900],[1970,950,1],[1838,1112,2],[1680,1032],[1380,1096,1]),
+   ...varias('cristal',[1668,143],[1766,106,1],[1868,134,2]),
+   ...varias('rocha',[118,664,30],[1072,744,22],[1990,1096,28],[1898,833,20],[1216,1290,28],[1136,1412,19],[684,1400,30],[1140,1160,20],[554,1116,25],[1976,300,30])
+ ];
+ // Onde cada pet solto descansa, em volta do Santuário.
+ const ninhos=[[1052,1030],[1290,1006],[1258,1052],[1008,952],[1312,960]];
  const nodes=[];
  const groups={
-   madeira:[[346,624],[500,852],[272,1024],[272,1208],[448,1344],[668,1196],[885,1270],[1910,1180],[1764,1080]],
-   pedra:[[520,490],[1000,559],[450,986],[1116,1076],[1620,308],[1762,205],[1876,190],[1956,413],[1902,700]],
-   erva:[[547,586],[815,390],[1398,718],[594,1136],[942,1268],[1174,1234],[1640,848],[1854,1342]],
-   cogumelo_lua:[[800,726],[154,1280],[692,1304],[1204,1108],[1605,525],[1952,1020]],
-   raiz_sangue:[[458,924],[1100,1320],[1626,1130],[1960,592]],
-   trigo:[[180,622],[654,410],[362,1078],[1250,1222],[1758,1264],[1850,802]],
-   tomate:[[398,552],[960,1056],[916,1406],[1204,1366],[1740,1384]]
+   madeira:[[340,660],[500,790],[300,1096],[272,1268],[448,1352],[694,1256],[892,1310],[1910,1180],[1764,1080]],
+   pedra:[[560,470],[1000,559],[412,1064],[1096,1120],[1604,330],[1762,205],[1890,214],[1984,420],[1992,800]],
+   erva:[[547,650],[790,390],[1398,740],[630,1140],[966,1300],[1174,1234],[1640,848],[1854,1342]],
+   cogumelo_lua:[[800,700],[154,1290],[692,1316],[1204,1108],[1590,480],[1952,1020]],
+   raiz_sangue:[[470,900],[1100,1330],[1606,1130],[1990,560]],
+   trigo:[[200,646],[654,410],[362,1078],[1250,1222],[1758,1264],[1822,756]],
+   tomate:[[420,470],[960,1056],[916,1416],[1204,1366],[1740,1384]]
  };
  for(const [item,locations] of Object.entries(groups))
    for(const [x,y] of locations)nodes.push({x,y,item,id:x+'-'+y});
- const posts=[[499,547],[622,547],[871,539],[1004,539],[196,617],[324,617],[1107,639],[1258,639],
-   [594,830],[883,830],[445,644],[1042,620],[924,363],[398,494],[334,298],[677,752],[823,751],[515,870],
-   [964,700],[928,470],[648,340],[178,600],[626,939],[874,938]];
  function create(F,E){
    if(typeof F!=='function'||typeof E!=='function')throw new TypeError('Fabricantes de colisão ausentes');
    const rect=(x,y,w,h)=>F(x/1447,y/1087,w/1447,h/1087);
    const oval=(x,y,w,h)=>E(x/1447,y/1087,w/1447,h/1087);
-   const BLOQUEIOS = [
-     rect(0,0,width,84),rect(0,1442,width,70),rect(0,0,64,height),rect(2016,0,64,height),
-     rect(640,599,26,19),
-     rect(677,244,38,26), // Quadro de Contratos
-     rect(694,294,22,12),
-     rect(1034,434,30,40),rect(270,970,30,20),rect(1250,640,26,18),
-     rect(640,892,216,154),rect(674,856,148,36),rect(570,977,64,65),rect(865,977,64,65)
-   ];
-   const BLOQUEIOS_CIRCULARES = [
-     oval(764,556,64,40),oval(464,509,29,16),oval(876,418,29,16),
-     oval(1118,212,275,142),oval(178,573,18,12)
-   ];
-   const PASSAGENS = [rect(948,226,76,134)];
-   for(const [id,x,y,w,h] of homes){
-     BLOQUEIOS.push(rect(x-w+9,y-h+118,2*w-18,h-116));
-     for(let j=0;j<12;j++){
-       const r=Math.round((w-9)*(.22+.78*(j+1)/12));
-       BLOQUEIOS.push(rect(x-r,y-h+j*10,r*2,10));
-     }
-     if(id==='cozinha'||id==='oficina')BLOQUEIOS.push(rect(x-w+34,y-h+14,36,116));
+   // A mata fecha os quatro lados do vale; embaixo, a cerca.
+   const BLOQUEIOS=[rect(0,0,width,84),rect(0,1442,width,70),rect(0,0,60,height),rect(2020,0,60,height)];
+   const BLOQUEIOS_CIRCULARES = [oval(lago.x,lago.y,lago.rx,lago.ry)];
+   for(const o of objetos){
+     const b=BASES[o.nome],k=o.nome==='rocha'?o.v:1;
+     if(Array.isArray(b))BLOQUEIOS.push(rect(o.x+b[0],o.y+b[1],b[2],b[3]));
+     else BLOQUEIOS_CIRCULARES.push(oval(o.x,o.y+b.y,b.rx*k,b.ry*k));
    }
-   for(let y=0;y<height;y+=8)BLOQUEIOS.push(rect(river(y)-55,y,110,8));
-   for(const y of bridges)PASSAGENS.push(rect(1380,y-42,252,84));
-   for(const [x,y] of posts)BLOQUEIOS.push(rect(x-6,y-6,12,10));
-   for(const [x,y] of pines){
-     const tall=x>980&&y<1150;
-     BLOQUEIOS_CIRCULARES.push(oval(x,y-10,17,20),oval(x,y-(tall?55:82),tall?31:54,tall?44:62));
+   for(let y=0;y<height;y+=8)BLOQUEIOS.push(rect(river(y)-RIO,y,2*RIO,8));
+   for(const n of nodes)if(n.item==='madeira'||n.item==='pedra')BLOQUEIOS_CIRCULARES.push(oval(n.x,n.y-4,14,8));
+   // Só o tabuado é passagem: os corrimãos das pontes e as beiras do píer continuam fechados.
+   const PASSAGENS=[rect(pier.x+4,pier.y+4,pier.w-8,pier.h)];
+   for(const y of bridges){
+     PASSAGENS.push(rect(river(y)-80,y-38,160,78));
+     for(const s of [-50,42])BLOQUEIOS.push(rect(river(y)-92,y+s,184,10));
    }
-   for(const [x,y,r] of rocks)BLOQUEIOS_CIRCULARES.push(oval(x,y-7,r,r*.56));
-   for(const n of nodes)if(n.item==='madeira'||n.item==='pedra')BLOQUEIOS_CIRCULARES.push(oval(n.x,n.y-4,15,10));
    return {BLOQUEIOS,BLOQUEIOS_CIRCULARES,PASSAGENS};
  }
  // Índice estático. O caminho, a sola e o pet consultam exatamente as mesmas formas.
@@ -96,6 +111,8 @@
    Object.freeze([-8,-3]), Object.freeze([0,-3]), Object.freeze([8,-3]),
    Object.freeze([-8,4]), Object.freeze([0,5]), Object.freeze([8,4])
  ]);
- global.CampValley={width,height,homes,bridges,river,pines,rocks,nodes};
+ // Quem chega ao vale aparece na estrada entre a fogueira e o portal.
+ const chegada={x:752,y:812};
+ global.CampValley={chegada,width,height,homes,portas,bridges,river,RIO,lago,pier,objetos,BASES,nodes,ninhos};
  global.CampCollisionMap=Object.freeze({create,index,FOOTPRINT});
 })(window);

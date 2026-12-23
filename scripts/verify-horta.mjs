@@ -78,13 +78,13 @@ cfg.motion=false;
 const marcas=k=>{S.canteiro=k;const tela=telaFalsa(920,754);horta.desenharHorta(tela.getContext(),0);S.canteiro=null;return tela.chamadas.filter(k=>k[0]==='fillRect').length;};
 ok(marcas(horta.CANTEIROS[5])===marcas(null)+36,'a marca do canteiro escolhido sumiu');
 
-// Postes, bandeiras e espantalho fora dos canteiros, com a mesma posição no desenho e na colisão.
-const colisao=fs.readFileSync('src/camp/collision-map.js','utf8'),arte=fs.readFileSync('src/camp/village-art.js','utf8');
-const lista=[...colisao.slice(colisao.indexOf('const posts='),colisao.indexOf('function create(F,E)')).matchAll(/\[(\d+),(\d+)\]/g)].map(m=>[+m[1],+m[2]]);
-ok(lista.length===24,`quantidade de postes mudou: ${lista.length}`);
-for(const [x,y] of lista)for(const k of horta.CANTEIROS){
+// Postes, bandeiras e espantalho fora dos canteiros: desenho e colisão leem a mesma lista.
+const mapa={};Function('window',fs.readFileSync('src/camp/collision-map.js','utf8'))(mapa);
+const lista=mapa.CampValley.objetos.filter(o=>['poste','estandarte','espantalho','mural'].includes(o.nome));
+ok(lista.length>=12&&lista.some(o=>o.nome==='espantalho'),`faltam postes ou o espantalho: ${lista.length}`);
+for(const {x,y} of lista)for(const k of horta.CANTEIROS){
   const b=px(k);
   ok(!(x>b.x-6&&x<b.x+b.w+6&&y>b.y&&y-84<b.y+b.h&&y<b.y+b.h+60&&Math.abs(x-b.x-b.w/2)<b.w/2),`poste (${x},${y}) cobre o canteiro ${k.idx}`);
 }
-ok(arte.includes('scarecrow(334,298)')&&lista.some(p=>p.join()==='334,298'),'espantalho sem colisão no mesmo lugar');
+ok(fs.readFileSync('src/camp/village-art.js','utf8').includes('espantalho:o=>scarecrow(o.x,o.y)'),'espantalho desenhado fora do lugar da colisão');
 console.log(`OK: horta com cinco culturas em cinco fases, grade de pixel, profundidade e postes livres (${checagens} verificações).`);

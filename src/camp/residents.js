@@ -3,7 +3,7 @@
  'use strict';
  const cast=[
    {id:'cozinha',name:'Brina',trade:'Cozinheira',color:'#ff9870',
-    stops:[[268,589],[341,593],[444,609],[604,656]],gather:0,seat:[685,680],
+    stops:[[400,556],[290,600],[444,626],[604,656]],gather:0,seat:[685,680],
     chore:'Mexendo o caldo',hello:'Uma tigela antes de partir?',answer:'Guardei o fundo da panela pra você.',
     topics:[
       ['Tem gente que mede o sal. Eu conto as tigelas vazias. Quer provar o caldo de hoje?', 'Mais pimenta','Você e o ferreiro vão acabar incendiando a cabana.','Um pouco de mel','Boa ideia. A Dália sempre traz um pote escondido.'],
@@ -27,7 +27,7 @@
       ['Tem um barco no fundo desse lago. Quando eu tirar ele de lá, pra onde vamos?', 'Rumo ao nascente','Levo café e duas varas. Você acorda cedo?','Até a outra margem','Uma viagem curta também rende uma boa história.']
     ]},
    {id:'oficina',name:'Bento',trade:'Ferreiro',color:'#ffbe74',
-    stops:[[340,984],[405,990],[496,958],[526,837]],gather:0,seat:[835,673],
+    stops:[[458,976],[350,1000],[540,960],[566,870]],gather:0,seat:[835,673],
     chore:'Trabalhando na bigorna',hello:'Chegou na hora da pausa.',answer:'Reconheço esse passo de longe.',
     topics:[
       ['Cada pessoa bate na porta da oficina num ritmo diferente. O seu eu reconheço de olhos fechados.', 'Como é o meu?','Duas batidas curtas e um chute. Quase sempre vem com pressa.','E o da Brina?','Uma pancada de panela. É o melhor som do dia.'],
@@ -35,7 +35,7 @@
       ['Sobrou cobre para uma placa nova. O que fica melhor na entrada?', 'Um sol','Vou polir bem. Até de noite ele vai brilhar.','Uma lua','Ótimo. Tenho uma pedra azul que parece um pedacinho dela.']
     ]},
    {id:'merlin',name:'Merlin',trade:'Guardião dos ecos',color:'#ddb0ff',
-    stops:[[1162,644],[1082,605],[1062,488],[939,533]],gather:3,seat:[860,609],
+    stops:[[1150,640],[1096,560],[1130,500],[939,640]],gather:3,seat:[860,609],
     chore:'Decifrando ecos',hello:'Um instante, viajante.',answer:'Encontrei a nossa página.',
     topics:[
       ['O portal não é muito bom com nomes. Para ele, você é uma cor. Qual acha que é?', 'Violeta','Quase. É a luz entre duas faíscas violetas.','Azul','Azul de mar profundo. Ele sente saudade de algum lugar.'],
@@ -43,7 +43,7 @@
       ['Guardei um eco do dia em que você chegou. Quer ouvir?', 'Quero ouvir','Passos, o estalo de um galho e uma respiração aliviada.','Deixe para amanhã','Ele pode esperar. Algumas memórias ficam melhores assim.']
     ]},
    {id:'santuario',name:'Nara',trade:'Cuidadora dos pets',color:'#91f6ca',
-    stops:[[978,793],[1000,737],[1055,655],[891,748]],gather:1,seat:[679,674],
+    stops:[[1040,980],[1010,900],[1120,1016],[930,770]],gather:1,seat:[679,674],
     chore:'Preparando a ração',hello:'Vem devagarinho.',answer:'Olha quem eles reconheceram!',
     topics:[
       ['Quando o portal acende, todos levantam as orelhas. Adivinha qual deles chega primeiro?', 'Zéfiro','Ele voa mais rápido, mas sempre dá uma volta pra avisar os outros.','Umbra','Acertou. Finge que já estava ali o tempo todo.'],
@@ -58,7 +58,7 @@
    ['As estrelas mudaram de lugar.','']
  ];
  const names={fazenda:'Horta',cozinha:'Cozinha',merlin:'Torre de Merlin',oficina:'Oficina',santuario:'Santuário',fogueira:'Fogueira',portal:'Portal',lago:'Píer',arqueiro:'Arqueiro',contratos:'Contratos',guerreiro:'Guerreiro',treino:'Casa de Treino'};
- const destinations={fazenda:[475,450],cozinha:[232,570],merlin:[1240,618],oficina:[286,946],santuario:[1216,942],fogueira:[765,624],portal:[720,824],lago:[981,287],arqueiro:[647,642],contratos:[691,272],guerreiro:[709,319],treino:[1788,588]};
+ const destinations={fazenda:[475,450],cozinha:[232,570],merlin:[1262,622],oficina:[228,946],santuario:[1180,1002],fogueira:[765,624],portal:[749,1070],lago:[981,287],arqueiro:[647,642],contratos:[691,272],guerreiro:[709,319],treino:[1788,566]};
  const phases=['Entardecer','Noite','Amanhecer','Dia'];
  // As posições deixam o caminho da fogueira livre para o herói.
  const circle=[[689,678],[594,580],[760,456],[841,670],[893,549],[920,620]];

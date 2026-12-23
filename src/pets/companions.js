@@ -11,7 +11,7 @@ const PET_DEFS = {
     abilityDesc:'A cada 2 s, lança três brasas de 12 de dano. Se a presa cair, elas procuram outra perto.',
     shortAbility:'3 brasas de 12 de dano a cada 2 s.',
     bossHp:1550, bossName:'Cérbero Vulcânico',
-    bossSpecial:'Mandíbulas de lava',
+    bossSpecial:'Uma cabeça de cada vez',
     passiveSpeedBonus:0,
     tick:2000,
   },
@@ -24,7 +24,7 @@ const PET_DEFS = {
     abilityDesc:'A cada 4 s, uma descarga salta entre até três inimigos e causa 28 de dano em cada um.',
     shortAbility:'+5% de velocidade e raios em até 3 alvos.',
     bossHp:1350, bossName:'Roc da Tempestade',
-    bossSpecial:'Mergulho do trovão',
+    bossSpecial:'Varal de raios',
     passiveSpeedBonus:0.05,
     tick:4000,
   },
@@ -37,7 +37,7 @@ const PET_DEFS = {
     abilityDesc:'A cada 3,5 s, ergue cristais ao redor da presa. Causa 24 de dano em área e lentidão por 2,5 s.',
     shortAbility:'Cristais causam dano e lentidão em área.',
     bossHp:1450, bossName:'Loba do Inverno Eterno',
-    bossSpecial:'Uivo do inverno',
+    bossSpecial:'Estátua!',
     passiveSpeedBonus:0,
     tick:3500,
   },
@@ -50,7 +50,7 @@ const PET_DEFS = {
     abilityDesc:'A cada 3 s, salta até um alvo. Executa inimigos comuns abaixo de 30% de vida ou causa 25 de dano. Contra chefes, causa 43.',
     shortAbility:'Executa feridos ou causa 43 de dano em chefes.',
     bossHp:1250, bossName:'Pantera do Eclipse',
-    bossSpecial:'Garras da meia-noite',
+    bossSpecial:'Sombra atrasada',
     passiveSpeedBonus:0,
     tick:3000,
   },
@@ -63,7 +63,7 @@ const PET_DEFS = {
     abilityDesc:'A cada 6 s, bloqueia um golpe por até 3,2 s. Ao ativar, causa 23 de dano ao redor do herói e repele inimigos comuns.',
     shortAbility:'Escudo de 1 golpe e onda de luz a cada 6 s.',
     bossHp:1750, bossName:'Leão Solar Blindado',
-    bossSpecial:'Juba radiante',
+    bossSpecial:'Relógio de sol',
     passiveSpeedBonus:0,
     tick:6000,
   },
@@ -504,6 +504,7 @@ class PetWildBoss {
   }
   takeDmg(a){
     if(this.tamed||this.dead||this.hp<=0||this.introTimer>0)return;
+    a=MXFeras.dano(this,a);
     this.hp-=a;
     if(this.clock>(this._flinchUntil||0)+570)this._flinchUntil=this.clock+100;
     this.flashTimer=100;

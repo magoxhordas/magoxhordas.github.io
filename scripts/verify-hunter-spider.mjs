@@ -15,8 +15,11 @@ function harness(options={}){
   const hits=[],notices=[],spriteCalls=[];
   const players=[0,1].map(idx=>({idx,x:idx?330:350,y:310,radius:16,hp:100,maxHp:100,dead:false}));
   let wave=9,bossRush=false,dungeon=false;
-  const ctx={console,InimigosNormais:{desenhar(...args){spriteCalls.push(args);return true;}}};ctx.window=ctx;
+  const ctx={console,performance:{now:()=>0}};ctx.window=ctx;
   vm.createContext(ctx);
+  // O corpo é o de verdade: aqui só guardamos que pose ele escolheu.
+  vm.runInContext(read('src/bosses/hunter-spider-frames.js'),ctx);vm.runInContext(read('src/bosses/hunter-spider.js'),ctx);
+  {const poseReal=ctx.MXCacadora.pose;ctx.MXCacadora.pinta=(c,t,S,time)=>{ctx.tempos=S;spriteCalls.push(poseReal(t,S,time));return true;};}
   if(options.pixelFx)vm.runInContext(read('src/rendering/pixel-fx.js'),ctx);
   vm.runInContext(source,ctx);
   let damage=null;
@@ -33,7 +36,7 @@ function harness(options={}){
   system.startWave(9);const spider=system.getCombatTargets()[0];
   spider.x=120;spider.y=310;spider.phaseTimer=Infinity;spider.chargeTimer=Infinity;spider.silkTimer=Infinity;spider.attackTimer=Infinity;
   spider.spitTimer=Infinity;spider.lassoTimer=Infinity;spider.dropTimer=Infinity;
-  return {system,spider,players,hits,notices,spriteCalls,
+  return {system,spider,players,hits,notices,spriteCalls,ctx,
     setWave(value){wave=value;},setBossRush(value){bossRush=value;},setDungeon(value){dungeon=value;}};
 }
 function startCharge(h){h.spider.chargeTimer=0;h.system.update(0);}
@@ -154,13 +157,12 @@ for(const method of ['beginPath','ellipse','fill','moveTo','lineTo','stroke','fi
 }
 h=harness();startCharge(h);h.system.draw(drawing,1000);
 ok(calls.some(([name,dash])=>name==='setLineDash'&&dash.length===2),'Corredor de aviso deve estar desenhado');
-equal(h.spriteCalls.at(-1)[5],'idle','Aranha prepara investida com sprite de repouso');
-ok(calls.some(([name,x,y])=>name==='scale'&&x===1&&y===.84),'Preparação deve mostrar corpo abaixado');
+equal(h.spriteCalls.at(-1)[0],'encolhe','Aranha se encolhe antes da investida');
 equal(depth,0,'Canvas deve restaurar transformações após o desenho');
 h.system.update(.8);h.system.update(.05);h.system.draw(drawing,1800);
-equal(h.spriteCalls.at(-1)[5],'walk','Investida deve usar animação de caminhada acelerada');
+equal(h.spriteCalls.at(-1)[0],'corre','Investida deve usar a corrida');
 h=harness();h.spider.silkTimer=0;h.system.update(0);h.system.draw(drawing,2000);
-equal(h.spriteCalls.at(-1)[5],'hit','Tecelagem deve usar animação de ataque');
+equal(h.spriteCalls.at(-1)[0],'tece','Tecelagem deve usar a animação de tecer');
 equal(depth,0,'Desenho de teias não deve vazar transparência/transformações');
 
 // Quatro minutos de combate simulado: todas as habilidades aparecem sem crescer arrays.
@@ -301,7 +303,7 @@ for(const finish of ['death','wave-end','cleanup']){
 }
 // ── Duelo do Modo Chefão: a mesma Caçadora, sem nada da campanha ──
 {
-  const dctx={console,InimigosNormais:{desenhar(){return true;}}};dctx.window=dctx;
+  const dctx={console};dctx.window=dctx;
   vm.createContext(dctx);vm.runInContext(source,dctx);
   const heroi={idx:0,x:350,y:310,radius:16,hp:100,maxHp:100,dead:false};
   const vitorias=[],huds=[];
@@ -353,6 +355,32 @@ for(const finish of ['death','wave-end','cleanup']){
   equal(heroi._campaignWebSlow,undefined,'Trocar de chefe limpa a teia do herói');
   equal(outra.globs.length+outra.puddles.length,0,'Trocar de chefe apaga gotas e poças');
   equal(vitorias.length,1,'Sair do duelo não conta vitória');
+}
+
+// ── Visual e barra de vida: toda situação da luta tem pose própria, dentro da folha, nas três vistas ──
+{
+  h=harness({pixelFx:true});soP1(h);const {MXCacadora:M,MXCacadoraFolhas:D}=h.ctx,folha=fs.readFileSync(path.join(root,'assets/bosses/huntress/corpo.png'));
+  const W=folha.readUInt32BE(16),A=folha.readUInt32BE(20),usadas=new Set();
+  for(const [estado,vistas] of Object.entries(D.mapa)){
+    equal(vistas.length,3,estado+': frente, lado e costas');
+    for(const v of vistas){equal(v.length,D.total[estado],estado+': contagem de quadros');for(const [x,y,w,a,ox,oy] of v)ok(x>=0&&y>=0&&x+w<=W&&y+a<=A&&ox<20&&ox+w>-20&&(estado==='sobe'||estado==='cai'||oy+a>-6&&oy<-30),estado+': quadro fora da folha ou longe do pé');}
+  }
+  Object.assign(h.spider,{phaseTimer:3000,chargeTimer:4800,silkTimer:1600,attackTimer:850,spitTimer:2600,lassoTimer:5200,dropTimer:9000});
+  h.system.draw(drawing,0);const vistos=new Set();
+  for(let f=0;f<7200;f++){
+    const t=f/60;Object.assign(h.players[0],{x:320+Math.cos(t*.9)*170,y:330+Math.sin(t*.7)*80,hp:100});if(f===3000)h.spider.hp=1100;
+    h.system.update(1/60);const s=h.spider,[e,i]=M.pose(s,h.ctx.tempos,f*16);vistos.add(e);
+    ok(D.mapa[e]&&Number.isFinite(i)&&i>=0,`${s.combatState}: pose ${e} ${i}`);
+    for(const tipo of ['boca','ponta']){const p=M.ponto(s,tipo);ok(Math.abs(p.x-s.x)<150&&Math.abs(p.y-s.y)<150,s.combatState+': '+tipo+' perto do corpo');}
+  }
+  for(const e of ['idle','walk','corre','mordida','cospe','tece','laco','encolhe','sobe','cai','furia'])ok(vistos.has(e),'Pose que nunca apareceu na luta: '+e);
+  equal(h.system.getBossTarget(),h.spider,'Na onda 9 a Caçadora usa a barra grande de chefe');
+  equal(h.system.bodyEnts({},0).length,1,'O corpo entra na fila de profundidade');
+  const hud=read('src/ui/boss-hud.js');ok(/chefe\.kind==='hunter_spider'\) return CACADORA/.test(hud)&&hud.includes("icone: 'huntress'"),'Barra de chefe com o retrato novo, na onda 9 e no duelo');
+  ok(read('src/core/game-loop.js').includes('campaignObjectives.getBossTarget?.()'),'A tela desenha a barra dela');
+  h.spider.airborne=false;h.spider.damageable=true;h.spider.takeDmg(1e6);
+  equal(M.mortas.length,1,'Ao cair, a carcaça fica um instante na arena');equal(h.system.getBossTarget(),null,'Sem Caçadora, sem barra');
+  M.tick(4);equal(M.mortas.length,0,'A carcaça some');
 }
 
 console.log(`OK: Aranha Caçadora validou aviso, esquiva, colisão contínua, coop, seda, cuspe, laço, emboscada, fúria, limpeza, animações e quatro minutos simulados (${checks} verificações).`);

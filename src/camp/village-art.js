@@ -1,7 +1,7 @@
 // Objetos desenhados em uma grade de dois pixels, como o terreno do Reforged.
 (function(g){
  'use strict';
- const {round:R,sin,cos,PI,abs}=Math;
+ const {round:R,sin,cos,PI,abs,max}=Math;
  const ink='#100e21',wood='#693936',bark='#3b2532',honey='#ce8042',gold='#ffc862',ivory='#fff4bb';
  const cloth=['#a83b48','#347b8c','#84509b','#478567'];
  const atlas={};
@@ -22,7 +22,8 @@
    c.drawImage(im,(q&7)*48,row*56,48,56,-24,-44,48,56);
    c.restore();
  }
- function create({S,m,people}){
+ function create(data){
+   const {S,m,people}=data;
    const {cfg}=MXWorld;
    let c,t,phase=0;
    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(R(x),R(y),w,h)};
@@ -30,12 +31,18 @@
      if(!cfg.shadows)return;
      c.fillStyle='#09071e8f';c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*PI);c.fill();
    }
+   // O halo de cada cor é pintado uma vez e depois só esticado.
+   const halos=new Map();
    function glow(x,y,r,color,a){
-     if(!cfg.lights)return;
-     const grad=c.createRadialGradient(x,y,0,x,y,r);
-     grad.addColorStop(0,color);grad.addColorStop(1,color+'00');
-     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;c.fillStyle=grad;
-     c.fillRect(x-r,y-r,2*r,2*r);c.restore();
+     if(!cfg.lights||x+r<S.camX||y+r<S.camY||x-r>S.camX+c.canvas.width||y-r>S.camY+c.canvas.height)return;
+     let halo=halos.get(color);
+     if(!halo){
+       halo=document.createElement('canvas');halo.width=halo.height=128;
+       const h=halo.getContext('2d'),grad=h.createRadialGradient(64,64,0,64,64,64);
+       grad.addColorStop(0,color);grad.addColorStop(1,color+'00');h.fillStyle=grad;h.fillRect(0,0,128,128);halos.set(color,halo);
+     }
+     c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=a;c.imageSmoothingEnabled=true;
+     c.drawImage(halo,x-r,y-r,2*r,2*r);c.restore();
    }
    function gem(x,y,r,col){
      for(let j=-r;j<=r;j++){const w=R((r-abs(j))*.6);rect(x-w,y+j,2*w+1,1,col)}
@@ -135,42 +142,67 @@
        if((i+x)%4===1){rect(X-3+wind*2,Y-h,7,4,'#e396ab');rect(X-1+wind*2,Y-h-2,3,6,ivory)}
      }
    }
+   // Meio tronco sobre dois tocos, virado para o fogo.
+   function banco(x,y){
+     shadow(x,y+1,30,6);
+     for(const s of [-1,1]){rect(x+s*18-5,y-10,10,11,ink);rect(x+s*18-3,y-10,6,9,wood);rect(x+s*18-3,y-10,2,9,honey)}
+     rect(x-28,y-18,56,10,ink);rect(x-26,y-16,52,6,wood);rect(x-26,y-18,52,4,honey);rect(x-24,y-18,48,2,gold);
+     for(const u of [-16,2,14])rect(x+u,y-12,8,2,bark);
+     rect(x+22,y-18,6,10,ink);rect(x+22,y-16,4,6,gold);rect(x+22,y-14,2,2,honey);
+   }
+   // Boneco de treino: saco de palha num poste, que balança quando leva um golpe.
+   function boneco(x,y){
+     const p=m.pancada,k=p&&m.time>=p?max(0,1-(m.time-p)/1.1):0,v=2*R(sin((m.time-(p||0))*17)*5*k);
+     shadow(x+1,y+1,16,5);rect(x-4,y-30,8,31,ink);rect(x-2,y-30,4,29,wood);rect(x-2,y-30,2,29,honey);
+     rect(x-24+v,y-46,48,8,ink);rect(x-22+v,y-44,44,4,wood);rect(x-22+v,y-44,44,2,honey);
+     rect(x-14+v/2,y-50,28,30,ink);rect(x-12+v/2,y-48,24,26,'#c58a3a');rect(x-12+v/2,y-48,6,24,gold);rect(x+6+v/2,y-46,6,24,'#8f5a2c');
+     for(const q of [-42,-32]){rect(x-12+v/2,y+q,24,4,bark);rect(x-12+v/2,y+q,24,2,cloth[0])}
+     rect(x-10+v,y-70,20,20,ink);rect(x-8+v,y-68,16,16,'#d9a866');rect(x-8+v,y-68,4,16,'#f3cf8e');
+     rect(x-6+v,y-62,4,4,ink);rect(x+2+v,y-62,4,4,ink);rect(x-4+v,y-56,8,2,bark);
+     rect(x-12+v,y-72,24,6,ink);rect(x-10+v,y-72,20,4,'#77819c');rect(x-10+v,y-72,20,2,'#daece6');
+     if(k>.3)for(let i=0;i<7;i++){const u=(1-k)*46;rect(x+cos(i*2.4)*u,y-40+sin(i*2.4)*u*.5+u*.5,4,2,i%2?gold:honey)}
+   }
+   // Alvo de palha no cavalete; as flechas da rodada ficam cravadas nele.
+   function alvo(x,y){
+     shadow(x,y+1,24,6);
+     for(const s of [-1,1])for(let j=0;j<27;j++)rect(x+s*(6+R(j*.55))-2,y-54+j*2,6,2,j%9===0?gold:s<0?honey:wood);
+     for(const [r,cor] of [[24,ink],[22,'#d9a866'],[20,ivory],[16,cloth[0]],[12,ivory],[8,'#347b8c'],[4,gold]])
+       for(let j=-r;j<r;j+=2){const w=2*R(Math.sqrt(r*r-(j+1)*(j+1))/2);rect(x-w,y-40+j,2*w,2,cor)}
+     for(const f of m.flechas||[]){rect(x+f.x-2,y-40+f.y-2,4,4,ink);rect(x+f.x,y-40+f.y,8,2,honey);rect(x+f.x+6,y-42+f.y,6,2,ivory);rect(x+f.x+6,y-38+f.y,6,2,cloth[0])}
+   }
+   function pedestal(x,y){
+     post(x,y,22);rect(x-13,y-24,28,5,honey);rect(x-9,y-27,21,4,gold);
+     gem(x,y-47+3*sin(t*2),13,'#c598ff');glow(x,y-47,46,'#c88bff',.26);
+   }
+   function forja(x,y){
+     // a bigorna do ferreiro: a mesma da tela da Oficina, com o ferro em brasa e o martelo ao lado
+     const p=ForgeView.pincel(c,x,y-1,2),h=(t*.62)%1,bate=h<.5&&cfg.particles;
+     shadow(x,y,30,7);ForgeView.martelo(p,14,0,'encostado');ForgeView.bigorna(p,h<.6?1:.4);
+     if(bate)ForgeView.faiscas(p,0,-24,h*2,9,.8);
+     glow(x,y-47,38,'#ff732c',h<.6?.34:.22);
+   }
+   const LADO={poste:(o)=>{
+       if(!o.v){post(o.x,o.y,88);return}
+       post(o.x,o.y,39);lantern(o.x+1,o.y-42,phase>.8?'#ffad60':gold);
+     },estandarte:(o,i)=>standard(o.x,o.y,cloth[[1,1,3][i]||1]),espantalho:o=>scarecrow(o.x,o.y),
+     caldeirao:o=>cauldron(o.x,o.y),bigorna:o=>forja(o.x,o.y),pedestal:o=>pedestal(o.x,o.y),
+     banco:o=>banco(o.x,o.y),boneco:o=>boneco(o.x,o.y),alvo:o=>alvo(o.x,o.y)};
+   const miudos=CampValley.objetos.filter(o=>LADO[o.nome]),mastros=miudos.filter(o=>o.nome==='poste'&&!o.v);
+   const estandartes=miudos.filter(o=>o.nome==='estandarte');
    function props(add){
-     for(const [x,y,w] of [[499,547,123],[871,539,133],[196,617,128],[1107,639,151]]){
-       add(y,()=>{post(x,y,88);post(x+w,y,88);festoon(x,y-83,w)});
+     for(const o of miudos){
+       if(abs(o.x-S.camX-c.canvas.width/2)>c.canvas.width/2+90||o.y<S.camY-20||o.y>S.camY+c.canvas.height+100)continue;
+       add(CampValleyScene.fundo(o),()=>LADO[o.nome](o,estandartes.indexOf(o)));
      }
-     for(const [x,y,a] of [[594,830,1],[883,830,1],[445,644,0],[1042,620,2],[924,363,3],[398,494,3]]){
-       add(y,()=>standard(x,y,cloth[a]));
+     for(let i=0;i<mastros.length;i+=2){
+       const [a,b]=[mastros[i],mastros[i+1]];
+       add(a.y-5,()=>festoon(a.x,a.y-83,b.x-a.x));
      }
-     for(const [x,y] of [[677,752],[823,751],[515,870],[964,700],[928,470],[648,340],[178,600],[626,939],[874,938]]){
-       add(y,()=>{post(x,y,39);lantern(x+1,y-42,phase>.8?'#ffad60':gold)});
-     }
-     add(298,()=>scarecrow(334,298));
-     add(578,()=>cauldron(178,578));
-     add(987,()=>{
-       // a bigorna do ferreiro: a mesma da tela da Oficina, com o ferro em brasa e o martelo ao lado
-       const p=ForgeView.pincel(c,286,986,2),h=(t*.62)%1,bate=h<.5&&cfg.particles;
-       shadow(286,987,30,7);ForgeView.martelo(p,14,0,'encostado');ForgeView.bigorna(p,h<.6?1:.4);
-       if(bate)ForgeView.faiscas(p,0,-24,h*2,9,.8);
-       glow(286,940,38,'#ff732c',h<.6?.34:.22);
-     });
-     add(658,()=>{
-       const x=1263,y=645;
-       post(x,y+9,20);rect(x-13,y-15,28,5,honey);rect(x-9,y-18,21,4,gold);
-       gem(x,y-38+3*sin(t*2),13,'#c598ff');glow(x,y-38,46,'#c88bff',.26);
-     });
-     add(818,()=>{
-       // Uma pedra na alameda para cada laço de amizade.
-       for(let i=0;i<people.length;i++){
-         const x=i<3?648:854, y=778+(i%3)*18,lv=CampBonds.level(people[i].id);
-         shadow(x,y,8,4);gem(x,y,7,lv?people[i].color:'#525269');
-         if(lv>0)glow(x,y,lv*9,people[i].color,.45);
-       }
-     });
      const pets=Object.keys(PET_DEFS).filter(id=>capturedPets[id]&&!petMissions[id]&&S.pet?.id!==id);
-     pets.forEach((id,i)=>{
-       const x=1094+i*58+R(sin(t*.99+i)*8),y=952+(i%2)*20;
-       add(y,()=>{shadow(x,y);MXFamiliars.camp(c,id,x,y-(id==='zefiro'?10:0),false,false,t*1000+i*433,'south')});
+     m.soltos=pets.map((id,i)=>{
+       const [u,v]=CampValley.ninhos[i%CampValley.ninhos.length],x=u+R(sin(t*.99+i)*8),y=v;
+       add(y-8,()=>{shadow(x,y);MXFamiliars.camp(c,id,x,y-(id==='zefiro'?10:0),false,false,t*1000+i*433,'south')});
+       return {id,x,y};
      });
    }
    function world(ctx){
@@ -241,13 +273,20 @@
    }
    function ground(ctx){
      world(ctx);
-     for(const [x,y,n] of [[431,539,5],[392,687,9],[554,694,5],[844,768,5],[902,811,5],[479,787,6],[638,893,3],[818,909,3],[800,446,5],[864,409,4],[360,608,4],[912,579,4],[1040,351,6],[713,196,6],[1090,716,7],[516,938,4],[338,1011,6]])greenery(x,y,n);
+     for(const [x,y,n] of [[392,712,9],[902,797,5],[402,770,6],[1040,378,6],[713,186,6],[1110,770,7],[338,1040,6]])greenery(x,y,n);
+     // Uma pedra rente à estrada para cada laço de amizade.
+     people.forEach((p,i)=>{
+       const x=i<3?690:818,y=858+(i%3)*22,lv=CampBonds.level(p.id);
+       rect(x-7,y-3,14,8,ink);rect(x-5,y-3,10,5,lv?p.color:'#525269');rect(x-5,y-3,6,2,lv?ivory:'#77779a');
+       if(lv)glow(x,y,lv*9,p.color,.45);
+     });
      for(const n of CampValley.nodes)if(n.x>S.camX-32&&n.x<S.camX+c.canvas.width+30&&n.y>S.camY-8&&n.y<S.camY+c.canvas.height+45)resource(n);
      for(const y of CampValley.bridges)for(const s of [-1,1])glow(CampValley.river(y)+s*82,y-56,57,gold,.27);
      if(S.camX+c.canvas.width>1410)for(let i=0;i<105;i++){
        const y=(17*i+22*t)%1512;if(CampValley.bridges.some(b=>abs(y-b)<56))continue;
        rect(CampValley.river(y)+sin(i*23)*37,y,5+i%11,2,'#62c8dd69');
      }
+     data.jogos.chao(c);
      // Pontos de luz em pares acompanham o caminho real, inclusive nas curvas.
      if(m.trip){
        let origin=S;
@@ -264,6 +303,7 @@
      world(ctx);
      const entries=[...extra];
      const add=(y,draw)=>entries.push({y,draw,local:true});
+     for(const o of CampValleyScene.camadas(c,t,S,cfg.motion))add(o.y,o.draw);
      props(add);
      for(const p of people){
        add(p.y,()=>{
@@ -278,6 +318,7 @@
      for(const entry of entries.sort((a,b)=>a.y-b.y)){
        c.save();if(!entry.local)c.translate(R(S.camX),R(S.camY));entry.draw();c.restore();
      }
+     data.jogos.desenhar(c,cfg.motion);
      c.restore();
    }
    function light(ctx){
@@ -286,10 +327,10 @@
        rect(S.camX,S.camY,c.canvas.width,c.canvas.height,'rgba(22,14,70,'+(.045+.195*phase)+')');
        const dusk=.5+.5*cos(t*PI/108);
        glow(764,553,232,'#ff7923',.14+.19*dusk);
-       glow(749,966,152,'#3285ff',.25);
-       glow(285,539,145,'#ff9527',.18);glow(1214,564,145,'#a875ff',.14);
-       glow(282,910,136,'#ff702a',.19);glow(1213,868,165,'#52ec99',.15);
-       glow(1788,473,228,'#ffa052',.18);glow(920,198,267,'#60bdff',.11);
+       glow(748,992,152,'#3285ff',.25);
+       glow(270,500,145,'#ff9527',.18);glow(1262,500,150,'#a875ff',.16);
+       glow(374,890,136,'#ff702a',.19);glow(1180,860,175,'#52ec99',.15);
+       glow(1788,486,228,'#ffa052',.18);glow(920,198,267,'#60bdff',.11);
        if(phase<.43)glow(S.camX+125,S.camY+6,538,'#ffe795',(.43-phase)*.32);
      }
      if(!cfg.motion&&cfg.particles){

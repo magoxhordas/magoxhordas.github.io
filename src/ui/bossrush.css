@@ -45,6 +45,8 @@ body #bossrush-screen .br-ficha-golpes li{display:block;color:var(--br-texto)!im
 body #bossrush-screen .br-ficha-golpes li::before{content:'';display:inline-block;width:calc(var(--um) * 3);height:calc(var(--um) * 3);margin-right:calc(var(--um) * 3);
  vertical-align:middle;background:var(--br-azul);transform:translateY(calc(var(--um) * -1))}
 body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes li::before{background:var(--br-lilas)}
+/* As criaturas mostram os quatro golpes: vão lado a lado para caber na ficha. */
+body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes{flex-flow:row wrap;justify-content:center;column-gap:calc(var(--um) * 6)}
 body #bossrush-screen .br-ficha .br-ficha-estado{color:var(--br-calmo)!important}
 body #bossrush-screen .br-ficha.br-marcado .br-ficha-estado{color:var(--br-ouro)!important}
 body #bossrush-screen .br-ficha.br-locked .br-ficha-estado{color:#e8c27a!important}
@@ -150,7 +152,7 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
  body #bossrush-screen .br-ficha-retrato{width:auto;height:100%;min-height:0;max-width:calc(var(--um) * 60);max-height:calc(var(--um) * 60);padding:calc(var(--um) * 3)}
  body #bossrush-screen .br-ficha-texto{align-items:flex-start;gap:var(--um)}
  body #bossrush-screen .br-ficha .br-ficha-nome{font-size:var(--fs1)!important}
- body #bossrush-screen .br-ficha-golpes{align-items:flex-start}
+ body #bossrush-screen .br-ficha-golpes,body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes{align-items:flex-start;justify-content:flex-start}
  body #bossrush-screen .br-ficha .br-ficha-acao{grid-column:1 / -1;min-height:calc(var(--um) * 18)!important}
  /* Pontos de página na mesma linha das abas. */
  body #bossrush-screen .br-roster{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:calc(var(--um) * 3)!important;gap:calc(var(--um) * 2)}
@@ -197,7 +199,7 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
  body #bossrush-screen .br-ficha{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;text-align:left}
  body #bossrush-screen .br-ficha-retrato{width:calc(var(--um) * 56)}
  body #bossrush-screen .br-ficha-texto{align-items:flex-start}
- body #bossrush-screen .br-ficha-golpes{align-items:flex-start}
+ body #bossrush-screen .br-ficha-golpes,body #bossrush-screen .br-ficha.br-pet .br-ficha-golpes{align-items:flex-start;justify-content:flex-start}
  body #bossrush-screen .br-ficha .br-ficha-acao{grid-column:1 / -1}
  body #bossrush-screen .br-grade{--br-prop:1}
  body #bossrush-screen .br-grade .br-slot-nome{display:none}

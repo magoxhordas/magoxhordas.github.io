@@ -41,7 +41,7 @@ window.CampV2 = (function(){
   const ICONE_SEM=window.CampFarmingData.ICONE_SEM;
 
   const S = {
-    x:.497*1447, y:.760*1087,        // comeca no caminho, abaixo da fogueira
+    x:CampValley.chegada.x, y:CampValley.chegada.y, // comeca na estrada, em frente ao portal
     dir:'down', andando:false, correndo:false,
     camX:0, camY:0, raf:null, ultimo:0, alvo:null, teclas:{}, ativo:false,
     semente:null, aviso:'', avisoAte:0, canteiro:null, depurar:false,
@@ -72,7 +72,7 @@ window.CampV2 = (function(){
         if(livre(x,y)){ S.x=x; S.y=y; return true; }
       }
     }
-    S.x=.497*MW; S.y=.760*MH;
+    S.x=CampValley.chegada.x; S.y=CampValley.chegada.y;
     return true;
   }
   const ACAO=window.CampFarmingData.ACAO;
@@ -82,7 +82,7 @@ window.CampV2 = (function(){
   }=window.CampFarmingSystem.create({HORTA,SEMENTES,NOME_SEM,ACAO,S,px,dentro});
 
   // ── Vida do acampamento: animacoes discretas desenhadas sobre a arte. ──
-  const {desenharAmbiente}=window.CampEnvironmentRenderer.create({
+  const {desenharAmbiente,desenharLuzes}=window.CampEnvironmentRenderer.create({
     S,LUZES_ACAMPAMENTO:window.CampLayoutData.LUZES_ACAMPAMENTO
   });
 
@@ -145,8 +145,8 @@ window.CampV2 = (function(){
     getHeroImage:()=>typeof heroImg==='function'?heroImg:null,
   });
 
-  function desenharHeroi(c,cls,dir,flip,x,pesY,andando,t){
-    if(globalThis.MXAnimation?.camp(c,cls,dir,flip,x,pesY,andando,t))return;
+  function desenharHeroi(c,cls,dir,flip,x,pesY,andando,t,golpe,angulo){
+    if(globalThis.MXAnimation?.camp(c,cls,dir,flip,x,pesY,andando,t,golpe,angulo))return;
     const set=(typeof HERO_IMG_SETS!=='undefined')?HERO_IMG_SETS[cls]:null;
     if(set && typeof heroImg==='function'){
       const idx=Math.floor(t/((typeof HERO_IMG_WALK_MS!=='undefined')?HERO_IMG_WALK_MS:110));
@@ -232,13 +232,12 @@ window.CampV2 = (function(){
     MXCampArt.paint(c,S.camX,S.camY);
     if(!MXWorld.cfg.classicCamp)MXLife.camp(c,t,S.camX,S.camY);
 
-    if(!MXWorld.cfg.classicCamp)window.MXCampUI?.insignia(c,S.camX,S.camY,t);
     desenharAmbiente(c,t);
     desenharHorta(c,t);
     CampProgressionSystem.drawArtifacts(c,.835*MW,.590*MH,t,S.camX,S.camY);
     village.art.ground(c);
 
-    if(S.depurar){                                          // [F2] confere colisao
+    const conferir=()=>{                                    // [F2] confere colisao
       c.globalAlpha=.35;
       c.fillStyle='#ff3b30';
       for(const b of BLOQUEIOS){ const r=px(b); c.fillRect(r.x-S.camX,r.y-S.camY,r.w,r.h); }
@@ -253,7 +252,8 @@ window.CampV2 = (function(){
       for(const p of PASSAGENS){ const r=px(p); c.fillRect(r.x-S.camX,r.y-S.camY,r.w,r.h); }
       c.globalAlpha=1; c.fillStyle='#6ad8f0';
       for(const p of PONTOS) c.fillRect(p.fx*MW-S.camX-3,p.fy*MH-S.camY-3,6,6);
-    }
+      c.globalAlpha=1;
+    };
 
     if(S.alvo && S.alvo.fx!==undefined){
       const onde=window.CampInteractionData.marca(S.alvo,S.x,S.y);
@@ -275,8 +275,13 @@ window.CampV2 = (function(){
       if(petAtras) desenharPet(c,t);
     }
     const hero=()=>{
+      if(S.sentado){                                        // no banco: o corpo sobe e as pernas encurtam
+        c.fillStyle='rgba(0,0,0,.34)'; c.fillRect(hx-11,hy-13,22,4);
+        c.beginPath(); c.rect(hx-60,hy-120,120,109); c.clip();
+        desenharHeroi(c,cls,'down',false,hx,hy-5,false,t); return;
+      }
       c.fillStyle='rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(hx,hy+7,11,4,0,0,Math.PI*2); c.fill();
-      desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t);
+      desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t,village.jogos.progresso(),S.golpe?.ang);
     };
     const layers=[{y:S.y,draw:hero},...camadasDasPlantas(c,t)];
     if(!MXWorld.cfg.classicCamp){
@@ -291,7 +296,8 @@ window.CampV2 = (function(){
       if(ARQ.fy*MH > S.y) desenharArqueiro(c,t);
       if(QUADRO.fy*MH > S.y) desenharQuadro(c,t);
       if(GUERREIRO.fy*MH > S.y) desenharGuerreiro(c,t);
-    }else village.art.light(c);
+    }else{ desenharLuzes(c,t); village.art.light(c); }
+    if(S.depurar)conferir();
     const hud=document.getElementById('camp2-hud');
     if(hud && hud.width){
       const hc=hud.getContext('2d'), k=(S.zoom||1)*(S.dpr||1);
@@ -321,7 +327,7 @@ window.CampV2 = (function(){
     const a=S.alvo; if(!a) return false;
     if(!S.ativo)return false;
     village.stop();
-    if(a.id==='canteiro'||a.id==='resident'||a.id==='coleta'||a.id==='treino'){ a.abrir(); return true; }
+    if(a.vivo||a.id==='canteiro'||a.id==='resident'||a.id==='coleta'||a.id==='treino'){ a.abrir(); return true; }
     pausar(); S.voltarAoFechar=true; a.abrir();
     return true;
   }

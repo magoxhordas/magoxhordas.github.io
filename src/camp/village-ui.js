@@ -25,7 +25,7 @@
    const {journal,training,fieldGuide}=CampJournal.create(data,{show,close,modal,btn,el,portrait});
    const book=btn('Missões',()=>journal(),'vale-book');book.dataset.glyph='diario';quick.prepend(book);
    const guide=btn('Mapa',map,'vill-guide');
-   guide.dataset.glyph='map';quick.prepend(guide);
+   guide.dataset.glyph='mapa';quick.prepend(guide);
    let closing=false;
    function show(kind,label){
      stop();pause();S.voltarAoFechar=false;
@@ -76,11 +76,11 @@
      modal.querySelector('header').insertBefore(circle,modal.querySelector('.vill-close'));
      const wrap=el('div','vill-spread'),left=el('div','vill-chart'),board=el('div','vill-terrain');
      const cv=el('canvas','');cv.width=CampValley.width/2;cv.height=CampValley.height/2;
-     const c=cv.getContext('2d');c.drawImage(MXCampArt.build(),0,0);board.append(cv);
+     const c=cv.getContext('2d');c.drawImage(CampValleyScene.vista(),0,0);board.append(cv);
      const status=details(),list=el('div','vill-stops');
      const [W,H]=size();
      for(const [i,p] of points.entries()){
-       const id=p.id,[x,y]=id==='portal'?[749,971]:destinations[id];
+       const id=p.id,[x,y]=id==='portal'?[749,992]:destinations[id];
        const travel=()=>close(()=>request(id));
        const pin=btn(String(i+1),travel,'vill-pin');
        pin.style.left=(x/W*100+(id==='contratos'?-3:id==='guerreiro'?4:0))+'%';
@@ -196,6 +196,36 @@
        panel(x-w/2,y-11,w,22,color);
        c.textBaseline='middle';c.textAlign='center';c.fillStyle=color;c.fillText(msg,x,y,w-14);
      }
+     // Balão de fala: o texto quebra em linhas curtas e a ponta aponta para quem está falando.
+     // `lado` põe a fala ao lado da cabeça, quando em cima há algo que não pode sumir.
+     function balao({nome,texto,cor,x,y,lado}){
+       c.font='600 '+fs+'px "Segoe UI",sans-serif';
+       const linhas=[''];
+       for(const w of texto.split(' ')){
+         const l=linhas.at(-1),nova=l?l+' '+w:w;
+         if(l&&c.measureText(nova).width>(tiny?190:220))linhas.push(w);else linhas[linhas.length-1]=nova;
+       }
+       const larg=Math.ceil(Math.max(nome?c.measureText(nome).width+4:0,...linhas.map(l=>c.measureText(l).width)))+22,alto=linhas.length*(fs+4)+(nome?fs+3:0)+13;
+       // fica do lado oposto ao do pet, se couber na tela
+       const petE=S.pet&&S.pet.x<S.x,cabeE=x-44-larg>8,cabeD=x+44+larg<W-8,naE=petE?!cabeD:cabeE;
+       const vao=S.pet&&naE===petE?86:44,folga=lado?(naE?-1:1)*(vao+larg/2):0;
+       const px=Math.max(larg/2+8,Math.min(W-larg/2-8,x+folga)),topo=Math.max(48,Math.min(H-alto-60,lado?y+20:y-alto-8)),ponta=Math.max(px-larg/2+8,Math.min(px+larg/2-8,x));
+       panel(px-larg/2,topo,larg,alto,cor);
+       if(lado){c.fillStyle=cor;const s=Math.sign(folga),b=x+s*(vao-1);for(let i=0;i<4;i++)c.fillRect(Math.round(b)-(s>0?i*2:0),topo+9+i,i*2+1,1),c.fillRect(Math.round(b)-(s>0?i*2:0),topo+15-i,i*2+1,1)}
+       else if(topo+alto<y){c.fillStyle=cor;for(let i=0;i<4;i++)c.fillRect(Math.round(ponta)-4+i,topo+alto+i*2-1,9-i*2,2)}
+       c.textAlign='left';c.textBaseline='middle';let ly=topo+7+(fs+4)/2;
+       if(nome){c.fillStyle=cor;c.fillText(nome,px-larg/2+11,ly);ly+=fs+3}
+       c.fillStyle=milk;for(const l of linhas){c.fillText(l,px-larg/2+11,ly);ly+=fs+4}
+     }
+     // No PC os botões acompanham o herói; no toque ficam parados no canto, ao alcance do polegar.
+     function ancorar(b,linha){
+       if(b.hidden)return;
+       if(tiny){if(b.style.transform){b.style.transform='';b.classList.remove('junto')}return}
+       const k=S.zoom||1,baixo=(S.y+20-S.camY)*k+linha*42;
+       const y=baixo>H*k-104?(S.y-66-S.camY)*k-40-linha*42:baixo,x=Math.max(110,Math.min(W*k-110,(S.x-S.camX)*k));
+       const v='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translateX(-50%)';
+       if(b.style.transform!==v){b.style.transform=v;b.classList.add('junto')}
+     }
      c.save();
      const n=farmCells.filter(x=>x.state==='ready').length;
      const stats=[['coin',String(campCoins),coin],['tree',n+(tiny?'':n===1?' pronta':' prontas'),n?'#b0f99b':frost],
@@ -238,8 +268,10 @@
          c.fillRect(x+w-72+j*10,y+13,6,3);
        }
      }
+     const fala=data.jogos.balao(),placar=data.jogos.placar();
      for(const p of people){
        const x=p.x-S.camX,y=p.y-S.camY-57;
+       if(fala?.p===p)continue;
        if(m.round){
          if(m.pop?.p===p&&y>34)text('◆',x,y+3,p.color,14);
          continue;
@@ -272,6 +304,13 @@
      if(S.canteiro){
        label(seed?CampFarmingData.NOME_SEM[seed]+' × '+(globalInventory[seed]||0)+' [Q]':'[Q] Trocar semente',W/2,63,coin);
      }
+     if(placar){
+       const x=placar.x-S.camX,y=placar.y-S.camY;
+       label(placar.texto,x,y<56?placar.baixo-S.camY:y,placar.cor);          // sem espaço em cima, vai para baixo do objeto
+       if(placar.frase)balao({nome:'Arqueiro',texto:placar.frase,cor:placar.cor,x:S.x-S.camX,y:S.y-S.camY-58,lado:true});
+     }
+     if(fala&&!m.round)balao({...fala,x:fala.x-S.camX,y:fala.y-S.camY});
+     ancorar(action,0);ancorar(pitch,1);ancorar(meet,1);
      if(!(m.round&&m.pop)&&S.aviso&&performance.now()<S.avisoAte)label(S.aviso,W/2,H-98,milk);
      c.restore();
    }
