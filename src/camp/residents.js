@@ -11,7 +11,7 @@
       ['Hoje você escolhe o nome do prato da casa. O que escrevo na lousa?', 'Caldo da volta','Fechado. Quem voltar tarde ainda vai encontrar um prato quente.','Sopa de estrelas','Vou cortar as cenouras em pontas. Ninguém vai acreditar.']
     ]},
    {id:'fazenda',name:'Dália',trade:'Agricultora',color:'#bcf493',
-    stops:[[523,434],[596,437],[659,380],[559,475]],gather:2,seat:[697,663],
+    stops:[[523,434],[596,437],[684,384],[559,475]],gather:2,seat:[697,663],
     chore:'Separando sementes',hello:'Cuidado com os brotos!',answer:'Olha só o que nasceu!',
     topics:[
       ['Achei uma semente azul na sua pegada. Se der uma árvore gigante, onde a gente põe?', 'Perto do lago','Sombra pros peixes. A Iara vai gostar.','Ao lado da cozinha','A Brina vai subir nela pra colher temperos.'],
@@ -19,7 +19,7 @@
       ['Separei um canto do jardim só para flores. Qual cor combina com a vila?', 'Dourado','Pra lembrar que sempre amanhece.','Lilás','A mesma cor dos livros que o Merlin deixa abertos.']
     ]},
    {id:'lago',name:'Iara',trade:'Pescadora',color:'#83ddff',
-    stops:[[956,283],[1002,329],[997,395],[890,467]],gather:1,seat:[835,673],
+    stops:[[956,283],[1002,329],[997,395],[938,488]],gather:1,seat:[835,673],
     chore:'De olho na boia',hello:'Ouviu o mergulho?',answer:'Os peixes sentiram sua falta.',
     topics:[
       ['Toda noite, a lua se parte em duas bem aqui. Quando levanto a linha, falta a isca.', 'Jogue mais longe','Se pegar uma estrela, divido com você.','Deixe o peixe ganhar','Uma vez só. Ele já está ficando folgado.'],
@@ -43,7 +43,7 @@
       ['Guardei um eco do dia em que você chegou. Quer ouvir?', 'Quero ouvir','Passos, o estalo de um galho e uma respiração aliviada.','Deixe para amanhã','Ele pode esperar. Algumas memórias ficam melhores assim.']
     ]},
    {id:'santuario',name:'Nara',trade:'Cuidadora dos pets',color:'#91f6ca',
-    stops:[[1040,980],[1010,900],[1120,1016],[930,770]],gather:1,seat:[679,674],
+    stops:[[1040,980],[1010,900],[1120,1016],[934,712]],gather:1,seat:[679,674],
     chore:'Preparando a ração',hello:'Vem devagarinho.',answer:'Olha quem eles reconheceram!',
     topics:[
       ['Quando o portal acende, todos levantam as orelhas. Adivinha qual deles chega primeiro?', 'Zéfiro','Ele voa mais rápido, mas sempre dá uma volta pra avisar os outros.','Umbra','Acertou. Finge que já estava ali o tempo todo.'],

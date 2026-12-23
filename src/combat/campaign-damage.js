@@ -8,7 +8,12 @@ const campaignDamageSystem=CampaignDamageSystem.create({
   shouldBlessingDodge:pl=>typeof shouldBlessingDodge==='function'&&shouldBlessingDodge(pl),
   shouldCampProgressionDodge:pl=>Math.random()<(pl._campFoodDodge||0),
   shouldCampaignShopBlock:pl=>shouldCampaignShopBlock(pl),
-  shouldBlessingPreventDeath:pl=>typeof shouldBlessingPreventDeath==='function'&&shouldBlessingPreventDeath(pl),
+  shouldBlessingPreventDeath:pl=>{
+    const salvo=typeof shouldBlessingPreventDeath==='function'&&shouldBlessingPreventDeath(pl);
+    if(salvo)MXQueda.volta(pl,{cor:pl._voltaCor});
+    return salvo;
+  },
+  notifyFateRevive:pl=>MXQueda.volta(pl,{fio:true}),
   shouldCampProgressionPreventDeath:pl=>CampProgressionSystem.shouldPreventFatalDamage(pl),
   shouldEndGame:()=>gameMode===1||(player.dead&&(!player2||player2.dead)),
   notifyBlessingDashAvoid:pl=>{if(typeof notifyBlessingDashAvoid==='function')notifyBlessingDashAvoid(pl);},
@@ -19,7 +24,7 @@ const campaignDamageSystem=CampaignDamageSystem.create({
   spawnParts:(...args)=>spawnParts(...args),
   spawnLevelUpNotice:(...args)=>spawnLevelUpNotice(...args),
   triggerScreenShake:(...args)=>triggerScreenShake(...args),
-  endGame:()=>endGame(),
+  endGame:pl=>MXQueda.morre(pl,()=>endGame()),
   incrementKills:()=>{kills++;}
 });
 

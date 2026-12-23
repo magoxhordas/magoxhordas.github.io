@@ -81,11 +81,16 @@ família entra sozinha.
 
 | família | marca | | família | marca |
 |---|---|---|---|---|
-| espada | corte fino | | lança | linha de perfuração |
-| machado | corte largo + fragmentos | | arco | risco curto |
-| martelo | poeira baixa | | besta | cravada |
-| corrente | corte muito largo | | cajado | energia |
-| escudo | poeira | | necro | espectro |
+| espada | corte longo e faíscas | | lança | risco que atravessa |
+| machado | rasgo grosso e lascas | | arco | flecha cravada, que vibra |
+| martelo | rachadura e cunhas | | besta | virote que atravessa |
+| corrente | dois arcos cruzados | | cajado | raios e cristais |
+| escudo | a mesma do martelo | | necro | três garras e fiapos de alma |
+
+Cada uma é uma animação de oito quadros, na direção do golpe: parte por cima da
+silhueta de quem apanha, parte no ponto do contato. O desenho e o gerador estão em
+[ANIMATION_PIPELINE.md](ANIMATION_PIPELINE.md#o-golpe-acertando). Os golpes básicos dos cinco
+heróis usam espada, machado, arco, cajado e necro.
 
 As 40 armas do catálogo (32 + necromante) caem numa família; nenhuma é
 genérica.

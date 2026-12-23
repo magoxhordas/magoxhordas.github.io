@@ -122,6 +122,8 @@ function update(){
  group.forEach((p,i)=>{
   const el=cards[i];if(!el)return;
   const hp=p.dead?0:Math.max(0,p.hp/p.maxHp);
+  // O retrato veste o que foi comprado na loja.
+  const rosto=g.MXRoupa?.icone(p);if(rosto&&el._rosto!==rosto){el._rosto=rosto;el.querySelector('.vh-portrait img').src=rosto}
   text(el.querySelector('.vh-lv'),'NV '+p.level);
   text(el.querySelector('.vh-hp-text'),p.dead?'CAÍDO':Math.ceil(Math.max(0,p.hp))+' / '+Math.ceil(p.maxHp));
   const fill=el.querySelector('.vh-hp-fill'),lag=el.querySelector('.vh-hp-lag');

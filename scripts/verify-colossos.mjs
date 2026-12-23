@@ -92,7 +92,12 @@ for(const furia of [false,true]){ // jaula: a porta existe, dá tempo, e o crist
 }
 for(let i=0;i<12;i++){ // arautos: um só é o chefe, todos cabem na arena, e andar de lado escapa
   const b=chefe('boss_balrog'),c=espera(b,'arautos',[120,560,1060][i%3],[250,440,630][i%4%3]);
-  joga(b,c,g=>{const l=g.d.golpes.filter(v=>v.mira&&!v.foi).flatMap(v=>v.mira);if(l.length)foge((x,y)=>Math.min(70,...l.map(o=>Math.abs((x-o.x)*-Math.sin(o.a)+(y-o.y)*Math.cos(o.a)))))});
+  // Escolhe um lado quando a mira trava e vai até o fim, sem trocar de ideia perto da parede.
+  let mira=null,ir=null;
+  joga(b,c,g=>{const l=g.d.golpes.filter(v=>v.mira&&!v.foi).flatMap(v=>v.mira);if(!l.length)return;
+    if(mira!==l.length+'/'+l[0].a){mira=l.length+'/'+l[0].a;let m=-1;
+      for(let k=0;k<32;k++){const a=k*Math.PI/16,x=Math.max(B.l+16,Math.min(B.r-16,p.x+Math.cos(a)*80)),y=Math.max(B.t+16,Math.min(B.b-16,p.y+Math.sin(a)*80)),v=Math.min(70,...l.map(o=>Math.abs((x-o.x)*-Math.sin(o.a)+(y+8-o.y)*Math.cos(o.a))));if(v>m+.01){m=v;ir=[x,y]}}}
+    anda(...ir)});
   equal(c.d.spots.length,3,'arautos: são três');for(const s of c.d.spots)ok(s.x>B.l&&s.x<B.r&&s.y>B.t&&s.y<B.b,'arautos: dentro da arena');
   const r=c.d.spots[c.d.real];ok(Math.abs(b.x-r.x)<1&&Math.abs(b.y-r.y)<1,'arautos: o verdadeiro é o chefe');equal(p.golpes.length,0,'arautos: andar de lado escapa');
 }

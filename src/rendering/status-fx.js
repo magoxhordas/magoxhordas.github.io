@@ -47,6 +47,7 @@ if(typeof CombatJuiceSystem!=='undefined'){
     ehChefe:alvo=>Boolean(alvo)&&Boolean(alvo.isBoss||alvo.type?.startsWith?.('boss')||
       alvo===bossOrc||alvo===bossSkel||alvo===bossSpider||alvo===bossMajor||alvo===petBoss),
     reagir:(alvo,golpe)=>MXBodyFx.golpe(alvo,golpe),
+    marcar:(alvo,acerto)=>MXBodyFx.marcar(alvo,acerto),
     desenharQuadro:(ctx2,quadro)=>{
       const sprites=window.InimigosNormais;
       if(!sprites?.desenhar||!quadro)return false;

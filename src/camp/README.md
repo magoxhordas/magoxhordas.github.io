@@ -21,6 +21,10 @@
 
 Lista única do que existe no vale. `CampValley.objetos` diz o nome e o pé de cada peça, `BASES` diz a parte sólida desse pé, e tanto o desenho quanto a colisão leem daí. Para mudar uma casa, um poste ou uma árvore de lugar, altere só esta lista.
 
+- Nenhum desenho encosta em outro: lâmpada, planta, recurso, pedra, árvore, casa, ponte e píer têm cada um o seu espaço. `scripts/verify-acampamento.mjs` mede a tinta de cada peça e reprova a que encostar.
+- `flora` são as plantas de enfeite. Elas não têm colisão e ficam fora das estradas.
+- `estradas` guarda os pontos e a largura de cada caminho; o chão é pintado por essa lista.
+
 - Só a base é sólida. Telhado, copa e arco do portal são apenas desenho, e o herói passa por trás deles.
 - Rio e lago bloqueiam; pontes e píer abrem passagem.
 - `ninhos` são os lugares onde ficam os pets soltos, e `nodes` são os recursos para coletar.
@@ -30,7 +34,9 @@ No acampamento, **F2** mostra as bases sólidas por cima da cena.
 
 ## valley-scene.js
 
-Junta as peças altas, o herói e os moradores por profundidade, abre a porta de quem se aproxima e deixa translúcida a peça que esconde o herói. `vista()` devolve o retrato do vale usado no mapa. As casas vêm de `assets/camp/casas.png`, gerado por `node scripts/build-casas.cjs` junto com `casas-atlas.js`.
+Junta as peças altas, o herói e os moradores por profundidade, abre a porta de quem se aproxima e deixa translúcida a peça que esconde o herói. `vista()` devolve o retrato do vale usado no mapa. As casas vêm de `assets/camp/casas.png`, gerado por `node scripts/build-casas.cjs` junto com `casas-atlas.js`. Portal, fogueira, lâmpadas, árvores, plantas, recursos, pontes e objetos vêm de `assets/camp/objetos.png`, gerado por `node scripts/build-objetos.cjs` junto com `objetos-atlas.js`; os desenhos estão em `scripts/lib/vila-objetos.cjs` e `scripts/lib/vila-natureza.cjs`.
+
+O chão é pintado uma vez por `assets/source/camp.js`, que coloca a mata da borda com os mesmos pinheiros da folha. O retrato de `vista()` sai sem a chama da fogueira; quem o mostra acende o fogo com `MXLife.fogo`.
 
 ## passatempos.js
 

@@ -103,7 +103,7 @@ const bloqueado=(x,y)=>rects.some(([rx,ry,rw,rh])=>x>=rx&&x<=rx+rw&&y>=ry&&y<=ry
   ellipses.some(([cx,cy,ex,ey=ex])=>((x-cx)/ex)**2+((y-cy)/ey)**2<=1);
 for(const [nome,x,y] of [
   ...world.CampValley.homes.map(([id,x,y])=>['parede: '+id,x/1447,(y-30)/1087]),
-  ['portal',748/1447,1020/1087], ['toco do lago',.605,.382], ['fogueira',764/1447,560/1087],
+  ['portal',748/1447,1020/1087], ['toco do bosque',436/1447,1151/1087], ['fogueira',764/1447,560/1087],
 ]) assert(bloqueado(x,y),`captura ainda atravessavel: ${nome}`);
 for(const [nome,x,y] of [
   ...world.CampValley.homes.filter(([id])=>['cozinha','merlin','oficina','santuario','treino'].includes(id))

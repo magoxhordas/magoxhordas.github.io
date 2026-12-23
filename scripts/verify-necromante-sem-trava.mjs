@@ -126,7 +126,7 @@ rodar('assets/atlases/heroes.js');
 pedidas.length=0;
 rodar('src/animation/controller.js');
 const classes=['mage','warrior','archer','viking','necromancer'];
-for(const id of classes)ok(pedidas.some(i=>i.src==='assets/atlases/'+id+'.png'),id+': a folha precisa baixar com o jogo, antes do primeiro desenho');
+for(const id of classes)ok(pedidas.some(i=>i.src.split('?')[0]==='assets/atlases/'+id+'.png'),id+': a folha precisa baixar com o jogo, antes do primeiro desenho');
 const A=mundo.MXAnimation,folha=pedidas.find(i=>/necromancer/.test(i.src));
 vm.runInContext("var HERO_IMG_SETS={necromancer:{frame:64,feet:52}};var _avulso=null;function heroImg(){return _avulso}",mundo);
 const c=tela();
@@ -137,7 +137,7 @@ const antes=pedidas.length;
 folha.onerror();relogio+=100;A.camp(c,'necromancer','up',false,0,0,false,0);
 ok(pedidas.length===antes,'nao pode pedir a folha de novo a cada quadro');
 relogio+=700;A.camp(c,'necromancer','up',false,0,0,false,0);
-ok(pedidas.length===antes+1&&/necromancer\.png\?r=1$/.test(pedidas.at(-1).src),'download que falhou precisa ser tentado de novo');
+ok(pedidas.length===antes+1&&/necromancer\.png\?.*\br=1$/.test(pedidas.at(-1).src),'download que falhou precisa ser tentado de novo');
 pedidas.at(-1).naturalWidth=384;let heroi=0;mundo.MXActors.hero=()=>heroi++;
 ok(A.camp(c,'necromancer','up',false,0,0,false,0)===true&&heroi===1,'com a folha pronta volta a animacao completa');
 

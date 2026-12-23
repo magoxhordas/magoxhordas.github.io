@@ -5,8 +5,10 @@ function loop(ts){
   raf=requestAnimationFrame(loop); // always requeue first
 
   if(state==='boss-talk'){campaignClock.reset(ts);return}
-  if(state==='playing'&&maybeStartCampaignChapter(wave)) return;
-  if(state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
+  // Enquanto o herói morre ou volta, o mundo espera (src/player/queda-e-volta.js).
+  const emCena=state==='playing'&&MXQueda.ativa();
+  if(!emCena&&state==='playing'&&maybeStartCampaignChapter(wave)) return;
+  if(!emCena&&state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
 
   if(state==='dead'||state==='shop'||state==='menu'||state==='endwave'||state==='paused'||state==='temple'||state==='hub'||state==='chapter'||state==='campaign-choice'){
     campaignClock.reset(ts);
@@ -14,11 +16,14 @@ function loop(ts){
   }
 
   const dt=campaignClock.step(ts).seconds;
-  if(typeof RunStats!=='undefined')RunStats.tick(dt*1000,{inCombat:true,players:[player,player2].filter(Boolean).map(pl=>({hp:pl.hp,maxHp:pl.maxHp}))});
+  if(typeof RunStats!=='undefined')RunStats.tick(dt*1000,{inCombat:true,transition:emCena,players:[player,player2].filter(Boolean).map(pl=>({hp:pl.hp,maxHp:pl.maxHp}))});
   lastTs=ts;
-  const t=Date.now();
+  const t=MXQueda.relogio(Date.now());
 
-  if(state==='playing'){
+  if(emCena){
+    MXQueda.passo(dt);
+    if(state!=='playing'){campaignClock.reset(ts);return;}
+  }else if(state==='playing'){
     try {
     // Modo Chefao: cobra o proximo chefe se a hora dele chegou. Fica aqui, no
     // laco, porque um setTimeout era perdido quando o jogador pausava.
@@ -79,6 +84,8 @@ function loop(ts){
     if(bossSpider&&bossSpider.dead) bossSpider=null;
     webBlobs=webBlobs.filter(w=>!w.dead);
     webPuddles=webPuddles.filter(w=>w.timer>0);
+    // O golpe fatal foi agora: a onda não termina nem nasce mais nada com o herói no chão.
+    if(MXQueda.ativa())return;
     const wildPetFight=!!(petBoss&&!petBoss.dead);
     const campaignEventActive=campaignEvents.isActive();
     const campaignBossWave=!bossRushMode&&!wildPetFight&&wave>=5&&wave%5===0;
@@ -127,6 +134,7 @@ function loop(ts){
     // eles perseguem o jogador e voltavam a pisar em cima no mesmo quadro.
     MXCamera.tether(player,player2);
     separarDosCorpos();
+    if(MXQueda.ativa())return;
     if(bossMajor&&bossMajor.dead){
       // A onda pode terminar aqui, antes da atualização final das falas.
       MXEncounters.tick();
@@ -244,6 +252,7 @@ function loop(ts){
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
   globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   MXScene.over(ctx,t);
+  MXQueda.sobre(ctx);
   drawLevelNotices();
   ctx.restore();
   ctx.save();

@@ -80,11 +80,11 @@ ok(marcas(horta.CANTEIROS[5])===marcas(null)+36,'a marca do canteiro escolhido s
 
 // Postes, bandeiras e espantalho fora dos canteiros: desenho e colisão leem a mesma lista.
 const mapa={};Function('window',fs.readFileSync('src/camp/collision-map.js','utf8'))(mapa);
-const lista=mapa.CampValley.objetos.filter(o=>['poste','estandarte','espantalho','mural'].includes(o.nome));
-ok(lista.length>=12&&lista.some(o=>o.nome==='espantalho'),`faltam postes ou o espantalho: ${lista.length}`);
+const lista=mapa.CampValley.objetos.filter(o=>['poste','varal','espantalho','mural'].includes(o.nome));
+ok(lista.length>=10&&lista.some(o=>o.nome==='espantalho'),`faltam postes ou o espantalho: ${lista.length}`);
 for(const {x,y} of lista)for(const k of horta.CANTEIROS){
   const b=px(k);
   ok(!(x>b.x-6&&x<b.x+b.w+6&&y>b.y&&y-84<b.y+b.h&&y<b.y+b.h+60&&Math.abs(x-b.x-b.w/2)<b.w/2),`poste (${x},${y}) cobre o canteiro ${k.idx}`);
 }
-ok(fs.readFileSync('src/camp/village-art.js','utf8').includes('espantalho:o=>scarecrow(o.x,o.y)'),'espantalho desenhado fora do lugar da colisão');
+ok(fs.readFileSync('src/camp/village-art.js','utf8').includes("espantalho:o=>peca('espantalho',o.x,o.y,"),'espantalho desenhado fora do lugar da colisão');
 console.log(`OK: horta com cinco culturas em cinco fases, grade de pixel, profundidade e postes livres (${checagens} verificações).`);

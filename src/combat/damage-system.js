@@ -19,6 +19,7 @@
     const shouldCampaignShopBlock=options.shouldCampaignShopBlock||no;
     const shouldBlessingPreventDeath=options.shouldBlessingPreventDeath||no;
     const shouldCampProgressionPreventDeath=options.shouldCampProgressionPreventDeath||no;
+    const notifyFateRevive=options.notifyFateRevive||noop;
     const shouldEndGame=options.shouldEndGame||no;
     const notifyBlessingDashAvoid=options.notifyBlessingDashAvoid||noop;
     const notifyBlessingDamageTaken=options.notifyBlessingDamageTaken||noop;
@@ -79,12 +80,13 @@
           player.invT=2500;
           spawnParts(player.x,player.y,'#77ffbb',24,95);
           spawnLevelUpNotice(player.x,player.y-36,`FIO DO DESTINO · ${player._revivesLeft} RESTANTE`,player.idx);
+          notifyFateRevive(player);
           return damageDealt;
         }
         player.hp=0;
         player.dead=true;
         triggerScreenShake(14,400);
-        if(shouldEndGame())endGame();
+        if(shouldEndGame())endGame(player);
       }
       return damageDealt;
     }

@@ -199,3 +199,29 @@
   #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion { --weapon-size:70px !important; }
   #shop .shop-footer { flex-direction:column; }
 }
+
+/* O herói vestido, no alto da loja (src/shop/provador.js). O desenho passa um pouco por cima da linha do
+   título, para estandarte e martelo caberem sem empurrar as ofertas. */
+#shop .shop-header > div:first-child {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  column-gap:14px;
+  align-items:center;
+}
+#shop .shop-header > .sem-heroi:first-child { display:block; }
+#shop #shop-heroi[hidden] { display:none; }
+#shop #shop-heroi {
+  --z:2;
+  grid-row:1 / span 2;
+  width:calc(72px * var(--z));
+  height:calc(64px * var(--z));
+  margin:-34px 0 -6px -18px;
+  image-rendering:pixelated;
+}
+#shop #shop-heroi.dupla { width:calc(108px * var(--z)); }
+@media (max-width:760px), (max-height:620px) {
+  #shop #shop-heroi { --z:1; margin:-10px -4px -6px -10px; }
+}
+@media (min-width:1200px) and (min-height:860px) {
+  #shop #shop-heroi:not(.dupla) { --z:3; margin:-92px -14px -6px -34px; }
+}

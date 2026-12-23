@@ -118,6 +118,19 @@ function golpe(e,info){
   el:TOM[info.el]?info.el:'physical',crit:Boolean(info.crit),
   claro:!antes||n-antes.em>300||f>=2||info.crit};
 }
+/* Corte, rachadura ou garra da arma, pintado por cima da silhueta (src/rendering/acertos.js). */
+function marcar(e,acerto){
+ if(!e||!acerto)return;
+ const a=e._corte;
+ if(a&&agora()-a.nasceu<90)return;      // rajada: o primeiro corte termina de abrir
+ e._corte=acerto;
+}
+function corteAtual(e){
+ const a=e._corte;if(!a)return null;
+ const k=(agora()-a.nasceu)/a.dur;
+ if(k>=1){e._corte=null;return null}
+ return k<0?null:{a,k};
+}
 function golpeAtual(e){
  const h=e._golpe;
  if(h){
@@ -170,7 +183,7 @@ function caixaPadrao(e){
 
 function precisa(e){
  if(!e||e.dead)return false;
- if(e.frozen||e.slowed||e._golpe||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
+ if(e.frozen||e.slowed||e._golpe||e._corte||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
  if(e._aro||e._furia||e._campaignFrio||nivelTeia(e))return true;
  const fx=e.elementFx;
  if(fx)for(const k in fx)return true;
@@ -279,24 +292,24 @@ function banho(c,w,h,de,ate,cima,baixo){
 
 function paint(e,c,t,desenhar,caixa){
  if(!precisa(e)||typeof document==='undefined'||!c.getTransform)return desenhar(c);
- const op=cfg(),st=estado(e),h=golpeAtual(e),b=caixa||g.InimigosNormais?.caixa?.(e.type,e.radius,e.scale)||caixaPadrao(e);
+ const op=cfg(),st=estado(e),h=golpeAtual(e),corte=corteAtual(e),b=caixa||g.InimigosNormais?.caixa?.(e.type,e.radius,e.scale)||caixaPadrao(e);
  const aro=e._aro,furia=e._furia;
- if(!h&&!st.preso&&!st.teia&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
+ if(!h&&!corte&&!st.preso&&!st.teia&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
  pintados++;
  const m=c.getTransform(),k=abs(m.a)||1;
  const x0=F((e.x-b.lado)*m.a+m.e),y0=F((e.y-b.cima)*m.d+m.f);
  const w=C(b.lado*2*k)+2,alt=C((b.cima+b.baixo)*k)+2;
  const base=camada(w,alt);let L=base.c;
  L.setTransform(m.a,m.b,m.c,m.d,m.e-x0,m.f-y0);
- // Tranco: o corpo sai do lugar, inclina para longe do golpe e volta. Os pés seguram.
+ // Tranco: o corpo sai do lugar, inclina para longe do golpe, segura um instante e volta. Os pés seguram.
  if(h&&!h.leve&&!op.motion&&!st.preso){
-  const ida=h.k<.16?h.k/.16:(1-(h.k-.16)/.84)**2*cos((h.k-.16)/.84*PI*1.15);
-  const grande=(e.radius||0)>=28,a=[2,4,6,9][min(3,h.f)]*(grande?.85:1)*ida;
+  const ida=h.k<.1?h.k/.1:h.k<.3?1:(1-(h.k-.3)/.7)**2*cos((h.k-.3)/.7*PI*1.25);
+  const grande=(e.radius||0)>=28,a=[3,5,7,10][min(3,h.f)]*(grande?.85:1)*ida;
   const px=e.x,py=e.y+b.pe,dx=cos(h.ang),dy=sin(h.ang);
   L.translate(R(dx*a),R(dy*a*.5));
   L.translate(px,py);
-  L.transform(1,0,-dx*a*(grande?.011:.028),1,0,0);
-  L.scale(1+abs(a)*.006,1-abs(a)*(grande?.006:.014));
+  L.transform(1,0,-dx*a*(grande?.011:.036),1,0,0);
+  L.scale(1+abs(a)*.006,1-abs(a)*(grande?.006:.02));
   L.translate(-px,-py);
  }
  const antigo=ctx;let ok;
@@ -310,7 +323,8 @@ function paint(e,c,t,desenhar,caixa){
  if(quieto)t=0;
 
  /* Por baixo do corpo */
- if(furia)chamas(c,e,'rage',onde,base,t,seed,10*porte,95);
+ // O herói troca de pose depressa no golpe, então o fogo dele troca de forma no mesmo passo.
+ if(furia)chamas(c,e,'rage',onde,base,t,seed,10*porte,e.classId?48:95);
  for(const q of st.ativos){
   if(q==='fire')chamas(c,e,q,onde,base,t,seed,17*porte,80);
   else if(q==='shadow')chamas(c,e,q,onde,base,t,seed,14*porte,130);
@@ -366,6 +380,14 @@ function paint(e,c,t,desenhar,caixa){
   else if(h.k<.2&&h.claro){cor=h.crit?'#fff2b0':'#ffffff';a=h.f>=2||h.crit?.84:.6}
   else a=(h.claro?.5:.34)*(1-h.k);
   L.globalAlpha=a*forte;L.fillStyle=cor;L.fillRect(0,0,w,alt);L.globalAlpha=1;
+ }
+ if(corte){
+  // Do lado de onde veio o golpe, um pouco para dentro do corpo.
+  const raio=min(60,e.radius||16)*.62,dx=cos(corte.a.ang),dy=sin(corte.a.ang);
+  const X=e.x-dx*raio+dx*9,Y=e.y-dy*raio*.7-raio*.3+dy*9;
+  L.setTransform(k,0,0,k,0,0);
+  g.MXAcertos.pinta(L,corte.a,'corpo',corte.k,(X*m.a+m.e-x0)/k,(Y*m.d+m.f-y0)/k);
+  L.setTransform(1,0,0,1,0,0);
  }
  L.globalCompositeOperation='source-over';
  c.drawImage(pronto.el,0,0,w,alt,x0,y0,w,alt);
@@ -496,5 +518,5 @@ function tonto(e,c,t){
   P.glint(c,R(e.x+cos(a)*r*.62),R(y+sin(a)*r*.2),sin(a)>0?2:1,'#ffe27a');
  }
 }
-g.MXBodyFx={paint,front,golpe,tonto,estado,precisa,quadro,TOM};
+g.MXBodyFx={paint,front,golpe,marcar,tonto,estado,precisa,quadro,TOM};
 })(typeof window!=='undefined'?window:globalThis);

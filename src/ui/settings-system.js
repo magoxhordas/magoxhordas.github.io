@@ -18,6 +18,7 @@ const GameSettings = (function(){
     combatFxShake:0.8,
     combatFxReduceMotion:false,
     combatFxReduceFlashes:false,
+    itensNoCorpo:true,              // o que se compra na loja aparece vestido no herói
     /* Controles de toque. O padrao ja' foi escolhido para funcionar bem sem
        ninguem mexer; estas opcoes existem para polegar grande, mao pequena
        e quem nao quer vibracao. */
@@ -139,6 +140,13 @@ const GameSettings = (function(){
     save(); renderControls();
   }
 
+  /* Vale na hora, até com a partida pausada: ligado, a folha do herói já sai costurada antes de voltar à luta. */
+  function toggleItensNoCorpo(){
+    data.itensNoCorpo=data.itensNoCorpo===false;
+    save(); renderCombatFx();
+    if(data.itensNoCorpo&&typeof campaignSharedPlayers==='function'&&typeof player!=='undefined'&&player) campaignSharedPlayers().forEach(p=>window.MXRoupa?.muda(p));
+  }
+
   function setToggle(id,on,onText,offText){
     const button=document.getElementById(id); if(!button) return;
     button.classList.toggle('is-on',on);
@@ -157,6 +165,7 @@ const GameSettings = (function(){
     if(shake)shake.value=Math.round((typeof data.combatFxShake==='number'?data.combatFxShake:0.8)*100);
     setToggle('settings-fx-motion',data.combatFxReduceMotion,'ATIVADO','DESATIVADO');
     setToggle('settings-fx-flash',data.combatFxReduceFlashes,'ATIVADO','DESATIVADO');
+    setToggle('settings-itens-corpo',data.itensNoCorpo!==false,'ATIVADOS','DESATIVADOS');
     pintarBarras();
   }
   function renderAudio(){
@@ -503,6 +512,8 @@ const GameSettings = (function(){
        que ficava assim tambem no desktop depois. */
     setMobileOption,
     aplicarMobile,
+    toggleItensNoCorpo,
+    get itensNoCorpo(){ return data.itensNoCorpo!==false; },
     get musicEnabled(){return data.musicEnabled&&data.musicVolume>0},
     get mobile(){ return {...(data.mobile||{})}; },
     mobileAutoAttackOverride:false,

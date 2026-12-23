@@ -284,20 +284,10 @@
    }
    c.restore();
  }
- // Fogueira do acampamento, na meia escala da pintura. Entra na fila de profundidade da cena.
+ // Fogueira do acampamento, na meia escala da pintura, para as telas que mostram o retrato do vale.
  function fogo(c,t){
-   // A base fica presa ao aro de pedras. Três línguas de fogo têm ritmos distintos.
-   for(let j=-1;j<=1;j++){
-     const x=382+9*j,h=Math.round(23+4*sin(t*6+j)+2*sin(t*13)-Math.abs(j)*8);
-     for(let i=0;i<h;i++){
-       const u=i/h,dx=Math.round(u*(4*sin(t*4+j*6-u*7)+4*j));
-       const w=Math.round(8*(1-u)+sin(u*8+t*7)*1.25);
-       if(w<0)continue;
-       px(c,x+dx-w,280-i,2*w+1,1,u>.45?'#fc5323':'#ff9125');
-       if(w>=2)px(c,x+dx-w+2,280-i,2*w-3,1,'#ffc73d');
-       if(w>=4)px(c,x+dx-w+4,280-i,2*w-7,1,'#fff4a1');
-     }
-   }
+   const {sprite}=g.CampValleyScene;
+   sprite(c,'chama',382,272,F(t*9),1);sprite(c,'fogueira_frente',382,280,0,1);
  }
  function camp(c,ms,x,y){
    const cfg=g.MXWorld.cfg;

@@ -1,31 +1,78 @@
 # Pipeline de animação
 
-## Ações e transições da 0.1.3
+## Heróis
 
-O arquivo `src/animation/poses.js` define seis sequências em coordenadas dos pés. Elas controlam o movimento do tronco, a flexão dos joelhos, a elevação do calcanhar, o alcance do braço, a capa e a cabeça. O jogo combina essas partes com recortes dos atlas da classe. Cada quadro é desenhado em uma superfície de 96 × 80 na primeira utilização e fica em cache. A lateral direita espelha a esquerda.
+O desenho parado de cada classe (`assets/heroes/<classe>/idle_*.png`) é a única fonte. O gerador recorta esses pixels em cabeça, tronco, braços, pernas, capa e penacho, move as peças e grava os quadros prontos. O jogo só escolhe o quadro: nada é pintado ou montado durante a partida.
 
-| Ação | Duração | Condição |
+| Arquivo | Papel |
+| --- | --- |
+| `scripts/lib/herois-cortes.cjs` | Retângulos de cada parte do corpo, por classe e direção |
+| `scripts/lib/herois-boneco.cjs` | Boneco articulado e desenho das armas |
+| `scripts/lib/herois-poses.cjs` | Poses, os três golpes de cada classe e a pescaria |
+| `scripts/lib/herois-cenas.cjs` | A morte e a volta de cada classe, quadro a quadro |
+| `scripts/build-herois.cjs` | Grava as folhas, `heroes.js` e os quadros soltos `walk_*` e `atk_*` |
+| `src/animation/poses.js` | Escolhe o quadro pelo estado do herói |
+| `src/animation/controller.js` | Estados, passo por distância, alternância dos golpes, acampamento e pesca |
+| `src/animation/actors.js` | Desenho na arena, rastro da esquiva e companheiros |
+| `src/player/queda-e-volta.js` | A cena da morte e a da volta: tempo, câmera, sons e o que vem buscar o herói |
+
+| Ação | Quadros | Duração |
 | --- | --- | --- |
-| Preparação | Até 135 ms | Alvo próximo no fim da recarga automática |
-| Recuperação | 115 ms | Após o ataque, se o próximo gesto não começou |
-| Esquiva | 140 ms | Direção do deslocamento |
-| Aterrissagem | 180 ms | Mantém a orientação da esquiva |
-| Impacto | 160 ms | Dano efetivo |
-| Queda | 380 ms | Cooperativo, seguida pelo fim da dissipação em 560 ms |
+| Parado | 8 | 140 ms cada |
+| Andar | 8 | Um ciclo a cada 64 unidades percorridas |
+| Preparar o golpe | 3 | Até 135 ms, com alvo perto no fim da recarga |
+| Golpe | 8, em três versões por classe | O tempo do ataque da arma |
+| Esquiva | 4 | 140 ms |
+| Pousar | 3 | 180 ms |
+| Levar golpe | 4 | 200 ms |
+| Morte | 18, em uma vista só | 1,95 s, mais 0,6 s antes da tela de fim |
+| Volta | 16, em uma vista só | 1,35 s, depois de 1 s de queda |
+| Pescar | 7: lançar, esperar e puxar | Segue a pescaria |
 
-A aquisição do alvo de preparação é visual. A simulação mantém a seleção do alvo e a emissão do ataque no instante original. O controlador conserva a direção de uma esquiva até o fim da aterrissagem. O laboratório oferece as seis sequências em três vistas e avanço manual por amostra.
+No golpe, o corpo e as pernas são camadas separadas (`atk` e `base_atk`). Andando, as pernas usam `passo`, que volta quando o herói recua. A arma acerta no mesmo instante em que o jogo solta o projétil. O fio do machado é virado para o lado em que a arma gira. A direita é o espelho da esquerda.
 
-O esqueleto, a aranha, o espectro e o escorpião estendem as mãos, as patas ou as pinças na direção do contato. O Rei Cadáver recompõe o corpo e recupera a coroa. A Aracne orienta as patas pela teia, o gigante ergue os punhos, o verme abre as mandíbulas antes do ácido, o Balrog chama lava e o Brutamontes ergue a pedra. Quando um gesto usa braços articulados, o desenho do tronco é recortado para não duplicar os membros. As indicações de área ficam nas coordenadas do mundo.
+O golpe segue o ângulo do inimigo em oito direções: de frente, de costas, de lado e nas diagonais. Nas diagonais, a pose de lado gira o braço e a arma para baixo (`side_D_`) ou para cima (`side_U_`), sobre as mesmas pernas. A maior parte dos quadros fica no instante do corte (`CORTE`, em `herois-poses.cjs`), para a arma ser vista passando pelo inimigo.
 
-[Classes em câmera lenta](evidence/0.1.3/classes.gif) · [Gestos dos chefes em ciclos de comparação](evidence/0.1.3/chefes.gif) · [Trecho do combate na onda 5](evidence/0.1.3/combate.gif)
+Em `heroes.js`, cada quadro é `[x, y, largura, altura, dx, dy]`, com `dx` e `dy` contados a partir do pé. `pesca` traz o quadro e o ponto em que a mão segura a vara.
 
-O script `scripts/check-motion.cjs` compara quadros das 120 combinações de classe, direção e ação, além dos mapas, inimigos, chefes e criaturas selvagens. `scripts/check-choreography.cjs` força a segunda fase do Rei Cadáver e uma esquiva durante uma luta no Chrome. O GIF de combate registra o canvas da partida. A prévia dos chefes percorre os relógios dos ataques com a duração normalizada. `scripts/motion-reel.cjs` monta o comparativo das classes. Os testes usam Playwright e as gravações usam Sharp. Para manter as evidências nessa pasta, use `MXH_EVIDENCE=0.1.3`.
+### Morte e volta
 
-## Animação em tempo real na 0.1.2
+A regra do golpe fatal não muda: `damage-system.js` decide se o herói morre, gasta o Fio do Destino ou é salvo por uma bênção. Só depois `MXQueda` toca a cena, com o mundo parado, e a partida continua ou termina.
+
+- `MXQueda.morre(p,fim)` toca a morte e só então chama `fim()`, que abre a tela de fim.
+- `MXQueda.volta(p,{fio:true})` é o Fio do Destino. `MXQueda.volta(p,{cor})` é a bênção, na cor do patrono. A vida já devolvida fica guardada, e a barra enche enquanto ele levanta.
+- `MXQueda.limpa()` interrompe sem abrir a tela de fim. A saída para o menu e a partida nova chamam.
+- No cooperativo, a primeira queda não para o jogo: o corpo cai e o que sobrou fica no chão.
+- A Masmorra tem laço próprio e usa `MXQueda.avulsa(tipo)` com `MXQueda.pinta(...)`.
+
+Para mudar uma cena, edite `scripts/lib/herois-cenas.cjs` e rode `node scripts/build-herois.cjs <classe>`. `scripts/verify-queda-e-volta.mjs` confere as regras.
+
+### Como mudar uma animação
+
+1. Ajuste a pose em `scripts/lib/herois-poses.cjs`. Um corpo novo começa pelos `idle_*.png` e pelos retângulos de `herois-cortes.cjs`.
+2. Rode `node scripts/build-herois.cjs`, com o nome da classe para refazer só uma.
+3. Rode `node scripts/marcar-versao.mjs` e `node scripts/verify-herois-animados.mjs`.
+4. Veja no laboratório (`?lab=1`) as três direções, parado e andando.
+
+## O golpe acertando
+
+Cada família de arma tem uma animação de oito quadros no corpo de quem apanha, em cinco inclinações espelhadas para todos os lados. A espada abre um corte longo, o machado racha, a flecha fica cravada e vibra, a magia estilhaça em cristais e o Necromante rasga com três garras. No crítico, as armas de corte cruzam um segundo talho.
+
+| Arquivo | Papel |
+| --- | --- |
+| `scripts/lib/acertos.cjs` | Desenho de cada família, em duas partes: `corpo` e `fora` |
+| `scripts/build-acertos.cjs` | Grava `assets/effects/acertos.png` e `src/rendering/acertos-atlas.js` |
+| `src/rendering/acertos.js` | Pinta a família na cor da arma ou do elemento, uma vez, e desenha os quadros |
+| `src/combat/combat-juice-system.js` | Escolhe a família pela arma e desenha `fora`, no ponto do contato |
+| `src/rendering/body-fx.js` | Desenha `corpo` só por cima da silhueta e empurra o corpo para longe do golpe |
+
+Nada disso altera dano, alcance ou posição. Com os clarões reduzidos, o estalo branco do começo não aparece. Enquanto a folha não carrega, vale o traço antigo. Depois de mudar um desenho, rode `node scripts/build-acertos.cjs`, `node scripts/marcar-versao.mjs` e `node scripts/verify-acertos.mjs`.
+
+## Inimigos, chefes e cenário
 
 [Prévia das classes](evidence/0.1.2/classes.gif) · [Amostras de movimento](evidence/0.1.2/motion.json) · [Combate](evidence/0.1.2/duelo.jpg)
 
-O módulo `src/animation/actors.js` acrescenta movimentos aos atlas. As pernas permanecem no chão durante a respiração. A esquiva usa o vetor da ação, com uma sequência de passadas, inclinação e 180 ms de recuperação. O ângulo do golpe orienta a arte durante a conjuração. Os acessórios se movem no espaço local dos pés. A queda de herói aparece no cooperativo quando o parceiro continua na arena.
+O esqueleto, a aranha, o espectro e o escorpião estendem as mãos, as patas ou as pinças na direção do contato. O Rei Cadáver recompõe o corpo e recupera a coroa. A Aracne orienta as patas pela teia, o gigante ergue os punhos, o verme abre as mandíbulas antes do ácido, o Balrog chama lava e o Brutamontes ergue a pedra. Quando um gesto usa braços articulados, o desenho do tronco é recortado para não duplicar os membros. As indicações de área ficam nas coordenadas do mundo.
 
 Os inimigos usam o relógio de cada ataque e a posição do contato para os gestos de picada e investida. Garras, caudas, asas e pingentes têm pontos de articulação próprios. Nos chefes, o corpo reage a preparação, impacto e quebra de postura. A transformação do corpo termina antes do desenho dos avisos de área e dos projéteis. Os controles de movimento, partículas e clarões modulam as camadas novas. Reduzir movimento mantém os sinais necessários ao combate e os quadros básicos de ação.
 
@@ -38,28 +85,33 @@ Com o ambiente descrito no README, defina `$env:MXH_EVIDENCE='0.1.2'` no PowerSh
 - `node scripts/check-motion.cjs` compara oito instantes por ação e entidade, verifica posição e vida dos inimigos e chefes, testa as seis vistas animadas e confere os painéis móveis. Cada valor em motion.json conta imagens distintas nas amostras. O valor 1 em reduced indica que a nova camada de cenário ficou imóvel.
 - `node scripts/motion-reel.cjs` usa também Sharp 0.35.5 para gravar a demonstração das cinco classes. São 78 quadros de 70 ms, com poses sincronizadas para comparação. A montagem usa o renderizador do jogo e tempos de demonstração.
 
-## Fontes e saídas
+## Objetos de cenário
 
-Cada classe parte dos PNGs em assets/heroes e dos nomes e âncoras em HERO_IMG_SETS. O controlador em src/animation/controller.js desenha novas camadas de tecido, acabamento e adorno do Mago. O exportador compõe essas camadas antes e depois do quadro original. As miniaturas de cenário usam a fonte desenhada em código em assets/source/props.js.
+As miniaturas usam a fonte desenhada em código em `assets/source/props.js`. A folha `ruins.png` tem células de 32 × 32 com âncora em 16, 30, e `node scripts/export-atlas.cjs` a exporta para inspeção (precisa de Chrome e Playwright, conforme as [instruções](../README.md)). Para alterações de nomes ou séries de imagens, execute `node scripts/catalog.cjs`.
 
-| Atlas em assets/atlases | Célula | Âncora local |
-| --- | --- | --- |
-| mage.png | 64 × 64 | 32, 55 |
-| warrior.png, archer.png, necromancer.png, viking.png | 80 × 80 | 40, 71 |
-| ruins.png | 32 × 32 | 16, 30 |
+## Transições
 
-O manifesto heroes.js mapeia classe, linha, quantidade válida e pé. O lado oposto é refletido. Há nove linhas por classe, correspondentes a sul, norte e lateral em repouso, caminhada e ataque. Espaço vazio ao fim de uma linha é previsto. Cada folha mantém os quadros de arte existentes com uma camada nova. A composição de cenário é criada diretamente em memória e também exportada para inspeção.
-
-## Procedimento reproduzível
-
-1. Em uma cópia de trabalho, abra o laboratório com a opção de URL `?lab=1`. Selecione classe e direção. Pause a prévia e avance um quadro por vez. A cruz verde marca a referência dos pés. A prévia de colisão de heróis é uma guia, enquanto a sobreposição na arena usa os raios das entidades.
-2. Ajuste as camadas ou as imagens-fonte. Mantenha alpha, recorte e âncora. O quadro de conjuração original deve permanecer reconhecível. Teste proporções de células antes de ampliar uma sequência além das nove colunas atuais.
-3. Com Node, Chrome e Playwright instalados conforme [instruções](../README.md), execute `node scripts/export-atlas.cjs`. O script usa servidor temporário em loopback, decodifica os PNGs locais, exporta as cinco folhas, os objetos e o manifesto e encerra o servidor.
-4. Para alterações de nomes ou séries de imagens execute `node scripts/catalog.cjs`. O catálogo inicial do laboratório indexa 1.754 PNGs em 33 grupos de entidades. As folhas geradas são lidas à parte.
-5. Recarregue a página e teste seleção, movimento, mudança de direção, ataque e dano. Execute `node scripts/verify-all.mjs`, `node scripts/playtest.cjs` e compare as capturas.
-
-## Tempo e transições
-
-A prioridade do controlador é morte, esquiva, reação ao dano, ataque ou invocação, movimento e repouso. O passo progride a cada 13 unidades percorridas, com ciclo de 78 e som a cada três quadros. Repouso usa intervalos de 165 ms. A ação usa o progresso do golpe. Ataques ainda dependem da lógica original para acionar dano. A fonte antiga permanece disponível enquanto uma folha carrega.
+A prioridade do controlador é morte, esquiva, reação ao dano, ataque ou invocação, movimento e repouso. O som do passo toca a cada quatro quadros. Ataques dependem da lógica da arma para acionar dano. Os quadros soltos aparecem enquanto a folha carrega.
 
 A entrada de inimigos visíveis usa até 430 ms. A queda ou dissolução tem duração de 340 ms e limite de 22 rastros na tela. Nem toda mudança lógica de estado possui desenho independente. A primeira entrega não inclui esqueletos 3D, rig, arquivos Blender ou uma coleção redesenhada de chefes e pets.
+
+## Itens da loja no corpo do herói
+
+Cada um dos 48 itens aparece no herói que o comprou. A arte sai do mesmo gerador das animações.
+
+- `scripts/lib/herois-itens.cjs` diz o que cada item vira: `TODOS` são os oito que servem a qualquer classe (o lugar
+  em cada herói está em `LUGAR`) e `DOCLASSE` são os oito de cada classe. Um item pode pintar as peças do boneco
+  (cabeça, tronco, mãos, pés), criar uma peça nova nas costas ou nos ombros, mudar a cor do braço, da arma ou do orbe.
+- `node scripts/build-herois.cjs [classe...]` desenha cada quadro com e sem o item e guarda só a diferença em
+  `assets/atlases/itens-<classe>.png` e `.js`. Leva cerca de 25 segundos por classe, três ao mesmo tempo. Depois,
+  `node scripts/marcar-versao.mjs`.
+- `src/player/roupa.js` (`MXRoupa`) baixa a folha da classe quando a partida começa. A cada compra ele costura, uma
+  vez, uma folha nova com o herói e as peças; por isso o herói vestido custa o mesmo por quadro. Item épico ou
+  lendário cintila de tempos em tempos.
+- `src/shop/provador.js` mostra o herói no alto da loja. Passar por uma oferta veste a peça antes da compra.
+- Configurações > Vídeo > Visual do herói liga e desliga tudo isso (`GameSettings.itensNoCorpo`). Desligado, o herói
+  fica com o visual original, a loja não mostra o herói e a arte dos itens nem é baixada. Vale na hora.
+- A ordem em `ordem(classe)` é a ordem em que as peças se cobrem: capas e escudo primeiro, amuleto e trevo por último.
+
+Item novo na loja: acrescente a peça em `herois-itens.cjs` e gere de novo. `scripts/verify-itens-no-corpo.mjs` falha
+se um item vendido não tiver desenho.

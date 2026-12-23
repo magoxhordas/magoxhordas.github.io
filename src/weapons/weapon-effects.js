@@ -42,6 +42,9 @@ function emitCampaignCombatImpact(owner,target,weapon,effective,attackEventId,an
     matou:Number(target.hp||0)<=0,
     attackEventId:attackEventId||owner?._runAttackEventId||null,
     origem:'player_weapon',
+    // No golpe básico corpo a corpo, a lâmina leva um instante para chegar no alvo.
+    golpe:weapon?0:globalThis.MXAnimation?.pose(owner).prox||0,
+    atraso:!weapon&&/^(warrior|viking)$/.test(owner?.classId||'')?34:0,
   });
   if(bossTarget&&effective>0)CombatJuiceSystem.danoNoChefe(target,effective,target.maxHp);
   return true;
