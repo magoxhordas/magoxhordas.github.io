@@ -2,12 +2,13 @@
    por trás do que é alto, ninguém entra na água e os passatempos têm lugar e falas próprias. */
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {createRequire} from 'node:module';
 let checagens=0;
 const ok=(c,m)=>{checagens++;if(!c)throw new Error('acampamento: '+m)};
 const ler=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
 const g={console,Image:class{},SaveSystem:{dados:{},readJSON(k,p){return this.dados[k]??p},writeJSON(k,v){this.dados[k]=v;return true}}};
 g.window=g.globalThis=g;vm.createContext(g);
-for(const f of ['collision-map','casas-atlas','valley-scene','interaction-data','residents','passatempos-falas','passatempos'])vm.runInContext(ler(`src/camp/${f}.js`),g,{filename:f});
+for(const f of ['collision-map','casas-atlas','objetos-atlas','valley-scene','interaction-data','residents','passatempos-falas','passatempos'])vm.runInContext(ler(`src/camp/${f}.js`),g,{filename:f});
 const V=g.CampValley,R=g.CampResidents,M=g.CampCollisionMap,cena=g.CampValleyScene;
 
 // ── Chão livre, com a mesma sola do jogo ──
@@ -60,7 +61,7 @@ for(const [a,b] of fila){
   if(Math.abs(x-V.river(y))<V.RIO-6)ok(V.bridges.some(k=>Math.abs(y-k)<=42),`dá para andar no rio em ${x},${y}`);
   if(((x-V.lago.x)/(V.lago.rx-8))**2+((y-V.lago.y)/(V.lago.ry-8))**2<1)ok(x>V.pier.x&&x<V.pier.x+V.pier.w,`dá para andar no lago em ${x},${y}`);
 }
-for(const y of V.bridges)for(let x=V.river(y)-110;x<=V.river(y)+110;x+=4)ok(chega(x,y),`ponte de ${y} bloqueada em ${x}`);
+for(const y of V.bridges)for(let x=V.ponte(y)-110;x<=V.ponte(y)+110;x+=4)ok(chega(x,y),`ponte de ${y} bloqueada em ${x}`);
 
 // ── Espaço: nada grudado e nada escondido atrás do que é alto ──
 const tudo=[...solidos.map(([n,l,t,r,b])=>[n,l,t,r,b]),...V.nodes.map(n=>[n.item+' '+n.id,n.x-14,n.y-12,n.x+14,n.y+4])];
@@ -68,10 +69,38 @@ for(let i=0;i<tudo.length;i++)for(let j=i+1;j<tudo.length;j++){
   const [m,a,b,c,d]=tudo[i],[n,e,f,k,h]=tudo[j],v=Math.hypot(Math.max(a-k,e-c,0),Math.max(b-h,f-d,0));
   ok(v>=18,`${m} e ${n} estão grudados (${Math.round(v)})`);
 }
-const medida=Function('return '+ler('assets/source/camp.js').match(/const medida=(\{.*?\});/)[1])();
-const altos=cena.cena.filter(o=>o.alto).map(o=>{if(o.casa)return o;const [w,h,x,y]=medida[o.nome];return {...o,caixa:[o.x-2*x+w*.38,o.y-2*y,w*1.24]}});
+/* A regra do vale: nenhum desenho encosta em outro. Mede a tinta de cada peça, sem a sombra, e
+   compara todas: construção, lâmpada, árvore, pedra, recurso, planta, ponte e píer. */
+const pega=createRequire(import.meta.url),{pecas:OBJ}=pega('./lib/vila-objetos.cjs'),{pecas:NAT}=pega('./lib/vila-natureza.cjs'),casas=pega('./lib/vila-casas.cjs'),tintas={};
+const tinta=nome=>tintas[nome]??=(()=>{
+  const o=(OBJ[nome]||NAT[nome]||casas[nome])(),b=[1e9,1e9,-1e9,-1e9];
+  for(const q of o.q||[o.tela])for(let y=0;y<q.h;y++)for(let x=0;x<q.w;x++)if(q.d[(y*q.w+x)*4+3]>140){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+1);b[3]=Math.max(b[3],y+1)}
+  return b.map((v,i)=>2*(v-(i%2?o.ay:o.ax)));
+})();
+const MONTADAS={fogueira:[['fogueira',0],['chama',-16],['fogueira_frente',0]],caldeirao:[['caldeirao',0],['panela',-40]],pedestal:[['pedestal',0],['pedraviva',-46]],boneco:[['boneco',0],['boneco_corpo',-20]]};
+const OUTRO={mural:[-42,-94,44,6],bigorna:[-32,-48,44,4]};   // desenhados pelo quadro de contratos e pela forja
+const desenho=(nome,x,y,base=nome)=>{
+  const l=OUTRO[base]?[OUTRO[base]]:(MONTADAS[base]||[[nome,0]]).map(([n,dy])=>tinta(n).map((v,i)=>i%2?v+dy:v));
+  return [Math.min(...l.map(b=>b[0]))+x,Math.min(...l.map(b=>b[1]))+y,Math.max(...l.map(b=>b[2]))+x,Math.max(...l.map(b=>b[3]))+y];
+};
+const desenhos=[...V.objetos.map(o=>[o.nome+' '+o.x+','+o.y,desenho(o.casa?o.nome:cena.nomeDe(o),o.x,o.y,o.nome),o]),
+  ...V.nodes.map(n=>[n.item+' '+n.id,desenho('no_'+n.item,n.x,n.y),n]),...V.flora.map(f=>[f.nome+' '+f.x+','+f.y,desenho(f.nome,f.x,f.y),f]),
+  ...V.bridges.map(y=>['ponte '+y,desenho('ponte',V.ponte(y),y)]),...V.bridges.map(y=>['lamparina da ponte '+y,desenho('lamparina',V.ponte(y)+92,y-84)]),['píer',desenho('pier',V.pier.x,V.pier.y)],['horta, alto',[294,140,634,212]],['horta',[380,212,634,412]]];
+for(let i=0;i<desenhos.length;i++)for(let j=i+1;j<desenhos.length;j++){
+  const [m,a]=desenhos[i],[n,b]=desenhos[j];
+  ok(a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1],`o desenho de ${m} encosta no de ${n}`);
+}
+// Planta e recurso ficam fora das estradas; lâmpada fica na beira, longe de quem para por perto.
+const daEstrada=(x,y)=>Math.min(...V.estradas.flatMap(([r,p])=>{const l=[];for(let i=2;i<p.length;i+=2){
+  const ax=2*p[i-2],ay=2*p[i-1],vx=2*p[i]-ax,vy=2*p[i+1]-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));l.push(Math.hypot(x-ax-vx*t,y-ay-vy*t)-2*r)}return l}));
+for(const [nome,,o] of desenhos)if(o&&!o.casa&&!['portal','fogueira','bigorna','boneco','alvo'].includes(o.nome))ok(daEstrada(o.x,o.y-4)>0,nome+' está no meio da estrada');
+const gente=[...R.cast.flatMap(p=>[...p.stops,p.seat].map(s=>[p.name,...s])),...R.circle.map(s=>['roda',...s])];
+const tiro=[g.CampPassatempos.LINHA.x-22,640,g.CampPassatempos.LINHA.x+22,g.CampPassatempos.LINHA.y+8];
+for(const [nome,b,o] of desenhos)if(o?.nome!=='alvo')ok(b[0]>=tiro[2]||b[2]<=tiro[0]||b[1]>=tiro[3]||b[3]<=tiro[1],nome+' está na frente do alvo');
+for(const [nome,b,o] of desenhos)if(['poste','varal'].includes(o?.nome))for(const [quem,x,y] of gente)ok(b[0]>=x+13||b[2]<=x-13||b[1]>=y+8||b[3]<=y-40,`${nome} fica em cima de ${quem} em ${x},${y}`);
+const altos=cena.cena.filter(o=>o.alto);
 for(const n of V.nodes)for(const o of altos){const [l,t,w]=o.caixa;ok(!(n.y<o.y0&&n.y-14>t+16&&n.x>l+w*.07&&n.x<l+w*.93),`${n.item} ${n.id} fica atrás de ${o.nome}`)}
-for(const o of cena.cena)ok(Number.isFinite(cena.fundo(o)),'peça sem linha de profundidade: '+o.nome);
+for(const o of cena.cena)ok(Number.isFinite(o.y0),'peça sem linha de profundidade: '+o.nome);
 
 // ── Passatempos: alcançáveis, sem disputa com serviço ou recurso, e com falas para todo mundo ──
 const S={x:0,y:0,dir:'down'},m={time:5,soltos:[]};

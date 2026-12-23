@@ -1360,7 +1360,7 @@ const DNG={
     this._vamp=0;this._crit=0;this._shCd=undefined;this._shActive=false;
     this._aoe=false;this._goldMult=1;this._regenT=undefined;
     this._webTimer=0;this._chestCd=false;this._barrelCd=false;this._merchantCd=false;
-    this._shake={x:0,y:0,t:0,mag:0};this._freeze=0;
+    this._shake={x:0,y:0,t:0,mag:0};this._freeze=0;this._cena=null;
     this._bloodParts=[];this._projTrails=[];
     // New systems
     this._biome = getBiomeForFloor(1);
@@ -1521,6 +1521,11 @@ const DNG={
       this.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-0.8,col,r:1.5+Math.random()*2.5,life:250+Math.random()*400});}
   },
   _ft(x,y,txt,col){this.floatingTexts.push({x,y,txt,col,life:900});},
+  /* Partículas e textos soltos: seguem andando até com a sala parada. */
+  _soltos(dt){
+    for(let i=this.particles.length-1;i>=0;i--){const p=this.particles[i];p.x+=p.vx*(dt/16.67);p.y+=p.vy*(dt/16.67);p.vy+=0.08*(dt/16.67);p.life-=dt;if(p.life<=0)this.particles.splice(i,1);}
+    for(let i=this.floatingTexts.length-1;i>=0;i--){const f=this.floatingTexts[i];f.y-=0.9*(dt/16.67);f.life-=dt;if(f.life<=0)this.floatingTexts.splice(i,1);}
+  },
 
   _necroReset(){
     this._necroSouls=0;this._necroPity=0;this._necroSoulOrbs=[];this._necroSummons=[];
@@ -2244,6 +2249,12 @@ const DNG={
       if(!b.ring){b.x+=b.vx*(dt/16.67);b.y+=b.vy*(dt/16.67);b.vy+=b.grav*(dt/16.67);b.vx*=0.92;}
       b.life-=dt;if(b.life<=0)this._bloodParts.splice(i,1);
     }
+    // Enquanto o herói cai ou levanta, a sala espera.
+    if(this._cena){
+      const cena=this._cena;cena.t+=dt/1000;this._soltos(dt);
+      if(cena.t>=cena.dura){this._cena=null;cena.fim();}
+      return;
+    }
     let dx=0,dy=0;
     if(typeof GameSettings!=='undefined'){
       if(GameSettings.isActionDown('moveUp',this.keys)||this.keys['arrowup']) dy=-1;
@@ -2523,9 +2534,8 @@ const DNG={
         this.projectiles.splice(i,1);
       }
     }
-    for(let i=this.particles.length-1;i>=0;i--){const p=this.particles[i];p.x+=p.vx*(dt/16.67);p.y+=p.vy*(dt/16.67);p.vy+=0.08*(dt/16.67);p.life-=dt;if(p.life<=0)this.particles.splice(i,1);}
+    this._soltos(dt);
     for(let i=this._projTrails.length-1;i>=0;i--){this._projTrails[i].life-=dt;if(this._projTrails[i].life<=0)this._projTrails.splice(i,1);}
-    for(let i=this.floatingTexts.length-1;i>=0;i--){const f=this.floatingTexts[i];f.y-=0.9*(dt/16.67);f.life-=dt;if(f.life<=0)this.floatingTexts.splice(i,1);}
     for(let i=this.meleeSwings.length-1;i>=0;i--){this.meleeSwings[i].life-=dt;if(this.meleeSwings[i].life<=0)this.meleeSwings.splice(i,1);}
     this._necroUpdate(dt);
     this._updateResources(dt);
@@ -2671,6 +2681,7 @@ const DNG={
   },
 
   _takeDmg(dmg){
+    if(this._cena)return;                       // caído ou voltando: nada mais acerta
     if(this._shActive){this._shActive=false;this._shCd=10000;
       this._shake={x:0,y:0,t:150,mag:3};
       this._ft(this.px,this.py-28,'🛡️ BLOQUEADO','#88aaff');return;}
@@ -2700,7 +2711,10 @@ const DNG={
         this.pInvTimer=2500;
         this._parts(this.px,this.py,'#77ffbb',28,85);
         this._ft(this.px,this.py-38,`FIO DO DESTINO · ${this._revivesLeft}`,'#77ffbb');
-        this._updateHUD();
+        // Cai, o fio o puxa e ele levanta. A barra só enche quando ele fica de pé.
+        const volta=this.pHp;this.pHp=0;this._updateHUD();this.pHp=volta;
+        this._cena=Object.assign(MXQueda.avulsa('volta'),{fim:()=>this._updateHUD()});
+        if(typeof Audio!=='undefined')Audio.reforged?.('ascend');
       }else{
         if(typeof ComboSystem!=='undefined')ComboSystem.notificarMorte(this);
         this._die();
@@ -2956,17 +2970,17 @@ const DNG={
     if(this.floor%2===0)setTimeout(()=>this._openShop(),500);
   },
   _die(){
-    this.running=false;
     this.pHp=0;
     this._updateHUD();
     // Particles burst
     this._parts(this.px,this.py,'#ff4444',20,80);
     this._parts(this.px,this.py,'#ff8800',15,60);
-    // Render one last frame then show game over after brief delay
-    setTimeout(()=>{
+    // A cena da morte toca inteira e só então abre a tela de fim.
+    this._cena=Object.assign(MXQueda.avulsa('morte'),{fim:()=>{
+      this.running=false;
       if(typeof PostRunScreen!=='undefined')PostRunScreen.finishAndOpen('defeat',{wave:this.floor,chapter:this.floor,level:this.floor,defeatedBy:'Dungeon'});
       else this._showGameOver();
-    }, 1200);
+    }});
   },
 
   _showGameOver(){
@@ -3316,7 +3330,10 @@ const DNG={
       }
     }
 
-    if(!(this.pInvTimer>0&&Math.floor(this.pInvTimer/80)%2===0)){
+    if(this._cena){
+      const classId=this.pClassId||(typeof selectedClass!=='undefined'?selectedClass.p1:'mage');
+      MXQueda.pinta(ctx,this._cena,{classId,dir:this.pDir,lastAngle:this.pFacing},psx,psy+14,-20);
+    }else if(!(this.pInvTimer>0&&Math.floor(this.pInvTimer/80)%2===0)){
       ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.ellipse(psx,psy+14,16,5,0,0,Math.PI*2);ctx.fill();
 
       const equip=this.inv[this.equippedIdx];
@@ -3458,8 +3475,10 @@ const DNG={
     const dashPct=typeof _dngDashCd==='undefined'||_dngDashCd<=0
       ?1
       :Math.max(0,1-_dngDashCd/_dngDashMaxCd);
-    if(typeof drawDashCooldownBar==='function') drawDashCooldownBar(psx,psy-43,dashPct,44);
-    drawHPBar(psx,psy-36,this.pHp/this.pMaxHp,44);
+    if(!this._cena){
+      if(typeof drawDashCooldownBar==='function') drawDashCooldownBar(psx,psy-43,dashPct,44);
+      drawHPBar(psx,psy-36,this.pHp/this.pMaxHp,44);
+    }
     if(this._shActive){ctx.save();ctx.globalAlpha=0.5+0.2*Math.sin(ts*0.008);ctx.strokeStyle='#88aaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(psx,psy,22,0,Math.PI*2);ctx.stroke();ctx.restore();}
     for(const p of this.particles){ctx.globalAlpha=(p.life/650)*0.88;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x-this.camX,p.y-this.camY,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
 

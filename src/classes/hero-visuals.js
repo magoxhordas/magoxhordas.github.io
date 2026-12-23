@@ -256,8 +256,19 @@ function drawHeroPortrait(canvas, classId, state, idx, fill){
   const dw = Math.round(cr.w * k), dh = Math.round(cr.h * k);
   c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, canvas.width, canvas.height);
-  c.drawImage(im, cr.x, cr.y, cr.w, cr.h,
-              Math.floor((canvas.width - dw) / 2), Math.floor((canvas.height - dh) / 2), dw, dh);
+  // O ataque vem da folha do jogo, que tem a arma inteira.
+  if(state === 'atkFrame' && typeof MXAnimation !== 'undefined' && MXAnimation.retrato){
+    c.save();
+    c.translate(Math.floor((canvas.width - dw) / 2) + Math.round((set.frame / 2 - cr.x) * k),
+                Math.floor((canvas.height - dh) / 2) + Math.round((set.feet - cr.y) * k));
+    c.scale(k, k);
+    const pronto = MXAnimation.retrato(c, classId, idx || 0);
+    c.restore();
+    if(pronto) return true;
+  }
+  // O recorte só diz a escala e o centro: a arma que passa dele continua aparecendo.
+  c.drawImage(im, Math.floor((canvas.width - dw) / 2) - Math.round(cr.x * k), Math.floor((canvas.height - dh) / 2) - Math.round(cr.y * k),
+              Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k));
   return true;
 }
 // Desenha o heroi: usa a imagem quando existir, senao cai no sprite de grade.

@@ -114,10 +114,8 @@ function csAnimarRetrato(canvas, classe, atacando, fill){
     c.clearRect(0,0,canvas.width,canvas.height);
     const t=Date.now();
     if(typeof drawHeroPortrait==='function'){
-      const set=(typeof HERO_IMG_SETS!=='undefined')?HERO_IMG_SETS[classe]:null;
-      const nAtk=(set&&set.down&&set.down.atk&&set.down.atk.length)||6;
       atacando()
-        ? drawHeroPortrait(canvas,classe,'atkFrame',Math.floor(t/110)%nAtk,fill)
+        ? drawHeroPortrait(canvas,classe,'atkFrame',Math.floor(t/75)%198,fill)
         : drawHeroPortrait(canvas,classe,'walkFrame',Math.floor(t/300)%6,fill);
     }
     requestAnimationFrame(quadro);
@@ -159,6 +157,14 @@ function csLadoRetrato(cid){
   return corte?Math.ceil(Math.max(corte.w,corte.h)/0.9):110;
 }
 
+/* A arma passa do retrato no golpe. O canvas ganha uma borda livre e o CSS o aumenta na mesma
+   conta: o herói e o cartão ficam do mesmo tamanho e nada é cortado. */
+const CS_BORDA=16;
+function csRetratoHtml(cid){
+  const lado=csLadoRetrato(cid), cheio=lado+CS_BORDA*2;
+  return `<canvas width="${cheio}" height="${cheio}" style="transform:scale(${cheio/lado})" aria-hidden="true"></canvas>`;
+}
+
 function buildCharSelectUI(playerIdx){
   csJogadorAtual=playerIdx;
   csHeroiEscolhido=null;
@@ -182,7 +188,7 @@ function buildCharSelectUI(playerIdx){
     cartao.setAttribute('aria-selected','false');
     cartao.setAttribute('aria-label',`${def.name} — ${def.badge}`);
     cartao.innerHTML=`
-      <canvas width="${csLadoRetrato(cid)}" height="${csLadoRetrato(cid)}" aria-hidden="true"></canvas>
+      ${csRetratoHtml(cid)}
       <span class="cs-heroi-nome">${def.name}</span>
       <span class="cs-heroi-badge">${def.badge}</span>`;
 
@@ -193,7 +199,7 @@ function buildCharSelectUI(playerIdx){
     grade.appendChild(cartao);
 
     // no cartao ele ataca quando esta escolhido; senao, anda
-    csAnimarRetrato(cartao.querySelector('canvas'),cid,()=>cartao.classList.contains('focado'),0.9);
+    csAnimarRetrato(cartao.querySelector('canvas'),cid,()=>cartao.classList.contains('focado'),0.9*csLadoRetrato(cid)/(csLadoRetrato(cid)+CS_BORDA*2));
   });
 
   csFecharAba();

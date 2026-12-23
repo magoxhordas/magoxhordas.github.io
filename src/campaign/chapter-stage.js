@@ -165,14 +165,14 @@ function particles(ch,t){
  }
  c.globalAlpha=1;
 }
-function party(people,pet,t,tint){
+function party(people,pet,t,tint,gallery){
  const progress=clamp(t/1.36),walk=progress<1;
  for(const [j,id] of people.entries()){
   const x=round(408-42*j-22*(1-progress)),y=round(314-8*(1-progress));
   glow(x,y-18,41,tint+'52');
   rect(x-15,y-1,31,3,'#08081b');
   c.save();c.translate(x,y);c.scale(1.22,1.22);
-  g.MXAnimation.camp(c,id,'up',false,0,0,walk,t*1000);
+  g.MXAnimation.camp(c,id,'up',false,0,0,walk,t*1000,null,0,gallery?null:g.MXRoupa?.viva(id));
   c.restore();
   if(id==='mage'||id==='necromancer'){
    const u=x+21+3*sin(t),v=y-33+2*cos(t*3);
@@ -214,7 +214,7 @@ function paint(scene,t){
      }
     }
    }
-   party(people,pet,t,ch.tint);
+   party(people,pet,t,ch.tint,scene.gallery);
    particles(ch,t);
   }
   c.restore();

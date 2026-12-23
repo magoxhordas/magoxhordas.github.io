@@ -6,6 +6,8 @@
  'use strict';
  const width=2080,height=1512,bridges=[616,1210];
  const river=y=>2*Math.round(752+16*Math.sin(y*.007)+7*Math.cos(y*.014));
+ // Meio do tabuado: um pouco a leste, para o corrimão não encostar na torre do Merlin.
+ const ponte=y=>river(y)+12;
  const RIO=60;                                  // meia largura, com as pedras da margem
  const lago={x:1118,y:212,rx:284,ry:150},pier={x:948,y:226,w:76,h:134};
  // Centro da fachada, linha da soleira, meia largura e altura do prédio.
@@ -21,45 +23,68 @@
     O que passa disso para cima (copa, telhado, torre) é só desenho: dá para andar por trás. */
  const BASES={
    cozinha:[-124,-88,248,88],oficina:[-140,-84,280,84],merlin:[-70,-70,170,70],santuario:[-100,-66,200,66],treino:[-146,-92,292,92],
-   portal:[-108,-44,216,48],fogueira:{rx:56,ry:33,y:0},
-   pinheiro:{rx:15,ry:9,y:-6},ambar:{rx:15,ry:9,y:-6},verde:{rx:15,ry:9,y:-6},
-   rocha:{rx:1,ry:.42,y:-5},cristal:{rx:30,ry:13,y:-7},toco:{rx:28,ry:14,y:-10},
-   banco:[-27,-10,54,14],poste:[-6,-6,12,10],estandarte:[-6,-6,12,10],mural:[-32,-8,58,12],
-   caldeirao:{rx:22,ry:11,y:-5},bigorna:[-26,-14,56,18],pedestal:[-14,-10,30,14],espantalho:[-6,-6,12,10],boneco:{rx:12,ry:7,y:-3},alvo:[-20,-8,40,12]
+   portal:[-116,-40,232,54],fogueira:{rx:62,ry:34,y:0},
+   pinheiro:{rx:16,ry:9,y:-5},ambar:{rx:22,ry:10,y:-3},verde:{rx:22,ry:10,y:-3},
+   rocha:{rx:1,ry:.42,y:-5},cristal:{rx:42,ry:13,y:-4},toco:{rx:30,ry:14,y:-7},
+   banco:[-34,-10,70,14],poste:[-11,-9,22,12],varal:[-11,-9,22,12],mural:[-32,-8,58,12],
+   caldeirao:{rx:32,ry:13,y:0},bigorna:[-26,-14,56,18],pedestal:[-20,-10,42,14],espantalho:[-6,-6,12,10],boneco:{rx:20,ry:9,y:0},alvo:[-28,-8,56,12]
  };
+ /* Estradas do vale, na meia escala da pintura: [meia largura, pontos]. O chão é pintado por
+    elas e as plantas ficam sempre do lado de fora. */
+ const estradas=[
+   [16,[380,0,373,116,391,199,381,266,374,315,386,357,356,442]],
+   [15,[116,264,122,304,207,309,377,309,488,303,631,314,631,292]],
+   [12,[114,456,130,480,213,478,353,439,451,447,515,461,560,496,590,500,590,480]],
+   [10,[370,169,431,196,491,168]],[10,[240,202,231,219,272,241,358,270]],
+   [13,[615,311,681,308,773,308,892,309,896,246]],
+   [9,[817,318,804,221,852,146,920,149,975,225,959,305]],
+   [12,[894,307,902,392,853,489,859,601,930,654]],
+   [12,[207,478,242,535,177,585,235,615,314,607,395,577,483,564,555,536,588,498]],
+   [10,[453,446,492,503,555,533,639,531,697,482,703,311]],
+   [11,[480,565,519,619,591,644,692,606,860,605]],
+   // A estrada abraça o portal e termina num terreiro diante da escadaria.
+   [11,[356,440,312,470,300,520,330,548,374,552,420,548,450,520,440,470,356,440]],[14,[330,546,374,556,420,546]],[10,[330,546,300,590,296,606]]
+ ];
  const varias=(nome,...l)=>l.map(([x,y,v])=>({nome,x,y,v:v||0}));
  const objetos=[
    ...homes.map(([id,x,y])=>({nome:id,casa:true,x,y,v:0})),
    ...varias('portal',[748,1040]),...varias('fogueira',[764,560]),
-   ...varias('toco',[876,424]),...varias('banco',[676,484],[852,484]),
+   ...varias('banco',[660,484],[868,484]),
    ...varias('mural',[695,266]),                  // Quadro de Contratos
-   ...varias('pedestal',[1050,462]),
-   ...varias('caldeirao',[436,560]),...varias('bigorna',[404,978]),...varias('espantalho',[256,238]),
-   ...varias('boneco',[1856,628]),...varias('alvo',[1938,628]),
-   // Varais de bandeirinhas só na praça: dois postes cada um.
-   ...varias('poste',[488,600],[611,600],[928,592],[1061,592]),
-   ...varias('poste',[648,340,1],[928,470,1],[150,604,1],[664,752,1],[840,752,1],[520,884,1],[1010,836,1],[1600,560,1]),
-   ...varias('estandarte',[588,846],[908,846],[924,363]),
-   ...varias('ambar',[105,1128],[222,1206,1],[352,1296,2],[482,1196],[590,1350,1],[782,1372],[216,1400,1],[892,1226,2]),
-   ...varias('verde',[1024,1262],[1312,1390,1],[1640,1408],[1948,1410,1]),
-   ...varias('pinheiro',[1972,196,1],[1628,768,2],[1756,900],[1970,950,1],[1838,1112,2],[1680,1032],[1380,1096,1]),
-   ...varias('cristal',[1668,143],[1766,106,1],[1868,134,2]),
-   ...varias('rocha',[118,664,30],[1072,744,22],[1990,1096,28],[1898,833,20],[1216,1290,28],[1136,1412,19],[684,1400,30],[1140,1160,20],[554,1116,25],[1976,300,30])
+   ...varias('pedestal',[1086,478]),
+   ...varias('caldeirao',[436,556]),...varias('bigorna',[404,984]),...varias('espantalho',[246,238]),
+   ...varias('boneco',[1856,650]),...varias('alvo',[1938,650]),
+   // Um varal só, por cima dos bancos da praça.
+   ...varias('varal',[650,442],[924,442]),
+   // Lâmpadas na beira das estradas. v: 0 braço à direita, 1 à esquerda, 2 dos dois lados.
+   ...varias('poste',[624,812,2],[872,812,2],[502,566],[1040,562,1],[972,852,1],[1700,676],[1862,800,1],[556,1190]),
+   ...varias('ambar',[124,1150],[286,1262,1],[126,1368,2],[448,1392,1],[620,1380],[782,1368,2],[948,1238]),
+   ...varias('verde',[1186,1424],[1344,1408,1],[1724,1412,2],[1948,1410,1]),
+   ...varias('pinheiro',[1972,196,1],[1628,768,2],[1668,960],[1970,950,1],[1838,1112,2],[1340,1160,1]),
+   ...varias('toco',[436,1158]),
+   ...varias('cristal',[1652,143],[1766,112,1],[1880,140,2]),
+   ...varias('rocha',[112,612,30],[1046,744,20],[1990,1096,26],[1898,860,20],[1078,1350,26])
  ];
  // Onde cada pet solto descansa, em volta do Santuário.
  const ninhos=[[1052,1030],[1290,1006],[1258,1052],[1008,952],[1312,960]];
  const nodes=[];
  const groups={
-   madeira:[[340,660],[500,790],[300,1096],[272,1268],[448,1352],[694,1256],[892,1310],[1910,1180],[1764,1080]],
-   pedra:[[560,470],[1000,559],[412,1064],[1096,1120],[1604,330],[1762,205],[1890,214],[1984,420],[1992,800]],
-   erva:[[547,650],[790,390],[1398,740],[630,1140],[966,1300],[1174,1234],[1640,848],[1854,1342]],
-   cogumelo_lua:[[800,700],[154,1290],[692,1316],[1204,1108],[1590,480],[1952,1020]],
-   raiz_sangue:[[470,900],[1100,1330],[1606,1130],[1990,560]],
-   trigo:[[200,646],[654,410],[362,1078],[1250,1222],[1758,1264],[1822,756]],
-   tomate:[[420,470],[960,1056],[916,1416],[1204,1366],[1740,1384]]
+   madeira:[[484,674],[488,752],[300,1072],[260,1314],[328,1368],[544,1038],[924,1304],[1910,1180],[1790,1164]],
+   pedra:[[950,554],[1000,656],[412,1064],[1104,1122],[1660,224],[1762,206],[1890,214],[1834,862],[1744,788]],
+   erva:[[540,818],[1336,892],[1342,740],[672,1158],[1012,1316],[1174,1234],[1840,930],[1924,1118]],
+   cogumelo_lua:[[946,1056],[244,1400],[904,1380],[1204,1108],[1414,316],[1948,1012]],
+   raiz_sangue:[[504,1140],[1100,1220],[1812,1224],[1930,812]],
+   trigo:[[200,646],[828,322],[300,1018],[1250,1222],[1836,1388],[1760,1074]],
+   tomate:[[164,252],[1004,1382],[686,158],[1644,1040],[1414,1024]]
  };
  for(const [item,locations] of Object.entries(groups))
    for(const [x,y] of locations)nodes.push({x,y,item,id:x+'-'+y});
+ /* Plantas de enfeite: poucas, inteiras e longe de tudo. scripts/verify-acampamento.mjs mede o
+    desenho de cada peça e reprova a que encostar em lâmpada, recurso, estrada ou construção. */
+ const flora=[
+   ['moita1',144,186],['touceira0',706,436],['moita3',866,444],['touceira0',418,454],['touceira0',294,650],['touceira3',1024,798],
+   ['moita0',1338,816],['moita2',506,878],['touceira0',1756,988],['touceira3',830,1182]
+ ].map(([nome,x,y])=>({nome,x,y}));
  function create(F,E){
    if(typeof F!=='function'||typeof E!=='function')throw new TypeError('Fabricantes de colisão ausentes');
    const rect=(x,y,w,h)=>F(x/1447,y/1087,w/1447,h/1087);
@@ -77,8 +102,8 @@
    // Só o tabuado é passagem: os corrimãos das pontes e as beiras do píer continuam fechados.
    const PASSAGENS=[rect(pier.x+4,pier.y+4,pier.w-8,pier.h)];
    for(const y of bridges){
-     PASSAGENS.push(rect(river(y)-80,y-38,160,78));
-     for(const s of [-50,42])BLOQUEIOS.push(rect(river(y)-92,y+s,184,10));
+     PASSAGENS.push(rect(ponte(y)-80,y-38,160,78));
+     for(const s of [-50,42])BLOQUEIOS.push(rect(ponte(y)-92,y+s,184,10));
    }
    return {BLOQUEIOS,BLOQUEIOS_CIRCULARES,PASSAGENS};
  }
@@ -113,6 +138,6 @@
  ]);
  // Quem chega ao vale aparece na estrada entre a fogueira e o portal.
  const chegada={x:752,y:812};
- global.CampValley={chegada,width,height,homes,portas,bridges,river,RIO,lago,pier,objetos,BASES,nodes,ninhos};
+ global.CampValley={chegada,width,height,homes,portas,bridges,river,ponte,RIO,lago,pier,objetos,BASES,nodes,ninhos,estradas,flora};
  global.CampCollisionMap=Object.freeze({create,index,FOOTPRINT});
 })(window);

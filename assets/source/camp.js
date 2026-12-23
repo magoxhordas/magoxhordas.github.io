@@ -5,122 +5,26 @@
  const {round:R,sin,cos,PI,abs:A}=Math;
  const wood=['#160f21','#3b2530','#6f4234','#b37749'];
  const rock=['#0b1222','#202639','#404859','#737881'];
- const jade=['#09182a','#183345','#275555','#54967a'];
  const gold=['#2f1924','#94432b','#f79a39','#fff09c'];
- const blue=['#101134','#2f4baf','#44c9ff','#e5ffff'];
- const violet=['#271446','#553394','#bc68ff','#fff0ff'];
- const green=['#0c2531','#19745c','#59eaa2','#dcffa4'];
- // As mesmas mãos pintam o chão e as peças soltas.
- function pincel({box,line,stroke,poly,oval,ring,halo,block,gem,crystal,int,rand,pick}){
-  function shrub(x,y,s,wild){
-    for(let i=0;i<s;i++){
-      const a=x+int(-13,13),v=y+int(-6,6);
-      oval(a,v,5,4,'#0e2229');oval(a,v-2,5,3,'#234b3d');
-      box(a-2,v-5,4,2,'#397057');box(a-3,v-5,2,1,'#69a368');
-      if(wild&&i%3===0){
-        const n=int(6,10);
-        box(a,v-n,1,n,'#5a765b');box(a-2,v-n,5,3,'#986da9');box(a-1,v-n-2,3,3,'#ecbad8');
-        box(a,v-n,1,2,'#ffcd6a');
-      }
-    }
-  }
-  function pine(x,y,h){
-    const w=R(h*.33);
-    oval(x,y,w,5,'#0a1724');
-    block(x-4,y-16,9,17,wood);
-    for(let j=0;j<5;j++){
-      const n=R(w-j*w*.14),v=R(y-9-j*h*.13);
-      poly([x-n-2,v-1,x,v-h*.33,x+n+3,v-1,x+3,v+5,x-4,v+4],'#081724');
-      poly([x-n,v-2,x,v-h*.30,x+n,v-2,x,v+2],j<3?'#123336':'#1b4843');
-      for(let i=-n+2;i<n-2;i+=3){
-        const z=v-5-R((n-A(i))*.18)+int(-2,3);
-        box(x+i,z,3,int(1,4),i>0?'#0f292e':j<3?'#215043':'#34694e');
-        if(i<0&&rand()<.45)box(x+i,z,2,1,'#478159');
-      }
-    }
-  }
-  function boulder(x,y,r){
-    oval(x+1,y+2,r+2,5,rock[0]);oval(x,y-2,r,Math.max(3,R(r*.6)),rock[0]);
-    oval(x-1,y-3,r-2,R(r*.5),rock[1]);oval(x-2,y-5,r-4,R(r*.3),rock[2]);
-    box(x-r+4,y-7,5,1,rock[3]);box(x+2,y-6,4,2,'#284036');
-  }
-  function stump(x,y){
-    oval(x,y+2,16,5,wood[0]);
-    for(let i=-12;i<=12;i+=4)block(x+i-2,y-10,6,12,wood);
-    oval(x,y-10,13,7,wood[0]);oval(x,y-10,11,5,wood[3]);ring(x,y-10,8,3,wood[2]);box(x-2,y-10,4,1,wood[2]);
-    for(let i=0;i<3;i++){const u=x+int(-15,-7),v=y-int(1,5);box(u,v,1,6,'#917771');box(u-2,v-1,6,3,'#348263');box(u,v-2,2,1,'#aaf287')}
-  }
-  function lantern(x,y,palette){
-    block(x-5,y-6,11,13,wood);box(x-3,y-4,7,8,palette[2]);box(x-1,y-3,3,6,palette[3]);
-    block(x-6,y-7,13,4,rock);halo(x,y,23,25,palette[2],.55);
-  }
-  function gateway(x,y){
-    const stone=rock,color=blue,w=42,h=48;
-    oval(x,y+3,w+21,11,'#091429');
-    for(let i=0;i<4;i++)block(x-w-i*3,y+i*4-5,2*w+6*i,6,stone);
-    for(const s of [-1,1]){
-      const a=x+s*w;
-      for(let i=0;i<h;i+=10)block(a-10,y-i-9,21,11,stone);
-      block(a-14,y-h,29,8,stone);block(a-14,y-6,29,9,stone);
-      gem(a,y-h-5,6,10,color);halo(a,y-h-5,21,20,color[2],.48);
-      block(a-7,y-22,15,17,stone);gem(a,y-22,5,8,color);
-      line(a-3,y-14,a+4,y-14,color[2]);
-    }
-    const v=y-24,b=30;
-    oval(x,v,32,b+6,rock[0]);oval(x,v,30,b+4,stone[2]);oval(x,v,26,b+1,color[0]);
-    for(let i=0;i<16;i++){
-      const t=i*PI/8;line(x+26*cos(t),v+(b+1)*sin(t),x+31*cos(t),v+(b+6)*sin(t),stone[0],2);
-    }
-    oval(x,v,23,b-2,color[1]);oval(x,v,21,b-4,color[0]);
-    ring(x,v,23,b-2,color[3]);ring(x,v,25,b,color[2]);
-      for(let j=0;j<3;j++)ring(x,v,17-j*4,b-9-j*5,j===1?color[1]:'#20478c');
-      for(let i=0;i<22;i++)box(x+int(-18,18),v+int(-16,16),1,1,color[2]);
-    halo(x,v,55,67,color[2],.32);
-  }
-   // Copa em ondas de folha, do escuro para o claro; âmbar no bosque e verde no prado.
-   function oak(x,y,amber){
-     oval(x,y,26,7,'#141b29');block(x-6,y-46,12,48,wood);
-     for(const s of [-1,1]){
-       line(x-2,y-10,x+s*16,y-31,wood[0],5);line(x,y-12,x+s*17,y-31,wood[2],3);
-     }
-     const colors=amber?['#331f32','#722c34','#b84532','#ed8138','#ffc84c']:['#13263a','#135152','#308267','#69a556','#b2cf66'];
-     for(let j=0;j<18;j++){
-       const a=x+int(-19,19),b=y-24-j*2;
-       for(let k=0;k<4;k++)oval(a-k,b-k*2,16-k,10-k,colors[k]);
-       for(let k=0;k<14;k++){
-         const i=a+int(-15,6),v=b+int(-13,-5);
-         oval(i,v,int(2,6),int(1,4),pick(colors.slice(2,4)));
-         box(i-1,v-2,3,1,colors[4]);
-       }
-       for(let k=0;k<13;k++)box(a+int(-14,8),b+int(-12,-5),int(2,5),2,pick(colors.slice(2)));
-     }
-     for(let j=0;j<26;j++)box(x+int(-27,28),y+int(-5,9),int(1,3),1,pick(colors.slice(1,4)));
+ // A mata da borda: pinheiros da folha de objetos, de trás para a frente, sem tapar a água.
+ function mata(W,H){
+   const q=g.MXWorld.random(977),n=(a,b)=>a+Math.floor(q()*(b-a+1)),l=[],rio=y=>CampValley.river(2*y)/2;
+   for(const [y0,y1,passo] of [[8,16,19],[27,42,17]])for(let x=-6;x<W+12;x+=n(passo-4,passo+5)){
+     const k=(x-559)/150,y=n(y0,y1);
+     if(A(x-rio(20))>40)l.push([x,A(k)<1?Math.min(y,R(30-76*(Math.sqrt(1-k*k)-1)-6)):y]);
    }
-   return {shrub,pine,boulder,stump,lantern,gateway,oak,crystal,halo};
- }
- // Peças soltas: o que tem altura fica fora do chão, para o herói passar por trás.
- const soltas=new Map(),mundo=(w,h,seed)=>({w:2*w,h:2*h,arena:'camp',seed,bounds:{t:14,b:2*h,l:0},random:g.MXWorld.random,names:{camp:1}});
- const receitas={
-   pinheiro:(d,x,y,v)=>d.pine(x,y,[58,52,63][v%3]),
-   ambar:(d,x,y)=>d.oak(x,y,true),verde:(d,x,y)=>d.oak(x,y,false),
-   rocha:(d,x,y,v)=>d.boulder(x,y-2,R(v/2)),
-   cristal:(d,x,y)=>{d.boulder(x,y-1,15);d.crystal(x,y-5,26,blue,false);d.halo(x,y-13,27,27,blue[2],.24)},
-   toco:(d,x,y)=>d.stump(x,y-3),
-   portal:(d,x,y)=>d.gateway(x,y)
- };
- const medida={pinheiro:[64,80,32,74],ambar:[84,104,42,92],verde:[84,104,42,92],rocha:[44,30,22,22],cristal:[70,64,35,56],toco:[44,36,22,28],portal:[150,120,75,104]};
- function peca(nome,v=0){
-   const id=nome+v;
-   if(!soltas.has(id)){
-     const [w,h,x,y]=medida[nome],p=g.MXPixel.make(mundo(w,h,317+v*53+nome.length*7),0,0,true);
-     receitas[nome](pincel(p),x,y,v);soltas.set(id,{tela:p.surface,w,h,x,y});
-   }
-   return soltas.get(id);
+   for(let y=52;y<H;y+=n(15,21)){l.push([n(-4,24),y]);l.push([n(W-20,W+4),y+n(-6,6)])}
+   for(let x=0;x<W+15;x+=n(17,26))if(A(x-rio(H-4))>38)l.push([x,H+n(34,50)]);
+   return l.sort((a,b)=>a[1]-b[1]).map(([x,y])=>[x,y,'pinheiro'+n(0,2)]);
  }
  function build(){
    const p=g.MXPixel.make({w:CampValley.width,h:CampValley.height,arena:'camp',seed:731,bounds:{t:14,b:1074,l:0},random:g.MXWorld.random,names:{camp:1}},0,0);
-   const {W,H,X,c,int,rand,pick,box,line,stroke,poly,oval,ring,grad,halo,block,gem,crystal}=p;
-   const {pine,boulder,shrub,lantern}=pincel(p);
+   const {W,H,c,int,rand,pick,box,line,oval,halo,block}=p;
+   function boulder(x,y,r){
+     oval(x+1,y+2,r+2,5,rock[0]);oval(x,y-2,r,Math.max(3,R(r*.6)),rock[0]);
+     oval(x-1,y-3,r-2,R(r*.5),rock[1]);oval(x-2,y-5,r-4,R(r*.3),rock[2]);
+     box(x-r+4,y-7,5,1,rock[3]);box(x+2,y-6,4,2,'#284036');
+   }
    box(0,0,W,H,'#163237');
    for(let i=0;i<9000;i++){
      const x=int(0,W),y=int(0,H);
@@ -164,19 +68,8 @@
        if(rand()<.03){box(u,v,4,2,'#332830');box(u+1,v-1,3,2,'#786148')}
      }
    }
-   path([380,0,373,116,391,199,381,266,374,315,386,357,356,442],16);
-   path([116,264,122,304,207,309,377,309,488,303,631,314,631,292],15);
-   path([114,456,130,480,213,478,353,439,451,447,515,461,560,496,590,500,590,480],12);
-   path([370,169,431,196,491,168],10);path([240,202,231,219,272,241,358,270],10);
-   path([615,311,681,308,773,308,892,309,896,246],13);
-   path([817,318,804,221,852,146,920,149,975,225,959,305],9);
-   path([894,307,902,392,853,489,859,601,930,654],12);
-   path([207,478,242,535,177,585,235,615,314,607,395,577,483,564,555,536,588,498],12);
-   path([453,446,492,503,555,533,639,531,697,482,703,311],10);
-   path([480,565,519,619,591,644,692,606,860,605],11);
-   // A estrada abraça o portal e termina num terreiro diante da escadaria.
-   path([356,440,312,470,300,520,330,548,374,552,420,548,450,520,440,470,356,440],11);path([330,546,374,556,420,546],14);path([330,546,300,590,296,606],10);
-   // Blend road junctions, then put flowering shrubs along their sides.
+   for(const [r,pontos] of CampValley.estradas)path(pontos,r);
+   // Os encontros das estradas ficam sem emenda.
    for(const [x,y] of [[356,441],[378,308],[378,170],[123,302],[626,305]]){
      oval(x,y,13,12,'#564034');
      for(let i=0;i<67;i++)box(x+int(-12,11),y+int(-11,11),int(1,4),1,pick(['#453532','#654832','#755139','#4f3a32']));
@@ -205,47 +98,33 @@
    walk([380,42,373,116,391,199,381,266,374,315,386,357,356,440]);
    walk([356,440,312,470,300,520,330,548,374,552,420,548,450,520,440,470,356,440]);
    walk([114,460,130,480,213,478,353,439,451,447,515,461,560,496,590,500]);
-   for(let i=0;i<8;i++){
-     const a=i*PI/4;
-     const x=382+46*cos(a),y=280+32*sin(a);
-     poly([x-5,y,x,y-4,x+5,y,x,y+4],wood[0]);
-     poly([x-3,y,x,y-2,x+3,y,x,y+2],gold[2]);box(x,y,1,1,gold[3]);
-   }
-   for(let n=0;n<2;n++)ring(382,280,43+n*6,30+n*4,'#e0aa6499');
-   for(const [x,y] of [[259,179],[320,267],[438,245],[405,372],[156,365],[292,478],[908,349],[495,491],[610,549],[711,648],[62,203],[386,608],[947,398],[812,373],[821,209],[885,80]]){
-     halo(x,y,29,20,y>500?'#ff8260':'#964aff',.12);
-     for(let j=0;j<25;j++){
-       const a=x+R(36*garden()-18),b=y+R(18*garden()-9),r=R(5*garden())+2;
-       oval(a,b,r,3,'#0f1c2c');oval(a,b-2,r-1,3,'#24534b');box(a-1,b-5,3,1,'#76a262');
-       if(j%4===0){
-        box(a,b-8,1,7,'#809e66');box(a-2,b-8,5,2,j%3?'#f89395':'#b680f5');box(a-1,b-9,3,2,'#ffe29e');
+   // Calçada da praça e do terreiro do portal: pedras em roda, falhadas na borda.
+   function calcada(cx,cy,rx,ry){
+     for(let i=0;i<rx*ry*.5;i++){const a=garden()*2*PI,d=Math.sqrt(garden());oval(cx+cos(a)*d*(rx+5),cy+sin(a)*d*(ry+4),2+R(garden()*4),2,garden()<.5?'#3a3238':'#463a3b')}
+     for(let k=1;k>.1;k-=7/ry){
+       const n=Math.max(6,R(2*PI*Math.sqrt((rx*rx+ry*ry)/2)*k/9)),vira=garden()*PI;
+       for(let i=0;i<n;i++){
+         if(garden()<(k>.92?.42:k>.78?.14:.04))continue;
+         const a=vira+i/n*2*PI,x=R(cx+cos(a)*rx*k),y=R(cy+sin(a)*ry*k),w=3+R(garden()*1.6),cor=garden();
+         oval(x,y+1,w+1,3,'#1d1822');oval(x,y,w,2,cor<.3?'#6b5a58':cor<.7?'#5b4c50':'#4d4148');
+         box(x-w+1,y-2,w+1,1,cor<.3?'#94796c':'#7b6765');box(x-w+1,y-1,1,2,'#7b6765');
        }
      }
    }
-   for(const [x,y] of [[79,102],[128,70],[65,286],[208,335],[435,376],[302,436],[324,374],[544,324],[658,337],[281,268],[111,465],[505,224],[414,83],[182,49],[571,59],[458,271],[302,499],[409,481],[353,207]])shrub(x,y,12,x%3!==0);
-   for(const [x,y] of [[313,415],[415,400],[275,235],[591,326],[530,209],[347,290],[424,478],[210,272],[197,143]]){
-     for(let j=0;j<5;j++){
-       const a=x+int(-7,7),v=y+int(-3,3),h=int(4,10);
-       box(a,v-h,2,h,wood[0]);box(a,v-h,1,h,'#9e7670');box(a-3,v-h,7,4,j%2?'#24493f':'#3e7656');
-       box(a-2,v-h-1,5,2,'#619b67');box(a,v-h-1,2,1,'#a8e693');
-     }
-   }
-   for(let x=0;x<W+15;x+=int(14,26))pine(x,int(26,44),int(45,80));
-   for(let y=45;y<H;y+=int(15,26)){
-     pine(int(0,28),y,int(46,84));pine(int(W-20,W+2),y,int(39,68));
-   }
+   calcada(382,288,64,42);calcada(374,536,74,30);
    for(let x=13;x<W;x+=15){
      block(x,724,17,5,wood);block(x,731,17,4,wood);block(x-1,720,5,19,wood);
    }
-   for(let x=0;x<W+15;x+=int(17,28))pine(x,int(762,775),int(32,55));
+   // As flores não nascem embaixo de árvore, pedra, recurso ou moita.
+   const {objetos,nodes,flora}=CampValley,postos=[...objetos,...nodes,...flora],perto=(x,y)=>postos.some(o=>A(o.x/2-x)<27&&y>o.y/2-34&&y<o.y/2+16);
    // Vereda de flores do prado e veios expostos da pedreira.
-   for(let i=0;i<220;i++){
+   for(let i=0;i<360;i++){
      const x=int(508,689),y=int(574,710);
-     if(A(y-645+(x-592)*.24)<17)continue;
      const col=pick(['#f4ae48','#fc8788','#fbc9a2','#c89cf5']);
+     if(A(y-645+(x-592)*.24)<17||perto(x,y))continue;
      line(x,y,x+1,y-5,'#52934c');box(x-1,y-6,4,2,col);box(x,y-7,2,4,col);box(x,y-6,1,1,gold[3]);
    }
-   // Leito com margens irregulares e dois tabuleiros de madeira.
+   // Leito com margens irregulares. As pontes e o píer são peças da folha de objetos.
    for(let y=0;y<H;y+=4){
      const x=CampValley.river(2*y)/2;
      for(const [r,k] of [[34,'#172831'],[31,'#476763'],[28,'#449097'],[26,'#246783'],[20,'#164467'],[13,'#19395a']])box(x-r,y,2*r,4,k);
@@ -255,20 +134,7 @@
        if(rand()<.52)for(let j=0;j<5;j++)line(x+s*30+j-2,y,x+s*30+j-4,y-int(3,9),pick(['#7ca35e','#2c6350']));
      }
    }
-   for(const v of CampValley.bridges){
-     const x=CampValley.river(v)/2,y=v/2;
-     box(x-45,y-20,91,48,wood[0]);
-     for(let j=-6;j<=6;j++){
-       const u=x+j*7;
-       block(u-3,y-22,8,45,wood);box(u-1,y-20,1,39,'#aa6944');
-       for(let z=0;z<6;z++)box(u+int(-1,2),y+int(-20,19),1,3,'#5b3532');
-     }
-     for(const s of [-1,1]){
-       block(x-46,y+s*23-2,92,5,wood);
-       for(const k of [-1,1])lantern(x+41*k,y+s*24-4,gold);
-     }
-   }
-   // Pond, reed fringe and pier. Shoreline follows the collisions in src/camp.
+   // Lago, juncos e margem, no mesmo contorno da colisão.
    oval(559,106,143,76,'#12232e');oval(559,106,139,72,'#294554');
    oval(559,107,134,68,'#21657a');oval(559,106,130,64,'#174869');oval(559,106,116,58,'#14365d');
    for(let i=0;i<900;i++){
@@ -307,9 +173,6 @@
        box(x+5-n,92+j,2*n,1,'#16486893');
      }
    }
-   box(468,111,50,66,wood[0]);
-   for(let j=0;j<9;j++)block(468+int(-1,1),112+7*j,48,8,wood);
-   for(const x of [466,512])for(const y of [109,158]){block(x,y,7,13,wood);box(x+2,y+1,3,3,'#c59859')}
    // Use only the playable beds. Three slots in the 4 × 4 layout are hidden by the cabin.
    // The field keeps its own random stream; the old draws are still consumed so the
    // rest of the valley stays exactly where it was.
@@ -369,24 +232,20 @@
        oval(u,v+1,5,2,'#271b2b');oval(u,v,5,2,garden()<.6?'#66514a':'#543f43');box(u-3,v-2,5,1,'#967257');
      }
    }
-   // Campfire and glowing stones match the existing animated ember positions.
-   oval(382,280,32,18,'#1f1820');oval(382,280,26,14,'#582534');
-   for(let i=0;i<15;i++){
-     const a=i*PI*2/15,x=382+26*cos(a),y=280+15*sin(a);
-     oval(x,y,7,6,rock[0]);oval(x,y-1,6,5,wood[2]);oval(x-1,y-3,4,2,wood[3]);
-   }
-   for(let i=-2;i<=2;i++){
-     const u=382+i*4,b=R(23-A(i)*5);
-     poly([u-6,281,u-6,275,u,281-b,u+6,275,u+4,282],i%2?gold[1]:'#fd631b');
-     poly([u-3,281,u,281-b*.6,u+3,281],gold[2]);
-   }
-   oval(382,278,7,4,gold[3]);halo(382,275,83,65,'#ff8928',.42);
-   for(const [x,y] of [[651,185],[423,179],[468,49],[68,462],[194,279],[430,315],[278,279],[432,496],[302,40]])shrub(x,y,7,true);
    return p.surface;
  }
- let chao;
- g.MXCampArt={peca,build:()=>chao??=build(),paint(c,x,y){
+ let chao,inteiro;
+ // Enquanto a folha de objetos não chega, o chão aparece sem a mata; depois ela é pintada uma vez, numa tela nova.
+ function vale(){
    chao??=build();
-   c.drawImage(chao,R(-x),R(-y),chao.width*2,chao.height*2);
+   const cena=g.CampValleyScene;
+   if(inteiro||!cena?.objetos.naturalWidth)return inteiro||chao;
+   inteiro=document.createElement('canvas');inteiro.width=chao.width;inteiro.height=chao.height;
+   const c=inteiro.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(chao,0,0);
+   for(const [x,y,nome] of mata(chao.width,chao.height))cena.sprite(c,nome,x,y,0,1);
+   return inteiro;
+ }
+ g.MXCampArt={build:vale,paint(c,x,y){
+   const t=vale();c.drawImage(t,R(-x),R(-y),t.width*2,t.height*2);
  }};
 })(globalThis);

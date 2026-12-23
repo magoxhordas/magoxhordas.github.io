@@ -76,7 +76,7 @@
      modal.querySelector('header').insertBefore(circle,modal.querySelector('.vill-close'));
      const wrap=el('div','vill-spread'),left=el('div','vill-chart'),board=el('div','vill-terrain');
      const cv=el('canvas','');cv.width=CampValley.width/2;cv.height=CampValley.height/2;
-     const c=cv.getContext('2d');c.drawImage(CampValleyScene.vista(),0,0);board.append(cv);
+     const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(CampValleyScene.vista(),0,0);MXLife.fogo(c,0);board.append(cv);
      const status=details(),list=el('div','vill-stops');
      const [W,H]=size();
      for(const [i,p] of points.entries()){

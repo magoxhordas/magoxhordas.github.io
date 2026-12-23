@@ -399,6 +399,7 @@
 .cs-heroi:hover::after, .cs-heroi.focado::after{ opacity:1; }
 .cs-heroi:focus-visible{ outline:2px solid var(--cc); outline-offset:3px; }
 .cs-heroi canvas{ image-rendering:pixelated; width:100%; height:auto; max-width:88px; }
+.cs-heroi-nome,.cs-heroi-badge{ position:relative; z-index:1; }  /* a arma do retrato passa por trás do nome */
 .cs-heroi-nome{ font-size:clamp(10px,1.05vw,14px); font-weight:bold; color:#f2e3b8; letter-spacing:1px; }
 .cs-heroi-badge{
   font-size:clamp(6px,.58vw,8px); letter-spacing:1.5px; text-transform:uppercase;

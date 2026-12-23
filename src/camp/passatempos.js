@@ -6,7 +6,7 @@
  'use strict';
  const {round:R,sin,cos,PI,min,max,abs,hypot,random}=Math;
  const CHAVE='mvh_camp_passatempos_v1',ink='#100e21',gold='#ffc862',ivory='#fff4bb',honey='#ce8042',wood='#693936';
- const GOLPE=.34,VOO=.24,RAIO=26,LINHA={x:1938,y:716};
+ const GOLPE=.34,VOO=.24,RAIO=26,LINHA={x:1938,y:738};
  // rótulo, cor, alcance em volta do objeto e o deslocamento do ponto onde se fica de pé
  const TIPOS={
    banco:{rotulo:'Sentar perto do fogo',cor:'#ffb347',raio:46,dy:-2},
@@ -78,6 +78,8 @@
      if(S.golpe&&m.time-S.golpe.t<GOLPE*.7)return;
      golpear(o);
      m.serie=m.time-(m.pancada??-9)<1.15?(m.serie||0)+1:1;m.pancada=m.time+GOLPE*.45;
+     // A cada cinco seguidos, o golpe cruza como um crítico.
+     m.acerto=globalThis.MXAcertos?.doHeroi(classe(),S.golpe.ang,{golpe:m.serie%3,critico:m.serie%5===0});
      som('hit');
      if(recorde('boneco',m.serie)&&m.serie>5&&m.serie%5===0)som('level');
      if(!m.fala&&(m.serie===1&&random()<.4||m.serie%6===0))conversar('boneco',{x:o.x,y:o.y,alto:88,cor:'#ffd486'});
@@ -92,7 +94,7 @@
      dizer('pet'+p.id,F.PETS[p.id]||[[['H','Quem é a coisa mais linda deste vale?']]],{x:p.x,y:p.y,alto:52,cor:PET_DEFS[p.id]?.color});
    }
    // ── Tiro ao alvo: uma linha trava o lado, outra trava a altura ──
-   const alvo=coisas.find(k=>k.o.nome==='alvo').o;
+   const alvo=coisas.find(k=>k.o.nome==='alvo').o,cristal=coisas.find(k=>k.o.nome==='pedestal').o;
    // A mira sai da borda e vai e volta sempre na mesma velocidade: no centro ela não foge do dedo.
    const varre=(vel,t)=>{const u=(m.time-t)*vel/(2*PI)%1;return (4*abs(u-.5)-1)*-(RAIO+4)};
    function atirar(){
@@ -181,7 +183,7 @@
          box(fx-1,fy,2,14,honey);box(fx-1,fy-4,2,4,ivory);box(fx-3,fy+10,6,3,'#a83b48');
        }
      }
-     for(const [t0,cor,x,y] of [[m.provou,'#fff2be',S.x,S.y-46],[m.eco,'#c598ff',1050,418]]){
+     for(const [t0,cor,x,y] of [[m.provou,'#fff2be',S.x,S.y-46],[m.eco,'#c598ff',cristal.x,cristal.y-68]]){
        const u=(m.time-(t0??-9))/1.5;if(u<0||u>1||quieto)continue;
        c.globalAlpha=1-u;
        for(let i=0;i<7;i++)box(x-9+i*3+sin(i*3+u*6)*4,y-u*(16+i%3*9),4,4-(i%2)*2,cor);

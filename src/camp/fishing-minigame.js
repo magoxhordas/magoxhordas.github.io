@@ -129,14 +129,19 @@ function _animFishScene(){
   // anda de lado avançando até a margem e pesca de lado, virado para a água
   const deLado=fss.phase!=='idle'&&fss.phase!=='aim';
   const classId=(typeof selectedClass!=='undefined'&&selectedClass.p1)||'mage';
-  let alturaHeroi=0;
+  let alturaHeroi=0, punho=null;
 
   const cjt=(typeof HERO_IMG_SETS!=='undefined')?HERO_IMG_SETS[classId]:null;
   if(cjt && typeof heroImg==='function'){
     const esc=W2>=1500?2.3:(W2>=900?1.9:1.4), lw=Math.round(cjt.frame*esc);
     const ms=(typeof HERO_IMG_WALK_MS!=='undefined')?HERO_IMG_WALK_MS:110;
     let im=null, tremor=0, resp=0;
-    if(fss.phase==='walking')
+    // Lançar, esperar e puxar têm pose própria, com as duas mãos na vara.
+    const pose={casting:Math.max(0,Math.min(2,Math.floor((fss.rodAngle+1)/.3))),waiting:3+Math.floor(now/900)%2,
+      bite:5+Math.floor(now/90)%2,minigame:5+Math.floor(now/260)%2}[fss.phase];
+    if(pose>=0)punho=globalThis.MXAnimation?.pesca?.(c,classId,pose,px,py,esc);
+    if(punho)alturaHeroi=cjt.feet*esc;
+    else if(fss.phase==='walking')
       im=heroImg(classId,'side',Math.floor(now/ms),'walkFrame');       // ciclo de caminhada
     else if(fss.phase==='casting'){                                     // o lance segue a vara
       const n=cjt.side.atk.length, pr=Math.max(0,Math.min(.999,(fss.rodAngle+1)/0.9));
@@ -177,7 +182,7 @@ function _animFishScene(){
   }
 
   // ── Vara, linha e boia ──
-  const maos={x:px+PX*3, y:py-Math.max(38,alturaHeroi*0.62)};
+  const maos=punho||{x:px+PX*3, y:py-Math.max(38,alturaHeroi*0.62)};
   if(['casting','waiting','bite','minigame'].includes(fss.phase)){
     const puxa=fss.phase==='bite'||fss.phase==='minigame';
     const ponta=V.vara(c,maos,{x:maos.x+Math.cos(fss.rodAngle)*76,y:maos.y+Math.sin(fss.rodAngle)*76},puxa?10+Math.sin(now*0.02)*5:0);

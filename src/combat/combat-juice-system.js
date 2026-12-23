@@ -171,6 +171,11 @@
     [/staff/,                            'cajado'],
     [/shield/,                           'escudo'],
     [/necromancer|profane|soul|bone/,    'necro'],
+    // Golpe básico de cada classe.
+    [/^warrior$/,                        'espada'],
+    [/^viking$/,                         'machado'],
+    [/^archer$/,                         'arco'],
+    [/^mage$/,                           'cajado'],
   ];
   /* Assinatura visual de cada familia. "marca" e' a forma curta desenhada
      no ponto de contato; nada aqui muda area, alcance ou dano. */
@@ -360,8 +365,10 @@
     if(t+d>pausaAte){ pausaAte=t+d; pausaForca=forca||1; }
   }
 
-  function flashAlvo(alvo,perfil,elemento,critico,angulo){
+  function flashAlvo(alvo,perfil,elemento,critico,angulo,acerto){
     if(!alvo)return;
+    // O corte no corpo tem relógio próprio: não espera o intervalo do clarão.
+    if(acerto&&typeof deps.marcar==='function')deps.marcar(alvo,acerto);
     const p=prefs();
     const chefe=!!(typeof deps.ehChefe==='function'&&deps.ehChefe(alvo));
     const cooldown=chefe?CONFIG.FLASH_COOLDOWN_CHEFE_MS:CONFIG.FLASH_COOLDOWN_MS;
@@ -430,18 +437,21 @@
     if(ag){ ag.alvos++; }
 
     // ── feedback LOCAL: sempre, por alvo ──
-    flashAlvo(info.alvo,perfil,elemento,critico,num(info.angulo));
+    const categoria=info.categoria||categoriaDaArma(info.arma);
+    const acerto=origem!=='dot'&&origem!=='pet'&&global.MXAcertos?.novo(categoria,elemento,num(info.angulo),{golpe:info.golpe||0,critico,calmo:prefs().reduzirFlashes})||null;
+    if(acerto){acerto.nasceu=agora()+num(info.atraso);acerto.dur+=ORDEM.indexOf(perfil)*20;}
+    flashAlvo(info.alvo,perfil,elemento,critico,num(info.angulo),acerto);
     // A marca nasce do lado de onde veio o golpe, e não no centro do corpo.
     const raio=clamp(num(info.alvo?.radius),0,60)*.62;
     const mx=x-Math.cos(num(info.angulo))*raio, my=y-Math.sin(num(info.angulo))*raio*.7-raio*.3;
     /* Assinatura da familia da arma. E' o que faz espada, machado, martelo
        e arco nao parecerem a mesma coisa com cor diferente. */
     if(origem!=='dot'&&origem!=='pet'){
-      marcaDeArma(mx,my,info.categoria||categoriaDaArma(info.arma),
-        num(info.angulo),ORDEM.indexOf(perfil),corDoElemento(elemento),critico);
+      marcaDeArma(mx,my,categoria,
+        num(info.angulo),ORDEM.indexOf(perfil),corDoElemento(elemento),critico,acerto,info.alvo);
     }
     {
-      const assin=ASSINATURAS[info.categoria||categoriaDaArma(info.arma)]||ASSINATURAS.generico;
+      const assin=ASSINATURAS[categoria]||ASSINATURAS.generico;
       particulas(mx,my,elemento,Math.round(CONFIG.PERFIS[perfil].particulas*assin.fragmentos),ORDEM.indexOf(perfil));
     }
     if(info.dano>0){
@@ -470,12 +480,14 @@
 
   /* Marca da familia no ponto de contato. Curta (140-190ms) e sempre
      ATRAS dos numeros e da HUD: assinatura, nao poluicao. */
-  function marcaDeArma(x,y,categoria,angulo,forca,cor,critico){
+  function marcaDeArma(x,y,categoria,angulo,forca,cor,critico,acerto,alvo){
     const p=prefs();
     const a=ASSINATURAS[categoria]||ASSINATURAS.generico;
     if(!a.marca)return;
     if(marcas.length>=CONFIG.MAX_MARCAS)marcas.shift();
-    marcas.push({tipo:a.marca,x,y,ang:num(angulo),
+    marcas.push({tipo:a.marca,x,y,ang:num(angulo),acerto,alvo:acerto?alvo:null,
+      // O desenho acompanha o alvo: a flecha cravada anda com ele.
+      ox:alvo?x-num(alvo.x):0,oy:alvo?y-num(alvo.y):0,
       arco:a.arco,comp:a.comprimento*(0.8+forca*0.12)*p.intensidade,
       esp:a.espessura,cor:cor||'#ffffff',nasceu:agora(),forca,critico:!!critico,
       dur:(a.marca==='poeira'?230:200)+forca*30});
@@ -787,7 +799,14 @@
     const tm=agora();
     for(let i=marcas.length-1;i>=0;i--){
       const m=marcas[i],k=(tm-m.nasceu)/m.dur;
-      if(k>=1){ marcas.splice(i,1); continue; }
+      if(m.acerto){
+        const q=(tm-m.acerto.nasceu)/m.acerto.dur;
+        if(q>=1){ marcas.splice(i,1); continue; }
+        if(q<0)continue;
+        if(m.alvo&&!m.alvo.dead){ m.x=num(m.alvo.x)+m.ox; m.y=num(m.alvo.y)+m.oy; }
+        if(global.MXAcertos.pinta(ctx,m.acerto,'fora',q,m.x+Math.cos(m.ang)*9,m.y+Math.sin(m.ang)*9))continue;
+      }
+      if(k>=1){ if(!m.acerto)marcas.splice(i,1); continue; }
       const c=Math.cos(m.ang),s=Math.sin(m.ang),tam=[8,10,14,18][clamp(m.forca,0,3)]+(m.critico?4:0);
       const cor=m.critico?'#ffcf3f':m.cor;
       if(m.tipo==='corte')P.slash(ctx,m.x-c*m.comp*.55,m.y-s*m.comp*.55,m.comp,m.ang,m.arco+.5,m.esp*2+1,k,cor);

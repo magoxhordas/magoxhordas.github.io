@@ -53,7 +53,7 @@ function speak(){
  const s=scene,{who,text}=s.lines[s.step],h=who==='hero'?s.hero:who==='other'?s.other:null;
  s.fala=h?0:1;s.voz=h;
  const icon=icons[s.id],name=h?names[classes.indexOf(h)]:s.b.name;
- $('.meet-portrait img').src='assets/'+(h?'heroes/'+h:icon?'bosses/'+icon:'pets/'+s.id)+'/icon.png';
+ $('.meet-portrait img').src=h&&!s.gallery&&globalThis.MXRoupa?.icone({classId:h,shopEffects:MXRoupa.viva(h)})||'assets/'+(h?'heroes/'+h:icon?'bosses/'+icon:'pets/'+s.id)+'/icon.png';
  $('#meet-name').textContent=name;
  $('.meet-speech span').textContent=h?(s.party.length>1?'Companheiro de jornada':'Do Vale da Fogueira'):s.b.title;
  stage.style.setProperty('--voice',h?MXAnimation.colors[h]:s.b.color);

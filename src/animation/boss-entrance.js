@@ -262,7 +262,7 @@ function paint(canvas,scene,age){
   light(c,x,y-25,51,MXAnimation.colors[party[j]],scene.voz===party[j]?.54:.21);
   MXMeetingGround.sombra(c,x,y,22,.5);
   c.save();c.translate(x,y);c.scale(1.34,1.34);
-  MXAnimation.camp(c,party[j],'side',true,0,0,p<.5,t*1000);c.restore();
+  MXAnimation.camp(c,party[j],'side',true,0,0,p<.5,t*1000,null,0,scene.gallery?null:globalThis.MXRoupa?.viva(party[j]));c.restore();
  }
  if(pet)MXMeetingGround.sombra(c,172,194,15,.45);
  if(pet)MXFamiliars.sprite(c,pet,false,172,194,false,0,t*7,44);

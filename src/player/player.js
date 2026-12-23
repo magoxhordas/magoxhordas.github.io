@@ -370,6 +370,7 @@ class Player {
   }
 
   draw(t){
+    if(MXQueda.de(this))return;                 // a cena da morte e da volta desenha por cima do mundo
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
     const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');
@@ -394,7 +395,8 @@ class Player {
     // Aim the artwork at the same target as the cast, without steering movement.
     if(pose.state==='dash'||pose.land>0||pose.prepare>0||((this.isCasting||pose.recover>0)&&Number.isFinite(this.lastAngle))){
       const angle=pose.state==='dash'||pose.land>0?pose.dashAngle:pose.prepare>0?this._rvReady:this.lastAngle;
-      const side=Math.abs(Math.cos(angle))>.7071;
+      // No golpe, as diagonais têm desenho próprio e são de lado; de frente e de costas, só o que está quase na vertical.
+      const side=Math.abs(Math.cos(angle))>(pose.state==='dash'||pose.land>0?.7071:.39);
       direction=side?'side':Math.sin(angle)<0?'up':'down';
       flipX=side&&Math.cos(angle)>0;
     }
@@ -402,22 +404,13 @@ class Player {
     const heroVisual=getHeroVisual(this.classId,direction,this.frameIdx,null,null,heroState,heroArg);
     const sprites=heroVisual.frames;
     const fi=Math.min(this.frameIdx, sprites.length-1);
-    // Animacao suave: bob ao andar, respiracao parado, pop ao conjurar.
-    // O supersampling 2x permite meio-pixel: o movimento fica fluido.
+    // Respiração, passo e impulso do golpe já estão nos quadros (scripts/build-herois.cjs).
     const feetY=this.y+14;
-    let bobY=0, sclX=1, sclY=1;
     MXAnimation.aura(ctx,this,t,pose);
-    if(MXWorld.cfg.motion){ bobY=0; }
-    else if(this.isCasting){ sclX=1.02; sclY=.99; }
-    else if(this.isMoving){
-      const ph=((this._walkStep||0)+Math.min(1,this.frameTick/110))*Math.PI/2;
-      bobY=-Math.abs(Math.sin(ph))*1.6;
-    } else { sclY=1+0.018*Math.sin(t*0.004+(this.idx||0)*2); }
     ctx.save();
-    ctx.translate(this.x, feetY); ctx.scale(sclX, sclY); ctx.translate(-this.x, -feetY);
-    const heroRendered=MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,feetY+bobY,pose,t,flipX,direction,heroArg)
-      ||drawHeroVisual(heroVisual,this.x,feetY+bobY,flipX),{lado:84,cima:98,baixo:40,pe:14});
-    if(!heroRendered)drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY+bobY,flipX,1);
+    const heroRendered=MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,feetY,pose,t,flipX,direction,heroArg)
+      ||drawHeroVisual(heroVisual,this.x,feetY,flipX),{lado:84,cima:98,baixo:40,pe:14});
+    if(!heroRendered)drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY,flipX,1);
     ctx.restore();
     if(this.isCasting&&typeof drawHeroSkinAttackEffect==='function'){
       const attackProgress=Math.max(0,Math.min(1,1-this.castTimer/(this.castMaxTimer||280)));

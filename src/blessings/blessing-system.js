@@ -239,6 +239,7 @@ function applyArcana(pl,card,key,v,enemy){
    heal(pl,pl.maxHp*v/100);visual(pl,card,key,pl);break;
   case 'life':
    pl.hp=Math.max(1,pl.maxHp*v/100);pl.inv=true;pl.invT=1800;
+   pl._voltaCor=DEITY_MAP[card.deityId].color;pl._voltaDe=card.deityId;
    visual(pl,card,'heart',pl,62);notice(pl,card.name);break;
   case 'spring':
    pl._dashCd=Math.max(0,(pl._dashCd||0)-v);visual(pl,card,key,pl);break;

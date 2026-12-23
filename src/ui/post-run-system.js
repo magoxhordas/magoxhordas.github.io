@@ -21,7 +21,7 @@
   }
   function drawPlayerPortraits(root){
     if(typeof global.drawHeroOnCanvas!=='function')return;
-    root.querySelectorAll('.pr-portrait canvas').forEach(canvas=>{const player=current.players?.[num(canvas.dataset.playerIndex)];if(!player)return;global.drawHeroOnCanvas(canvas,{classId:player.classId,skinId:player.skinId||'classic',direction:'down',frameIndex:0,pixelSize:5});});
+    root.querySelectorAll('.pr-portrait canvas').forEach(canvas=>{const player=current.players?.[num(canvas.dataset.playerIndex)];if(!player)return;global.drawHeroOnCanvas(canvas,{classId:player.classId,skinId:player.skinId||'classic',direction:'down',frameIndex:0,pixelSize:5});global.MXRoupa?.retrato(canvas,num(canvas.dataset.playerIndex),player.classId);});
   }
   function highlights(){
     const weapon=[...(current.weapons||[])].sort((a,b)=>num(b.damage)-num(a.damage))[0];const boss=[...(current.bossFights||[])].filter(item=>item.victory).sort((a,b)=>a.durationMs-b.durationMs)[0];

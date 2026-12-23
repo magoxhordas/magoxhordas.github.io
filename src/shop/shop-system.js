@@ -107,6 +107,7 @@ function applyCampaignShopItem(playerRef,spec,rarity){
   if(spec.id==='universal_merchant_bag'&&rarity==='legendary')e.merchantRerollDiscount=true;
   if(spec.id==='universal_runic_magnet'&&rarity==='legendary')e.magnetPull=true;
   e.lastDamageAt=e.lastDamageAt||-Infinity;
+  globalThis.MXRoupa?.muda(playerRef);          // a peça aparece no corpo
 }
 
 function campaignShopMaxEffect(key){
@@ -486,6 +487,7 @@ function shopBuy(i, e){
     if(gameMode===2&&player2&&!player2.dead) item.apply(player2);
   }
   if(shopItemIsUnique(item))shopPurchasedUnique.add(shopItemKey(item));
+  globalThis.MXProvador?.comprou(item);
   const cards=document.querySelectorAll('.s-card');
   if(cards[i]){
     cards[i].classList.add('sold-card');
@@ -543,6 +545,7 @@ function openShop(){
   renderShopGrid();
   buildFuseUI();
   refreshAffordability();
+  globalThis.MXProvador?.abre();
 }
 
 function closeShop(){

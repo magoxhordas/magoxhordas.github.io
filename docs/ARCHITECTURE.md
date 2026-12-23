@@ -10,7 +10,7 @@ A entrada é index.html com scripts clássicos e imagens relativas. O jogo funci
 | src/camera/controller.js | Projeção, inversão, visibilidade, enquadramento e restrição de distância. |
 | src/ai/director.js | Pressão da horda, lotes, composição, busca de posições e separação local. |
 | src/combat/resonance.js | Estado da partida, marcas, reações, postura, relíquia e evolução do cajado. |
-| src/animation/controller.js | Estados de personagem, amostragem das folhas e desenho das camadas de tecido. |
+| src/animation/controller.js | Estados de personagem, passo por distância, alternância dos golpes e desenho do quadro escolhido. |
 | src/rendering/scene.js | Textura de terreno, iluminação, objetos, surgimento, morte, sinais e minimapa. |
 | src/ui/reforged.js e .css | Identidade, resumo do grupo, controles de vídeo, guia de reações e ativação do laboratório. |
 | src/debug/ | Ferramentas opcionais, catálogo de prévias, grade, corpos, geração de encontros e leitura de métricas. |

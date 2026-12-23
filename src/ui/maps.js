@@ -40,7 +40,8 @@
    canvas.setAttribute('aria-label','Vista completa de '+title);
    const play=find('#ma-enter');play.textContent=base?'Visitar acampamento  →':'Explorar bioma  →';play.href='index.html?lab=1&bioma='+key;
    if(base){
-     camp=CampValleyScene.vista();CampValleyScene.folha.decode?.().then(()=>camp=CampValleyScene.vista(),()=>{});
+     camp=CampValleyScene.vista();
+     Promise.all([CampValleyScene.folha,CampValleyScene.objetos].map(i=>i.decode?.())).then(()=>camp=CampValleyScene.vista(),()=>{});
      canvas.width=CampValley.width;canvas.height=CampValley.height;
    }else{
      MXWorld.configure(key,CAMPAIGN_ARENA_BOUNDS[key],4,761);

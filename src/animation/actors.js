@@ -24,13 +24,6 @@
    box(c,x-3,y-1,2,2,ink);box(c,x+1,y-1,2,2,ink);box(c,x-1,y+1,1,1,ink);
    box(c,x-2,y-4,4,1,'#e7ffee');
  }
- function plume(c,x,y,t,flight,col,tip){
-   for(let j=0;j<15;j++){
-     const h=R(y-j*.23+sin(t-j*.26)*j*.19+j*j*.025*(1-flight));
-     box(c,x+j,h-1,2,5-F(j/5),ink);box(c,x+j,h,2,3-F(j/5),col);
-     if(j<12)box(c,x+j,h,1,1,tip);
-   }
- }
  // O grimório, o falcão e a alma vêm prontos em folha (scripts/build-companheiros.cjs):
  // oito quadros soltos e oito de ataque, numa célula de 44.
  const LADO=44,FILA={mage:[0,175],archer:[1,78],necromancer:[2,104]};
@@ -40,108 +33,54 @@
    const [linha,ritmo]=FILA[id],n=ataque===null?F(f/.003/ritmo)%8:8+min(7,F(ataque*8));
    c.drawImage(companheiros,n*LADO,linha*LADO,LADO,LADO,R(x)-22,R(y)-22,LADO,LADO);
  }
- // Class silhouettes and idle gestures, from small independent joints.
+ // O que acompanha cada classe por fora do corpo.
  function accessory(c,id,f,side,power,walk,col,ataque=null){
    const d=sin(f),x=23+2*d+power*4,y=-27+sin(f*1.6)*2-power*6;
    if(FILA[id])companheiro(c,id,f,x+(id==='archer'?sin(f*1.3)*3:0),y-(id==='archer'?5:0),ataque);
-   else if(id==='warrior'){
-     plume(c,1,-42,f*2,walk?1:power,'#b12a35','#ff8651');
-     if(d>.76)glint(c,side?-5:3,-32,R((d-.76)*15),ivory);
-   }else if(id==='viking'){
-     // Two hanging cords with weight at the ends, rising on the upswing.
-     for(const s of [-1,1]){
-       const anchor=side?s*5:s*10;
-       const u=anchor+s*(1+3*power+2*sin(f*2+s))+(walk&&side?3:0),v=-11-(walk?3:0)-6*power;
-       line(c,anchor,-22,u,v,3,ink);
-       line(c,anchor,-22,u,v,2,'#b05226');line(c,anchor,-22,u,v,1,'#ef9934');
-       jewel(c,u,v,3,'#ffb344');
-     }
+   else if(id==='warrior'&&d>.76&&ataque===null&&!walk)glint(c,side?-5:3,-32,R((d-.76)*15),ivory);
+ }
+ /* Sopro curto na saída do feitiço: três riscos para a frente, sem nada girando em volta. */
+ function sopro(c,u,a,col){
+   const k=min(1,u/.4),ca=cos(a),sa=sin(a);if(u>.4)return;
+   for(let i=-1;i<2;i++){
+     const x=ca*18-sa*i*(5+k*4),y=-19+sa*14+ca*i*(5+k*4),r=k*18,n=(i?5:9)*(1-k*.7);
+     line(c,x+ca*r,y+sa*r,x+ca*(r+n),y+sa*(r+n),i?1:2,i?col:ivory);
    }
  }
- function action(c,id,u,a,col){
-   const k=sin(u*PI),r=22+u*13;
-   c.save();c.translate(0,-19);c.rotate(a);
-   if(id==='warrior'||id==='viking'){
-     const full=id==='viking',theta=(1-(1-u)**2)*(full?6.28:2.8)-1.5;
-     for(let i=0;i<20;i++){
-       const z=theta-i*(full ? .12 : .07),w=1+R(k*(1-i/20)*3);
-       c.globalAlpha=k*(1-i/22);
-       box(c,cos(z)*r,sin(z)*r,w,w,i>5?col:'#fff5cb');
-       if(full&&i<13)box(c,-cos(z)*r,-sin(z)*r,2,2,'#ff9a38');
+ const peca=(c,sheet,q,dy)=>{if(q)c.drawImage(sheet,q[0],q[1],q[2],q[3],q[4],q[5]+dy,q[2],q[3])};
+ function corpo(c,sheet,spec,e){peca(c,sheet,spec.quadros[e.pernas],0);peca(c,sheet,spec.quadros[e.corpo],e.sobe)}
+ function hero(c,p,q,ms,dir,flip,progress,sheet,spec){
+   const id=p.classId,col=g.MXAnimation.colors[id],cfg=g.MXWorld.cfg,d=dir==='side';
+   const e=g.MXPoses.escolhe(spec,p,q,dir,flip,progress,ms);
+   if(cfg.motion||p.frozen){corpo(c,sheet,spec,e);if(!p.frozen)accessory(c,id,0,d,0,false,col);return}
+   const walk=q.state==='walk',f=ms*.003+(p.idx||0)*1.78,power=p.isCasting?sin(PI*progress):0;
+   if(q.state==='dash'){
+     // Rastro da esquiva: o próprio corpo, duas vezes, ficando para trás.
+     const n=(p._dashVx||0)*(flip?-1:1),m=p._dashVy||0,len=Math.hypot(n,m)||1,longe=min(1,.35+(q.age||0)*9);
+     for(let i=2;i;i--){
+       c.globalAlpha=i>1?.2:.42;c.save();c.translate(-R(n/len*i*11*longe),-R(m/len*i*11*longe));corpo(c,sheet,spec,e);c.restore();
      }
-   }else if(id==='archer'){
-     for(const s of [-1,1]){
-       line(c,13+u*17,s*(6+u*5),19+u*19,s*(3+u*4),1,col);
-       line(c,20+u*17,s*5,25+u*19,s*2,1,ivory);
-     }
-   }else{
-     const nec=id==='necromancer';
-     for(let i=0;i<8;i++){
-       const z=i*PI/4+u*PI*(nec?-1:1),b=r+sin(z*4)*3;
-       const x=nec?cos(z)*b:20+cos(z)*10*k,y=sin(z)*(nec?b*.7:12*k);
-       jewel(c,x,y,1+R(k*2),col);
-     }
+     c.globalAlpha=1;
    }
-   c.restore();
- }
- function hero(c,p,q,ms,dir,flip,progress,sheet,spec,clip,frame){
-   const {cell:size,feet}=spec,id=p.classId,col=g.MXAnimation.colors[id],cfg=g.MXWorld.cfg;
-   const sx=frame*size,sy=clip.row*size,dx=-size/2;
-   if(cfg.motion||p.frozen){
-     c.drawImage(sheet,sx,sy,size,size,dx,-feet,size,size);
-     if(!p.frozen)accessory(c,id,0,dir==='side',0,false,col);
-     return;
-   }
-   const age=q.age||0,walk=q.state==='walk',dash=q.state==='dash',hurt=q.state==='hurt';
-   const f=ms*.003+(p.idx||0)*1.78,d=dir==='side',power=p.isCasting?sin(PI*progress):0;
-   const hit=hurt?sin(PI*sat(age/.16)):0;
    const settle=q.land>0?sin(PI*q.land/.18):0;
-   const recoil=p.isCasting?sin(progress*2*PI)*power:0;
-   const aim=p.lastAngle??(d?PI:dir==='up'?-PI/2:PI/2);
-   const face=flip?-1:1;
-   const n=(p._dashVx||0)*face,m=p._dashVy||0,len=Math.hypot(n,m)||1;
-   if(dash){
-     for(const s of [-1,1])for(let j=0;j<12;j++){
-       const x=(-n*j*3-m*11*s)/len,y=(-m*j*3+n*11*s)/len;
-       box(c,x,y-15+sin(j*.5+age*28)*3,4-F(j/4),2,j<5?ivory:col);
-     }
-   }
    if(cfg.particles&&(settle>0||walk)){
      for(let i=0;i<4;i++){
-       const u=settle||((age*3+i*.23)%1);
+       const u=settle||(((q.age||0)*3+i*.23)%1);
        c.globalAlpha=.63*(1-u*.6);
        box(c,(i%2?1:-1)*(7+u*(settle?16:6)),2-u*(i+1),i%2+1,2,settle?col:'#c9b298');
      }
      c.globalAlpha=1;
    }
-   if(g.MXPoses.draw(c,p,q,dir,sheet,spec)){
-     if(q.state!=='fall'&&id!=='warrior'&&id!=='viking')accessory(c,id,f,d,dash?1:power,walk,col,p.isCasting?progress:null);
-     if(hit>.15)for(const s of [-1,1])glint(c,s*(12+hit*5),-20-12*hit,2,ivory);
-     return;
+   corpo(c,sheet,spec,e);
+   if(spec.nobres&&cfg.particles)g.MXRoupa.cintila(c,spec,e.corpo,e.sobe||0,ms);
+   accessory(c,id,f,d,q.state==='dash'?1:power,walk,col,p.isCasting?progress:null);
+   if(p.isCasting&&(id==='mage'||id==='necromancer')){
+     const aim=p.lastAngle??(d?PI:dir==='up'?-PI/2:PI/2);sopro(c,progress,flip?PI-aim:aim,col);
    }
-   // Idle and walking keep foot contact while the shoulders breathe.
-   c.save();
-   c.translate(R(face*recoil*2*cos(aim)),0);
-   c.rotate(d?-.10*power:0);
-   const drop=R(walk?0:sin(f)*.88);
-   if(!p.isCasting){
-     const joint=feet-11;
-     c.drawImage(sheet,sx,sy+joint,size,size-joint,dx,-11,size,size-joint);
-     c.drawImage(sheet,sx,sy,size,joint+1,dx,-feet+drop,size,joint+1+max(0,-drop));
-   }else c.drawImage(sheet,sx,sy,size,size,dx,-feet,size,size);
-   c.translate(0,drop);
-   accessory(c,id,f,d,power,walk,col,p.isCasting?progress:null);
-   if(p.isCasting)action(c,id,progress,flip?PI-aim:aim,col);
-   c.restore();
  }
- function fallen(c,p,q){
-   if(!q||q.age>.56||g.MXWorld.cfg.motion)return;
-   const k=sat(q.age/.56),id=p.classId;
-   c.save();c.globalAlpha=1-k*k;c.translate(R(p.x),R(p.y+13));
-   for(let i=0;i<9;i++)box(c,sin(i*5)*k*21,-k*(21+i*5),2,3,g.MXAnimation.colors[id]);
-   g.MXAnimation.draw(c,{classId:id,x:0},0,{state:'fall',frame:0,age:q.age},0,false,'down',0);
-   c.restore();
- }
+ /* No cooperativo, quem cai com o outro ainda de pé toca a própria morte sem parar o jogo,
+    e o que sobrou dele fica no chão. */
+ function fallen(c,p,q){if(q)g.MXAnimation.cena(c,p,'morte',(q.age||0)/g.MXQueda.T.morte,p.x,p.y+14)}
  // Normal creatures. The feet are the origin for the silhouettes. Keep
  // the world shadow, hit points and freeze overlay outside these transforms.
  const offsets=new WeakMap();
