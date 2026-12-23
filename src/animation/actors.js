@@ -31,23 +31,20 @@
      if(j<12)box(c,x+j,h,1,1,tip);
    }
  }
+ // O grimório, o falcão e a alma vêm prontos em folha (scripts/build-companheiros.cjs):
+ // oito quadros soltos e oito de ataque, numa célula de 44.
+ const LADO=44,FILA={mage:[0,175],archer:[1,78],necromancer:[2,104]};
+ const companheiros=new Image();companheiros.src='assets/heroes/companheiros.png';
+ function companheiro(c,id,f,x,y,ataque){
+   if(!companheiros.naturalWidth)return;
+   const [linha,ritmo]=FILA[id],n=ataque===null?F(f/.003/ritmo)%8:8+min(7,F(ataque*8));
+   c.drawImage(companheiros,n*LADO,linha*LADO,LADO,LADO,R(x)-22,R(y)-22,LADO,LADO);
+ }
  // Class silhouettes and idle gestures, from small independent joints.
- function accessory(c,id,f,side,power,walk,col){
-   const d=sin(f),x=21+2*d+power*4,y=-27+sin(f*1.6)*2-power*6;
-   if(id==='mage'){
-     // Floating spellbook: hinge, binding, leaves and a page turning over the spine.
-     for(const s of [-1,1]){
-       for(let j=0;j<7;j++){
-         const u=x+s*j,v=y-j*(.22+power*.18);
-         box(c,u,v,1,7,ink);box(c,u,v+1,1,4,j===0?'#a47457':ivory);box(c,u,v+5,1,1,'#9d498a');
-         if(j>1&&j<6)box(c,u,v+2,1,1,'#c78663');
-       }
-     }
-     const a=PI*sat((f%8-4)*.63+power);
-     line(c,x,y,x+cos(a)*6,y-sin(a)*6-1,1,'#fffbe1');
-     box(c,x-2,y+5,2,4,'#cc394c');
-     if(power>.25)glint(c,x,y-6,3,col);
-   }else if(id==='warrior'){
+ function accessory(c,id,f,side,power,walk,col,ataque=null){
+   const d=sin(f),x=23+2*d+power*4,y=-27+sin(f*1.6)*2-power*6;
+   if(FILA[id])companheiro(c,id,f,x+(id==='archer'?sin(f*1.3)*3:0),y-(id==='archer'?5:0),ataque);
+   else if(id==='warrior'){
      plume(c,1,-42,f*2,walk?1:power,'#b12a35','#ff8651');
      if(d>.76)glint(c,side?-5:3,-32,R((d-.76)*15),ivory);
    }else if(id==='viking'){
@@ -59,18 +56,6 @@
        line(c,anchor,-22,u,v,2,'#b05226');line(c,anchor,-22,u,v,1,'#ef9934');
        jewel(c,u,v,3,'#ffb344');
      }
-   }else if(id==='archer'){
-     // An articulated falcon takes off from the quiver.
-     const u=x+sin(f*1.3)*3,v=y-7+sin(f*2)*2;
-     for(const s of [-1,1]){
-       const a=sin(f*5)*5,el=u+s*4;
-       line(c,u,v,el,v+a-1,2,'#235347');line(c,el,v+a-1,u+s*8,v+a+cos(f*5)*4,1,'#b3f7b1');
-       line(c,u,v,el,v+a,1,'#51b390');
-     }
-     box(c,u-2,v-1,4,5,'#13433d');box(c,u-2,v-2,3,3,ivory);box(c,u-3,v,2,1,'#e07d32');box(c,u-2,v-1,1,1,ink);
-   }else if(id==='necromancer'){
-     for(let j=0;j<9;j++)box(c,x-1+sin(f*3-j*.66)*2,y+j,3-F(j/4),2,'#38dca296');
-     skull(c,x,y,f*4,col);
    }
  }
  function action(c,id,u,a,col){
@@ -130,7 +115,7 @@
      c.globalAlpha=1;
    }
    if(g.MXPoses.draw(c,p,q,dir,sheet,spec)){
-     if(q.state!=='fall'&&id!=='warrior'&&id!=='viking')accessory(c,id,f,d,dash?1:power,walk,col);
+     if(q.state!=='fall'&&id!=='warrior'&&id!=='viking')accessory(c,id,f,d,dash?1:power,walk,col,p.isCasting?progress:null);
      if(hit>.15)for(const s of [-1,1])glint(c,s*(12+hit*5),-20-12*hit,2,ivory);
      return;
    }
@@ -145,7 +130,7 @@
      c.drawImage(sheet,sx,sy,size,joint+1,dx,-feet+drop,size,joint+1+max(0,-drop));
    }else c.drawImage(sheet,sx,sy,size,size,dx,-feet,size,size);
    c.translate(0,drop);
-   accessory(c,id,f,d,power,walk,col);
+   accessory(c,id,f,d,power,walk,col,p.isCasting?progress:null);
    if(p.isCasting)action(c,id,progress,flip?PI-aim:aim,col);
    c.restore();
  }
@@ -302,9 +287,6 @@
      for(const s of [-1,1]){
        if(wind||b.impactTimer>0)for(let i=0;i<6;i++)jewel(c,s*(r+i*6),r*.6-A(sin(f+i))*14,4,'#c88760');
      }
-   }else if(id==='boss_pet'){
-     const k=b.specialAnim>0?1-b.specialAnim/700:0;
-     for(let i=0;i<6;i++)jewel(c,cos(f+i*PI/3)*(r+24*k),sin(f+i*PI/3)*26-34*k,5+R(k*4),b.def.color);
    }
    c.restore();
  }

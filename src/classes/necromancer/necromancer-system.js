@@ -24,7 +24,7 @@
   function createState(owner){
     return {
       owner,ownerId:ownerKey(owner),souls:0,pityMisses:0,
-      soulOrbs:[],summons:[],totems:[],
+      soulOrbs:[],summons:[],totems:[],fallen:[],
       bellConsumed:0,lastBreathAt:-Infinity,healWindowAt:now(),healWindow:0,
       bossThresholds:new WeakMap(),weaponCounters:Object.create(null),
       scytheRingAt:-Infinity,heartHealAt:-Infinity,bellActivations:0,
@@ -54,6 +54,7 @@
     if(!isNecromancer(owner))return null;
     owner.necromancerRun=true;
     owner.necromancerResource='souls';
+    deps.prepareArt?.();
     return stateFor(owner,true);
   }
   function resetRun(players=[]){
@@ -63,7 +64,7 @@
   function clearWorld(options={}){
     const preservePermanent=!!options.preservePermanent;
     for(const state of states.values()){
-      state.soulOrbs.length=0;state.totems.length=0;
+      state.soulOrbs.length=0;state.totems.length=0;state.fallen.length=0;
       if(preservePermanent){
         state.summons=state.summons.filter(s=>(s.permanent||s.lifeBound)&&!s.dead);
         state.summons.forEach((s,index)=>{s.x=state.owner.x+(index-0.5)*26;s.y=state.owner.y+30;s.target=null;});
@@ -227,6 +228,11 @@
     for(const target of targets)if(target&&!target.dead&&Math.hypot(target.x-summon.x,target.y-summon.y)<68)damageTarget(target,summon.damage*.50,state.owner,{summoned:true,weaponType:summon.weaponType});
     deps.spawnParts?.(summon.x,summon.y,'#8d55cf',14,70);
   }
+  // Quem cai deixa so' a cena da queda: sem vida, sem dano e fora de toda contagem.
+  function fall(state,summon){
+    state.fallen.push({type:summon.type,x:summon.x,y:summon.y,phase:summon.phase,arte:summon.arte,queda:0});
+    if(state.fallen.length>14)state.fallen.shift();
+  }
   function updateSummon(state,summon,dt,targets){
     const owner=state.owner;if(!owner||owner.dead){summon.dead=true;return;}
     const elapsed=dt*1000;
@@ -249,16 +255,16 @@
     const ownerDistance=Math.hypot(owner.x-summon.x,owner.y-summon.y);
     if(ownerDistance>440){summon.x=owner.x+(Math.random()-.5)*30;summon.y=owner.y+24;summon.target=null;summon.spawnAnim=300;return;}
     if(!summon.target||summon.target.dead||Math.hypot(summon.target.x-summon.x,summon.target.y-summon.y)>340)summon.target=nearestTarget(summon,targets);
-    const target=summon.target;
+    const target=summon.target,rising=summon.spawnAnim>0;   // ainda saindo da terra: nao anda
     if(target){
       const dx=target.x-summon.x,dy=target.y-summon.y,distance=Math.max(1,Math.hypot(dx,dy));
       summon.facing=dx<0?'left':'right';
-      if(distance>summon.range*.8){summon.x+=dx/distance*summon.speed*dt;summon.y+=dy/distance*summon.speed*dt;summon.moving=true;}
+      if(!rising&&distance>summon.range*.8){summon.x+=dx/distance*summon.speed*dt;summon.y+=dy/distance*summon.speed*dt;summon.moving=true;}
       if(distance<=summon.range&&summon.attackTimer<=0){
         const inheritedDamage=globalDamageBonus(owner)*.35;
         const attackSpeed=1+(effect(owner).necroSummonAttackSpeed||0)+globalAttackSpeedBonus(owner)*.30+(state.totems.some(t=>Math.hypot(t.x-summon.x,t.y-summon.y)<120&&t.buffTimer>0)?.10:0);
         summon.attackTimer=summon.attackCd/attackSpeed;
-        summon.attackAnim=summon.type==='spirit'||summon.type==='skeleton_archer'?320:240;
+        summon.attackAnim=summon.type==='spirit'||summon.type==='skeleton_archer'?320:380;
         const wasAlive=!target.dead;
         const bellPower=summon.bellPowerTimer>0?1.25:1;
         damageTarget(target,summon.damage*(1+inheritedDamage)*bellPower,owner,{summoned:true,canCrit:true,weaponType:summon.weaponType});
@@ -277,7 +283,7 @@
         }
         deps.spawnParts?.(target.x,target.y,summon.color,summon.type==='death_knight'?8:4,38);
       }
-    }else if(ownerDistance>80){
+    }else if(!rising&&ownerDistance>80){
       const dx=owner.x-summon.x,dy=owner.y-summon.y,distance=Math.max(1,ownerDistance);
       summon.facing=dx<0?'left':'right';summon.moving=true;
       summon.x+=dx/distance*summon.speed*.8*dt;summon.y+=dy/distance*summon.speed*.8*dt;
@@ -366,7 +372,10 @@
       }
       state.soulOrbs=state.soulOrbs.filter(orb=>!orb.dead);
       for(const summon of state.summons)updateSummon(state,summon,step,targets);
+      for(const summon of state.summons)if(summon.dead)fall(state,summon);
       state.summons=state.summons.filter(summon=>!summon.dead);
+      for(const gone of state.fallen)gone.queda+=step*1000;
+      if(state.fallen.length)state.fallen=state.fallen.filter(gone=>gone.queda<(global.MXExercito?.QUEDA||0));
       separateSummons(state);
       for(const totem of state.totems)updateTotem(state,totem,step,targets);
       state.totems=state.totems.filter(totem=>!totem.dead);
@@ -576,6 +585,7 @@
     const fila=[];
     for(const state of states.values()){
       for(const totem of state.totems)fila.push({y:totem.y,fn:()=>deps.drawTotem?.(ctx,totem,time,'corpo')});
+      for(const gone of state.fallen)fila.push({y:gone.y-1,fn:()=>deps.drawSummon?.(ctx,gone,time)});
       for(const summon of state.summons)fila.push({y:summon.y,fn:()=>desenharInvocacao(ctx,summon,time)});
     }
     return fila;
@@ -588,8 +598,10 @@
       ctx.fillStyle=summon.color;ctx.fillRect(summon.x-6,summon.y-7,12,10);ctx.fillRect(summon.x-4,summon.y+3,3,8);ctx.fillRect(summon.x+1,summon.y+3,3,8);
       ctx.fillStyle='#18231d';ctx.fillRect(summon.x-3,summon.y-4,2,2);ctx.fillRect(summon.x+2,summon.y-4,2,2);
     }
+    if(summon.spawnAnim>0&&summon.topo){ctx.restore();return;}
     const largura=summon.type==='abomination'||summon.type==='death_knight'?26:22;
-    const x=Math.round(summon.x-largura/2),y=Math.round(summon.y)-26;
+    // A barra fica acima da cabeca de cada um; o desenho diz ate' onde ele vai.
+    const x=Math.round(summon.x-largura/2),y=Math.round(summon.y-(summon.topo||26));
     ctx.globalAlpha=1;
     ctx.fillStyle='#07050d';ctx.fillRect(x-1,y-1,largura+2,4);
     ctx.fillStyle='#26323a';ctx.fillRect(x,y,largura,2);

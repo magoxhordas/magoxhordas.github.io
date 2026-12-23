@@ -40,7 +40,7 @@
    canvas.setAttribute('aria-label','Vista completa de '+title);
    const play=find('#ma-enter');play.textContent=base?'Visitar acampamento  →':'Explorar bioma  →';play.href='index.html?lab=1&bioma='+key;
    if(base){
-     camp??=MXCampArt.build();
+     camp=CampValleyScene.vista();CampValleyScene.folha.decode?.().then(()=>camp=CampValleyScene.vista(),()=>{});
      canvas.width=CampValley.width;canvas.height=CampValley.height;
    }else{
      MXWorld.configure(key,CAMPAIGN_ARENA_BOUNDS[key],4,761);
@@ -56,6 +56,7 @@
    if(entries[index][0]==='camp'){
      c.drawImage(camp,0,0,camp.width*2,camp.height*2);
      MXLife.camp(c,t,0,0);
+     c.save();c.scale(2,2);MXLife.fogo(c,t*.001);c.restore();
    }else MXScene.panorama(c,t);
    last=t;
  }

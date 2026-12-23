@@ -8,6 +8,8 @@
  font:600 14px/1.2 "Segoe UI",sans-serif;letter-spacing:.2px;cursor:pointer;min-height:38px;touch-action:manipulation;white-space:nowrap;padding:6px 11px;text-transform:none}
 #camp2-palco .vill-act,#camp2-palco :is(.vill-talk,.vill-meet){position:absolute;bottom:15px;left:15px;max-width:46%;overflow:hidden;text-overflow:ellipsis}
 #camp2-palco :is(.vill-talk,.vill-meet){bottom:61px;--tint:#ffd68a}
+/* No PC o botão anda com o herói: a posição vem por transform, sem refazer o layout. */
+#camp2-palco :is(.vill-act,.vill-talk,.vill-meet).junto{top:0;left:0;bottom:auto;max-width:none;min-height:32px;padding:4px 11px}
 #camp2-palco button[hidden]{display:none!important}
 #camp2-palco #camp-shortcuts{bottom:15px;right:15px;gap:5px}
 #camp2-palco #camp-shortcuts button:hover,#camp2-palco .vill-act:hover,#camp2-palco :is(.vill-talk,.vill-meet):hover{background:#342841;color:white}
@@ -82,5 +84,5 @@ body.rv-still .vill-scene .vill-portrait{animation:none}
  #village-dialog .vill-circle{grid-row:2;grid-column:1 / -1;width:100%;text-align:center}
 }
 /* O botão do palco já executa o mesmo comando no toque. */
-body:has(#camp2-screen[style*="display: flex"]) #mobile-context-btn{display:none!important}
+#camp2-screen[style*="display: flex"]~#mobile-context-btn{display:none!important}
 @media(max-width:1050px){#camp2-hint{font-size:9px!important;letter-spacing:0!important}}

@@ -83,34 +83,16 @@
       rect(c,X-s,Y,s*.6,3,chalk);
     }
   }
-  function arcSweep(c,x,y,r,a,col){
-    c.beginPath();c.arc(x,y,r,a,a+2.1);stroke(c,col,3);
-  }
   function pillar(c,x,y,k,col,fx,i){
     const wave=unit(k*7)*(1-k*k),bias=sin(i*15.7+1);
     const H=(28+13*bias)*wave;
-    if(fx==='bolt'||fx==='moon'||fx==='sun'||fx==='wind'){
-      if(fx==='wind'||fx==='moon'){
-        const a=i*.7+k*3;
-        arcSweep(c,x,y-10*wave,3+13*wave,a,fx==='moon'?'#e6b1ff':chalk);
-      }else if(fx==='bolt'){
-        c.beginPath();c.moveTo(x,y);
-        for(let j=1;j<=4;j++)c.lineTo(round(x+9*sin(4*j+i)),round(y-H*j*.53));
-        stroke(c,'#408ef0',6);stroke(c,chalk,2);
-      }else{
-        shard(c,x,y,H*1.45,7,'#ff8738',bias*6);
-        shard(c,x,y,H*1.24,4,chalk,bias*6);
-      }
-    }else if(fx==='ice'){
-      shard(c,x,y,H*1.4,8,col,bias*9);
-      shard(c,x+5,y,H*.76,5,'#57a4f5',7);
-    }else if(fx==='flame'){
+    if(fx==='flame'){
       for(let j=0;j<H;j+=4){
         const u=j/H,w=(1-u)*12+1,X=x+sin(u*4+k*9+i)*u*10;
         rect(c,X-w,y-j,w*2,5,u>.63?'#f24a2b':col);
         if(u<.61)rect(c,X-w*.6,y-j,w,5,u<.35?chalk:'#ffd360');
       }
-    }else if(fx==='acid'||fx==='pod'){
+    }else if(fx==='pod'){
       const r=round(9*wave);
       rect(c,x-r,y-H,r*2,r*2,ink);rect(c,x-r+2,y-H-2,r*2-3,r*2,col);
       rect(c,x-r+3,y-H+1,4,3,chalk);
@@ -192,26 +174,7 @@
         g.MXPixelFx.web(c,h.x,h.y+2,h.r+6,h.r+6,s,abre,ink,ink,11);
         g.MXPixelFx.web(c,h.x,h.y,h.r+6,h.r+6,s,abre,col,'#f4fffb',11);
       }
-      if(fx==='maw'){
-        ring(c,h.x,h.y,R,ink,18);ring(c,h.x,h.y,R+10,'#ffda76',3);
-      }
-      if(fx==='bolt'){
-        c.beginPath();c.moveTo(h.x,h.y);
-        for(let i=1;i<=8;i++)c.lineTo(h.x+16*sin(i*3.8+Math.floor(k*12)),h.y-i*20);
-        stroke(c,'#4180f2',10);stroke(c,col,6);stroke(c,chalk,3);
-      }else if(fx==='moon'||fx==='sun'){
-        for(let i=0;i<8;i++){
-          const a=i*PI/4+k*1.5;
-          if(fx==='moon')arcSweep(c,h.x,h.y,R*(1-.36*k),a,col);
-          else{
-            const len=R*(.82+sin(PI*k)*.45);
-            c.beginPath();c.moveTo(h.x+cos(a)*R*.54,h.y+sin(a)*R*.54);
-            c.lineTo(h.x+cos(a)*len,h.y+sin(a)*len);stroke(c,'#ff8135',8);stroke(c,chalk,3);
-          }
-        }
-        ring(c,h.x,h.y,R,fx==='sun'?'#ffb031':'#a762e7',7);
-        ring(c,h.x,h.y,R-3,fx==='sun'?chalk:'#ead5ff',3);
-      }else if(fx==='sword'){
+      if(fx==='sword'){
         const y=h.y-41*(1-unit(k*6));
         for(let j=0;j<18;j++){
           const w=min(7,1+j*2);
@@ -221,17 +184,11 @@
         rect(c,h.x-5,y-77,10,9,col);
       }else if(fx==='silk'){
         if(h.inner)g.MXPixelFx.ring(c,h.x,h.y,R,R,'#f4fffb',3,.3,k*.6);
-      }else if(fx==='wind'){
-        for(let i=0;i<6;i++){
-          const a=i*PI/3+k*2;
-          c.beginPath();c.arc(h.x,h.y,R+12*sin(PI*k),a,a+.88);stroke(c,chalk,4);
-        }
       }else{
         const n=round(R/5)+6;
         for(let i=0;i<n;i++){
           const a=i*TAU/n,X=h.x+cos(a)*R,Y=h.y+sin(a)*R;
-          if(fx==='maw')shard(c,X,Y+9,34*sin(PI*k),6,'#e5b65b',-cos(a)*11);
-          else pillar(c,X,Y,k,col,fx,i);
+          pillar(c,X,Y,k,col,fx,i);
         }
       }
       ring(c,h.x,h.y,h.r+18*k,col,3);
@@ -241,7 +198,9 @@
   }
   function ground(c,b){
     if(!b||b.dead||b.tamed||b.hp<=0)return;
+    if(b.petId)return g.MXFeras?.under(c,b);
     const cast=MXDuels.current(b);
+    if(cast?.nova)return g.MXColossos.under(c,b,cast);
     if(cast){
       for(const h of cast.hits){
         const left=h.t-cast.time,total=h.t===cast.first?cast.first:min(570,h.t-cast.first);
@@ -267,7 +226,7 @@
   }
   function charge(c,b){
     const a=MXDuels.current(b);
-    if(!a||a.time>a.last+240||MXWorld.cfg.motion||!MXWorld.cfg.particles)return;
+    if(b.petId||!a||a.nova||a.time>a.last+240||MXWorld.cfg.motion||!MXWorld.cfg.particles)return;
     c.save();
     const k=unit(a.time/a.first),fade=unit(1-(a.time-a.last)/240);
     const n=13;
@@ -283,6 +242,7 @@
   function hud(c,b,x,y){
     const a=MXDuels.current(b);
     if(!a)return;
+    if(b.petId)return g.MXFeras?.hud(c,b,x,y);
     const next=a.beats.find(t=>t>a.time),last=a.beats.filter(t=>t<=a.time).pop()||0;
     const k=next?unit((a.time-last)/(next-last)):unit(1-(a.time-last)/760);
     const col=next?a.color:'#8ceabd';

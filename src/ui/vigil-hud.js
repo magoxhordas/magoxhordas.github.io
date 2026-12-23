@@ -41,6 +41,8 @@ function build(){
   track:root.querySelector('.vh-track'),timer:root.querySelector('.vh-timer i'),zone:root.querySelector('.vh-zone'),
   gold:root.querySelector('.vh-gold b'),kills:root.querySelector('.vh-kills b'),party:root.querySelector('.vh-party'),
  };
+ // Ficha do Necromante: os ícones de pixel entram onde o HTML marca.
+ for(const i of d.querySelectorAll('#necromancer-resource-hud [data-icone]'))i.innerHTML=icon(i.dataset.icone);
  d.body.classList.add('vg-hud');
 }
 
@@ -68,7 +70,7 @@ function card(p,i,coop){
 }
 
 const num=s=>String(s||'').replace(/[^\d/:]/g,'');
-function text(el,v){if(el.textContent!==v)el.textContent=v}
+const text=(el,v)=>txtSeMudou(el,v);
 function width(el,v){const s=(Math.round(Math.max(0,Math.min(1,v))*1000)/10)+'%';if(el.style.width!==s)el.style.width=s}
 
 function weapons(el,slots){

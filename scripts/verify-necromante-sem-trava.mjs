@@ -48,7 +48,7 @@ mundo.MXWorld={cfg:{particles:true,shake:true,flash:true,motion:false},elapsed:0
 mundo.MXActors={companion(){},hero(){}};
 mundo.Audio={reforged(){}};
 for(const f of ['src/rendering/pixel-fx.js','src/rendering/body-fx.js','src/classes/necromancer/necromancer-data.js','src/classes/necromancer/necromancer-system.js',
- 'src/classes/necromancer/bone-totem-fx.js','src/enemies/enemy-sprites.js','src/enemies/biome-enemy-sprites.js','src/classes/necromancer/necromancer-summons.js'])rodar(f);
+ 'src/classes/necromancer/bone-totem-fx.js','src/enemies/enemy-sprites.js','src/enemies/biome-enemy-sprites.js','src/classes/necromancer/necromancer-army.js','src/classes/necromancer/necromancer-summons.js'])rodar(f);
 
 const N=mundo.NecromancerSystem,tipos=['reanimated','skeleton_warrior','skeleton_archer','spirit','abomination','death_knight'];
 const dono=()=>({idx:0,classId:'necromancer',x:600,y:400,hp:98,maxHp:98,dmg:21,dead:false,shopEffects:{}});
@@ -56,8 +56,8 @@ let alvos=[];
 N.configure({getTargets:()=>alvos,getPlayers:()=>[],modifyDamage:(o,a,d)=>d,notifyDamage(){},notifyHit(){},spawnParts(){},playSfx(){},getGlobalAttackSpeedBonus:()=>0,getGlobalCritChance:()=>0});
 const inimigo=(x,y,hp=1e6)=>({x,y,hp,maxHp:hp,radius:14,damage:8,dead:false,golpes:0,takeDmg(d){this.golpes++;this.hp-=d}});
 
-/* ── Custo do desenho, inteiro e apanhando ── */
-for(const tipo of tipos)for(const estado of ['parado','golpe','ferido','nascendo']){
+/* ── Custo do desenho, inteiro e apanhando: com a folha ainda baixando e com ela pronta ── */
+for(const pronta of [false,true])for(const tipo of tipos)for(const estado of ['parado','golpe','ferido','nascendo']){
  const p=dono();N.resetRun([p]);alvos=[];
  const s=N.spawnSummon(p,tipo,{permanent:true,family:tipo});
  ok(s,tipo+' nao foi invocado');
@@ -66,7 +66,8 @@ for(const tipo of tipos)for(const estado of ['parado','golpe','ferido','nascendo
  if(estado==='ferido'){s.hurtAnim=180;mundo.MXBodyFx.golpe(s,{forca:1,el:'shadow',ang:0});}
  const fila=N.corpos(mundo.ctx,1000);
  ok(fila.length===1&&fila[0].y===s.y,'a invocacao precisa entrar na fila de profundidade');
- fila[0].fn();                              // primeira vez: monta a imagem pequena
+ fila[0].fn();                              // primeira vez: pede a folha e monta a imagem pequena
+ if(pronta){for(const im of pedidas){im.complete=true;im.naturalWidth=1152}N.corpos(mundo.ctx,1005)[0].fn();ok(s.topo>30,tipo+': a arte propria nao entrou com a folha pronta');}
  const c=tela();N.corpos(c,1010)[0].fn();
  ok(c.n.imagens>=1,`${tipo} ${estado}: o corpo nao foi desenhado`);
  ok(c.n.filtros===0&&c.n.sombras===0,`${tipo} ${estado}: filtro ou sombra borrada por pixel`);

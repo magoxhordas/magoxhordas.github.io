@@ -284,6 +284,21 @@
    }
    c.restore();
  }
+ // Fogueira do acampamento, na meia escala da pintura. Entra na fila de profundidade da cena.
+ function fogo(c,t){
+   // A base fica presa ao aro de pedras. Três línguas de fogo têm ritmos distintos.
+   for(let j=-1;j<=1;j++){
+     const x=382+9*j,h=Math.round(23+4*sin(t*6+j)+2*sin(t*13)-Math.abs(j)*8);
+     for(let i=0;i<h;i++){
+       const u=i/h,dx=Math.round(u*(4*sin(t*4+j*6-u*7)+4*j));
+       const w=Math.round(8*(1-u)+sin(u*8+t*7)*1.25);
+       if(w<0)continue;
+       px(c,x+dx-w,280-i,2*w+1,1,u>.45?'#fc5323':'#ff9125');
+       if(w>=2)px(c,x+dx-w+2,280-i,2*w-3,1,'#ffc73d');
+       if(w>=4)px(c,x+dx-w+4,280-i,2*w-7,1,'#fff4a1');
+     }
+   }
+ }
  function camp(c,ms,x,y){
    const cfg=g.MXWorld.cfg;
    if(cfg.motion)return;
@@ -312,18 +327,6 @@
        }
      }
    }
-   // A base fica presa ao aro de pedras. Três línguas de fogo têm ritmos distintos.
-   for(let j=-1;j<=1;j++){
-     const x=382+9*j,h=Math.round(23+4*sin(t*6+j)+2*sin(t*13)-Math.abs(j)*8);
-     for(let i=0;i<h;i++){
-       const u=i/h,dx=Math.round(u*(4*sin(t*4+j*6-u*7)+4*j));
-       const w=Math.round(8*(1-u)+sin(u*8+t*7)*1.25);
-       if(w<0)continue;
-       px(c,x+dx-w,280-i,2*w+1,1,u>.45?'#fc5323':'#ff9125');
-       if(w>=2)px(c,x+dx-w+2,280-i,2*w-3,1,'#ffc73d');
-       if(w>=4)px(c,x+dx-w+4,280-i,2*w-7,1,'#fff4a1');
-     }
-   }
    for(let i=0;i<3;i++){
      const f=t*.68+i*2.1,u=579+cos(f)*(40-i*9),v=100+18*sin(f)+i*8,s=sin(f)>0?1:-1;
      px(c,u-4,v-1,9,3,'#102e4f');px(c,u-2,v-2,5,2,'#357693');
@@ -336,14 +339,10 @@
      for(let j=0;j<22;j++)px(c,u+cos(j*.286)*f*14,v+sin(j*.286)*f*6,2,1,'#9deff8');
    }
    c.globalAlpha=1;
-   for(let i=0;i<3;i++)for(let j=0;j<14;j++){
-     const a=t*2.55+i*PI*2/3-j*.13,r=17-j*.65;
-     px(c,374+cos(a)*r,488+sin(a)*r*1.21,2,2,j<3?'#cbfbff':j<8?'#5ccffe':'#477bc6');
-   }
    if(cfg.particles){
      for(let i=0;i<10;i++){
        const k=(t*.31+i*.14)%1;
-       c.globalAlpha=(1-k)*.34;for(const [u,v] of [[73,132],[93,337]])px(c,u+k*16+sin(t*2+i)*3,v-42*k,6+R(9*k),5+R(4*k),'#c2b7d0');
+       c.globalAlpha=(1-k)*.34;for(const [u,v] of [[63,149],[187,333]])px(c,u+k*16+sin(t*2+i)*3,v-42*k,6+R(9*k),5+R(4*k),'#c2b7d0');
        c.globalAlpha=1;
        px(c,382+sin(i*8+t)*(3+k*8),269-35*k,1,2,'#ffcd5f');
      }
@@ -351,5 +350,5 @@
    }
    c.restore();
  }
- g.MXLife={land,camp};
+ g.MXLife={land,camp,fogo};
 })(globalThis);

@@ -15,6 +15,7 @@
    const m={time:0,phase:0,phaseTime:0,people,trip:null,near:null,visits:{},pop:null,latest:null,round:null,tales:0};
    const neighbors=[...people,...B.guards.map(p=>({...p,...point(destinations[p.id])}))];
    const data={S,m,points,paths,size,station,people,neighbors,go,arrived,chat,request,round,stop,notify,finish,pause,resume,interact,gather};
+   const jogos=data.jogos=CampPassatempos.create({S,m,people,classe:()=>typeof selectedClass!=='undefined'&&selectedClass.p1||'mage'});
    const ui=CampVillageUI.create(data),art=CampVillageArt.create(data);
    ui.hide();
    function enter(){
@@ -31,7 +32,7 @@
      m.latest=history[0]||null;
      m.returnId=m.latest?.id||m.latest?.date||'first';
      B.enter(m,history);
-     stop();S.voltarAoFechar=false;
+     stop();jogos.sair();S.voltarAoFechar=false;
      m.pop=null;m.near=null;m.round=null;
      const last=m.latest;
      if(last&&last.id!==m.welcomed){
@@ -45,7 +46,7 @@
    }
    function go(target,opts={}){
      if(!S.ativo)return;
-     stop();
+     stop();jogos.sair();
      const route=paths.path(S,target);
      if(!route.length||dist(route.at(-1),target)>85){notify('Escolha um ponto mais perto da trilha.');return}
      m.trip={route,...opts};
@@ -170,6 +171,7 @@
    function step(dt,dx,dy){
      const reduced=MXWorld.cfg.motion;
      m.time+=dt;
+     jogos.passo(dt,Math.hypot(dx,dy)>.01);
      m.phase=Math.floor(m.time/54)%4;m.phaseTime=m.time%54;
      if(Math.hypot(dx,dy)>.01)stop();
      if(m.harvesting&&m.time-m.harvesting.start>.46){
@@ -195,6 +197,7 @@
        const line=t>5&&t<9?0:t>10&&t<14?1:-1;
        if(line>=0&&waiting[line]&&banter[m.phase][line])m.pop={p:waiting[line],text:banter[m.phase][line]};
      }
+     if(m.fala)m.pop=null;                        // a conversa de quem está com o herói vem primeiro
      const trip=m.trip;
      if(!trip)return null;
      if(trip.person&&dist(S,trip.person)<48&&reached(trip.person))trip.route.length=0;
@@ -207,6 +210,7 @@
      if(trip.node){if(accessible(trip.node))gather(trip.node);return}
      if(trip.bed){if(S.canteiro===trip.bed)interact();return}
      if(trip.round){round();return}
+     if(trip.jogo){const p=jogos.perto();if(p){S.alvo=p.alvo;interact()}return}
      if(trip.person){if(reached(trip.person))ui.talk(trip.person);return}
      if(trip.id){
        const p=station(trip.id);
@@ -218,7 +222,11 @@
    function focus(){
      const n=CampValley.nodes.filter(n=>B.ripe(n)&&accessible(n)).sort((a,b)=>dist(S,a)-dist(S,b))[0];
      m.resource=n;
+     const preso=jogos.preso();
+     if(preso){S.alvo=preso;S.canteiro=null;return}
      if(n&&!S.canteiro&&(!S.alvo||dist(S,n)<35))S.alvo={id:'coleta',rotulo:'Coletar '+B.itemName(n.item),cor:'#b3ee95',abrir:()=>gather(n)};
+     const jogo=S.alvo?null:jogos.perto();
+     if(jogo&&!(m.near&&dist(m.near,S)<jogo.d))S.alvo=jogo.alvo;
      if(m.near&&!S.alvo){
        const p=m.near;
        S.alvo={id:'resident',rotulo:'Conversar com '+p.name,cor:p.color,abrir:()=>chat(p)};
@@ -244,7 +252,9 @@
      stop();S.alvo=alvo;interact();return true;
    }
    function tap(e){
-     if(!S.ativo||e.button!==0||ui.active()||dupla(e))return;
+     if(!S.ativo||e.button!==0||ui.active())return;
+     if(jogos.mirando()){jogos.agir();return}
+     if(dupla(e))return;
      const box=canvas.getBoundingClientRect();
      const x=S.camX+(e.clientX-box.left)*canvas.width/box.width;
      const y=S.camY+(e.clientY-box.top)*canvas.height/box.height;
@@ -254,10 +264,15 @@
      if(person){chat(person);return}
      const target=Object.entries(destinations).find(([id,[u,v]])=>Math.hypot(x-u,y-v)<(id==='contratos'||id==='guerreiro'?21:30));
      if(target){request(target[0],true);return}
+     const jogo=brincadeira(x,y);
+     if(jogo){
+       if(!S.sentado&&Math.hypot(S.x-jogo.x,S.y-jogo.y)<(jogo.raio||44)){const p=jogos.perto();if(p){S.alvo=p.alvo;interact();return}}
+       go(jogo.ir,{jogo:true});return;
+     }
      // Um toque no prédio leva à entrada que pode ser alcançada a pé.
      const home=CampValley.homes.find(([,u,v,w,h])=>Math.abs(x-u)<w&&y>v-h&&y<v+10);
      if(home){request(home[0],true);return}
-     const site=Object.entries({portal:[570,858,932,1055],fogueira:[700,494,830,594],
+     const site=Object.entries({portal:[640,900,856,1050],fogueira:[700,494,830,594],
        lago:[877,110,1363,323],contratos:[661,194,723,271],arqueiro:[630,560,677,614],guerreiro:[683,271,730,315]})
        .find(([,r])=>x>=r[0]&&y>=r[1]&&x<=r[2]&&y<=r[3]);
      if(site){request(site[0],true);return}
@@ -269,13 +284,20 @@
      }
      go({x,y});
    }
+   // Objeto ou pet debaixo do toque, com o lugar de onde se mexe nele.
+   function brincadeira(x,y){
+     const k=jogos.coisas.find(k=>Math.abs(x-k.o.x)<28&&y>k.o.y-72&&y<k.o.y+10);
+     if(k)return {...k,ir:k.fixo||{x:k.o.x,y:k.o.y+(k.o.nome==='banco'?16:24)}};
+     const p=(m.soltos||[]).find(p=>Math.abs(x-p.x)<24&&y>p.y-44&&y<p.y+10);
+     return p&&{...p,ir:{x:p.x,y:p.y+26}};
+   }
    canvas.addEventListener('click',tap);
    canvas.addEventListener('pointermove',e=>{
      if(e.pointerType!=='mouse'||!S.ativo)return;
      const b=canvas.getBoundingClientRect(),x=S.camX+(e.clientX-b.left)*canvas.width/b.width,y=S.camY+(e.clientY-b.top)*canvas.height/b.height;
      const p=neighbors.find(v=>Math.abs(x-v.x)<25&&y>v.y-61&&y<v.y+12);
      const n=CampValley.nodes.find(o=>Math.abs(x-o.x)<20&&y>o.y-31&&y<o.y+8);
-     canvas.style.cursor=p||n?'pointer':'crosshair';
+     canvas.style.cursor=p||n||brincadeira(x,y)?'pointer':'crosshair';
      canvas.title=p?p.name+' · '+p.trade:n?B.itemName(n.item)+(B.ripe(n)?' · Coletar':' · '+Math.ceil((B.data.cool[n.id]-Date.now())/1000)+' s'):'';
    });
    function keydown(k){
@@ -284,9 +306,10 @@
      if(k==='r'||k==='escape'&&m.round){round();return true}
      if(k==='f'&&m.near){chat(m.near);return true}
      if(k==='escape'&&m.trip){stop();return true}
+     if(k==='escape'&&jogos.ocupado()){jogos.sair();return true}
      return false;
    }
-   return {m,step,focus,enter,stop,ui,art,keydown,request,paths,chat,round,notify,go,gather,neighbors};
+   return {m,jogos,step,focus,enter,stop,ui,art,keydown,request,paths,chat,round,notify,go,gather,neighbors};
  }
  g.CampVillage={create};
 })(globalThis);

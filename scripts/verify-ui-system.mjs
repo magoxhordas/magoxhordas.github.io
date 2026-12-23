@@ -174,7 +174,7 @@ const hunter=objectives.getCombatTargets()[0];objectives.update(1);
 const hunterCard=grid.cards.find(card=>card.name==='Aranha Caçadora');hunterCard.onClick();
 assert(detail.innerHTML.includes(`Vida: ${hunter.maxHp}`)&&detail.innerHTML.includes(`Dano: ${lastDamage}`),'Códex da Aranha Caçadora diverge da onda 9');
 assert(lastDamage>0,'teste da mordida da Aranha Caçadora não atingiu o herói');
-assert(detail.innerHTML.includes('assets/enemies/spider2/codex.png'),'Aranha Caçadora deve usar o retrato da arte de combate');
+assert(detail.innerHTML.includes('assets/bosses/huntress/icon.png'),'Aranha Caçadora deve usar o retrato da arte de combate');
 assert(CampaignObjectives.OBJECTIVE_WAVES[9].id==='hunter_spider','onda da Caçadora diverge do mapa da campanha');
 
 console.log(`OK: UI modular preserva menu, selecao, HUD/overlays, loja, Códex, configuracoes e ordem de carga (${checks} verificacoes).`);

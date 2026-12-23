@@ -46,7 +46,7 @@ function actor(c,id,x,y,t,p,echo=false){
  if(id==='boss_kraken')return g.MXKraken.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0,eco:echo});
  if(id==='boss_white_wolf')return g.MXLobo.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_dune_breaker')return g.MXRino.retrato(c,x+6,y+6,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
- if(id==='boss_borralho')return g.MXBorralho.retrato(c,x+12,y+18,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_borralho')return g.MXBorralho.retrato(c,x+12,y+16,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_sandworm')return g.MXDevorador.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_hydra')return g.MXHidra.retrato(c,x,y,t,{ruge:hit,eco:echo});
  const spec=sheets[id];

@@ -89,13 +89,14 @@ function _updateDashBar(pl){
   if(!wrap||!fill) return;
   wrap.classList.add('visible');
   const pct=pl._dashCd<=0?1:Math.max(0,1-pl._dashCd/pl._dashMaxCd);
-  fill.style.width=(pct*100)+'%';
+  const largura=(Math.round(pct*1000)/10)+'%';
+  if(fill.style.width!==largura) fill.style.width=largura;
   if(pct>=1){
     fill.classList.add('ready');
-    if(lbl) lbl.textContent='PRONTO';
+    txtSeMudou(lbl,'PRONTO');
   } else {
     fill.classList.remove('ready');
-    if(lbl) lbl.textContent=((pl._dashCd/1000).toFixed(1))+'s';
+    txtSeMudou(lbl,(pl._dashCd/1000).toFixed(1)+'s');
   }
 }
 

@@ -151,7 +151,7 @@ h.setWave(9);h.system.startWave(9);targets=h.system.getCombatTargets();
 ok(targets.length===1&&targets[0].kind==='hunter_spider','onda 9 não criou Aranha Caçadora');
 close(targets[0].maxHp,2400,.001,'Aranha Caçadora deve ter 2400 de vida-base');
 ok(targets[0].radius===40&&targets[0].healthOffset===96,'porte de chefe não ajustou colisão e barra da Aranha Caçadora');
-ok(source.includes("quadro,flip,2.85)"),'Aranha Caçadora perdeu escala equivalente à Aracne');
+ok(source.includes('global.MXCacadora?.pinta(ctx,target,HUNTER_SKILLS,time)')&&/ESC=1\.5,/.test(fs.readFileSync(path.join(root,'src/bosses/hunter-spider.js'),'utf8')),'Aranha Caçadora perdeu a arte própria ou o porte de chefe');
 const hunter=targets[0];h.players[0].x=hunter.x+55;h.players[0].y=hunter.y;h.players[0].hp=100;hunter.attackTimer=0;
 h.system.update(.016);ok(h.players[0].hp<100,'mordida não acompanha o alcance do corpo maior');
 targets[0].takeDmg(99999);
@@ -243,7 +243,7 @@ for(const asset of ['altar_demoniaco','bau_antigo','fissura_infernal','obelisco_
 }
 ok(source.includes("kind:'infernal_fissure',planoNoChao:true"),'fissura infernal precisa ser um decalque de chão');
 ok(source.includes("{decalque:true,brilho:.34"),'fissura infernal perdeu desenho centralizado e brilho');
-for(const contract of ["global.InimigosNormais?.desenhar?.(c,'spitting_spider'","noCorpo(ctx,target,null,c=>Boolean(",'global.MXTremorFx?.chao(ctx,tremor,time)','enemy._campaignNpcObjectiveId!==target.id','target.flashTimer=180'])ok(source.includes(contract),`polimento de objetivo ausente: ${contract}`);
+for(const contract of ['global.MXCacadora?.morre(target)','bodyEnts(ctx,time)','global.MXTremorFx?.chao(ctx,tremor,time)','enemy._campaignNpcObjectiveId!==target.id','target.flashTimer=180'])ok(source.includes(contract),`polimento de objetivo ausente: ${contract}`);
 ok(html.indexOf('src/campaign/campaign-objectives.js')<html.indexOf('src/campaign/campaign-runtime.js'),'runtime carrega antes dos objetivos');
 for(const contract of [
   "...(typeof campaignObjectiveTargets==='function'?campaignObjectiveTargets():[])",

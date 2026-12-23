@@ -146,6 +146,6 @@ assert(directStorage.length===0,'index.html voltou a acessar localStorage direta
 // O resgate de posicao do acampamento permanece responsabilidade do CampV2.
 assert(html.includes('function reposicionarSeBloqueado()')&&
   html.includes('dimensionar();\n    reposicionarSeBloqueado();\n    retomar();')&&
-  html.includes('S.x=.497*MW; S.y=.760*MH;'),'reposicionamento seguro do acampamento foi alterado');
+  html.includes('S.x=CampValley.chegada.x; S.y=CampValley.chegada.y;'),'reposicionamento seguro do acampamento foi alterado');
 
 console.log('OK: SaveSystem externo preserva API, 16 chaves, saves antigos, payload principal, farming, inventario, unlocks e resgate do acampamento.');

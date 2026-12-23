@@ -110,9 +110,11 @@
    g.MXActors.hero(c,p,q,t,dir,flip,progress,sheet,spec,clip,frame);
    c.restore();return true;
  }
- function camp(c,classId,dir,flip,x,y,walking,t){
+ // `golpe` (0 a 1) mostra o ataque da classe na direção `angulo`, para o boneco, o alvo e a bigorna do acampamento.
+ function camp(c,classId,dir,flip,x,y,walking,t,golpe=null,angulo){
    const p={x,classId},q={state:walking?'walk':'idle',frame:Math.floor(t/110)%6,age:t/1000};
-   return draw(c,p,y,q,t,flip,dir,0)||reserva(c,classId,dir,flip,x,y,walking,q.frame);
+   if(golpe!=null){p.isCasting=true;p.lastAngle=angulo;q.state='attack'}
+   return draw(c,p,y,q,t,flip,dir,golpe||0)||reserva(c,classId,dir,flip,x,y,walking,q.frame);
  }
  // Enquanto a folha nao chega, o heroi aparece pelos quadros avulsos da arena.
  function reserva(c,id,dir,flip,x,y,walking,frame){

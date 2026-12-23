@@ -48,7 +48,7 @@ function loop(ts){
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
-    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);
+    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXCacadora?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
     if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
@@ -192,7 +192,7 @@ function loop(ts){
   MXScene.under(ctx,t);
   globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);
   NecromancerSystem.draw(ctx,t);
-  campaignObjectives.draw(ctx,t);
+  campaignObjectives.draw(ctx,t,true);
   campaignEvents.draw(ctx,t);
     MXFamiliars.drawTrail(ctx,currentPet);
   for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
@@ -203,6 +203,7 @@ function loop(ts){
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
     ...NecromancerSystem.corpos(ctx,t),
+    ...(globalThis.MXBaus?.ents(ctx,t)||[]),
     ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
     ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),
@@ -211,12 +212,12 @@ function loop(ts){
     ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>desenharChefe(bossMajor,t)}]:[]),
     ...(currentPet?[{y:currentPet.y,fn:()=>currentPet.draw()}]:[]),
     ...(petBoss&&!petBoss.dead?[{y:petBoss.y,fn:()=>{
-      MXActors.boss(ctx,petBoss,petBoss.clock);
+      if(!MXFeras.oculta(petBoss))MXActors.boss(ctx,petBoss,petBoss.clock);
       petBoss.draw();
-      drawEnemyStatusFx(petBoss,t);
+      if(!MXFeras.oculta(petBoss))drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
-    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),
+    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),...campaignObjectives.bodyEnts(ctx,t),...(globalThis.MXCacadora?.ents(ctx)||[]),...(bossMajor&&!bossMajor.dead&&globalThis.MXColossos?.ents(ctx,bossMajor,t)||[]),...MXFeras.ents(ctx,t),
     ...(verme?[{y:verme.y+24,fn:()=>MXTremorFx.verme(ctx,verme,t)}]:[]),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
@@ -241,7 +242,7 @@ function loop(ts){
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
-  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);
+  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   MXScene.over(ctx,t);
   drawLevelNotices();
   ctx.restore();
@@ -251,7 +252,7 @@ function loop(ts){
   // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar
   // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
   if(typeof BossHUD!=='undefined'){
-    for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss,campaignObjectives.getDuelTarget?.()]){
+    for(const chefe of [bossMajor,bossOrc,bossSkel,bossSpider,petBoss,campaignObjectives.getBossTarget?.()]){
       if(!chefe||chefe.dead||BossModifierSystem.chefeOculto(chefe))continue;
       if(BossHUD.desenhar(ctx,chefe))break;
       if(MXDuels.current(chefe)){MXDuelFX.hud(ctx,chefe,W/2,86);break}

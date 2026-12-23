@@ -224,7 +224,7 @@ function desenhar(c,t){
  }
  if(currentPet&&!currentPet.dead)ponto(c,px(currentPet.x),py(currentPet.y),2,'#9df0d0');
  for(const b of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
-  if(!b||b.dead||b.tamed)continue;
+  if(!b||b.dead||b.tamed||g.MXFeras?.oculta(b))continue; // no escuro o mapa também não entrega a pantera
   if(!parado)onda(c,px(b.x),py(b.y),4+(t%900)/900*9,'#ff5d6c',1-(t%900)/900);
   icone(c,'chefe',px(b.x),py(b.y)-salto);
  }

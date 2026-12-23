@@ -31,8 +31,9 @@ const LABAREDA={
 /* ── Modo leve ──
    Com uma multidão marcada na tela, cada corpo mostra só o elemento principal e o
    fogo usa menos tiras. A folga entre os dois limites evita ficar trocando. */
-let pintados=0,leve=false;
+let pintados=0,leve=false,relogio=0;
 function quadro(){
+ relogio++;usadas.fill(0);rodizio();
  if(pintados>16)leve=true;else if(pintados<11)leve=false;
  pintados=0;
 }
@@ -133,23 +134,33 @@ function golpeAtual(e){
 }
 
 /* ── Camadas reaproveitadas ── */
-const camadas=[];
-function camada(i,w,h){
- let a=camadas[i];
- if(!a){
-  const el=document.createElement('canvas');a=camadas[i]={el,c:el.getContext('2d')};
- }
+/* Mexer numa camada que já foi carimbada na tela obriga o navegador a copiar a camada inteira
+   antes. Por isso cada pedido do quadro recebe uma folha limpa, de uma pilha por tamanho, e
+   ninguém volta a pintar uma folha usada. O duende também não paga pela tela enorme da Hidra. */
+const pilhas=[[],[],[],[]],usadas=[0,0,0,0],LIMITE=[72,36,14,9];
+const folha=()=>{const el=document.createElement('canvas');return {el,c:el.getContext('2d')}};
+function crescer(a,w,h){
  if(a.el.width<w||a.el.height<h){
   a.el.width=max(a.el.width,C(w/32)*32);a.el.height=max(a.el.height,C(h/32)*32);
  }
+}
+function camada(w,h){
+ const m=max(w,h),porte=m<=256?0:m<=512?1:m<=1024?2:3,a=pilhas[porte][usadas[porte]++%LIMITE[porte]]??=folha();
+ crescer(a,w,h);
  const c=a.c;
+ a.molde=false;
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
- c.clearRect(0,0,w+2,h+2);c.imageSmoothingEnabled=false;
+ c.clearRect(0,0,a.el.width,a.el.height);c.imageSmoothingEnabled=false;
  return a;
 }
-function pintar(a,w,h,cor){
+/* Silhueta do corpo numa cor só, em folha própria ou aproveitando uma que não serve mais. */
+function vulto(base,w,h,cor,a=null){
+ base.molde=true;
+ if(a)a.c.clearRect(0,0,a.el.width,a.el.height);else a=camada(w,h);
+ a.c.drawImage(base.el,0,0,w,h,0,0,w,h);
  a.c.globalCompositeOperation='source-in';a.c.fillStyle=cor;a.c.fillRect(0,0,w,h);
  a.c.globalCompositeOperation='source-over';
+ return a;
 }
 function caixaPadrao(e){
  // Medida nos 19 inimigos, em todas as poses, com folga para o tranco e as chamas.
@@ -166,13 +177,77 @@ function precisa(e){
  return false;
 }
 
+/* ── Fogueiras guardadas ──
+   A labareda só muda de forma a cada 70 a 130 ms. Entre uma forma e outra, o desenho pronto
+   acompanha o corpo, em vez de ser remontado tira por tira em todo quadro. Folha parada há
+   meio segundo passa para outro dono.
+
+   Num aparelho lento cada quadro dura mais que uma forma, e todas venceriam juntas, deixando
+   o quadro seguinte mais lento ainda. Por isso só algumas trocam por quadro, a mais velha
+   primeiro; as outras seguem com o último desenho até chegar a vez.
+
+   O miolo da labareda, que ficaria atrás do corpo, é recortado: quando o chefe muda de pose
+   entre uma forma e outra, sobra só a língua de fogo para trás, nunca uma mancha amarela. */
+const fogueiras=[],MAX_FOGUEIRAS=64,COTA=3;let vagas=COTA,esperando=0;
+function rodizio(){
+ const n=agora(),fila=[];
+ for(const f of fogueiras){f.liberada=false;if(relogio-f.uso<=1&&n-f.feita>=f.ritmo*.8)fila.push(f)}
+ if(fila.length>COTA)fila.sort((a,b)=>a.feita-b.feita);
+ // Quem acabou de pegar fogo e ficou sem vez no quadro passado entra na frente.
+ const trocas=min(fila.length,COTA-min(COTA-1,esperando));
+ for(let i=0;i<trocas;i++)fila[i].liberada=true;
+ vagas=COTA-trocas;esperando=0;
+}
+function fogueira(e,q,w,h){
+ let livre=null,velha=null;
+ for(const f of fogueiras){
+  // Já usada neste quadro: é outro corpo do mesmo dono, com a própria labareda.
+  if(f.dono===e&&f.q===q&&f.uso!==relogio)return f;
+  if(!velha||f.uso<velha.uso)velha=f;
+  if(relogio-f.uso>30){
+   const cabe=f.el.width>=w&&f.el.height>=h,serve=livre&&livre.el.width>=w&&livre.el.height>=h;
+   if(!livre||(cabe?!serve||f.el.width<livre.el.width:!serve&&f.el.width>livre.el.width))livre=f;
+  }
+ }
+ if(!livre){
+  if(fogueiras.length<MAX_FOGUEIRAS)fogueiras.push(livre=folha());else livre=velha;
+ }
+ livre.dono=e;livre.q=q;livre.vez=null;
+ return livre;
+}
+/* o: corpo na tela {x,y}, canto da silhueta {x0,y0}, tamanho {w,h} e escala k.
+   A silhueta de base só é consultada quando a labareda muda. */
+function chamas(main,e,q,o,base,t,seed,altura,ritmo){
+ const {w,h,k}=o,topo=C(altura*1.1*k)+1,f=fogueira(e,q,w,h+topo);
+ // A semente entra no relógio: cada corpo troca de forma num quadro diferente.
+ const vez=F(t/ritmo+seed);
+ f.uso=relogio;
+ if(f.vez===null){
+  // Fogo que acabou de pegar: se muitos acenderem juntos, cada um espera um ou dois quadros.
+  if(relogio&&vagas<1){esperando++;return}
+  vagas--;f.liberada=true;
+ }
+ // O tranco de zoom do golpe mexe 1% na escala: o desenho pronto estica junto, sem refazer todos.
+ const dx=o.x0-o.x,dy=o.y0-topo-o.y,folga=14*k;let z=k/(f.k||k);
+ const mudou=abs(z-1)>.03||abs(f.w*z-w)>folga||abs(f.h*z-h-topo)>folga||abs(f.dx*z-dx)>folga||abs(f.dy*z-dy)>folga;
+ if(mudou||f.vez!==vez&&(f.liberada||!relogio)){
+  crescer(f,w,h+topo);
+  f.c.setTransform(1,0,0,1,0,0);f.c.clearRect(0,0,f.el.width,f.el.height);f.c.imageSmoothingEnabled=false;
+  labaredas(f.c,base,w,h,0,topo,k,vez,seed,LABAREDA[q],altura);
+  f.c.globalCompositeOperation='destination-out';
+  f.c.drawImage(base.el,0,0,w,h,0,topo+R(3*k),w,h);
+  f.c.globalCompositeOperation='source-over';
+  f.liberada=false;f.feita=agora();f.ritmo=ritmo;
+  f.vez=vez;f.k=k;z=1;f.w=w;f.h=h+topo;f.dx=dx;f.dy=dy;
+ }
+ main.drawImage(f.el,0,0,f.w,f.h,R(o.x+f.dx*z),R(o.y+f.dy*z),R(f.w*z),R(f.h*z));
+}
 /* Labaredas em tiras: cada tira da silhueta sobe uma altura própria, em degraus. */
-function chamas(main,a,w,h,x0,y0,k,t,seed,cores,altura,ritmo){
- const passo=max(3,R((leve?8:5)*k)),vez=F(t/ritmo);
+function labaredas(main,base,w,h,x0,y0,k,vez,seed,cores,altura){
+ const passo=max(3,R((leve?8:5)*k));let a=null;
  for(let n=0;n<cores.length;n++){
   if(leve&&n===1&&cores.length>3)continue;
-  const [cor,parte]=cores[n];
-  pintar(a,w,h,cor);
+  const [cor,parte]=cores[n];a=vulto(base,w,h,cor,a);
   for(let x=0,i=0;x<w;x+=passo,i++){
    const z=.5+.32*sin(vez*1.1+i*2.17+seed)+.28*sin(vez*.63+i*4.71);
    const s=R(altura*parte*max(.12,z)*k);
@@ -184,8 +259,8 @@ function chamas(main,a,w,h,x0,y0,k,t,seed,cores,altura,ritmo){
   }
  }
 }
-function contorno(main,a,w,h,x0,y0,cor,d,alfa=1){
- pintar(a,w,h,cor);
+function contorno(main,base,w,h,x0,y0,cor,d,alfa=1){
+ const a=vulto(base,w,h,cor);
  const antes=main.globalAlpha;main.globalAlpha=antes*alfa;
  for(const [x,y] of [[-d,0],[d,0],[0,-d],[0,d]])main.drawImage(a.el,0,0,w,h,x0+x,y0+y,w,h);
  main.globalAlpha=antes;
@@ -211,7 +286,7 @@ function paint(e,c,t,desenhar,caixa){
  const m=c.getTransform(),k=abs(m.a)||1;
  const x0=F((e.x-b.lado)*m.a+m.e),y0=F((e.y-b.cima)*m.d+m.f);
  const w=C(b.lado*2*k)+2,alt=C((b.cima+b.baixo)*k)+2;
- const base=camada(0,w,alt),L=base.c;
+ const base=camada(w,alt);let L=base.c;
  L.setTransform(m.a,m.b,m.c,m.d,m.e-x0,m.f-y0);
  // Tranco: o corpo sai do lugar, inclina para longe do golpe e volta. Os pés seguram.
  if(h&&!h.leve&&!op.motion&&!st.preso){
@@ -228,35 +303,36 @@ function paint(e,c,t,desenhar,caixa){
  ctx=L;
  try{ok=desenhar(L)}finally{ctx=antigo}
  if(ok===false)return false;
- const forma=camada(1,w,alt);
- forma.c.drawImage(base.el,0,0,w,alt,0,0,w,alt);
+ const onde={x:e.x*m.a+m.e,y:e.y*m.d+m.f,x0,y0,w,h:alt,k};
  const seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283,quieto=op.motion;
  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
  const u=max(1,R(k)),r=max(10,e.radius||16),porte=min(1.5,.62+r/50);
  if(quieto)t=0;
 
  /* Por baixo do corpo */
- if(furia)chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.rage,10*porte,95);
+ if(furia)chamas(c,e,'rage',onde,base,t,seed,10*porte,95);
  for(const q of st.ativos){
-  if(q==='fire')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.fire,17*porte,80);
-  else if(q==='shadow')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.shadow,14*porte,130);
-  else if(q==='solar')chamas(c,forma,w,alt,x0,y0,k,t,seed,LABAREDA.solar,12*porte,70);
-  else if(q==='ice'){contorno(c,forma,w,alt,x0,y0,'#3f9fe0',u,.9);pintar(forma,w,alt,'#f2fcff');c.drawImage(forma.el,0,0,w,alt,x0,y0-2*u,w,alt)}
-  else if(q==='poison')contorno(c,forma,w,alt,x0,y0,'#7be04a',u,.6+.3*sin(t*.008+seed));
-  else if(q==='electric')contorno(c,forma,w,alt,x0+(F(t/70)%3-1)*u,y0,F(t/70)%4?'#ffd83d':'#fffbd0',u,.9);
-  else if(q==='arcane')contorno(c,forma,w,alt,x0,y0,F(t/160)%2?'#d59bff':'#a655ff',u,.9);
-  else if(q==='wind')contorno(c,forma,w,alt,x0+R(sin(t*.02)*u),y0,'#a8f2ff',u,.7);
-  else if(q==='blood')contorno(c,forma,w,alt,x0,y0,'#7d1424',u,.75);
+  if(q==='fire')chamas(c,e,q,onde,base,t,seed,17*porte,80);
+  else if(q==='shadow')chamas(c,e,q,onde,base,t,seed,14*porte,130);
+  else if(q==='solar')chamas(c,e,q,onde,base,t,seed,12*porte,70);
+  else if(q==='ice'){contorno(c,base,w,alt,x0,y0,'#3f9fe0',u,.9);c.drawImage(vulto(base,w,alt,'#f2fcff').el,0,0,w,alt,x0,y0-2*u,w,alt)}
+  else if(q==='poison')contorno(c,base,w,alt,x0,y0,'#7be04a',u,.6+.3*sin(t*.008+seed));
+  else if(q==='electric')contorno(c,base,w,alt,x0+(F(t/70)%3-1)*u,y0,F(t/70)%4?'#ffd83d':'#fffbd0',u,.9);
+  else if(q==='arcane')contorno(c,base,w,alt,x0,y0,F(t/160)%2?'#d59bff':'#a655ff',u,.9);
+  else if(q==='wind')contorno(c,base,w,alt,x0+R(sin(t*.02)*u),y0,'#a8f2ff',u,.7);
+  else if(q==='blood')contorno(c,base,w,alt,x0,y0,'#7d1424',u,.75);
  }
  if(st.preso){
-  contorno(c,forma,w,alt,x0,y0,'#1f5f9c',3*u,1);
-  contorno(c,forma,w,alt,x0,y0,'#8fdcff',2*u,1);
-  contorno(c,forma,w,alt,x0,y0,'#e9fbff',u,1);
+  contorno(c,base,w,alt,x0,y0,'#1f5f9c',3*u,1);
+  contorno(c,base,w,alt,x0,y0,'#8fdcff',2*u,1);
+  contorno(c,base,w,alt,x0,y0,'#e9fbff',u,1);
  }
- if(aro&&!h)contorno(c,forma,w,alt,x0,y0,aro,u,aro==='#ffffff'?.35+.45*(F(t/90)%2):.85);
- if(h&&h.f>=2&&h.k<.42)contorno(c,forma,w,alt,x0,y0,TOM[h.el][1],u,1-h.k*1.6);
+ if(aro&&!h)contorno(c,base,w,alt,x0,y0,aro,u,aro==='#ffffff'?.35+.45*(F(t/90)%2):.85);
+ if(h&&h.f>=2&&h.k<.42)contorno(c,base,w,alt,x0,y0,TOM[h.el][1],u,1-h.k*1.6);
 
- /* Cor no próprio corpo */
+ /* Cor no próprio corpo. Se a base já serviu de molde neste quadro, pinta numa cópia. */
+ let pronto=base;
+ if(base.molde){pronto=camada(w,alt);L=pronto.c;L.drawImage(base.el,0,0,w,alt,0,0,w,alt)}
  L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-atop';
  for(const q of st.ativos){
   if(q==='fire')banho(L,w,alt,'#ffb13c','#e8380f',.1,.5);
@@ -292,7 +368,7 @@ function paint(e,c,t,desenhar,caixa){
   L.globalAlpha=a*forte;L.fillStyle=cor;L.fillRect(0,0,w,alt);L.globalAlpha=1;
  }
  L.globalCompositeOperation='source-over';
- c.drawImage(base.el,0,0,w,alt,x0,y0,w,alt);
+ c.drawImage(pronto.el,0,0,w,alt,x0,y0,w,alt);
  c.restore();
  return true;
 }

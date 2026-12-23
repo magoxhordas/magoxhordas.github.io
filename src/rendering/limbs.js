@@ -17,13 +17,19 @@
  // No celular vale a primeira amostra de cada trecho; no computador só as repetidas saem.
  const perto=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches?.62:.3;
  let tela=null,cx=null,img=null,buf=null,dist=null,LW=0,LH=0,w=0,h=0,x0=0,y0=0;
+ /* Rascunho da pele: qual passo do membro ficou em cada ponto. A cor, que é a parte cara,
+    só é calculada depois, uma vez por ponto. `de` e `ate` guardam o trecho usado de cada linha. */
+ let dono=null,lado=null,lista=null,de=null,ate=null,P=new Float64Array(7*1024);
+ function marca(x,y){if(x<de[y])de[y]=x;if(x>ate[y])ate[y]=x}
  function reservar(){
   if(w>LW||h>LH){
    LW=max(LW,C(w/32)*32);LH=max(LH,C(h/32)*32);
    tela??=document.createElement('canvas');tela.width=LW;tela.height=LH;
    cx=tela.getContext('2d');img=cx.createImageData(LW,LH);buf=new Uint32Array(img.data.buffer);dist=new Float32Array(LW*LH);
+   dono=new Int32Array(LW*LH);lado=new Float64Array(LW*LH);lista=new Int32Array(LW*LH);de=new Int16Array(LH);ate=new Int16Array(LH);
   }
   for(let y=0;y<h;y++)buf.fill(0,y*LW,y*LW+w);
+  de.fill(32000);ate.fill(-1);
  }
  function area(l,folga){
   let a=1e9,b=1e9,c=-1e9,d=-1e9;
@@ -85,7 +91,7 @@
  }
 
  /* ── Pintura ── */
- function ponto(x,y,v,d){if(x>=0&&y>=0&&x<w&&y<h){const k=y*LW+x;buf[k]=v;dist[k]=d}}
+ function ponto(x,y,v,d){if(x>=0&&y>=0&&x<w&&y<h){const k=y*LW+x;buf[k]=v;dist[k]=d;marca(x,y)}}
  function triangulo(ax,ay,bx,by,ex,ey,d,fn){
   const l=(bx-ax)*(ey-ay)-(by-ay)*(ex-ax);if(A(l)<.5)return;
   for(let y=max(0,F(min(ay,by,ey)));y<=min(h-1,C(max(ay,by,ey)));y++)for(let x=max(0,F(min(ax,bx,ex)));x<=min(w-1,C(max(ax,bx,ex)));x++){
@@ -112,45 +118,63 @@
   }
  }
  function corpo(m,q){
-  const p=m.p,serp=q.tipo==='serpente',nc=q.corpo.length,nv=q.ventre.length,O=m.ordem*1e4,corte=m.corte;
-  const larg=serp?.98:.86,fim=p[0].s,tg=p.map((_,i)=>{const a=p[max(0,i-1)],b=p[min(p.length-1,i+1)],l=hypot(b.x-a.x,b.y-a.y)||1;return [(b.x-a.x)/l,(b.y-a.y)/l]});
+  const p=m.p,serp=q.tipo==='serpente',O=m.ordem*1e4,corte=m.corte,fim=p[0].s,sp=m.sombraPonta??0;
+  const tg=p.map((_,i)=>{const a=p[max(0,i-1)],b=p[min(p.length-1,i+1)],l=hypot(b.x-a.x,b.y-a.y)||1;return [(b.x-a.x)/l,(b.y-a.y)/l]});
+  let passos=0,total=0;
   for(let i=1;i<p.length;i++){
    const a=p[i-1],b=p[i],dx=(b.x-a.x)/2,dy=(b.y-a.y)/2,l=hypot(dx,dy);
    // Nas curvas fechadas o lado de fora anda mais que o meio: o passo acompanha.
-   const [t0,t1]=tg.slice(i-1,i+1),giro=A(volta(atan2(t1[1],t1[0])-atan2(t0[1],t0[0]))),n=max(1,C((l+giro*a.r*.5)/.55)),df=volta(b.fi-a.fi);
+   const t0=tg[i-1],t1=tg[i],giro=A(volta(atan2(t1[1],t1[0])-atan2(t0[1],t0[0]))),n=max(1,C((l+giro*a.r*.5)/.55)),df=volta(b.fi-a.fi);
+   if((passos+n+1)*7>P.length){const maior=new Float64Array(max(P.length*2,(passos+n+1)*7));maior.set(P);P=maior}
    for(let j=0;j<n;j++){
-    const t=j/n,ux=t0[0]+(t1[0]-t0[0])*t,uy=t0[1]+(t1[1]-t0[1])*t,ul=hypot(ux,uy)||1,tx=ux/ul,ty=uy/ul,X=a.x/2+dx*t-x0,Y=a.y/2+dy*t-y0,r=max(.6,(a.r+(b.r-a.r)*t)/2),s=a.s+(b.s-a.s)*t,fi=a.fi+df*t;
-    const pe=.16*exp(-(fim-s)/16)+(m.sombraPonta??0)*exp(-s/7);
+    const t=j/n,ux=t0[0]+(t1[0]-t0[0])*t,uy=t0[1]+(t1[1]-t0[1])*t,ul=hypot(ux,uy)||1,tx=ux/ul,ty=uy/ul,X=a.x/2+dx*t-x0,Y=a.y/2+dy*t-y0,r=max(.6,(a.r+(b.r-a.r)*t)/2),s=a.s+(b.s-a.s)*t;
+    const e=passos++*7,D=O+s,cortar=corte&&fim-s<16;
+    P[e]=tx;P[e+1]=ty;P[e+2]=r;P[e+3]=s;P[e+4]=a.fi+df*t;P[e+5]=.16*exp(-(fim-s)/16)+sp*exp(-s/7);
     for(let o=-r;o<=r+.01;o+=.6){
      const x=R(X-ty*o),y=R(Y+tx*o);if(x<0||y<0||x>=w||y>=h)continue;
      // Amostras vizinhas caem no mesmo pixel: a primeira deste trecho já basta.
      const K=y*LW+x;if(buf[K]&&A(dist[K]-O-s)<perto)continue;
-     if(corte&&fim-s<16){const u=((x+x0)*2-corte.x)/corte.rx,Yw=(y+y0)*2-corte.y;if(Yw>(A(u)<1?corte.ry*sqrt(1-u*u):0))continue}
-     const v=o/(r+.3),nx=-ty*v,ny=tx*v,nz=sqrt(max(0,1-v*v)),de=volta(Math.asin(max(-1,min(1,v)))-fi),ad=A(de);
-     const la=nx*LUZ[0]+ny*LUZ[1],lu=la+nz*LUZ[2],borda=max(0,min(1,(A(v)-.72)/.28))*max(0,min(1,la*1.5+.12)),tr=TRAMA[(y&3)*4+(x&3)];
-     let c;
-     if(serp){
-      if(ad<larg){ // placas do ventre: risco escuro e lábio claro
-       const k=ad/larg,e=(s+(1-k*k)*3.4)%6.4;
-       if(k>.93)c=q.corpo[1];
-       else if(e<1)c=q.ventre[lu>.45?1:0];
-       else c=q.ventre[max(0,min(nv-1,F((.36+max(0,lu)*.5+borda*.25-pe+tr*.1+(e<2.1?.16:0))*nv)))];
-      }else{ // escamas em fileiras, como nas cabeças
-       const J=F(s/3),I=((de*r+(J&1)*2.5)%5+5)%5,Q=s-J*3;
-       const esc=I<1||Q<.9&&I>3.2?-.11:I>1.6&&I<3.4&&Q<1.7?.085:0,dorso=max(0,(ad-2.2))*.12;
-       c=q.corpo[max(0,min(nc-1,F((.27+max(0,lu)*.42+min(0,lu)*.22+borda*.4+esc-pe-dorso+tr*.09)*nc)))];
-      }
-     }else{
-      // Tentáculo: duas fileiras de ventosas na barriga e pele manchada no resto.
-      if(ad<larg&&r>1.4)c=ad>larg-.16?q.corpo[1]:q.ventre[max(0,min(2,F((.22+max(0,lu)*.62-pe+tr*.12)*3)))];
-      else{
-       const u=F(s/6.4),V=(de+PI)/1.1+(u&1)*.5,I=F(V),J=((u*31+I*17)%7+7)%7,e=hypot(s-(u+.5)*6.4,(V-I-.5)*1.1*r),R0=.9+J*.24;
-       const man=e<R0*.5?.1:e<R0?-.17:0;
-       c=q.corpo[max(0,min(nc-1,F((.25+max(0,lu)*.5+min(0,lu)*.2+borda*.36+man-pe+tr*.08)*nc)))];
-      }
-     }
-     buf[K]=c;dist[K]=O+s;
+     if(cortar){const u=((x+x0)*2-corte.x)/corte.rx,Yw=(y+y0)*2-corte.y;if(Yw>(A(u)<1?corte.ry*sqrt(1-u*u):0))continue}
+     if(!dono[K]){lista[total++]=K;buf[K]=1;if(x<de[y])de[y]=x;if(x>ate[y])ate[y]=x}
+     dono[K]=passos;lado[K]=o;dist[K]=D;
     }
+   }
+  }
+  (serp?escamas:couro)(q,total);
+ }
+ const luzX=LUZ[0],luzY=LUZ[1],luzZ=LUZ[2],LARG_S=.98,LARG_C=.86;
+ /* Serpente: placas no ventre e escamas em fileiras, como nas cabeças. */
+ function escamas(q,total){
+  const {corpo,ventre}=q,nc=corpo.length,nv=ventre.length;
+  for(let i=0;i<total;i++){
+   const K=lista[i],e0=(dono[K]-1)*7,o=lado[K],y=K/LW|0,x=K-y*LW;dono[K]=0;
+   const tx=P[e0],ty=P[e0+1],r=P[e0+2],s=P[e0+3],pe=P[e0+5],v=o/(r+.3),nx=-ty*v,ny=tx*v,nz=sqrt(max(0,1-v*v)),d=volta(Math.asin(max(-1,min(1,v)))-P[e0+4]),ad=A(d);
+   const la=nx*luzX+ny*luzY,lu=la+nz*luzZ,borda=max(0,min(1,(A(v)-.72)/.28))*max(0,min(1,la*1.5+.12)),tr=TRAMA[(y&3)*4+(x&3)];
+   if(ad<LARG_S){ // placas do ventre: risco escuro e lábio claro
+    const k=ad/LARG_S,e=(s+(1-k*k)*3.4)%6.4;
+    if(k>.93)buf[K]=corpo[1];
+    else if(e<1)buf[K]=ventre[lu>.45?1:0];
+    else buf[K]=ventre[max(0,min(nv-1,F((.36+max(0,lu)*.5+borda*.25-pe+tr*.1+(e<2.1?.16:0))*nv)))];
+   }else{
+    const J=F(s/3),I=((d*r+(J&1)*2.5)%5+5)%5,Q=s-J*3;
+    const esc=I<1||Q<.9&&I>3.2?-.11:I>1.6&&I<3.4&&Q<1.7?.085:0,dorso=max(0,(ad-2.2))*.12;
+    buf[K]=corpo[max(0,min(nc-1,F((.27+max(0,lu)*.42+min(0,lu)*.22+borda*.4+esc-pe-dorso+tr*.09)*nc)))];
+   }
+  }
+ }
+ /* Tentáculo: barriga clara para as ventosas e pele manchada no resto. */
+ function couro(q,total){
+  const {corpo,ventre}=q,nc=corpo.length;
+  for(let i=0;i<total;i++){
+   const K=lista[i],e0=(dono[K]-1)*7,o=lado[K],y=K/LW|0,x=K-y*LW;dono[K]=0;
+   const tx=P[e0],ty=P[e0+1],r=P[e0+2],s=P[e0+3],pe=P[e0+5],v=o/(r+.3),nx=-ty*v,ny=tx*v,nz=sqrt(max(0,1-v*v)),d=volta(Math.asin(max(-1,min(1,v)))-P[e0+4]),ad=A(d);
+   const la=nx*luzX+ny*luzY,lu=la+nz*luzZ,tr=TRAMA[(y&3)*4+(x&3)];
+   if(ad<LARG_C&&r>1.4)buf[K]=ad>LARG_C-.16?corpo[1]:ventre[max(0,min(2,F((.22+max(0,lu)*.62-pe+tr*.12)*3)))];
+   else{
+    const borda=max(0,min(1,(A(v)-.72)/.28))*max(0,min(1,la*1.5+.12));
+    const u=F(s/6.4),V=(d+PI)/1.1+(u&1)*.5,I=F(V),J=((u*31+I*17)%7+7)%7,ds=s-(u+.5)*6.4,dv=(V-I-.5)*1.1*r,e=sqrt(ds*ds+dv*dv),R0=.9+J*.24;
+    const man=e<R0*.5?.1:e<R0?-.17:0;
+    buf[K]=corpo[max(0,min(nc-1,F((.25+max(0,lu)*.5+min(0,lu)*.2+borda*.36+man-pe+tr*.08)*nc)))];
    }
   }
  }
@@ -174,15 +198,17 @@
  /* Contorno: tinta em volta de tudo e um risco escuro onde uma parte passa na frente da outra. */
  function contornar(tinta,dentro){
   const T=dentro,lim=9;
-  for(let y=h-1;y>=0;y--)for(let x=w-1,k=y*LW+x;x>=0;x--,k--){
+  for(let y=h-1;y>=0;y--)for(let x=ate[y],k=y*LW+x,f=de[y];x>=f;x--,k--){
    if(!buf[k]||buf[k]===tinta||buf[k]===T)continue;const d=dist[k];
    if(x<w-1&&buf[k+1]&&buf[k+1]!==T){const e=dist[k+1];if(A(e-d)>lim){buf[atras(d,e)?k:k+1]=T;continue}}
    if(y<h-1&&buf[k+LW]&&buf[k+LW]!==T){const e=dist[k+LW];if(A(e-d)>lim)buf[atras(d,e)?k:k+LW]=T}
   }
-  for(let y=0;y<h;y++)for(let x=0,k=y*LW;x<w;x++,k++){
+  for(let y=0;y<h;y++){
+   const cima=y>0?y-1:y,baixo=y<h-1?y+1:y,a=max(0,min(de[y],de[cima],de[baixo])-1),b=min(w-1,max(ate[y],ate[cima],ate[baixo])+1);
+   for(let x=a,k=y*LW+a;x<=b;x++,k++){
    if(buf[k])continue;const viz=v=>v&&v!==tinta;
    if(x>0&&viz(buf[k-1])||x<w-1&&viz(buf[k+1])||y>0&&viz(buf[k-LW])||y<h-1&&viz(buf[k+LW]))buf[k]=tinta;
-  }
+  }}
  }
  // Quem foi pintado antes fica atrás: outro membro de ordem menor ou, no mesmo, o trecho mais longe da ponta.
  const atras=(a,b)=>{const i=F(a/1e4),j=F(b/1e4);return i===j?a>b:i<j};

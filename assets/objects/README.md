@@ -51,7 +51,19 @@ dessaturado e claro": a arca é saturada (laranja) ou muito escura, então
 nenhum pixel dela cai na regra. `drawNode` já desenha a própria sombra; manter
 a assada deixaria duas.
 
-A arte vale **só** para o Tesouro Profano. O Baú Amaldiçoado divide o mesmo
-ramo de desenho e continua à mão: usar a mesma imagem nos dois apagaria a
-diferença entre um evento bom e um ruim.
+A arte vale **só** para o Tesouro Profano. Desde que os baús ganharam folha
+própria (abaixo), ela é a reserva para o quadro em que a folha ainda não
+carregou. `bau_antigo.png` faz o mesmo papel no Baú Ancestral.
+
+## Baús
+
+`baus/` guarda uma folha por baú: `amaldicoado`, `profanado`, `ancestral` e
+`comum` (o da masmorra). Cada quadro tem 88×80, oito por linha, uma linha por
+estado: fechado, perto, abre, aberto, some e vai (some sem ter sido aberto).
+O pé fica na linha 66.
+
+A caixa e a tampa são superfícies projetadas em `scripts/lib/baus.cjs`; a
+tampa gira na dobradiça, então a abertura não é um truque de recorte. Para
+refazer: `node scripts/build-baus.cjs`. Quem anima é
+`src/campaign/chest-art.js`, e o baú entra na fila de profundidade.
 

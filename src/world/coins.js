@@ -1,6 +1,51 @@
 // ═══════════════════════════════════════════════════════
 // COIN — serves as both currency AND XP (replaces old orbs)
 // ═══════════════════════════════════════════════════════
+/* O giro da moeda tem doze larguras. Cada uma é pintada uma vez, com o brilho, e guardada na
+   escala da tela; o jogo só carimba. Antes cada moeda criava dois degradês por quadro. */
+const MOEDA={LADO:28,GIROS:12,folha:null,escala:0};
+function pintarMoeda(c,bx,by,spin){
+  const wR=Math.max(0.18,spin)*7;
+  const g=c.createRadialGradient(bx,by,0,bx,by,13);
+  g.addColorStop(0,'rgba(255,214,40,0.55)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(bx-13,by-13,26,26);
+  // Borda escura + corpo em elipse
+  c.fillStyle='#7a4e08';
+  c.beginPath(); c.ellipse(bx,by,wR+1.4,8.2,0,0,Math.PI*2); c.fill();
+  const face=c.createLinearGradient(bx,by-7,bx,by+7);
+  face.addColorStop(0,'#ffe062'); face.addColorStop(0.5,'#f4c020'); face.addColorStop(1,'#c88a10');
+  c.fillStyle=face;
+  c.beginPath(); c.ellipse(bx,by,wR,7,0,0,Math.PI*2); c.fill();
+  // Relevo interno + runa em pixel art (só de frente)
+  if(spin>0.45){
+    c.strokeStyle='rgba(122,78,8,0.75)'; c.lineWidth=1.1;
+    c.beginPath(); c.ellipse(bx,by,wR*0.68,4.8,0,0,Math.PI*2); c.stroke();
+    const runeW=Math.max(1,Math.min(2,Math.floor(wR*0.32)));
+    const runeArm=Math.max(2,Math.min(5,Math.floor(wR*0.72)));
+    c.fillStyle='#8a5a08';
+    c.fillRect(Math.round(bx-runeW/2),Math.round(by-4),runeW,8);
+    c.fillRect(Math.round(bx-runeArm),Math.round(by-runeW/2),runeArm*2,runeW);
+  } else {
+    // canto de brilho quando de lado (metal refletindo)
+    c.fillStyle='rgba(255,246,190,0.9)';
+    c.fillRect(bx-1,by-6,2,4);
+  }
+}
+function folhaDeMoedas(escala){
+  const {LADO,GIROS}=MOEDA;
+  // O zoom de impacto mexe 1% na escala: não vale repintar por isso.
+  if(MOEDA.folha&&Math.abs(MOEDA.escala-escala)<=escala*.03)return MOEDA.folha;
+  const lado=Math.ceil(LADO*escala),el=document.createElement('canvas');
+  el.width=lado*GIROS;el.height=lado;
+  const c=el.getContext('2d');
+  for(let i=0;i<GIROS;i++){
+    c.setTransform(lado/LADO,0,0,lado/LADO,i*lado,0);
+    pintarMoeda(c,LADO/2,LADO/2,i/(GIROS-1));
+  }
+  MOEDA.folha=el;MOEDA.escala=escala;
+  return el;
+}
+
 class Coin {
   constructor(x,y,xpVal){
     this.x=x; this.y=y; this.xpVal=xpVal||1; this.radius=7;
@@ -19,32 +64,13 @@ class Coin {
     const bx=this.x, by=this.y+bob;
     // Moeda giratória: a largura oscila (efeito de rotação no eixo Y)
     const spin=Math.sin(t*0.006+this.phase);
-    const wR=Math.max(0.18,Math.abs(spin))*7;
-    // Glow pulsante
-    const g=ctx.createRadialGradient(bx,by,0,bx,by,13);
-    g.addColorStop(0,'rgba(255,214,40,0.55)'); g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g; ctx.fillRect(bx-13,by-13,26,26);
-    // Borda escura + corpo em elipse
-    ctx.fillStyle='#7a4e08';
-    ctx.beginPath(); ctx.ellipse(bx,by,wR+1.4,8.2,0,0,Math.PI*2); ctx.fill();
-    const face=ctx.createLinearGradient(bx,by-7,bx,by+7);
-    face.addColorStop(0,'#ffe062'); face.addColorStop(0.5,'#f4c020'); face.addColorStop(1,'#c88a10');
-    ctx.fillStyle=face;
-    ctx.beginPath(); ctx.ellipse(bx,by,wR,7,0,0,Math.PI*2); ctx.fill();
-    // Relevo interno + runa em pixel art (só de frente)
-    if(Math.abs(spin)>0.45){
-      ctx.strokeStyle='rgba(122,78,8,0.75)'; ctx.lineWidth=1.1;
-      ctx.beginPath(); ctx.ellipse(bx,by,wR*0.68,4.8,0,0,Math.PI*2); ctx.stroke();
-      const runeW=Math.max(1,Math.min(2,Math.floor(wR*0.32)));
-      const runeArm=Math.max(2,Math.min(5,Math.floor(wR*0.72)));
-      ctx.fillStyle='#8a5a08';
-      ctx.fillRect(Math.round(bx-runeW/2),Math.round(by-4),runeW,8);
-      ctx.fillRect(Math.round(bx-runeArm),Math.round(by-runeW/2),runeArm*2,runeW);
-    } else {
-      // canto de brilho quando de lado (metal refletindo)
-      ctx.fillStyle='rgba(255,246,190,0.9)';
-      ctx.fillRect(bx-1,by-6,2,4);
-    }
+    const escala=typeof document!=='undefined'&&ctx.getTransform?.().a;
+    if(escala>0){
+      const folha=folhaDeMoedas(escala),{LADO,GIROS}=MOEDA,lado=folha.height,liso=ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(folha,Math.round(Math.abs(spin)*(GIROS-1))*lado,0,lado,lado,bx-LADO/2,by-LADO/2,LADO,LADO);
+      ctx.imageSmoothingEnabled=liso;
+    } else pintarMoeda(ctx,bx,by,Math.abs(spin));
     // Faísca ocasional
     if(((t+this.phase*1000)%1400)<180){
       ctx.fillStyle='#fffbe0';

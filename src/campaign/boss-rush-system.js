@@ -33,7 +33,7 @@ const BOSS_RUSH_ART={
   sandworm:{path:'assets/bosses/sandworm/icon.png',color:'#ffd22b'},
   balrog:{path:'assets/bosses/balrog/icon.png',color:'#cc4400'},
   brute:{path:'assets/bosses/orc/icon.png',color:'#8fbf4a'},
-  hunter_spider:{path:'assets/enemies/spider2/codex.png',color:'#b98bd8'},
+  hunter_spider:{path:'assets/bosses/huntress/icon.png',color:'#e08a45'},
   white_wolf:{path:'assets/bosses/whitewolf/icon.png',color:'#bfe0ff'},
   dune_breaker:{path:'assets/bosses/dunebreaker/icon.png',color:'#f3d068'},
   borralho:{path:'assets/bosses/borralho/icon.png',color:'#ff9a3d'},
@@ -105,7 +105,7 @@ function brFicha(ent){
   const voz=(typeof MXBossVoices!=='undefined'?MXBossVoices.book:null)?.[BR_VOZES[b.id]];
   const codex=typeof CODEX_BOSS_DATA!=='undefined'?CODEX_BOSS_DATA.find(c=>c.id===b.id):null;
   const lema=b.lema||pet?.bossName||voz?.title||'';
-  const golpes=pet?[pet.bossSpecial].filter(Boolean):(codex?.powers||[]).slice(0,3).map(p=>p[0]);
+  const golpes=pet?(globalThis.MXFeras?.nomes(b.petId)||[pet.bossSpecial]).filter(Boolean):(codex?.powers||[]).slice(0,3).map(p=>p[0]);
   const tipo=ent.grupo==='criatura'?`CRIATURA · ONDA ${b.wave}`:b.duel?`DUELO · ONDA ${b.unlockWave}`:b.guardiao?`GUARDIÃO · ONDA ${b.unlockWave}`:`SENHOR · ONDA ${b.unlockWave}`;
   const pos=brPosicao(b.id);
   let estado;

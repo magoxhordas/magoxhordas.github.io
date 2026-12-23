@@ -1,10 +1,35 @@
 // ═══════════════════════════════════════════════════════
 // UI UPDATE
 // ═══════════════════════════════════════════════════════
+// Mexe só nas letras do nó que já existe. Trocar o nó (textContent) faz o navegador reavaliar as
+// regras body:has(...) e varrer a página inteira: na luta isso custava mais do que desenhar.
 function txtSeMudou(el,valor){
   if(!el)return;
-  const v=String(valor);
-  if(el.textContent!==v)el.textContent=v;
+  const novo=String(valor??''),no=el.firstChild;
+  if(no&&no===el.lastChild&&no.nodeType===3){ if(no.data!==novo)no.data=novo; }
+  else if(el.textContent!==novo)el.textContent=novo;
+}
+
+// Cada Necromante tem a própria ficha, encostada no cartão dele. A primeira já está na página;
+// a do segundo jogador é uma cópia dela.
+function fichaNecro(hud,i){
+  const fichas=hud.querySelectorAll?.('.necro-ficha');
+  if(!fichas?.length)return null;
+  if(fichas[i])return fichas[i];
+  const nova=fichas[0].cloneNode(true);
+  nova.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  fichas[fichas.length-1].after(nova);
+  return nova;
+}
+function preencherFichaNecro(ficha,pl,hud){
+  if(!ficha)return;
+  const vaga=String(pl.idx||0),temporarias=Number(hud.temporary)||0;
+  if(ficha.dataset.vaga!==vaga)ficha.dataset.vaga=vaga;
+  const conta=(nome,valor)=>txtSeMudou(ficha.querySelector(`[data-necro="${nome}"]`),valor);
+  conta('souls',`${hud.souls}/${hud.soulCap}`);
+  conta('corpses',`${hud.corpses}/${hud.corpseCap}`);
+  conta('permanent',`${hud.permanent}/${hud.permanentCap}`);
+  conta('temporary',temporarias>0?`+${temporarias}`:'');
 }
 
 function updateUI(){
@@ -51,15 +76,8 @@ function updateUI(){
     const gameplayVisible=typeof SceneManager==='undefined'||SceneManager.getCurrent()===null;
     necroHud.style.display=gameplayVisible&&necroPlayers.length?'flex':'none';
     const snapshots=necroPlayers.map(pl=>({player:pl,hud:NecromancerSystem.getHud(pl)})).filter(item=>item.hud);
-    const resourceText=(key,capKey)=>snapshots.map(({player:pl,hud})=>`${gameMode===2?`P${pl.idx+1} `:''}${hud[key]}/${hud[capKey]}`).join(' · ');
-    txtSeMudou(document.getElementById('necro-souls'),resourceText('souls','soulCap'));
-    txtSeMudou(document.getElementById('necro-corpses'),resourceText('corpses','corpseCap'));
-    txtSeMudou(document.getElementById('necro-army'),resourceText('permanent','permanentCap'));
-    const armyTemp=document.getElementById('necro-army-temp');
-    if(armyTemp){
-      const temporary=snapshots.filter(({hud})=>Number(hud.temporary)>0).map(({player:pl,hud})=>`${gameMode===2?`P${pl.idx+1} `:''}+${Number(hud.temporary)||0}/${Number(hud.temporaryCap)||3} TEMP`).join(' · ');
-      txtSeMudou(armyTemp,temporary);
-    }
+    snapshots.forEach(({player:pl,hud},i)=>preencherFichaNecro(fichaNecro(necroHud,i),pl,hud));
+    necroHud.querySelectorAll?.('.necro-ficha').forEach((ficha,i)=>{ if(i>=snapshots.length&&i>0)ficha.remove(); });
   }
 }
 

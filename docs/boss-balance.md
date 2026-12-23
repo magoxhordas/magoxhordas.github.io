@@ -22,6 +22,21 @@ Objetivo inicial: prolongar os primeiros encontros, que estavam terminando cedo,
 - O ajuste de vida preserva dano, velocidade, recargas, escudos e recompensas dos golpes existentes. Pets e chefes de Dungeon não foram alterados. Nenhum save precisa ser migrado; a nova vida é calculada ao criar o próximo encontro.
 - O Códex foi atualizado para os mesmos valores-base do combate.
 
+## Golpes próprios do Gigante de Gelo e do Balrog
+
+Moram em `src/bosses/colossos.js` e entram no rodízio de `src/campaign/boss-duels.js`, junto com os dois golpes extras que cada um já tinha. A luta começa por um golpe novo. Nenhum impacto passa de 14,5% da vida máxima do herói, ou 17,5% com o chefe em fúria. O teste é `scripts/verify-colossos.mjs`.
+
+| Chefe | Golpe | Aviso | Como sair |
+| --- | --- | ---: | --- |
+| Gigante de Gelo | Bola de neve | 1,08 s | Sair da pista marcada, que quica na borda, e da última marca |
+| Gigante de Gelo | Pedra de curling | 0,98 s | Sair da pista. No fim ele fica tonto por 1,25 s |
+| Gigante de Gelo | Jaula de cristal | 0,86 s + 1,95 s de pavio | Sair pelo vão das setas ou atravessar com a esquiva |
+| Balrog | Corda de fogo | 0,95 s | Ficar fora do anel ou esquivar quando a corda passar |
+| Balrog | Rachadura gulosa | 0,80 s + 2,3 s de perseguição | Correr sem voltar por cima do rastro |
+| Balrog | Três arautos | 1,54 s até o primeiro | Andar de lado. Só o verdadeiro tem sombra |
+
+Em fúria a bola e o curling ganham mais um quique, a jaula vem duas vezes, a corda vira duas, a rachadura também, e os três arautos fecham batendo juntos.
+
 ## Novos golpes da Aranha Caçadora
 
 - **Investida da Caçadora:** aviso de 800 ms com corredor e direção travados; avança a 430 unidades/s, por até 270 unidades, sem sair da arena. Dano máximo de 48, limitado a 32% da vida máxima de cada herói antes das defesas, uma vez por investida. A colisão cobre o trecho entre frames. Recupera-se parada por 1 segundo e continua vulnerável a ataques. Recarga de 6,5 segundos, sujeita à sequência das outras habilidades.

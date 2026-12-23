@@ -28,8 +28,9 @@ const ctx={
   performance:{now:()=>0},
   SaveSystem:{readNumber:(k,d)=>k in save?Number(save[k]):d,readText:(k,d)=>k in save?String(save[k]):d},
   capturedPets:{},
-  PET_DEFS:{ignis:pet('Ignis','Cérbero Vulcânico','Mandíbulas de lava'),zefiro:pet('Zéfiro','Roc da Tempestade','Mergulho do trovão'),
-    aurora:pet('Aurora','Loba do Inverno Eterno','Uivo do inverno'),umbra:pet('Umbra','Pantera do Eclipse','Garra da sombra'),aegis:pet('Aegis','Leão Solar','Rugido solar')},
+  MXFeras:{nomes:id=>id==='ignis'?['Uma cabeça de cada vez','Vai buscar!','Pegadas em brasa','O chão é lava']:[]},
+  PET_DEFS:{ignis:pet('Ignis','Cérbero Vulcânico','Uma cabeça de cada vez'),zefiro:pet('Zéfiro','Roc da Tempestade','Varal de raios'),
+    aurora:pet('Aurora','Loba do Inverno Eterno','Estátua!'),umbra:pet('Umbra','Pantera do Eclipse','Sombra atrasada'),aegis:pet('Aegis','Leão Solar','Relógio de sol')},
   MXBossVoices:{book:{boss_skel_king:{title:'A coroa afogada'},boss_aracne:{title:'A tecelã de destinos'}}},
   codexArtIconHtml:()=>'<span></span>',gamePixelIconHtml:()=>'<svg></svg>',gamePetBossIconHtml:()=>'<span></span>',collGameIcon:()=>null,
   cleanupCampaignRuntime(){},buildCharSelectUI(){},showScreen(id){ctx.telaAberta=id;},
@@ -90,7 +91,7 @@ ok(run('brIrPagina(2)'),'A seta leva à página das criaturas');
 equal(run('brPagina'),2,'Página das criaturas aberta');
 equal(cartas().length,5,'As 5 criaturas aparecem, mesmo as não encontradas');
 equal(cartas().filter(c=>c.includes('br-locked')).length,4,'Só a criatura encontrada fica livre');
-ok(ficha().includes('Ignis Selvagem')&&ficha().includes('Cérbero Vulcânico')&&ficha().includes('Mandíbulas de lava'),'Ficha da criatura com o nome de chefe e o golpe');
+ok(ficha().includes('Ignis Selvagem')&&ficha().includes('Cérbero Vulcânico')&&['Uma cabeça de cada vez','Vai buscar!','Pegadas em brasa','O chão é lava'].every(n=>ficha().includes(n)),'Ficha da criatura com o nome de chefe e os quatro golpes');
 ok(ficha().includes('Ainda não foi capturada.'),'Criatura livre e não capturada diz isso');
 ok(/assets\/pets\/animated-v2\/ignis\.png/.test(grade()),'Retrato da criatura sai da folha animada dela');
 ok(elementos['br-prox'].disabled&&!elementos['br-ant'].disabled,'Na última página só a seta da esquerda anda');

@@ -10,13 +10,13 @@
     fx:.2025, fy:.1352, fw:.2336, fh:.2410, cols:4, linhas:4
   });
 
-  // Mesmos pontos de luz usados pelo desenho do acampamento.
+  // Janelas, forno, forja e cristais das construções: posição, cor, raio e fase.
   const LUZES_ACAMPAMENTO = [
-    [141,468,'#ffc04a',22,0],[181,470,'#ffb43a',34,.8],[304,467,'#ffc04a',22,1.7],
-    [122,830,'#ffad32',24,.4],[261,820,'#ff9b28',18,2.2],
-    [1050,457,'#b66cff',22,.2],[1097,463,'#a44cff',17,1.2],[1164,525,'#c175ff',19,2.4],[1351,526,'#bd68ff',21,.7],
-    [1105,901,'#45ff9b',24,.3],[1354,901,'#45ff9b',24,1.4],
-    [650,943,'#58cfff',22,.9],[873,943,'#58cfff',22,2.1],
+    [314,478,'#ffc04a',34,0],[120,520,'#ff9b28',26,.8],
+    [374,888,'#ff8a2a',40,.4],[173,868,'#ffc04a',26,2.2],[280,868,'#ffc04a',26,1.7],
+    [1310,236,'#7fd8ff',30,.2],[1224,384,'#ffc04a',24,1.2],[1314,384,'#ffc04a',24,2.4],[1338,560,'#c175ff',24,.7],
+    [1108,880,'#45ff9b',30,.3],[1252,880,'#45ff9b',30,1.4],
+    [1670,472,'#ffc04a',30,.9],[1906,472,'#ffc04a',30,2.1],
   ];
 
   // Posicao visual/interativa do arqueiro. Mantida exatamente como no CampV2.

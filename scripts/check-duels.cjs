@@ -16,7 +16,7 @@ const capture=process.argv.includes('--capture');
     const report=await page.evaluate(()=>{
       const test=(ok,msg)=>{if(!ok)throw Error(msg)};
       const major=[BossSkeletonKing,BossAracne,BossFrostBehemoth,BossBalrog,BossBrute];
-      const all=[...major,BossOrc,BossSkeleton,BossSpider,...Object.keys(PET_DEFS)];
+      const all=[...major,BossOrc,BossSkeleton,BossSpider]; // as feras têm repertório próprio: scripts/verify-feras.mjs
       const moves={},hits={},normal=[],angles=[];
       const check=(b,px=556,py=510)=>{
         b.update(.02,px,py);
@@ -45,7 +45,9 @@ const capture=process.argv.includes('--capture');
         const b=fresh(T),id=b.petId||T.name;
         moves[id]=[];
         for(let j=0;j<(typeof T==='string'?4:major.includes(T)?2:1);j++){
-          const c=waitFor(b);
+          let c=waitFor(b);
+          // Os golpes de src/bosses/colossos.js têm teste próprio: scripts/verify-colossos.mjs.
+          while(c.nova){c.time=c.last+9999;check(b);c=waitFor(b)}
           test(c.first>=800&&c.last<c.first+1500,'Aviso ou duração '+id);
           test(!moves[id].includes(c.name),'Repetiu golpe '+id);
           moves[id].push(c.name);
@@ -178,7 +180,7 @@ const capture=process.argv.includes('--capture');
     await page.goto(url+'?lab=1&duelo=balrog');
     await page.waitForFunction('bossMajor?.type==="boss_balrog"&&bossRushMode&&player?.classId==="mage"&&MXDuels.current(bossMajor)',null,{timeout:12000});
     const duel=await ev('({move:MXDuels.current(bossMajor)?.name,progress:SaveSystem.readNumber("mvh_max_wave",0),hp:player.hp})');
-    assert.equal(duel.move,'Sol partido');
+    assert.equal(duel.move,'Corda de fogo');
     assert.equal(duel.progress,0);
     assert.ok(duel.hp>0);
     console.log('OK · treino solo com Mago',duel);
