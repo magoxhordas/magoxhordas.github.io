@@ -115,8 +115,31 @@
 
 /* O que aparece em cada fase. */
 #fishing-overlay:not([data-fase=idle]) :is(#fish-loc-grid,#fish-inv-row){display:none}
-#fishing-overlay:not([data-fase=minigame],[data-fase=success]) #fish-mg-wrap{display:none}
+#fishing-overlay:not([data-fase=minigame],[data-fase=success],[data-fase=duelo],[data-fase=aquario]) #fish-mg-wrap{display:none}
+#fishing-overlay:not([data-fase=idle]) #fish-aquario,#fishing-overlay:is([data-fase=aquario],[data-fase=duelo]) .fp-passos{display:none}
 #fishing-overlay:is([data-fase=walking],[data-fase=casting],[data-fase=waiting]) #fish-status{padding:calc(var(--um) * 6) 0}
+
+/* Mini luta do Peixe Celestial: o painel encolhe e a cena fica livre. */
+#fishing-overlay #fish-aquario{flex:none}
+#fishing-overlay[data-fase=duelo] #fish-panel-wrap{width:min(calc(var(--um) * 206),38vw)}
+.fp-duelo{flex:1;display:grid;grid-template-columns:auto 1fr;gap:calc(var(--um) * 4) calc(var(--um) * 6);align-items:center;color:#8fadcc}
+.fp-duelo>div{display:flex;gap:calc(var(--um) * 3);justify-content:flex-end}
+.fp-duelo i{width:calc(var(--um) * 9);height:calc(var(--um) * 9);background:#16223a;box-shadow:0 0 0 var(--um) #03060c}
+.fp-duelo i.pe.on{background:linear-gradient(#ffe493 0 calc(var(--um) * 2),#d9ad52 0)}
+.fp-duelo i.li.on{background:linear-gradient(#d6f5ff 0 calc(var(--um) * 2),#3683b4 0)}
+#fishing-overlay .fp-fala{display:block;text-align:left;min-height:calc(var(--um) * 36)}
+#fishing-overlay .fp-fala b{display:block;color:#f5c95a}
+#fishing-overlay .fp-fala.heroi b{color:#8fe0ff}
+/* Aquário: a lista dos recordes. */
+#fishing-overlay[data-fase=aquario] #fish-mg-wrap{flex-direction:column;min-height:0}
+.fp-lista{display:grid;grid-template-columns:1fr;gap:calc(var(--um) * 1)}
+#fishing-overlay .fp-linha{display:grid;grid-template-columns:calc(var(--um) * 28) minmax(0,1fr) auto;gap:calc(var(--um) * 4);align-items:center;min-height:calc(var(--um) * 21);padding:0 calc(var(--um) * 4);text-align:left;
+ background:#08101e;border:0;box-shadow:inset calc(var(--um) * 2) 0 0 var(--cor);min-width:0}
+#fishing-overlay .fp-linha svg.fish-art{width:calc(var(--um) * 28);height:calc(var(--um) * 18)}
+#fishing-overlay .fp-linha b{color:#fbe7a6;white-space:nowrap}
+#fishing-overlay .fp-linha.falta{color:#5a79a8;box-shadow:inset calc(var(--um) * 2) 0 0 #16223a;cursor:default}
+#fishing-overlay .fp-linha.falta b{color:#5a79a8}
+#fishing-overlay .fp-linha:is(.agora,:hover:enabled){background:#16294a;color:#fff}
 
 /* Em pé (tablet): cena em cima, painel embaixo na largura toda. */
 @media(max-width:900px) and (orientation:portrait){
@@ -135,7 +158,12 @@
  #fishing-overlay #fish-close-btn{margin-right:calc(var(--um) * -2)}
  .fp-topo{position:absolute;left:calc(var(--um) * 4);right:calc(var(--um) * 2);top:0}
  #fish-panel-wrap{padding-top:calc(var(--um) * 23)}
- .fish-loc-btn canvas{height:calc(var(--um) * 42)}
+ .fish-loc-btn canvas{height:calc(var(--um) * 34)}
+ #fishing-overlay #fish-aquario{min-height:calc(var(--um) * 22)}
+ #fishing-overlay[data-fase=aquario] #fish-panel-wrap{width:min(calc(var(--um) * 250),44vw);justify-content:flex-start}
+ #fishing-overlay[data-fase=aquario] #fish-mg-wrap{overflow:auto;flex:1}
+ #fishing-overlay[data-fase=duelo]{align-items:flex-end}
+ #fishing-overlay[data-fase=duelo] #fish-panel-wrap{width:36vw}
  .fp-desc,.fp-uso,#fishing-overlay .fp-dupla{display:none}
  #fish-mg-info{gap:calc(var(--um) * 1)}
  #fishing-overlay #fish-touch-btn{min-height:calc(var(--um) * 24);height:calc(var(--um) * 24);padding-block:0}

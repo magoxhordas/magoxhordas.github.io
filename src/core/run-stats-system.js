@@ -15,6 +15,7 @@
   const clone=value=>JSON.parse(JSON.stringify(value));
   const save=()=>global.SaveSystem;
   function emit(type,payload={}){
+    if(run?.mode==='treino')return null; // treino não conta para conquista, contrato nem recorde
     const event=Object.freeze({type,at:now(),runId:run?.id||null,...payload});
     for(const fn of listeners.get(type)||[]) try{fn(event);}catch(error){console.error('[RunStats listener]',error);}
     for(const fn of listeners.get('*')||[]) try{fn(event);}catch(error){console.error('[RunStats listener]',error);}
@@ -63,6 +64,7 @@
     return out;
   }
   function start(meta={}){run=empty(meta);finishedSnapshot=null;emit('runStarted',{meta:publicSnapshot()});return publicSnapshot();}
+  function discard(){run=null;finishedSnapshot=null;}
   function ensure(meta){if(!run||run.result)start(meta);return run;}
   function sourceMeta(meta={}){
     const type=String(meta.sourceType||meta.type||'other').toLowerCase();
@@ -187,12 +189,12 @@
   }
   function finish(result,meta={}){
     if(finishedSnapshot)return clone(finishedSnapshot);ensure(meta);const allowed=['victory','defeat','abandoned'],normalized=allowed.includes(result)?result:'abandoned';
-    const activeBossName=run._boss?.name||null;if(normalized==='defeat'&&run._boss)recordBossEnd({id:run._boss.id,name:run._boss.name,victory:false,playerIndex:meta.playerIndex});
+    const activeBossName=run._boss?.name||null;run.killer=normalized==='defeat'?run._boss?.id||meta.bossId||null:null;if(normalized==='defeat'&&run._boss)recordBossEnd({id:run._boss.id,name:run._boss.name,victory:false,playerIndex:meta.playerIndex});
     run.result=normalized;run.finishedAt=new Date().toISOString();
     run.maxWave=Math.max(run.maxWave,Math.floor(num(meta.wave)||run.wave));run.wave=run.maxWave;run.chapter=Math.max(run.chapter,Math.floor(num(meta.chapter)||run.chapter));run.level=Math.max(run.level,Math.floor(num(meta.level)||run.level));run.defeatedBy=activeBossName||meta.defeatedBy||null;
     if(global.MXCombat?.summary)run.reforged=clone(global.MXCombat.summary);
     let snapshot=publicSnapshot();snapshot.records=recordsFor(snapshot);
-    const system=save();const loadedHistory=system?.readJSON?.(HISTORY_KEY,[])||[];const history=Array.isArray(loadedHistory)?loadedHistory:[];history.unshift({id:snapshot.id,date:snapshot.finishedAt,result:snapshot.result,mode:snapshot.mode,difficulty:snapshot.difficulty,classIds:snapshot.players.map(item=>item.classId),durationMs:snapshot.elapsedMs,wave:snapshot.maxWave,kills:snapshot.team.kills,damage:Math.round(snapshot.team.damageDealt),maxCombo:snapshot.team.maxCombo});system?.writeJSON?.(HISTORY_KEY,history.slice(0,HISTORY_LIMIT));
+    const system=save();const loadedHistory=system?.readJSON?.(HISTORY_KEY,[])||[];const history=Array.isArray(loadedHistory)?loadedHistory:[];history.unshift({id:snapshot.id,date:snapshot.finishedAt,result:snapshot.result,mode:snapshot.mode,difficulty:snapshot.difficulty,classIds:snapshot.players.map(item=>item.classId),durationMs:snapshot.elapsedMs,wave:snapshot.maxWave,kills:snapshot.team.kills,damage:Math.round(snapshot.team.damageDealt),maxCombo:snapshot.team.maxCombo,killer:snapshot.killer,by:snapshot.defeatedBy,bosses:snapshot.bossFights.filter(item=>item.victory).map(item=>item.id).slice(-8),level:snapshot.level,coinsLeft:Math.max(0,num(snapshot.team.coinsEarned)-num(snapshot.team.coinsSpent)),flawless:snapshot.flawlessWaves});system?.writeJSON?.(HISTORY_KEY,history.slice(0,HISTORY_LIMIT));
     run.records=snapshot.records;finishedSnapshot=publicSnapshot(run);emit('runFinished',{result:run.result,snapshot:clone(finishedSnapshot)});return clone(finishedSnapshot);
   }
   function attachAchievements(items){if(!run)return;run.achievementsUnlocked=Array.isArray(items)?clone(items):[];if(finishedSnapshot)finishedSnapshot.achievementsUnlocked=clone(run.achievementsUnlocked);}
@@ -205,7 +207,7 @@
   global.RunStats=Object.freeze({
     RECORDS_KEY,HISTORY_KEY,start,tick,finish,reset,on,recordDamage,recordDamageTaken,recordHeal,recordCritical,
     recordKill,recordBossStart,recordBossEnd,recordWaveCompleted,recordWeapon,recordBlessing,recordPet,recordDash,
-    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,setProgressDelta,getSnapshot:()=>publicSnapshot(),debugSnapshot,total,
+    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,discard,setProgressDelta,getSnapshot:()=>publicSnapshot(),debugSnapshot,total,
     get active(){return !!run&&!run.result;}
   });
 })(typeof window!=='undefined'?window:globalThis);

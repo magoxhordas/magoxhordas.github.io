@@ -30,6 +30,8 @@
     build:     {nome:'BUILD',      cor:'#c8a84b', icone:'orbe'},
     classe:    {nome:'CLASSE',     cor:'#9fe08a', icone:'elmo'},
     risco:     {nome:'RISCO',      cor:'#e05a7a', icone:'cranio'},
+    semana:    {nome:'DA SEMANA',  cor:'#8fd0ff', icone:'lua'},
+    vinganca:  {nome:'PROCURADO',  cor:'#ff7a6a', icone:'cranio'},
   });
 
   /* Peso = chance relativa de aparecer no quadro. Contrato lendario e' raro
@@ -82,10 +84,92 @@
     C('sem_recuar','Sem Recuar','Vença uma run no Difícil.','risco','lendario','chefes',1,{moedas:420,itens:{madeira:6,pedra:6}},{exige:{dificuldade:'hard',vitoria:true}}),
   ]);
 
+  /* ── CONTRATO DA SEMANA ──
+     Um só por semana, o mesmo para todo mundo: sai do calendário (segunda, 0h UTC), sem
+     servidor. Vale sem aceitar e não ocupa vaga. `soma` junta todas as partidas da semana. */
+  const W=(id,nome,desc,metrica,alvo,moedas,itens,extra)=>C('sem_'+id,nome,desc,'semana','lendario',metrica,alvo,{moedas,itens},extra);
+  const SEMANAIS=Object.freeze([
+    W('faxina','Faxina Geral','Derrote 600 inimigos, somando todas as partidas da semana. O balde é por sua conta.','kills',600,320,{madeira:5,pedra:3},{soma:true}),
+    W('diploma','Semana do Diploma','Chegue à onda 15 com o Mago. Ele vai falar disso até o ano que vem.','onda',15,340,{cogumelo_lua:2},{exige:{classe:'mage'}}),
+    W('cabecas','Cabeças a Prêmio','Derrote 7 chefes, somando todas as partidas da semana. Traga só as cabeças. O resto suja o tapete.','chefes',7,380,{raiz_sangue:1,pedra:4},{soma:true}),
+    W('intocavel','Nem um Arranhão','Complete 4 ondas seguidas sem receber dano. Quem encostar, perdeu.','ondasSemDano',4,360,{raiz_sangue:1,erva:3}),
+    W('avo','Orgulho da Avó','Derrote 2 chefes na mesma partida com o Viking. A avó dele fazia isso antes do café.','chefes',2,340,{pedra:5},{exige:{classe:'viking'}}),
+    W('coleira','Coleira de Elite','Derrote 12 elites, somando todas as partidas da semana.','elites',12,340,{pedra:4,madeira:3},{soma:true}),
+    W('franja','Franja Impecável','Alcance combo 70 com o Arqueiro, sem desmanchar o penteado.','combo',70,340,{madeira:5},{exige:{classe:'archer'}}),
+    W('braba','Semana Braba','Derrote 2 chefes na mesma partida, no Difícil. Leve lenço.','chefes',2,420,{raiz_sangue:2,cogumelo_lua:1},{exige:{dificuldade:'hard'}}),
+    W('martelada','Conta de Marteladas','Cause 180.000 de dano, somando todas as partidas da semana. O Bento vai conferir no caderno.','dano',180000,340,{pedra:6},{soma:true}),
+    W('literal','Ordem é Ordem','Chegue à onda 15 com o Guerreiro. Disseram para ele ir em frente e ele foi.','onda',15,340,{pedra:5},{exige:{classe:'warrior'}}),
+    W('pontaria','Dedo Nervoso','Acerte 250 golpes críticos, somando todas as partidas da semana.','criticos',250,320,{erva:5},{soma:true}),
+    W('funeral','Semana dos Finados','Derrote 200 inimigos na mesma partida com o Necromante. Ele já mandou fazer as coroas.','kills',200,340,{cogumelo_lua:2},{exige:{classe:'necromancer'}}),
+    W('mao_vaca','Mão de Vaca','Termine uma partida com 250 moedas sobrando. Nem olhe para a loja.','moedasSobrando',250,320,{semente_tomate:2,semente_trigo:2}),
+    W('devoto','Beato da Semana','Junte 25 bênçãos, somando todas as partidas da semana. Os patronos já estão cansados da sua voz.','bencaos',25,330,{erva:4,cogumelo_lua:1},{soma:true}),
+    W('foguete','Combo de Boteco','Alcance combo 90 em uma partida, com qualquer herói.','combo',90,340,{madeira:4,erva:2}),
+    W('dois_goles','Só Dois Goles','Termine uma partida em que você chegou à onda 10 com no máximo 2 patronos diferentes.','deusesDistintos',2,330,{erva:4},{comparar:'menor',exigeProgresso:{onda:10,bencaos:3}}),
+  ]);
+  const DIA=864e5;
+  const semanaDe=(ms=Date.now())=>Math.floor((Math.floor(ms/DIA)+3)/7);
+  const fimDaSemana=n=>(n*7+4)*DIA;
+  // Passa pela lista inteira antes de repetir, e a volta seguinte começa em outro ponto.
+  const daSemana=n=>{
+    const t=SEMANAIS.length,c=SEMANAIS[(((n*7+Math.floor(n/t)*3)%t)+t)%t];
+    return Object.freeze({...c,id:'semana:'+n});
+  };
+
+  /* ── VINGANÇA ──
+     O último chefe que matou o jogador vira cartaz de procurado. Cada morte para o mesmo
+     chefe aumenta o prêmio (até três vezes) e troca o deboche dele. */
+  const V=(nome,icone,moedas,itens,...deboche)=>Object.freeze({nome,icone,moedas,itens:Object.freeze(itens),deboche:Object.freeze(deboche)});
+  const CHEFES=Object.freeze({
+    skeleton_king:V('Rei Cadáver','bosses/skelking',90,{pedra:2},
+      'Guardei o seu crânio de reserva. O meu anda meio solto.','De novo? Vou mandar fazer uma gaveta com o seu nome.','Você morre tanto aqui que já paga aluguel.'),
+    aracne:V('Aracne','bosses/aracne',115,{erva:3},
+      'Embrulhei você tão bonito. Pena que se mexeu antes do laço.','Voltou para o jantar? Você É o jantar.','Tenho oito pernas e nenhuma cansou de chutar você.'),
+    ice_giant:V('Gigante de Gelo','bosses/icegolem',145,{pedra:4},
+      'Você ficou ótimo como picolé. Meio sem gosto.','Trouxe casaco dessa vez? Não vai ajudar.','Vou fazer uma coleção. Já tenho três de você.'),
+    worm:V('Verme Devorador','bosses/sandworm',175,{pedra:3,erva:3},
+      'BURP. Desculpe. Era você.','Repeti o prato. E continuo com fome.','Meu dentista mandou parar de mastigar você.'),
+    balrog:V('Balrog','bosses/balrog',210,{raiz_sangue:1},
+      'Ao ponto. Da próxima vez eu sirvo bem passado.','Você queima mal. Falta tempero.','Já virou carvão de estimação.'),
+    hydra:V('Hidra dos Afogados','bosses/hydra',260,{raiz_sangue:1,cogumelo_lua:1},
+      'Três cabeças, e nenhuma lembra o seu nome.','A da esquerda apostou que você voltava. Ganhou.','Fizemos votação. Deu três a zero contra você.'),
+    brute:V('Brutamontes','bosses/orc',90,{madeira:3},
+      'Bruto esmagar. Bruto gostar. Bruto querer mais.','Bruto já saber contar: dois você.','Bruto ter pena. Mentira. Bruto não ter.'),
+    hunter_spider:V('Aranha Caçadora','bosses/huntress',110,{erva:2},
+      'Correu bem. Morreu melhor.','Você deixa mais rastro que lesma.','Nem precisei caçar. Você veio andando.'),
+    white_wolf:V('Lobo Branco','bosses/whitewolf',120,{madeira:3},
+      'Enterrei você no quintal. Lobo é assim.','Bom garoto. Agora morre.','Você eu nem mastigo mais. Só rolo por cima.'),
+    dune_breaker:V('Quebra-Dunas','bosses/dunebreaker',140,{pedra:4},
+      'Você tinha areia até na alma. De nada.','Atropelei sem querer. Na segunda vez foi querendo.','Já fiz uma trilha em cima de você.'),
+    borralho:V('Borralho','bosses/borralho',150,{raiz_sangue:1},
+      'Só queria um abraço. Você derreteu primeiro.','Voltou? Eu sabia que era amizade!','Guardei suas cinzas num potinho. São fofas.'),
+    kraken:V('Kraken do Porão','bosses/kraken',175,{pedra:3,erva:3},
+      'Oito abraços, e você não aguentou o segundo.','O porão já tem o seu cheiro.','Usei a sua bota de boia. Afundou, igual ao dono.'),
+    ignis:V('Ignis Selvagem','pets/ignis',90,{madeira:3},
+      'Eu cuspi. Era só para dizer oi.','Achei que você era lenha.','Três vezes churrasco. Que dedicação.'),
+    zefiro:V('Zéfiro Selvagem','pets/zefiro',90,{madeira:3},
+      'Pisquei e você tinha caído. Que coisa.','Fui, voltei e você ainda estava caindo.','Você é o meu recorde de velocidade.'),
+    aurora:V('Aurora Selvagem','pets/aurora',95,{erva:3},
+      'Você congelou com a boca aberta. Muito elegante.','Vou pôr você na prateleira de novo.','Já combina com a decoração.'),
+    umbra:V('Umbra Selvagem','pets/umbra',95,{erva:3},
+      'Você nem me viu. Ninguém vê. Tudo bem.','Eu estava atrás de você. De novo.','Olhe para trás. Brincadeira. Olhe mesmo.'),
+    aegis:V('Aegis Selvagem','pets/aegis',100,{pedra:3},
+      'Bateu no escudo e o escudo ganhou.','Minha juba nem despenteou.','Traga alguém maior. Você eu já conheço.'),
+  });
+  const APELIDOS={frost:'ice_giant',sandworm:'worm',spider:'hunter_spider',skel_king:'skeleton_king'};
+  const chefeId=id=>{const v=String(id||'').replace(/^(pet[:_]|boss_)/,'');return CHEFES[APELIDOS[v]||v]?APELIDOS[v]||v:null};
+  const AUMENTO=.35,MAX_MORTES=3;
+  function vinganca(chefe,mortes=1){
+    const b=CHEFES[chefe];if(!b)return null;
+    const n=Math.max(1,Math.min(MAX_MORTES,Math.floor(mortes)||1));
+    return Object.freeze({id:`vinganca:${chefe}:${n}`,nome:b.nome,categoria:'vinganca',tier:'lendario',metrica:'vinganca',alvo:1,chefe,mortes:n,
+      icone:b.icone,deboche:b.deboche[n-1],desc:chefe==='hunter_spider'?'Acerte as contas no Modo Chefão.':'Acerte as contas na campanha ou no Modo Chefão.',
+      recompensa:Object.freeze({moedas:Math.round(b.moedas*(1+AUMENTO*(n-1))/5)*5,itens:b.itens})});
+  }
+
   /* Uma falha aqui e' erro de programacao, nao de dado do jogador: melhor
      estourar no carregamento do que servir um quadro quebrado. */
   const ids=new Set();
-  for(const c of CONTRATOS){
+  for(const c of [...CONTRATOS,...SEMANAIS]){
     if(ids.has(c.id)) throw new Error(`Contrato duplicado: ${c.id}`);
     ids.add(c.id);
     if(!CATEGORIAS[c.categoria]) throw new Error(`Categoria invalida em ${c.id}: ${c.categoria}`);
@@ -93,6 +177,6 @@
     if(!(c.alvo>0)) throw new Error(`Alvo invalido em ${c.id}`);
   }
 
-  global.ContractsData=Object.freeze({CATEGORIAS,TIERS,CONTRATOS});
+  global.ContractsData=Object.freeze({CATEGORIAS,TIERS,CONTRATOS,SEMANAIS,CHEFES,semanaDe,fimDaSemana,daSemana,chefeId,vinganca,MAX_MORTES});
 })(typeof window!=='undefined'?window:globalThis);
 

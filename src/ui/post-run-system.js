@@ -32,9 +32,14 @@
     if(list.length<3)list.push({k:'SOBREVIVÊNCIA',v:`${formatNumber(current.team?.damageTaken)} dano recebido`,d:`${formatNumber(current.team?.healing)} de cura efetiva`});
     return list.slice(0,3).map(item=>`<article><span>${esc(item.k)}</span><strong>${esc(item.v)}</strong><small>${esc(item.d)}</small></article>`).join('');
   }
+  // Merlin paga a maldição no fim, vencendo ou não; só quem desiste fica sem.
+  function curseSection(){
+    const praga=current.mode==='campaign'?globalThis.MXMaldicao?.ultimo:null;if(!praga)return'';
+    return`<section class="pr-contracts"><article class="pr-contract done"><span>✓</span><div><b>Maldição paga: ${esc(praga.nome)}</b><small>+${formatNumber(praga.moedas)} moedas da vila por ${formatNumber(praga.ondas)} ${praga.ondas===1?'onda vencida':'ondas vencidas'}</small></div></article></section>`;
+  }
   function summaryTab(){
     const t=current.team||{};const p2=(current.players||[]).length>1?`<section class="pr-coop"><h3>DESEMPENHO DA DUPLA</h3>${current.players.map((item,index)=>`<article><b>P${index+1} · ${esc(className(item.classId))}</b><span>${formatNumber(item.kills)} abates</span><span>${formatNumber(item.damageDealt)} dano</span><span>${formatNumber(item.damageTaken)} recebido</span></article>`).join('')}</section>`:'';
-    return`<section class="pr-stat-grid">${stat('Inimigos',formatNumber(t.kills))}${stat('Dano efetivo',formatNumber(t.damageDealt))}${stat('Chefes',formatNumber(t.bosses))}${stat('Nível',formatNumber(current.level))}${stat('Maior sequência',formatNumber(t.longestKillStreak))}${stat('Dano recebido',formatNumber(t.damageTaken))}</section>${current.reforged?'<section class="pr-stat-grid">'+stat('Reações',current.reforged.reactions)+stat('Esquivas perfeitas',current.reforged.dodges)+stat('Posturas rompidas',current.reforged.breaks)+stat('Descobertas',current.reforged.treasures)+stat('Legado',current.reforged.relic||current.reforged.path||'—')+'</section>':''}<h2>DESTAQUES DA RUN</h2><section class="pr-highlights">${highlights()}</section>${records()}${p2}`;
+    return`${curseSection()}<section class="pr-stat-grid">${stat('Inimigos',formatNumber(t.kills))}${stat('Dano efetivo',formatNumber(t.damageDealt))}${stat('Chefes',formatNumber(t.bosses))}${stat('Nível',formatNumber(current.level))}${stat('Maior sequência',formatNumber(t.longestKillStreak))}${stat('Dano recebido',formatNumber(t.damageTaken))}</section>${current.reforged?'<section class="pr-stat-grid">'+stat('Reações',current.reforged.reactions)+stat('Esquivas perfeitas',current.reforged.dodges)+stat('Posturas rompidas',current.reforged.breaks)+stat('Descobertas',current.reforged.treasures)+stat('Legado',current.reforged.relic||current.reforged.path||'—')+'</section>':''}<h2>DESTAQUES DA RUN</h2><section class="pr-highlights">${highlights()}</section>${records()}${p2}`;
   }
   function records(){if(!current.records?.length)return'';return`<section class="pr-records"><h3>NOVOS RECORDES PESSOAIS</h3>${current.records.slice(0,4).map(item=>{const timed=item.key.startsWith('boss:')||item.key.includes('fastest'),value=timed?formatTime(item.value):formatNumber(item.value),previous=item.previous?(timed?formatTime(item.previous):formatNumber(item.previous)):'';return`<span><b>${esc((item.label||item.key).replace(/([A-Z])/g,' $1').toUpperCase())}</b>${value}${previous?`<small>anterior: ${previous}</small>`:''}</span>`;}).join('')}</section>`;}
   function buildTab(){
@@ -61,7 +66,9 @@
     if(!sistema||typeof sistema.estado!=='function')return'';
     let prontos=[],ativos=[];
     try{ prontos=sistema.concluidosDetalhados(); ativos=sistema.ativosDetalhados(); }catch(_){ return''; }
-    if(!prontos.length&&!ativos.length)return'';
+    // O da semana e o de vingança valem sem aceitar: o resumo mostra como ficaram.
+    const semana=sistema.semana?.(),procurado=sistema.vinganca?.(),matou=current.result==='defeat'&&procurado&&global.ContractsData.chefeId(current.killer)===procurado.contrato.chefe;
+    if(!prontos.length&&!ativos.length&&!semana)return'';
     const premio=c=>{
       const partes=[];
       if(c.recompensa?.moedas)partes.push(`${formatNumber(c.recompensa.moedas)} moedas`);
@@ -69,9 +76,11 @@
       return partes.join(' + ');
     };
     const feitos=prontos.map(c=>`<article class="pr-contract done"><span>✓</span><div><b>${esc(c.nome)}</b><small>CONCLUÍDO · ${esc(premio(c))}</small></div></article>`).join('');
+    const valendo=(semana&&!semana.feito?`<article class="pr-contract"><span>☾</span><div><b>${esc(semana.contrato.nome)}</b><small>DA SEMANA · ${esc(semana.contrato.desc)}${semana.contrato.soma?` · ${formatNumber(semana.soma)} de ${formatNumber(semana.contrato.alvo)}`:''}</small></div></article>`:'')
+      +(procurado?`<article class="pr-contract"><span>☠</span><div><b>${matou?'Procurado: ':'Vingança: '}${esc(procurado.contrato.nome)}</b><small>${matou?'“'+esc(procurado.contrato.deboche)+'”':'Ainda à solta'} · Paga ${esc(premio(procurado.contrato))}</small></div></article>`:'');
     const abertos=ativos.map(c=>`<article class="pr-contract"><span>◇</span><div><b>${esc(c.nome)}</b><small>EM ANDAMENTO · ${esc(c.desc)}</small></div></article>`).join('');
     const rodape=prontos.length?'<p class="pr-empty">Retire as recompensas no Quadro de Contratos, no acampamento.</p>':'';
-    return`<h2>CONTRATOS</h2><section class="pr-contracts">${feitos}${abertos}</section>${rodape}`;
+    return`<h2>CONTRATOS</h2><section class="pr-contracts">${feitos}${abertos}${valendo}</section>${rodape}`;
   }
   function content(){return{summary:summaryTab,build:buildTab,combat:combatTab,progress:progressTab}[activeTab]();}
   function render(){

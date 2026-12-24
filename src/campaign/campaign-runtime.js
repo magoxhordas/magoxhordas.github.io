@@ -58,7 +58,7 @@ const campaignObjectives=CampaignObjectives.create({
   isCampaignActive:()=>!bossRushMode,
   getObjectiveHpScale:()=>{
     const diff=DIFF[difficulty]||DIFF.medium;
-    return diff.enemyHp*(gameMode===2?1.28:1)*(globalThis.MXDestino?.vida||1);
+    return diff.enemyHp*(gameMode===2?1.28:1)*(globalThis.MXDestino?.vida||1)*(globalThis.MXMaldicao?.chefe||1);
   },
   spawnEnemy:campaignSpawnEnemy,
   spawnParts:(...args)=>spawnParts(...args),

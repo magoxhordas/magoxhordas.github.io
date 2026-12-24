@@ -154,7 +154,7 @@ function collide(){
     // intangivel. Mas o contato continuava machucando: por 1 segundo a cada
     // 3 ele batia sem poder ser revidado. As duas metades da mecanica
     // discordavam; atravessar agora vale para os dois lados.
-    if((e.isSpecter&&e.phased)||e._emergeUntil>MXWorld.elapsed||globalThis.MXBestiario?.semToque(e)) continue;
+    if(e.parado||(e.isSpecter&&e.phased)||e._emergeUntil>MXWorld.elapsed||globalThis.MXBestiario?.semToque(e)) continue;
     for(const pl of allPlayers){
       if(Math.hypot(pl.x-e.x,pl.y-e.y)<pl.radius+e.radius){
         if(pl._dashActive&&e.damage>0){pl.takeDmg(e.damage);continue;}

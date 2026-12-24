@@ -85,6 +85,23 @@
 .gr-premio li{display:flex;align-items:center;gap:calc(var(--um) * 2);color:#fbe7a6;background:#1c1420;padding:0 calc(var(--um) * 4) 0 calc(var(--um) * 1)!important;box-shadow:0 0 0 var(--um) #8a6a44}
 .gr-fundo .gr-pe .gr-btn{flex:none;min-width:calc(var(--um) * 64);padding:0 calc(var(--um) * 6)}
 .gr-fundo .gr-selo{align-self:flex-start;color:#2c7a3c;padding:0 calc(var(--um) * 4);box-shadow:inset 0 0 0 var(--um) #2c7a3c}
+/* Contrato da semana: papel azul da guilda, com o mesmo prego dos outros. */
+.gr-semana{filter:drop-shadow(var(--um) calc(var(--um) * 2) 0 #1b0e15b3) hue-rotate(168deg) saturate(.62)}
+.gr-semana>*{filter:hue-rotate(-168deg) saturate(1.5)}
+.gr-semana .gr-chips{background:#101a30}
+.gr-fundo .gr-semana :is(.gr-cnome){color:#13294c}
+.gr-semana :is(.gr-cdesc){color:#27405f}
+/* Cartaz de procurado: a foto do chefe de um lado, a ficha do outro. */
+.gr-procurado{flex-direction:row;align-items:stretch;gap:calc(var(--um) * 6)}
+.gr-foto{position:relative;flex:none;align-self:flex-start;width:calc(var(--um) * 58);height:calc(var(--um) * 58);background:#1c1420;box-shadow:0 0 0 var(--um) #35190f,0 0 0 calc(var(--um) * 2) #bd9a62;overflow:hidden}
+.gr-foto img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.gr-foto .gr-selo{position:absolute;left:0;right:0;bottom:0;text-align:center;background:#eaf6da;padding:0!important}
+.pronto .gr-foto img{filter:grayscale(1) brightness(.6)}
+.gr-ficha{flex:1;display:flex;flex-direction:column;gap:calc(var(--um) * 3)}
+.gr-fundo .gr-manchete{align-self:flex-start;color:#fff4d8;background:#9c2f2c;padding:0 calc(var(--um) * 5)}
+.gr-fundo .gr-deboche{color:#9c2f2c}
+#contracts-overlay.gr-fundo .gr-card .gr-ficha>*{text-shadow:none!important}
+
 /* Vaga livre: a marca clara que um papel deixou na madeira. */
 .gr-vaga{position:relative;display:grid;place-items:center;text-align:center;min-height:calc(var(--um) * 40);padding:calc(var(--um) * 8);color:#e3b98a;background:#0000002e;box-shadow:inset 0 0 0 var(--um) #7a4636}
 .gr-vaga::before{content:"";position:absolute;left:calc(50% - var(--um));top:calc(var(--um) * 4);width:calc(var(--um) * 2);height:calc(var(--um) * 2);background:#1b0e15}
@@ -104,6 +121,8 @@
  .gr-pe{border:0;padding:0}
  .gr-premio>span{display:none}
  .gr-vaga{min-height:calc(var(--um) * 28)}
+ .gr-foto{width:calc(var(--um) * 46);height:calc(var(--um) * 46)}
+ .gr-procurado{gap:calc(var(--um) * 6)}
  .gr-rodape .gr-dica{display:none}
  .gr-rodape .gr-btn{flex:1}
 }

@@ -142,7 +142,7 @@
     return {
       version:1,
       artifacts:Object.fromEntries(Object.keys(ARTIFACT_DEFS).map(id=>[id,0])),
-      echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{},
+      echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{},curse:null,
     };
   }
 
@@ -157,6 +157,8 @@
       .filter(id=>valid.has(id)&&base.echoesUnlocked[id]).slice(0,3);
     base.preparedMeals=Array.isArray(raw.preparedMeals)?raw.preparedMeals.filter(meal=>meal&&typeof meal.id==='string').slice(0,4):[];
     for(const id of Object.keys(base.artifacts)) if(raw.seenArtifacts?.[id]) base.seenArtifacts[id]=true;
+    // A lista de maldições mora com o Merlin (meta-shop.js); aqui só fica a escolhida.
+    if(typeof raw.curse==='string'&&/^[a-z]{1,20}$/.test(raw.curse)) base.curse=raw.curse;
     return base;
   }
 
@@ -229,6 +231,19 @@
       if(touchedArtifact) save();
       return true;
     }
+    // O caminho de volta de consume: cada material para o estoque de onde saiu.
+    function giveBack(cost){
+      const from={global:false,fish:false,artifact:false};
+      for(const [id,raw] of Object.entries(cost||{})){
+        const src=ingredientSource(id),total=quantity(id)+nonNegativeInt(raw);from[src]=true;
+        if(src==='artifact')state.artifacts[id]=total;else (src==='fish'?getFish():getGlobal())[id]=total;
+      }
+      if(from.global) saveGlobal(true);
+      if(from.fish) saveFish();
+      if(from.artifact) save();
+    }
+    function curse(){ return state.curse; }
+    function setCurse(id){ state.curse=id||null;save(); }
 
     function recipeCost(recipe){
       const cost={...(recipe?.cost||{})};
@@ -474,7 +489,7 @@
 
     return Object.freeze({
       SAVE_KEY,ARTIFACT_DEFS,ECHO_DEFS,FISH_RECIPES,GASTRONOMY_UPGRADES,EXCELLENT_BONUSES,
-      exportState,save,quantity,ingredientSource,ingredientName,ingredientPixelKind,canAfford,consume,
+      exportState,save,quantity,ingredientSource,ingredientName,ingredientPixelKind,canAfford,consume,giveBack,curse,setCurse,
       recipeCost,recipeUnlocked,mealLimit,excellentThreshold,qualityBands,buildMealEffect,setPreparedMeals,preparedMeals,
       fishWeight,recordFishCatch,applyMealsToPlayer,applyMealWaveRegen,applyMealKillEffects,
       awardCampaignArtifact,hasNewDiscoveries,markDiscoveriesSeen,unlockEcho,toggleEcho,

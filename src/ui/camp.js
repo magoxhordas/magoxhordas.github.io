@@ -9,7 +9,7 @@
    forge:{root:'workshop-panel',grid:'ws-grid',icon:'hammer',title:'Oficina',tag:'Forja permanente',tabs:{
      tools:'Ferramentas',enchants:'Talismãs'}},
    merlin:{root:'meta-shop',grid:'meta-grid',icon:'wizard',title:'Merlin',tag:'Progressão permanente',tabs:{
-     alma:'Alma',fazenda:'Fazenda',expedicao:'Expedição',destino:'Destino',gastronomia:'Gastronomia',ecos:'Ecos'}}
+     alma:'Alma',fazenda:'Fazenda',expedicao:'Expedição',destino:'Destino',gastronomia:'Gastronomia',ecos:'Ecos',maldicao:'Maldições'}}
  };
  let mode,tab,root,selected,query='',owned=false,previous,paused=false;
  const icon=(name,size=32)=>gamePixelIconHtml(name,size);
@@ -35,6 +35,7 @@
  function entries(){
    if(mode==='bag')return items().filter(d=>(tab==='all'||d.group===tab)&&(!owned||d.qty)&&fold(d.name).includes(fold(query)));
    if(tab==='ecos')return echoes();
+   if(tab==='maldicao')return MXMaldicao.LISTA.map(d=>({...d,praga:true,equipped:MXMaldicao.escolhida===d}));
    const forge=mode==='forge';
    return (forge?WORKSHOP_DEFS[tab]:META_UPGRADE_DEFS.filter(d=>d.tree===tab)).map(d=>upgrade(d,forge));
  }
@@ -77,11 +78,12 @@
  }
  function summary(d){
    if(mode==='bag')return sections.bag.tabs[d.group];
+   if(d.praga)return MXMaldicao.riscos(d)[0];
    if(d.echo)return d.equipped?'Equipado':d.unlocked?'Desperto':d.origin;
    return (d.max?'Máximo':'Nível '+d.level+' / '+d.maxLevel)+' <span class="rv-points">'+points(d)+'</span>';
  }
  function tile(d){
-   const status=mode==='bag'?'×'+d.qty:d.equipped?'Ativo':d.max||d.unlocked?'✓':d.ready?'Pronto':'';
+   const status=mode==='bag'?'×'+d.qty:d.praga?(d.equipped?'Aceita':''):d.equipped?'Ativo':d.max||d.unlocked?'✓':d.ready?'Pronto':'';
    return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+niche(d.kind)+
      '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':d.max||d.unlocked?'ouro':'')+'">'+status+'</b></button>';
  }
@@ -89,6 +91,7 @@
    const bag=mode==='bag',forge=mode==='forge',seed=d?.group==='seed';
    const detail=find('article');
    if(!d){detail.innerHTML='<p>Nenhum item encontrado. Altere a busca ou os filtros.</p>';return;}
+   if(d.praga){praga(detail,d);return}
    const atCamp=state==='hub'&&g.CampV2;
    const title=bag?'Em estoque · '+d.qty:d.echo?d.origin:(d.max?'Nível máximo':'Nível '+d.level+' → '+(d.level+1));
    let description=bag?origin(d.id):forge?d.desc(Math.min(d.level,d.maxLevel-1)):d.desc;
@@ -107,9 +110,10 @@
      d.max?'Nível máximo':!d.ready?'Faltam materiais':d.echo?'Despertar Eco':forge?'Forjar nível '+(d.level+1):'Adquirir nível '+(d.level+1);
    detail.innerHTML='<div class="rv-detail">'+(forge?'<div class="rv-forja"><canvas aria-hidden="true"></canvas></div>':'')+'<div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,96)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
      '<p>'+description+'</p>'+(bag?uses(d.id):ingredients(d))+'</div>'+
-     (action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'');
+     (action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'')+(mode==='merlin'&&!d.echo?undoButton(d):'');
+   undoAction(detail,d);
    if(forge)scene={kind:d.kind,state:d.max?'maximo':d.ready?'pronto':'falta'};
-   const button=detail.querySelector('button');
+   const button=detail.querySelector('.rv-spend');
    if(button)button.onclick=e=>{
      if(e.detail>1||d.id!==selected)return;
      if(bag){CampV2.S.semente=d.id;selectedSeed=d.id;toggleInventory();return;}
@@ -125,6 +129,40 @@
        if(!ok)refresh();
      }
      notice(ok?d.name+' · '+verb:'Confira o estoque e os espaços de Eco.');
+     find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
+   };
+ }
+ /* Desfazer pede dois toques: o primeiro mostra o que volta e quanto custa. */
+ function undoButton(d){
+   const u=metaUndoInfo(d.id);if(!u)return '';
+   const pobre=campCoins<u.taxa;
+   return '<button class="rv-undo" '+(u.impede||pobre?'disabled':'')+'>'+(u.impede||'Desfazer nível '+u.level+' · '+(pobre?'custa '+u.taxa+', você tem '+campCoins:'taxa de '+u.taxa+' moedas'))+'</button>';
+ }
+ function undoAction(detail,d){
+   const el=detail.querySelector('.rv-undo');if(!el||el.disabled)return;
+   el.onclick=e=>{
+     if(e.detail>1)return;
+     const u=metaUndoInfo(d.id);
+     if(!el.classList.contains('certeza')){
+       el.classList.add('certeza');el.textContent='Confirmar: pagar '+u.taxa+' moedas';
+       notice('Volta: '+Object.entries(u.volta).map(([id,n])=>n+' '+label(id)).join(', '));return;
+     }
+     const ok=undoMetaUpgrade(d.id);
+     notice(ok?d.name+' · nível '+u.level+' desfeito, materiais de volta':'Não deu para desfazer agora.');
+     find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
+   };
+ }
+ // Maldição: o que piora, o que paga, e um botão que aceita ou devolve.
+ function praga(detail,d){
+   const itens=(rows,cls)=>'<ul class="rv-usos '+cls+'">'+rows.map(v=>'<li><span>'+v+'</span></li>').join('')+'</ul>';
+   detail.innerHTML='<div class="rv-detail"><div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,96)+'</div><div><small>Vale por uma partida da campanha</small><h3>'+d.name+'</h3></div></div>'+
+     '<p>'+d.desc+'</p><h4>Preço</h4>'+itens(MXMaldicao.riscos(d),'rv-ruim')+'<h4>Prêmio</h4>'+itens(MXMaldicao.premios(d),'rv-bom')+'</div>'+
+     '<button class="rv-spend">'+(d.equipped?'Desistir da maldição':'Aceitar maldição')+'</button>';
+   detail.querySelector('.rv-spend').onclick=e=>{
+     if(e.detail>1||d.id!==selected)return;
+     const agora=MXMaldicao.escolhe(d.id);
+     Audio.reforged(agora?'hit':'paw');refresh();
+     notice(agora?d.name+' vale na próxima partida. Boa sorte.':'Maldição devolvida. Merlin ficou triste.');
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
  }
@@ -150,6 +188,7 @@
    const d=rows.find(v=>v.id===selected)||rows[0];selected=d?.id;
    const count=mode==='bag'?items().filter(v=>v.qty).length+' / '+stock().length+' tipos':
      tab==='ecos'?P.exportState().equippedEchoes.length+' / 3 ativos':
+     tab==='maldicao'?(MXMaldicao.escolhida?'1 aceita':'nenhuma aceita'):
      rows.reduce((n,v)=>n+v.level,0)+' / '+rows.reduce((n,v)=>n+v.maxLevel,0)+' níveis';
    find('.rv-count').textContent=count;
    list.innerHTML=rows.map(tile).join('')||'<p>Lista vazia</p>';
@@ -157,6 +196,7 @@
    find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
    if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / 3');
    else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
+   else if(tab==='maldicao')notice(MXMaldicao.escolhida?'Na próxima partida: '+MXMaldicao.escolhida.name:'Escolha uma, ou nenhuma. Merlin não insiste. Muito.');
    else {const n=rows.filter(v=>v.ready).length;notice(!n?'Faltam materiais para as melhorias desta aba':n===1?'Uma melhoria pronta nesta aba':n+' melhorias prontas nesta aba');}
  }
  function show(key,group='all'){

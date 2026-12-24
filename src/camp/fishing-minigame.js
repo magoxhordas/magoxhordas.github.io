@@ -57,16 +57,18 @@ function _buildFishOverlay(){
       <ol class="fp-passos"><li>Lançar</li><li>Fisgar</li><li>Puxar</li></ol>
       <div id="fish-status" role="status" aria-live="polite"></div>
       <div id="fish-loc-grid"></div>
+      <button id="fish-aquario" class="fp-btn" type="button"></button>
       <div id="fish-mg-wrap"></div>
       <button id="fish-touch-btn" type="button"></button>
       <div id="fish-inv-row"></div>
     </section>`;
   document.body.appendChild(ov);
   document.getElementById('fish-close-btn').onclick=closeFishing;
+  document.getElementById('fish-aquario').onclick=()=>CampAquario.abre();
 }
 
 // Cada fase mostra só as suas peças (ver fishing.css) e acende um dos três passos.
-const _FISH_STEP = {idle:0,aim:0,walking:0,casting:0,waiting:1,bite:1,minigame:2,success:3};
+const _FISH_STEP = {idle:0,aquario:0,aim:0,walking:0,casting:0,waiting:1,bite:1,minigame:2,duelo:2,success:3};
 function _setFishPhase(fase){
   const ov=document.getElementById('fishing-overlay'); if(!ov) return;
   ov.dataset.fase=fase;
@@ -75,7 +77,8 @@ function _setFishPhase(fase){
   });
   const loc=fishingState&&(fishingState.location||_fishSceneState.region);
   document.getElementById('fish-where').textContent=fase==='idle'||!loc?'':FISH_LOC_INFO[loc].label;
-  document.getElementById('fish-touch-btn').style.display=fase==='bite'||fase==='minigame'?'':'none';
+  document.getElementById('fish-aquario').textContent='Aquário · '+FISH_DEFS.filter(f=>_fishSeen(f.id)).length+' de '+FISH_DEFS.length;
+  document.getElementById('fish-touch-btn').style.display=fase==='bite'||fase==='minigame'||fase==='duelo'?'':'none';
 }
 function _setFishStatus(html){ const el=document.getElementById('fish-status'); if(el) el.innerHTML=html; }
 const _fishSemIsca='As iscas acabaram. Iara separa mais depois da próxima expedição.';
@@ -102,6 +105,7 @@ function _animFishScene(){
   const W2 = cv.width, H2 = cv.height;
   const now = Date.now();
   const fss = _fishSceneState, V = FishingView;
+  if(fishingState?.phase==='aquario'){ CampAquario.desenha(c,W2,H2,now); return; }
 
   const bankY=ValleyFishing.scene(c,W2,H2,now,fss.region);
   if(fishingState?.phase==='idle') _animFishCards(now);
@@ -122,9 +126,10 @@ function _animFishScene(){
   c.save(); c.translate(sk,0);
 
   // ── Personagem: a mesma arte do acampamento ──
-  const px = W2*fss.playerX, py = bankY + 1;      // pé assentado na margem
+  const solo = bankY + 1;                         // pé assentado na margem
+  const px = W2*fss.playerX-(fss.tranco||0)*34, py = solo-(fss.pulo||0);
   const walkBob = fss.phase==='walking' ? Math.sin(now*0.01)*3 : 0;
-  for(let j=-2;j<=2;j++){const l=14-Math.abs(j)*4;c.fillStyle='#0007';c.fillRect(Math.round(px)-l,Math.round(py)+j*2,l*2,2)}
+  for(let j=-2;j<=2;j++){const l=14-Math.abs(j)*4;c.fillStyle='#0007';c.fillRect(Math.round(px)-l,Math.round(solo)+j*2,l*2,2)}
 
   const PX=W2>=1500?5:(W2>=900?4:3);
   // anda de lado avançando até a margem e pesca de lado, virado para a água
@@ -139,7 +144,7 @@ function _animFishScene(){
     let im=null, tremor=0, resp=0;
     // Lançar, esperar e puxar têm pose própria, com as duas mãos na vara.
     const pose={casting:Math.max(0,Math.min(2,Math.floor((fss.rodAngle+1)/.3))),waiting:3+Math.floor(now/900)%2,
-      bite:5+Math.floor(now/90)%2,minigame:5+Math.floor(now/260)%2}[fss.phase];
+      bite:5+Math.floor(now/90)%2,minigame:5+Math.floor(now/260)%2,duelo:MXLendario.pose<0?5+Math.floor(now/260)%2:MXLendario.pose}[fss.phase];
     if(pose>=0)punho=globalThis.MXAnimation?.pesca?.(c,classId,pose,px,py,esc);
     if(punho)alturaHeroi=cjt.feet*esc;
     else if(fss.phase==='walking')
@@ -151,7 +156,7 @@ function _animFishScene(){
     else if(fss.phase==='bite'){                                        // fisgou: sacode
       im=heroImg(classId,'side',1,'atkFrame'); tremor=Math.sin(now*0.05)*2.4;
     }
-    else if(fss.phase==='minigame'){                                    // puxando a linha
+    else if(fss.phase==='minigame'||fss.phase==='duelo'){               // puxando a linha
       im=heroImg(classId,'side',1,'atkFrame'); tremor=Math.sin(now*0.03)*1.3;
     }
     else if(deLado){                                                    // esperando: respira
@@ -184,9 +189,10 @@ function _animFishScene(){
 
   // ── Vara, linha e boia ──
   const maos=punho||{x:px+PX*3, y:py-Math.max(38,alturaHeroi*0.62)};
-  if(['casting','waiting','bite','minigame'].includes(fss.phase)){
-    const puxa=fss.phase==='bite'||fss.phase==='minigame';
-    const ponta=V.vara(c,maos,{x:maos.x+Math.cos(fss.rodAngle)*76,y:maos.y+Math.sin(fss.rodAngle)*76},puxa?10+Math.sin(now*0.02)*5:0);
+  let ponta=null;
+  if(['casting','waiting','bite','minigame','duelo'].includes(fss.phase)){
+    const puxa=fss.phase==='bite'||fss.phase==='minigame'||fss.phase==='duelo';
+    ponta=V.vara(c,maos,{x:maos.x+Math.cos(fss.rodAngle)*76,y:maos.y+Math.sin(fss.rodAngle)*76},puxa?10+Math.sin(now*0.02)*5:0);
     if(fss.bobberActive){
       const bx=fss.lineX, by=fss.bobberY+Math.sin(now*0.003)*2.5;
       const afunda=fss.phase==='bite'?Math.abs(Math.sin(now*0.012))*9:fss.phase==='minigame'?12:0;
@@ -198,6 +204,7 @@ function _animFishScene(){
       if(fss.phase==='bite') V.aviso(c,bx,by-54-Math.abs(Math.sin(now*0.01))*6);
     }
   }
+  if(fss.phase==='duelo') MXLendario.desenha(c,{px,py,solo,ponta,alturaHeroi,W2,H2,now});
   // ── O peixe salta da água até as mãos ──
   if(fss.phase==='success'&&fss.catchFish)
     V.salto(c,fss.catchFish.id,{x:fss.lineX,y:fss.bobberY},{x:px+34,y:py-alturaHeroi-34},Math.min(1,fss.catchAnim/760),now);
@@ -310,7 +317,8 @@ function _doCast(location){
 // O peixe é sorteado quando a boia cai: a sombra que ronda a linha é dele.
 function _pickFish(location,power){
   const pool=_fishPool(location);
-  const weights={comum:50,incomum:25,raro:12,épico:4,lendário:1};
+  // Cada lançamento sem ver o lendário deixa ele mais curioso com a sua isca.
+  const weights={comum:50,incomum:25,raro:12,épico:4,lendário:1+CampBonds.curiosidade()};
   const fishWeight=f=>CampProgressionSystem.fishWeight(f.rarity,weights[f.rarity]||1)*
     (f.rarity!=='comum'&&power>=.8?1.5:1);
   let r=Math.random()*pool.reduce((a,f)=>a+fishWeight(f),0);
@@ -321,6 +329,7 @@ function _pickFish(location,power){
 function _waitForBite(location){
   const power=fishingState.power||.5;
   const trip=fishingState={phase:'waiting',location,power,fish:_pickFish(location,power)};
+  CampBonds.lancou(trip.fish.rarity==='lendário');
   _fishSceneState.phase='waiting';
   // Vara de pesca nível 3 reduz a espera em 30%
   const varaLv = workshopUpgrades.vara_pesca||0;
@@ -365,6 +374,7 @@ function _startMinigame(location){
   const dblChance = varaLv>=3 ? 0.25 : 0; // nível 3: 25% de captura dupla
   const power=fishingState.power||.5;
   const fish=fishingState.fish||_pickFish(location,power);
+  if(fish.rarity==='lendário')return _startLendario(location,fish);
   const fishDifficulty=FISH_DIFFICULTY[fish.rarity]||FISH_DIFFICULTY.raro;
   // A barra começa pequena; cada melhoria da oficina a aproxima da antiga barra ampla.
   const zoneMult=fishDifficulty.zone*(1+varaLv*0.22)*(CampBonds.level('lago')===5?1.12:1);
@@ -437,6 +447,16 @@ function _startMinigame(location){
     }
   }
   mg.raf=requestAnimationFrame(tick);
+}
+
+// O lendário não entra na coluna: ele sai da água e briga (peixe-lendario.js).
+function _startLendario(location,fish){
+  const trip=fishingState={phase:'duelo',location,fish,dblChance:0,power:.9};
+  MXLendario.comeca(trip,linha=>{
+    if(trip!==fishingState)return;
+    trip.meter={inside:[.5,.5,.75,1][linha],elapsed:1};
+    _onFishCaught(fish);
+  },msg=>{ if(trip===fishingState){ CampBonds.lancou(false,20); _fishIdle(msg); Audio.reforged('back'); } });
 }
 
 function _onFishCaught(fish){

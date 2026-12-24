@@ -222,7 +222,7 @@ function desenhar(c,t){
   const cor=g.MXAnimation?.colors[p.classId]||'#77c4ea',f=(t%1700)/1700;
   if(!parado)onda(c,px(p.x),py(p.y),2+f*15,cor,.8*(1-f));
  }
- if(currentPet&&!currentPet.dead)ponto(c,px(currentPet.x),py(currentPet.y),2,'#9df0d0');
+ for(const p of [currentPet,currentPet2])if(p&&!p.dead)ponto(c,px(p.x),py(p.y),2,'#9df0d0');
  for(const b of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
   if(!b||b.dead||b.tamed||g.MXFeras?.oculta(b))continue; // no escuro o mapa também não entrega a pantera
   if(!parado)onda(c,px(b.x),py(b.y),4+(t%900)/900*9,'#ff5d6c',1-(t%900)/900);

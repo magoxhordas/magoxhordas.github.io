@@ -13,7 +13,7 @@ function palco({dupla=false,duracao=3000}={}){
   let agora=0,fila=[],id=0;const diario=[],ouvintes={},nos={};
   const no=i=>nos[i]||={id:i,dataset:{},style:{},textContent:'',addEventListener(){},querySelectorAll:()=>[]};
   const heroi=c=>({classId:c,hp:20,maxHp:100,dmg:10,speed:100,atkCd:1000,dead:false});
-  const ctx={console,W:640,H:480,wave:3,state:'playing',gameMode:dupla?2:1,player:heroi('mage'),player2:dupla?heroi('viking'):null,currentPet:null,lastTs:5,waveAnnounce:0,
+  const ctx={console,W:640,H:480,wave:3,state:'playing',gameMode:dupla?2:1,player:heroi('mage'),player2:dupla?heroi('viking'):null,currentPet:null,currentPet2:null,lastTs:5,waveAnnounce:0,
     performance:{now:()=>agora},document:{getElementById:no,activeElement:null},addEventListener:(t,f)=>{ouvintes[t]=f},
     setTimeout:(f,ms)=>{fila.push({id:++id,em:agora+ms,f});return id},clearTimeout:i=>{fila=fila.filter(q=>q.id!==i)},
     MXTemplo:{abrir:(cv,o)=>diario.push(['abrir',o.grupo.map(g=>g.id)]),escolher:t=>{diario.push(['cena',t]);return duracao},fechar:()=>diario.push(['fechar'])},

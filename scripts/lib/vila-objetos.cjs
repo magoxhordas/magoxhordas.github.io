@@ -144,11 +144,12 @@ const poste=()=>uma(40,72,12,68,t=>{mastro(t,12,68,52);braco(t,12,24,1);lampiao(
 const posteE=()=>uma(40,72,28,68,t=>{mastro(t,28,68,52);braco(t,28,24,-1);lampiao(t,14,21)});
 const posteDuplo=()=>uma(48,72,24,68,t=>{mastro(t,24,68,54);braco(t,24,22,-1);braco(t,24,22,1);lampiao(t,10,19);lampiao(t,38,19)});
 /* ═══ Praça e serviços ═══ */
+// Tronco baixo: quem senta nele (herois-sentados.cjs) alcança o chão com os pés.
 const banco=()=>uma(40,24,20,17,t=>{
- for(const s of [-1,1])t.peca(TINTA,q=>{area(q,20+s*11-3,10,20+s*11+3,18,(u,v)=>LENHA[T(3-(u-20-s*11)*.45-(v>16?1:0))]);area(q,20+s*11-2,18,20+s*11+2,18,()=>LENHA[1])});
- t.peca(TINTA,q=>{area(q,4,5,34,8,(u,v)=>LENHA[T(4.6-(v-5)*.35-(u-4)/30*.7+(acaso(F(u/4),v)>.8?-1:0))]);area(q,4,9,34,12,(u,v)=>LENHA[T(2.3-(v-9)*.5+(acaso(F(u/3),v+4)>.7?.8:0))])});
- t.peca(TINTA,q=>{q.bola(35,8.5,2.6,3.6,LENHA);q.bola(35,8.5,1.3,2,()=>LENHA[5]);q.ponto(35,8,LENHA[3])});
- t.caixa(12,5,1,3,LENHA[2]);t.caixa(24,5,1,3,LENHA[2]);
+ for(const s of [-1,1])t.peca(TINTA,q=>{area(q,20+s*11-3,13,20+s*11+3,18,(u,v)=>LENHA[T(3-(u-20-s*11)*.45-(v>16?1:0))]);area(q,20+s*11-2,18,20+s*11+2,18,()=>LENHA[1])});
+ t.peca(TINTA,q=>{area(q,4,8,34,11,(u,v)=>LENHA[T(4.6-(v-8)*.35-(u-4)/30*.7+(acaso(F(u/4),v)>.8?-1:0))]);area(q,4,12,34,15,(u,v)=>LENHA[T(2.3-(v-12)*.5+(acaso(F(u/3),v+4)>.7?.8:0))])});
+ t.peca(TINTA,q=>{q.bola(35,11.5,2.6,3.6,LENHA);q.bola(35,11.5,1.3,2,()=>LENHA[5]);q.ponto(35,11,LENHA[3])});
+ t.caixa(12,8,1,3,LENHA[2]);t.caixa(24,8,1,3,LENHA[2]);
 });
 // Tripé de galhos com a panela pendurada; o fogo e o vapor são do jogo.
 const caldeirao=()=>uma(46,52,23,44,t=>{

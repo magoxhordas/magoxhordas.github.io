@@ -5,12 +5,16 @@
   const ids=['ignis','zefiro','aurora','umbra','aegis'],atlas={};
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),unit=x=>min(1,max(0,x));
   const sideRow=(dir,walk)=>({north:9,south:7}[dir]||0)+Number(walk);
-  for(const id of ids)for(const suffix of ['','-wild']){
+  for(const id of ids)for(const suffix of ['','-wild','-evo']){
     const img=atlas[id+suffix]=new Image();
     img.src='assets/pets/reforged/'+id+suffix+'.png';
   }
-  function sprite(c,id,wild,x,y,flip,row,q,size=wild?224:56){
-    const im=atlas[id+(wild?'-wild':'')],w=wild?112:56;
+  // No nível 5 do treino o companheiro muda de corpo (scripts/build-evoluidos.cjs).
+  const evoluiu=id=>(typeof petLevels==='undefined'?0:petLevels[id]||0)>=5;
+  // forma: false mansa, true selvagem, 'evo' evoluída.
+  function sprite(c,id,forma,x,y,flip,row,q,size=0){
+    const w=forma==='evo'?72:forma?112:56,im=atlas[id+(forma==='evo'?'-evo':forma?'-wild':'')];
+    size=size?size*(w===72?72/56:1):forma===true?224:w;
     if(!im?.naturalWidth)return false;
     c.save();c.imageSmoothingEnabled=false;c.translate(round(x),round(y));
     if(flip)c.scale(-1,1);
@@ -18,7 +22,7 @@
     c.restore();return true;
   }
   function camp(c,id,x,y,flip,walk,t,dir='side'){
-    return sprite(c,id,false,x,y,dir==='side'&&flip,sideRow(dir,walk),t/(walk?79:139));
+    return sprite(c,id,evoluiu(id)&&'evo',x,y,dir==='side'&&flip,sideRow(dir,walk),t/(walk?79:139));
   }
   const shadow=(c,x,y,r)=>{
     c.save();c.fillStyle='#100d2099';const h=max(1,round(r*.28));
@@ -127,9 +131,10 @@
   const golpe={ignis:'mordida',zefiro:'vento',aurora:'caco',umbra:'arranhao',aegis:'patada'};
 
   class Companion {
-    constructor(id,owner){
-      this.petId=id;this.def=PET_DEFS[id];this.owner=owner;
-      this.x=owner.x-48;this.y=owner.y+12;this.clock=0;this.travel=0;
+    // lado: -1 anda à esquerda do herói, 1 à direita (o segundo da dupla). forca: 70% em dupla.
+    constructor(id,owner,lado=-1,forca=1){
+      this.petId=id;this.def=PET_DEFS[id];this.owner=owner;this.lado=lado;this.forca=forca;this.evo=evoluiu(id);
+      this.x=owner.x+48*lado;this.y=owner.y+12;this.clock=0;this.travel=0;
       this.dir='side';this.left=false;this.walk=false;
       this.cooldown=0;this.tickTimer=min(1450,this.def.tick);
       this.effects=[];this.shots=[];this.trail=[];this.shield=0;
@@ -143,7 +148,7 @@
       if(!valid(e))return;
       const before=e.hp;
       const amount=execute&&vulnerable(e)?Math.ceil(before*(e.hasShield?2:1)):
-        round(base*(1+.15*(petLevels[this.petId]||0)));
+        round(base*this.forca*(1+.15*(petLevels[this.petId]||0)));
       e._lastDamageOwner=this.owner;e._lastDamageSource='pet';e._runStatsAttackEventId=null;
       e.takeDmg(amount);
       if(g.RunStats?.active)RunStats.recordDamage({playerIndex:this.owner.idx||0,hpBefore:before,
@@ -152,6 +157,7 @@
     }
     release(a,targets){
       const id=this.petId,o=this.owner;
+      if(a.dupla){a.dupla.solta(this,a.target);return}
       const e=valid(a.target)&&dist(this,a.target)<365?a.target:nearest(this,targets,216);
       if(!e&&!(a.special&&id==='aegis'))return;
       Audio.reforged(a.special?'familiar':'paw',id);
@@ -224,7 +230,7 @@
         else this.cooldown=cd;
         return;
       }
-      const home={x:o.x+(o.x<62?44:-44),y:o.y+14};
+      const home={x:o.x+(this.lado<0&&o.x<62?44:44*this.lado),y:o.y+14};
       const target=e||home,dx=target.x-this.x,dy=target.y-this.y,d=hypot(dx,dy);
       const walk=min(max(0,d-(e?r-9:4)),max(205,o.speed*1.32)*dt);
       this.walk=walk>.05;
@@ -255,13 +261,53 @@
       const q=a?min(7,8*a.age/a.life):this.walk?this.travel/6:t/134;
       const row=a?a.row:sideRow(this.dir,this.walk);
       const lift=id==='zefiro'?11:0;
-      shadow(ctx,x,y+10,16);
+      shadow(ctx,x,y+10,this.evo?20:16);
       // Juntando força: faíscas da cor dele correm para dentro do corpo.
       if(a?.special&&q<4&&MXWorld.cfg.particles)for(let i=0;i<7;i++){
         const z=i*2*PI/7+.4,r=(1-(q/4+i*.13)%1)*30+5;
         ctx.fillStyle=i%2?'#fff7e0':this.def.color;ctx.fillRect(round(x+cos(z)*r)-1,round(y-lift-4+sin(z)*r*.8)-1,3,3);
       }
-      sprite(ctx,id,false,x,y+10-lift,row<7&&this.left,row,q);
+      sprite(ctx,id,this.evo&&'evo',x,y+10-lift,row<7&&this.left,row,q);
+    }
+  }
+
+  /* Dupla: de tempos em tempos os dois miram a mesma presa, juntam força ao mesmo tempo e o
+     golpe sai com as cores dos dois. Cada par tem o seu nome. */
+  const PARES={
+    'ignis+zefiro':'Fogo no Ventilador','aurora+ignis':'Banho-Maria','ignis+umbra':'Cinza de Gato','aegis+ignis':'Churrasco Solar',
+    'aurora+zefiro':'Nevasca com Pressa','umbra+zefiro':'Mau Agouro','aegis+zefiro':'Raio de Sol','aurora+umbra':'Noite de Inverno',
+    'aegis+aurora':'Sol de Julho','aegis+umbra':'Eclipse de Bolso'
+  };
+  const nomeDaDupla=(a,b)=>PARES[[a,b].sort().join('+')]||'';
+  class Dupla {
+    constructor(a,b){this.a=a;this.b=b;this.espera=9000;this.soltos=0;this.nome=nomeDaDupla(a.petId,b.petId)}
+    update(dt){
+      const {a,b}=this,o=a.owner;
+      if(dt<=0||o.dead)return;
+      this.espera-=dt*1000;
+      if(this.espera>0||a.action||b.action)return;
+      const alvo=nearest(o,[...enemies,bossOrc,bossSkel,bossSpider,bossMajor,petBoss],250);
+      if(!alvo)return;
+      this.espera=14000;this.vez=0;
+      for(const p of [a,b]){
+        if(abs(alvo.x-p.x)>2)p.left=alvo.x<p.x;
+        p.walk=false;p.action={age:0,life:760,target:alvo,special:true,dupla:this,row:specialRow[p.petId]===2?2:3};
+      }
+      if(!this.soltos)spawnLevelUpNotice(o.x,o.y-52,this.nome.toUpperCase(),o.idx);
+      this.soltos++;
+    }
+    // Os dois soltam no mesmo quadro; o golpe acontece uma vez, quando o segundo chega.
+    solta(quem,alvo){
+      if(++this.vez<2)return;
+      const {a,b}=this,o=a.owner,e=valid(alvo)?alvo:nearest(o,[...enemies,bossMajor,petBoss],250);
+      if(!e)return;
+      Audio.reforged('familiar',a.petId);Audio.reforged('familiar',b.petId);
+      for(const p of [a,b])p.effect('rift',p,e,0,420);
+      a.effect('dupla',e,e,96,760);a.effects.at(-1).cor=b.def.color;
+      const perto=[...enemies,bossOrc,bossSkel,bossSpider,bossMajor,petBoss].filter(t=>valid(t)&&dist(t,e)<=96);
+      for(const t of perto)for(const p of [a,b])p.hit(t,t===e?34:17);
+      if([a.petId,b.petId].includes('aurora'))for(const t of perto)frost(t,1600);
+      if([a.petId,b.petId].includes('aegis'))a.shield=max(a.shield,2200);
     }
   }
 
@@ -317,6 +363,15 @@
       MXPixelFx.ring(c,f.u,f.v+6,f.r*u,f.r*u*.72,col,3,.45,0);
       for(let i=0;i<14;i++){const a=i*PI/7+.2,r=f.r*(i%2?.86:.5),h=sin(PI*unit(k*1.5-(i%2?.25:0)))*(i%2?24:32);if(h>2)MXPixelFx.crystal(c,f.u+cos(a)*r,f.v+8+sin(a)*r*.72,h,i%2?4:5,cos(a)*6)}
     },
+    dupla(c,f,k,u,col){ // duas espirais de lascas, uma de cada cor, que se fecham na presa e abrem em cruz
+      const fecha=unit(k/.38),abre=unit((k-.34)/.66);
+      if(fecha<1)for(let i=0;i<26;i++){const m=i%2,a=(i>>1)*PI/6.5+m*PI+fecha*3.4,r=f.r*(1-fecha*.92)*(1-(i>>1)*.035);px(c,f.u+cos(a)*r,f.v+sin(a)*r*.74,6-(i>>2)%3,6-(i>>2)%3,m?f.cor:col)}
+      if(abre>0){
+        for(let i=0;i<8;i++){const a=i*PI/4+.2,m=i%2,n=m?5:8;for(let j=0;j<n;j++){const q=f.r*(1-(1-abre)**3)-j*7;if(q>6)px(c,f.u+cos(a)*q,f.v+sin(a)*q*.76,j<2?7:5,j<2?7:5,j<1?'#fffdf0':m?f.cor:col)}}
+        for(let i=0;i<14;i++){const a=i*2.4,r=abre*f.r*(.35+(i%5)*.13);px(c,f.u+cos(a)*r,f.v+sin(a)*r*.76-sin(PI*abre)*(i%4+1)*5,4,4,i%2?f.cor:col)}
+        if(abre<.35)MXPixelFx.star(c,f.u,f.v-4,18,abre*2,'#fffdf0');
+      }
+    },
     sun(c,f,k,u,col){ // juba de luz: raios retos que se abrem, sem disco
       for(let i=0;i<16;i++){const a=i*PI/8,r=f.r*u,n=i%2?5:8;for(let j=0;j<n;j++){const q=r-j*6;if(q>8)px(c,f.u+cos(a)*q,f.v+sin(a)*q*.78,i%2?4:7-(j>>1),i%2?4:7-(j>>1),j<2?'#fffbe0':j<5?'#ffdb60':col)}}
     }
@@ -345,13 +400,13 @@
   }
   // Os sinais de estado ficam abaixo do focinho, liberando as poses de ataque.
   function block(player){
-    const p=currentPet;
-    if(!p||p.owner!==player||!(p.shield>0))return false;
+    const p=[currentPet,currentPet2].find(q=>q&&q.owner===player&&q.shield>0);
+    if(!p)return false;
     p.shield=0;p.effect('sun',player,player,48,300);
     Audio.reforged('familiar','aegis');
     spawnLevelUpNotice(player.x,player.y-36,'AEGIS',player.idx);
     return true;
   }
-  g.MXFamiliars={Companion,advance,wild,camp,sprite,block,drawTrail,effects,
+  g.MXFamiliars={Companion,Dupla,nomeDaDupla,evoluiu,advance,wild,camp,sprite,block,drawTrail,effects,
     ready:()=>Promise.all(Object.values(atlas).map(img=>img.decode()))};
 })(globalThis);

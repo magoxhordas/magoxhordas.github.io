@@ -3,7 +3,7 @@
  'use strict';
  const cast=[
    {id:'cozinha',name:'Brina',trade:'Cozinheira',color:'#ff9870',
-    stops:[[400,556],[290,600],[444,626],[604,656]],gather:0,seat:[685,680],
+    stops:[[400,556],[290,600],[444,626],[530,640]],gather:0,seat:[685,680],
     chore:'Mexendo o caldo',hello:'Uma tigela antes de partir?',answer:'Guardei o fundo da panela pra você.',
     topics:[
       ['Tem gente que mede o sal. Eu conto as tigelas vazias. Quer provar o caldo de hoje?', 'Mais pimenta','Você e o ferreiro vão acabar incendiando a cabana.','Um pouco de mel','Boa ideia. A Dália sempre traz um pote escondido.'],
@@ -11,7 +11,7 @@
       ['Hoje você escolhe o nome do prato da casa. O que escrevo na lousa?', 'Caldo da volta','Fechado. Quem voltar tarde ainda vai encontrar um prato quente.','Sopa de estrelas','Vou cortar as cenouras em pontas. Ninguém vai acreditar.']
     ]},
    {id:'fazenda',name:'Dália',trade:'Agricultora',color:'#bcf493',
-    stops:[[523,434],[596,437],[684,384],[559,475]],gather:2,seat:[697,663],
+    stops:[[523,434],[830,400],[684,384],[470,436]],gather:2,seat:[697,663],
     chore:'Separando sementes',hello:'Cuidado com os brotos!',answer:'Olha só o que nasceu!',
     topics:[
       ['Achei uma semente azul na sua pegada. Se der uma árvore gigante, onde a gente põe?', 'Perto do lago','Sombra pros peixes. A Iara vai gostar.','Ao lado da cozinha','A Brina vai subir nela pra colher temperos.'],
@@ -19,7 +19,7 @@
       ['Separei um canto do jardim só para flores. Qual cor combina com a vila?', 'Dourado','Pra lembrar que sempre amanhece.','Lilás','A mesma cor dos livros que o Merlin deixa abertos.']
     ]},
    {id:'lago',name:'Iara',trade:'Pescadora',color:'#83ddff',
-    stops:[[956,283],[1002,329],[997,395],[938,488]],gather:1,seat:[835,673],
+    stops:[[956,283],[1002,329],[1060,384],[955,455]],gather:1,seat:[835,673],
     chore:'De olho na boia',hello:'Ouviu o mergulho?',answer:'Os peixes sentiram sua falta.',
     topics:[
       ['Toda noite, a lua se parte em duas bem aqui. Quando levanto a linha, falta a isca.', 'Jogue mais longe','Se pegar uma estrela, divido com você.','Deixe o peixe ganhar','Uma vez só. Ele já está ficando folgado.'],
@@ -35,7 +35,7 @@
       ['Sobrou cobre para uma placa nova. O que fica melhor na entrada?', 'Um sol','Vou polir bem. Até de noite ele vai brilhar.','Uma lua','Ótimo. Tenho uma pedra azul que parece um pedacinho dela.']
     ]},
    {id:'merlin',name:'Merlin',trade:'Guardião dos ecos',color:'#ddb0ff',
-    stops:[[1150,640],[1096,560],[1130,500],[939,640]],gather:3,seat:[860,609],
+    stops:[[1150,640],[1096,560],[1130,500],[1084,630]],gather:3,seat:[860,609],
     chore:'Decifrando ecos',hello:'Um instante, viajante.',answer:'Encontrei a nossa página.',
     topics:[
       ['O portal não é muito bom com nomes. Para ele, você é uma cor. Qual acha que é?', 'Violeta','Quase. É a luz entre duas faíscas violetas.','Azul','Azul de mar profundo. Ele sente saudade de algum lugar.'],
@@ -43,7 +43,7 @@
       ['Guardei um eco do dia em que você chegou. Quer ouvir?', 'Quero ouvir','Passos, o estalo de um galho e uma respiração aliviada.','Deixe para amanhã','Ele pode esperar. Algumas memórias ficam melhores assim.']
     ]},
    {id:'santuario',name:'Nara',trade:'Cuidadora dos pets',color:'#91f6ca',
-    stops:[[1040,980],[1010,900],[1120,1016],[934,712]],gather:1,seat:[679,674],
+    stops:[[1040,980],[1010,900],[1120,1016],[760,742]],gather:1,seat:[679,674],
     chore:'Preparando a ração',hello:'Vem devagarinho.',answer:'Olha quem eles reconheceram!',
     topics:[
       ['Quando o portal acende, todos levantam as orelhas. Adivinha qual deles chega primeiro?', 'Zéfiro','Ele voa mais rápido, mas sempre dá uma volta pra avisar os outros.','Umbra','Acertou. Finge que já estava ali o tempo todo.'],
@@ -61,7 +61,7 @@
  const destinations={fazenda:[475,450],cozinha:[232,570],merlin:[1262,622],oficina:[228,946],santuario:[1180,1002],fogueira:[765,624],portal:[749,1070],lago:[981,287],arqueiro:[647,642],contratos:[691,272],guerreiro:[709,319],treino:[1788,566]};
  const phases=['Entardecer','Noite','Amanhecer','Dia'];
  // As posições deixam o caminho da fogueira livre para o herói.
- const circle=[[689,678],[594,580],[760,456],[841,670],[893,549],[920,620]];
+ const circle=[[689,678],[640,552],[813,482],[841,670],[903,552],[790,692]];
  const stories=[
    [[2,'Ontem pesquei uma chave.'],[4,'De prata, com três dentes?'],[1,'Vejo um fio de barba lilás.'],[0,'Merlin… de novo?'],[3,'O que é que ela abre?'],[5,'A despensa. A culpa foi da Umbra!']],
    [[0,'Quem levou meu pão de mel?'],[3,'Eu vi patinhas no balcão.'],[5,'O Ignis não faria isso.'],[1,'E a fumaça no guardanapo?'],[2,'Achei migalhas no píer.'],[4,'Está bem. Fui eu.']],

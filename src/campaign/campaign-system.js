@@ -86,7 +86,7 @@ function maybeStartCampaignChapter(currentWave){
   const finish=()=>finishCampaignChapter(chapter,token);
   const people=[player.classId];
   if(gameMode===2&&player2)people.push(player2.classId);
-  window.MXChapters.open(chapter,{people,pet:currentPet?.petId,skip:finish});
+  window.MXChapters.open(chapter,{people,pet:currentPet?.petId,pet2:currentPet2?.petId,skip:finish});
   if(typeof Audio!=='undefined') Audio.playChapterIntro(chapter.number);
   campaignChapterTimer=setTimeout(finish,CAMPAIGN_CHAPTER_DURATION);
   return true;
@@ -120,7 +120,7 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     // Recupera a resistencia original e aumenta a pressao a cada novo bioma.
     const bossDiff=DIFF[difficulty]||DIFF.medium;
     const bossTier=Math.max(0,Math.floor((wave-5)/5));
-    const bossWaveHp=(BOSS_HP_ONDA[wave]||1+bossTier*.08)*(globalThis.MXDestino?.vida||1);
+    const bossWaveHp=(BOSS_HP_ONDA[wave]||1+bossTier*.08)*(globalThis.MXDestino?.vida||1)*(globalThis.MXMaldicao?.chefe||1);
     const bossWaveDmg=1+bossTier*.04;
     bossMajor.hp=Math.round(bossMajor.hp*bossDiff.bossHp*bossWaveHp);
     bossMajor.maxHp=Math.round(bossMajor.maxHp*bossDiff.bossHp*bossWaveHp);

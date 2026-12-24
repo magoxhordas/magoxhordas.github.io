@@ -252,11 +252,16 @@ function arrival(c,scene,p,t){
  c.restore();
  return ready;
 }
+function mascote(c,id,x,y,q){
+ MXMeetingGround.sombra(c,x,y,15,.45);
+ MXFamiliars.sprite(c,id,MXFamiliars.evoluiu(id)&&'evo',x,y,false,0,q,44);
+}
 function paint(canvas,scene,age){
  const c=canvas.getContext('2d'),t=scene.still?2.15:age,p=unit(t/1.65);
  c.imageSmoothingEnabled=false;
  backdrop(c,scene,t);
- const {party,pet}=scene;
+ const {party,pet,pet2}=scene;
+ if(pet2)mascote(c,pet2,party.length>1?44:92,186,t*7+3);
  for(let j=party.length-1;j>=0;j--){
   const x=R(133-j*51-32*(1-smooth(p*2))),y=193-j*4;
   light(c,x,y-25,51,MXAnimation.colors[party[j]],scene.voz===party[j]?.54:.21);
@@ -264,8 +269,7 @@ function paint(canvas,scene,age){
   c.save();c.translate(x,y);c.scale(1.34,1.34);
   MXAnimation.camp(c,party[j],'side',true,0,0,p<.5,t*1000,null,0,scene.gallery?null:globalThis.MXRoupa?.viva(party[j]));c.restore();
  }
- if(pet)MXMeetingGround.sombra(c,172,194,15,.45);
- if(pet)MXFamiliars.sprite(c,pet,false,172,194,false,0,t*7,44);
+ if(pet)mascote(c,pet,172,194,t*7);
  return arrival(c,scene,p,t);
 }
 g.MXAudienceArt={paint};

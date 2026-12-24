@@ -36,6 +36,7 @@
        delete p._rvSnare;delete p._rvSoulUntil;delete p._rvLife;
        p.x=w.origin.x+(players.length===1?0:i?46:-46);p.y=w.origin.y});
      if(currentPet)Object.assign(currentPet,w.origin);
+     if(currentPet2)Object.assign(currentPet2,w.origin);
      cam.snap=true;cam.update(0,players);
    },
    summon(e){

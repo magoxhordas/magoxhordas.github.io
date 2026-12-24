@@ -208,5 +208,5 @@
    g.CampFishArt.desenhar(c,id,g2(x+cos(f)*46),g2(y+16+sin(f)*9),{escala:P,vira,quadro:floor(t/130),sombra:TINTA});
    c.globalAlpha=1;
  }
- g.FishingView={AGUA,COL,NIVEL,cartao,coluna,vara,fio,boia,ondas,respingo,aviso,salto,sombra,ponto};
+ g.FishingView={mergulho,pedras,algas,acaso,AGUA,COL,NIVEL,cartao,coluna,vara,fio,boia,ondas,respingo,aviso,salto,sombra,ponto};
 })(globalThis);

@@ -196,6 +196,7 @@
        panel(x-w/2,y-11,w,22,color);
        c.textBaseline='middle';c.textAlign='center';c.fillStyle=color;c.fillText(msg,x,y,w-14);
      }
+     let caixa=null;                                       // onde ficou o último balão, para nenhum botão cobrir a fala
      // Balão de fala: o texto quebra em linhas curtas e a ponta aponta para quem está falando.
      // `lado` põe a fala ao lado da cabeça, quando em cima há algo que não pode sumir.
      function balao({nome,texto,cor,x,y,lado}){
@@ -210,7 +211,7 @@
        const petE=S.pet&&S.pet.x<S.x,cabeE=x-44-larg>8,cabeD=x+44+larg<W-8,naE=petE?!cabeD:cabeE;
        const vao=S.pet&&naE===petE?86:44,folga=lado?(naE?-1:1)*(vao+larg/2):0;
        const px=Math.max(larg/2+8,Math.min(W-larg/2-8,x+folga)),topo=Math.max(48,Math.min(H-alto-60,lado?y+20:y-alto-8)),ponta=Math.max(px-larg/2+8,Math.min(px+larg/2-8,x));
-       panel(px-larg/2,topo,larg,alto,cor);
+       panel(px-larg/2,topo,larg,alto,cor);caixa=[px-larg/2,topo,px+larg/2,topo+alto];
        if(lado){c.fillStyle=cor;const s=Math.sign(folga),b=x+s*(vao-1);for(let i=0;i<4;i++)c.fillRect(Math.round(b)-(s>0?i*2:0),topo+9+i,i*2+1,1),c.fillRect(Math.round(b)-(s>0?i*2:0),topo+15-i,i*2+1,1)}
        else if(topo+alto<y){c.fillStyle=cor;for(let i=0;i<4;i++)c.fillRect(Math.round(ponta)-4+i,topo+alto+i*2-1,9-i*2,2)}
        c.textAlign='left';c.textBaseline='middle';let ly=topo+7+(fs+4)/2;
@@ -218,11 +219,14 @@
        c.fillStyle=milk;for(const l of linhas){c.fillText(l,px-larg/2+11,ly);ly+=fs+4}
      }
      // No PC os botões acompanham o herói; no toque ficam parados no canto, ao alcance do polegar.
+     // Embaixo dele de preferência; em cima quando falta tela ou quando ali está passando uma fala.
      function ancorar(b,linha){
        if(b.hidden)return;
        if(tiny){if(b.style.transform){b.style.transform='';b.classList.remove('junto')}return}
        const k=S.zoom||1,baixo=(S.y+20-S.camY)*k+linha*42;
-       const y=baixo>H*k-104?(S.y-66-S.camY)*k-40-linha*42:baixo,x=Math.max(110,Math.min(W*k-110,(S.x-S.camX)*k));
+       const x=Math.max(110,Math.min(W*k-110,(S.x-S.camX)*k)),meio=b.textContent.length*6+16;
+       const cobre=caixa&&x+meio>caixa[0]*k&&x-meio<caixa[2]*k&&baixo+40>caixa[1]*k&&baixo<caixa[3]*k;
+       const y=baixo>H*k-104||cobre?(S.y-(S.sentado?74:66)-S.camY)*k-40-linha*42:baixo;
        const v='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translateX(-50%)';
        if(b.style.transform!==v){b.style.transform=v;b.classList.add('junto')}
      }

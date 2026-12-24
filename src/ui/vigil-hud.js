@@ -31,6 +31,7 @@ function build(){
   '<section class="vh-purse">'+
    '<div class="vh-chip vh-gold vk-plate">'+icon('coin')+'<b>0</b></div>'+
    '<div class="vh-chip vh-kills vk-plate">'+icon('cranio')+'<b>0</b></div>'+
+   '<div class="vh-chip vh-praga vk-plate"></div>'+
   '</section>'+
   '<section class="vh-party"></section>';
  const host=$('#hud-bottom');
@@ -39,7 +40,7 @@ function build(){
   waveLabel:root.querySelector('.vh-wave-label'),waveNum:root.querySelector('.vh-wave-num'),
   clockLabel:root.querySelector('.vh-clock-label'),clockNum:root.querySelector('.vh-clock-num'),
   track:root.querySelector('.vh-track'),timer:root.querySelector('.vh-timer i'),zone:root.querySelector('.vh-zone'),
-  gold:root.querySelector('.vh-gold b'),kills:root.querySelector('.vh-kills b'),party:root.querySelector('.vh-party'),
+  gold:root.querySelector('.vh-gold b'),kills:root.querySelector('.vh-kills b'),praga:root.querySelector('.vh-praga'),party:root.querySelector('.vh-party'),
  };
  // Ficha do Necromante: os ícones de pixel entram onde o HTML marca.
  for(const i of d.querySelectorAll('#necromancer-resource-hud [data-icone]'))i.innerHTML=icon(i.dataset.icone);
@@ -109,6 +110,9 @@ function update(){
  parts.zone.classList.toggle('long',zone.length>17);
  text(parts.gold,num($('#coin-display')?.textContent)||'0');
  text(parts.kills,num($('#kiv')?.textContent)||'0');
+ // Maldição do Merlin: o ícone de cada uma que está valendo.
+ const pragas=g.MXMaldicao?.ativas||[],quais=pragas.map(m=>m.id).join();
+ if(parts.praga._quais!==quais){parts.praga._quais=quais;parts.praga.innerHTML=pragas.map(m=>icon(m.kind)).join('');parts.praga.classList.toggle('on',!!quais)}
 
  const coop=typeof gameMode!=='undefined'&&gameMode===2&&typeof player2!=='undefined'&&player2;
  const group=[player,coop?player2:null].filter(Boolean);
@@ -157,6 +161,10 @@ function pausa(){
    box.append(it);
   }
  });
+ for(const m of g.MXMaldicao?.ativas||[]){
+  const it=d.createElement('span');it.className='pause-arma pause-praga';it.style.setProperty('--rc','#cf4a62');
+  it.innerHTML=icon(m.kind)+'<b></b>';it.querySelector('b').textContent=m.name+': '+g.MXMaldicao.riscos(m).join(', ');box.append(it);
+ }
  box.hidden=!box.children.length;
 }
 

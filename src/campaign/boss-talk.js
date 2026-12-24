@@ -82,13 +82,13 @@ function paint(now){
   if(n>=s.text.length)s.full=true;
  }
 }
-function open(id,party,memory,pet,region,gallery=false){
+function open(id,party,memory,pet,region,gallery=false,pet2=null){
  const b=book[id];
  // Na dupla, o chefe escolhe com quem fala, e é esse herói que responde.
  const hero=party[Math.floor(Math.random()*party.length)],other=party.length>1?party[1-party.indexOf(hero)]:'';
  cancelAnimationFrame(animation);aside.hidden=true;
  const start=performance.now();
- scene={id,b,party,hero,other,pet,region,step:0,visits:memory.visits||0,gallery,still:brief(),
+ scene={id,b,party,hero,other,pet,pet2,region,step:0,visits:memory.visits||0,gallery,still:brief(),
   ready:false,spoken:0,full:false,last:-Infinity,start,lines:write(id,hero,{other,memory,deck:gallery?rehearsal:deck})};
  stage.dataset.boss=id;stage.dataset.gallery=String(gallery);
  stage.classList.add('entering');stage.style.setProperty('--hue',b.color);
@@ -189,7 +189,7 @@ function check(){
  const id=key(boss),memory=record(history[id])?history[id]:{};
  if(!Number.isSafeInteger(memory.visits)||memory.visits<0)memory.visits=0;
  state='boss-talk';freeHands();campaignClock.reset();
- open(id,party,memory,currentPet?.petId,MXWorld.arena||book[id].region);
+ open(id,party,memory,currentPet?.petId,MXWorld.arena||book[id].region,false,currentPet2?.petId);
  history[id]={visits:memory.visits+1,hero:party[0],party,outcome:''};
  SaveSystem.writeJSON(slot,history);SaveSystem.writeJSON(deckSlot,deck);
  combat={boss,id,hero:scene.hero,phase:0,since:MXWorld.elapsed,until:0};

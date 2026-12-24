@@ -1,6 +1,9 @@
-// Original pixel animation source. No input bitmaps. Run with Node and sharp.
+// Original pixel animation source. No input bitmaps.
+// Formas mansas e selvagens: node scripts/build-familiars.cjs (usa o pacote sharp).
+// Forma evoluída, do nível 5: node scripts/build-evoluidos.cjs (só o Node).
 // Local space in pixels, ground y = 0. Feet stay planted while shoulders and hips move.
-const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
+const fs=require('node:fs'),path=require('node:path');
+const sharp=(...a)=>require('sharp')(...a);
 const dir=path.join(__dirname,'../assets/pets');
 const {PI,round:R,abs:A,sin,cos,min,max,hypot}=Math;
 const tau=PI*2,ink='0d0920',white='fffbe2';
@@ -11,9 +14,19 @@ const colors={
   umbra:'170f32 302259 4e3590 8662cb bd97fc 7438c5 dc62f6 ffa9fd 98fff9',
   aegis:'3b1828 783137 c15329 ee963a ffde7f a45525 ffa938 ffdb60 fff8b5'
 };
-function paint(id,wild,row,f,view='side'){
-  const size=wild?112:56,scale=size/112,buf=Buffer.alloc(size*size*4);
-  const [black,dark,mid,base,light,edge,glow,hot,spark]=colors[id].split(' ');
+// A forma evoluída fica entre a mansa e a selvagem: um quarto maior, com os enfeites da fera
+// que ela foi, mas ainda de cabeça grande e cara de quem dorme no pé da cama.
+const evoluidas={
+  ignis:'1b0d22 3a1530 6d2440 a53a42 ff8a3c c42a1c ff5e16 ffb52e fff3a8',
+  zefiro:'14123f 2b2f86 3a5fc4 6aa6f0 e2f2ff 6a45e0 4fe0ff c9fbff fff27a',
+  aurora:'2a1f63 4b52a8 7d9ee0 cfe6ff ffffff 8a5cf0 62f7f0 dcfffb ffffff',
+  umbra:'0d0a26 241a4a 3d2878 6e48b8 c9a2ff a02ccc ff4fd8 ffb8f4 8effea',
+  aegis:'46181c 8d2f28 d8622c ffae3e ffeb9a b0301f ffb52a ffe873 ffffff'
+};
+function paint(id,form,row,f,view='side'){
+  const evo=form==='evo',wild=form===true,rico=wild||evo;
+  const size=wild?112:evo?72:56,scale=size/112,buf=Buffer.alloc(size*size*4);
+  const [black,dark,mid,base,light,edge,glow,hot,spark]=(evo?evoluidas:colors)[id].split(' ');
   const raw=(x,y,col)=>{
     if(x<0||y<0||x>=size||y>=size)return;
     buf.writeUInt32BE(parseInt(col,16)*256+255,(y*size+x)*4);
@@ -95,7 +108,7 @@ function paint(id,wild,row,f,view='side'){
       poly(ink,...point(a-.34,.77),...point(a,1.29*dd),...point(a+.32,.8),x,y);
       poly(i%2?mid:dark,...point(a-.31,.73),...point(a,1.22*dd),...point(a+.31,.76),x,y);
       poly(i%2?base:glow,...point(a-.26,.68),...point(a,1.16*dd),...point(a+.05,.79),x,y);
-      if(wild)stroke(hot,1,...point(a-.15,.75),...point(a,1.07*dd));
+      if(rico)stroke(hot,1,...point(a-.15,.75),...point(a,1.07*dd));
     }
     oval(dark,x,y,r*.85,r*.9);
   }
@@ -104,9 +117,9 @@ function paint(id,wild,row,f,view='side'){
     const jaw=open*(cat?4:7),mask=hell?black:ice?light:lion?base:dark;
     const eye=hell?'ffac24':ice?'5ffaff':lion?'57f9ff':spark;
 
-    if(lion)mane(0,0,wild?23:20);
+    if(lion)mane(0,0,rico?23:20);
     if(hell)for(let i=-2;i<3;i++)flame(i*5,-9,15+3*sin(t+i)+5*open,5,i);
-    if(ice&&wild)for(let i=0;i<3;i++)crystal(-7+i*7,-10,(i-1)*8,-16-5*(i===1),5);
+    if(ice&&rico)for(let i=0;i<3;i++)crystal(-7+i*7,-10,(i-1)*8,-16-5*(i===1),5);
     for(const v of [-1,1]){
       if(lion){oval(ink,11*v,-9,5);oval(base,11*v,-9,4);oval(dark,11*v,-9,3)}
       else{
@@ -115,7 +128,7 @@ function paint(id,wild,row,f,view='side'){
         poly(mask,v*5,-7,v*12,z,v*11,-5,v*8,-1);
         poly(hell?glow:ice?'759aee':hot,v*7,-8,v*11,z+5,v*10,-6);
       }
-      if(hell&&wild){
+      if(hell&&rico){
         stroke(ink,5,v*10,-6,v*16,-12,v*15,-18);
         stroke('b98c74',3,v*10,-7,v*16,-12,v*15,-18);
         stroke('ffe8bb',1,v*15,-14,v*15,-19);
@@ -142,25 +155,25 @@ function paint(id,wild,row,f,view='side'){
         if(!far)box(ink,x+(front?-v:1),Y,1,3);
         box(white,x-1,Y,2,1);
       }else stroke(light,1,x-w+1,Y+1,x+w-1,Y);
-      if(wild||attack)stroke(ink,2,x-v*w,Y-1,x+v*(w+1),Y-5);
+      if(rico||attack)stroke(ink,2,x-v*w,Y-1,x+v*(w+1),Y-5);
       stroke(cat?glow:hell?hot:ice?mid:light,1,x-v*w,Y-3,x+v*w,Y-6);
     }
     const snout=front?0:cat?6:9;
     const muzzle=ice?white:lion?'fff2b5':cat?'9970d1':'c46241';
     oval(ink,snout,8+jaw*.55,8,5+jaw*.5);
     if(jaw>1)oval(hell?hot:'e35575',snout,11+jaw*.58,4,1+jaw*.18);
-    for(const m of [-1,1])if(jaw>0||wild)poly(white,snout+m*6,7,snout+m*3,7,snout+m*5,11+jaw*.5);
+    for(const m of [-1,1])if(jaw>0||wild||evo&&hell)poly(white,snout+m*6,7,snout+m*3,7,snout+m*5,11+jaw*.5);
     oval(muzzle,snout-3,6,5,3);oval(muzzle,snout+3,6,5,3);
     oval(ink,snout+(front?0:1),4,4,2);
     box(white,snout,3,2,1);
     if(cat||lion)for(const i of [0,3])stroke(light,1,snout-5,6+i,snout-15,4+i*2);
-    if(lion&&wild){
+    if(lion&&rico){
       poly(ink,-15,-10,-16,-21,-7,-15,0,-23,8,-15,16,-20,15,-10,0,-4);
       poly(glow,-14,-11,-14,-18,-6,-13,0,-21,7,-13,14,-18,13,-11,0,-6);
       stroke(spark,1,-12,-12,0,-8,12,-12);jewel(0,-12,4,'87ffff');
     }else if(cat){
       oval(hot,skew,-8,4);oval(mask,skew+1,-10,3);
-      if(wild)jewel(skew,-7,2,spark);
+      if(rico)jewel(skew,-7,2,spark);
     }else if(ice)jewel(skew,-8,3,'50f7ff');
     else if(hell)poly(glow,skew-3,-12,skew+3,-12,skew,-5);
   }
@@ -178,7 +191,7 @@ function paint(id,wild,row,f,view='side'){
     if(!far){
       stroke(base,3,x+4,y,knee+3,upper,hock+3,ankle);
       stroke(dark,3,knee-3,upper,hock-3,ankle);
-      if(wild){
+      if(rico){
         stroke(ink,4,hock-4,ankle-2,hock+5,ankle);
         stroke(id==='umbra'?glow:hot,2,hock-4,ankle-3,hock+5,ankle-1);
       }
@@ -239,18 +252,18 @@ function paint(id,wild,row,f,view='side'){
     const y=h-breath+ground,dx=vertical?0:shift-hit*5-(lion&&leap?6*strike:0);
     const rear=vertical?0:-17+dx/3,fore=vertical?0:13+dx;
     const headX=vertical?0:18+dx;
-    const head=y-(cat?8:hell&&wild?16:11)+headY;
-    const renderHead=()=>at(headX,head,wild?(lion?.97:1):1.19,()=>face());
+    const head=y-(cat?8:hell&&wild?16:11)-(evo?2:0)+headY;
+    const renderHead=()=>at(headX,head,wild?(lion?.97:1):evo?1.1:1.19,()=>face());
     if(lion&&wild)halo(headX-3,head-1,26+2*strike);
     if(!back){
-      if(ice&&wild)for(const j of [0,1,2])tail(rear,y,j);
+      if(ice&&rico)for(const j of [0,1,2])tail(rear,y,j);
       else tail(rear,y,0);
     }
     if(hell){
       for(let j=0;j<6;j++)flame(rear+5*j,y-6,19+4*sin(t+j),5,j*.84);
     }
-    if(ice&&wild)for(let j=0;j<5;j++)crystal(rear+j*7,y-7,-10+j,-13-sin(t+j)*4,6);
-    if(cat&&wild){
+    if(ice&&rico)for(let j=0;j<5;j++)crystal(rear+j*7,y-7,-10+j,-13-sin(t+j)*4,6);
+    if(cat&&rico){
       for(let j=0;j<6&&!vertical;j++){
         const x=rear+6*j;
         poly(mid,x,y,x-11,y-19-4*sin(t+j),x+9,y-8);
@@ -281,7 +294,7 @@ function paint(id,wild,row,f,view='side'){
         box(base,a-1,y+2,1,2);
       }
     }
-    if(wild&&!vertical){
+    if(rico&&!vertical){
       const x=fore-1;
       poly(ink,x-12,y-6,x,y-11,x+9,y-5,x+7,y+5,x-4,y+10,x-9,y+3);
       poly(dark,x-10,y-5,x,y-9,x+7,y-4,x+5,y+4,x-4,y+8,x-8,y+2);
@@ -339,13 +352,15 @@ function paint(id,wild,row,f,view='side'){
         poly(mid,x-side*4,v,x+side*6,v+2,x+side*3,v+11);
         stroke(light,1,x,v,x+side*4,v+3);
       }
-      if(wild)jewel(arm,elbow+2,4);
+      if(rico)jewel(arm,elbow+2,4);
+      if(evo)stroke(spark,1.6,arm-side*6,elbow+1,arm+side*2,elbow+7,arm-side*1,elbow+9,arm+side*8,elbow+16);
     }
     for(let i=-2;i<=2;i++){
       const x=dx+i*6-(vertical?0:11);
-      poly(ink,dx-9,y+6,x,y+32-A(i)*2,dx+9,y+6);
-      poly(mid,dx-7,y+8,x,y+30-A(i)*2,dx+7,y+7);
-      stroke(glow,2,x,y+26-A(i)*2,dx,y+11);
+      const c=evo?(i?6:13):0; // a cauda da águia crescida desce em ponta
+      poly(ink,dx-9,y+6,x,y+32+c-A(i)*2,dx+9,y+6);
+      poly(mid,dx-7,y+8,x,y+30+c-A(i)*2,dx+7,y+7);
+      stroke(glow,2,x,y+26+c-A(i)*2,dx,y+11);
     }
     wing(1,!vertical);wing(-1,false);
     for(const i of [-1,1]){
@@ -360,8 +375,9 @@ function paint(id,wild,row,f,view='side'){
     }
     if(!back)jewel(dx,y+8,5,'fff368');
     const hx=dx+(vertical?0:7),hy=y-12+headY*.4;
-    at(hx,hy,wild?1:1.17,()=>{
-      for(const v of [-1,1])crystal(v*7,-6,v*11,-12-5*strike,5);
+    at(hx,hy,wild?1:evo?1.08:1.17,()=>{
+      if(evo)for(const v of [-1,0,1])crystal(v*4,-9,v*7,-20+9*strike+A(v)*3,4);
+      for(const v of [-1,1])crystal(v*7,-6,v*(evo?16:11),-12-5*strike,5);
       oval(ink,0,0,14,13);oval(base,0,0,13,12);
       oval(light,0,-2,13,10);
       if(back)return;
@@ -375,7 +391,7 @@ function paint(id,wild,row,f,view='side'){
       poly(ink,z-6,4,z,0,z+8,5,z+4,13+open*5,z-3,8);
       poly('ee9136',z-5,4,z,1,z+7,5,z+4,11,z+2,7);
       stroke('ffe985',1,z-3,4,z,2,z+5,5);
-      if(wild)jewel(z,-8,4,'fff688');
+      if(rico)jewel(z,-8,4,'fff688');
     });
   }
   if(id==='zefiro')bird();else beast();
@@ -417,5 +433,6 @@ async function build(){
   }
   await tiles(112,5,1,(_,i)=>paint(Object.keys(colors)[i],true,0,0,'south')).png().toFile(path.join(dir,'pet-bosses-sheet.png'));
 }
+module.exports={paint,ids:Object.keys(colors)};
 if(require.main===module)build().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={paint,tiles,ids:Object.keys(colors)};

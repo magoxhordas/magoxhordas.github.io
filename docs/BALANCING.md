@@ -51,6 +51,19 @@ O destino vale só para a partida aberta pelo portal; pelo menu, é sempre o Cas
 
 A missão dos pets volta depois da próxima partida, como a coleta da vila.
 
+## Novidades do acampamento
+
+Conferidas em `scripts/verify-novidades-acampamento.mjs`.
+
+- **Desfazer melhoria (Merlin):** o último nível volta inteiro em materiais. A taxa é de 20 moedas da vila por nível, para trocar de ideia ter custo.
+- **Maldições (Merlin):** uma por partida, só na campanha. Cada uma piora um número entre 14% e 55% e paga de 35% a 60% mais achados e de 3 a 5 moedas da vila por onda vencida. Letras Miúdas sorteia duas e paga 110% e 9 moedas.
+- **Dupla de pets (Santuário):** os dois precisam do nível 3 e cada um bate com 70% da força, ou seja, 140% de um pet sozinho, mais o golpe em dupla.
+- **Provas (Casa de Treino):** o nível 5 de cada habilidade pede a prova dela, vencida uma vez. Quem já tinha o nível 5 não precisa refazer. Nada do treino conta em recorde, conquista, contrato ou refeição.
+- **Peixe Celestial (Píer):** o peso do lendário no sorteio começa em 1 e sobe 0,2 por lançamento sem ele, até 13. Perder a luta vale por 20 lançamentos.
+- **Contrato da semana:** paga de 320 a 420 moedas, é o mesmo para todo mundo e muda na segunda-feira, à meia-noite UTC.
+- **Vingança:** paga de 90 a 260 moedas pelo último chefe que derrubou o jogador, com 35% a mais por morte repetida, até a terceira.
+- **Troféus (Fogueira):** só enfeitam. Aparecem para os seis grandes chefes já vencidos.
+
 ## Amostras antigas
 
 As medições daqui para baixo são de antes do ajuste de dezembro e ficam como histórico.
