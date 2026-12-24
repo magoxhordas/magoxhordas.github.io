@@ -2,11 +2,11 @@
 // SISTEMA DE INVENTÁRIO PERSISTENTE
 // ═══════════════════════════════════════════════════════
 const LOOT_DEFS = {
-  trigo:          { icon:'🌾', name:'Trigo',           desc:'Semente básica. Cresce em 2 ondas.',   growTime:2, yield:3, value:2, rarity:'comum' },
-  tomate:         { icon:'🍅', name:'Tomate',           desc:'Colheita abundante. Cresce em 3 ondas.', growTime:3, yield:4, value:4, rarity:'comum' },
-  erva:           { icon:'🌿', name:'Erva Mágica',      desc:'Ingrediente raro. Cresce em 4 ondas.', growTime:4, yield:2, value:8, rarity:'comum' },
-  cogumelo_lua:   { icon:'🍄', name:'Cogumelo da Lua',  desc:'Raro. Cresce em 5 ondas. Emite luz mágica.', growTime:5, yield:2, value:15, rarity:'rara' },
-  raiz_sangue:    { icon:'🌺', name:'Raiz de Sangue',   desc:'Mística. Cresce em 6 ondas. Poder de ataque.', growTime:6, yield:1, value:25, rarity:'mistica' },
+  trigo:          { icon:'🌾', name:'Trigo',           desc:'Semente básica. Cresce em 3 ondas.',   growTime:3, yield:3, value:2, rarity:'comum' },
+  tomate:         { icon:'🍅', name:'Tomate',           desc:'Colheita abundante. Cresce em 4 ondas.', growTime:4, yield:3, value:4, rarity:'comum' },
+  erva:           { icon:'🌿', name:'Erva Mágica',      desc:'Ingrediente raro. Cresce em 6 ondas.', growTime:6, yield:2, value:8, rarity:'comum' },
+  cogumelo_lua:   { icon:'🍄', name:'Cogumelo da Lua',  desc:'Raro. Cresce em 8 ondas. Emite luz mágica.', growTime:8, yield:1, value:15, rarity:'rara' },
+  raiz_sangue:    { icon:'🌺', name:'Raiz de Sangue',   desc:'Mística. Cresce em 10 ondas. Poder de ataque.', growTime:10, yield:1, value:25, rarity:'mistica' },
   madeira:        { icon:'🪵', name:'Madeira',          desc:'Material de construção.',   growTime:0, yield:0, value:3, rarity:'comum' },
   pedra:          { icon:'🪨', name:'Pedra',            desc:'Material resistente.',      growTime:0, yield:0, value:3, rarity:'comum' },
 };
@@ -42,28 +42,57 @@ let activeCookingBuffs = []; // [{id, name, icon, timer, effect}]
 let runCookingBuffs = [];    // snapshot aplicado à expedição atual
 let selectedBiome = 'castelo';
 
+/* Quanto vale cada nível das melhorias permanentes. Uma tabela só: a partida, as telas e os
+   textos leem daqui. Num jogo de partidas repetidas a força tem de vir da expedição; a vila dá
+   um empurrão. Tudo no máximo rende perto de +60% de dano e 26% de redução. */
+const META_BONUS=Object.freeze({
+  vida_base:10, dano_base:.05, velocidade:.03, sorte_loot:.01, farm_raridade:.25,
+  exp_resistencia:.03, exp_recuperacao:.03,
+  talisma_fogo:.05, talisma_gelo:.10, talisma_sombra:.03,
+});
+const REDUCAO_DA_VILA=.30;           // teto somado de Pele Grossa, treino e Talismã das Sombras
+// A defesa da classe fica por fora do teto da vila.
+function reforcaDefesa(pl,quanto){
+  const nata=(typeof CLASS_DEFS!=='undefined'&&CLASS_DEFS[pl.classId]?.baseArmor)||0;
+  pl.dmgReduce=Math.max(pl.dmgReduce||0,Math.min(nata+REDUCAO_DA_VILA,(pl.dmgReduce||0)+quanto));
+}
+/* Chance de cada inimigo largar algo para a vila. A loja da partida multiplica em vez de somar.
+   Com isto o acampamento inteiro pede de 30 a 50 expedições, conforme a coleta
+   (docs/BALANCING.md). */
+const SAQUE_BASE=.05, SAQUE_MAXIMO=.12;
+const porCento=n=>(Math.round(n*1000)/10).toLocaleString('pt-BR')+'%';
+/* Preço em degraus: o primeiro nível sai de uma expedição, o último pede várias. `raro` entra
+   a partir do nível `de` e cresce junto. */
+const META_DEGRAUS=Object.freeze([1,2.2,4,6.5,10]);
+const emDegraus=(base,raro)=>lv=>{
+  const d=META_DEGRAUS[Math.max(0,Math.min(META_DEGRAUS.length-1,lv))],custo={};
+  for(const [id,n] of Object.entries(base))custo[id]=Math.ceil(n*d);
+  if(raro&&lv>=raro.de)custo[raro.id]=Math.ceil(raro.n*(lv-raro.de+1));
+  return custo;
+};
+
 // Custo das melhorias Merlin — agora organizado por árvore
 const META_UPGRADE_DEFS = [
   // Árvore da Alma
-  { id:'vida_base',    tree:'alma', icon:'❤️', name:'+20 Vida Base',       desc:'Aumenta a vida base do herói permanentemente.',   maxLevel:5, cost:(lv)=>({tomate:4+lv*3, madeira:3+lv*2, pedra:2+lv}) },
-  { id:'dano_base',    tree:'alma', icon:'⚔️', name:'+10% Dano Base',      desc:'Aumenta o dano base de todos os personagens.',    maxLevel:5, cost:(lv)=>({erva:3+lv*2, pedra:5+lv*2, madeira:2+lv}) },
-  { id:'velocidade',   tree:'alma', icon:'💨', name:'+5% Velocidade',      desc:'Melhora a velocidade de movimento permanentemente.', maxLevel:4, cost:(lv)=>({trigo:6+lv*3, madeira:3+lv*2, pedra:2+lv}) },
-  { id:'sorte_loot',   tree:'alma', icon:'🍀', name:'Sorte na coleta',           desc:'Mais 15 pontos percentuais por nível na chance de obter recursos. Limite de 60%.',    maxLevel:3, cost:(lv)=>({erva:5+lv*2, tomate:3+lv*2, cogumelo_lua:1+lv}) },
+  { id:'vida_base',    tree:'alma', icon:'❤️', name:`+${META_BONUS.vida_base} Vida Base`,       desc:'Aumenta a vida base do herói permanentemente.',   maxLevel:5, cost:emDegraus({tomate:4,madeira:3,pedra:2}) },
+  { id:'dano_base',    tree:'alma', icon:'⚔️', name:`+${porCento(META_BONUS.dano_base)} Dano Base`,      desc:'Aumenta o dano base de todos os personagens.',    maxLevel:5, cost:emDegraus({erva:4,pedra:5,madeira:3},{id:'raiz_sangue',de:3,n:3}) },
+  { id:'velocidade',   tree:'alma', icon:'💨', name:`+${porCento(META_BONUS.velocidade)} Velocidade`,      desc:'Melhora a velocidade de movimento permanentemente.', maxLevel:4, cost:emDegraus({trigo:6,madeira:3,pedra:3}) },
+  { id:'sorte_loot',   tree:'alma', icon:'🍀', name:'Sorte na coleta',           desc:`Inimigos largam ${porCento(META_BONUS.sorte_loot/SAQUE_BASE)} mais recursos para a vila por nível.`,    maxLevel:3, cost:emDegraus({erva:6,tomate:5},{id:'cogumelo_lua',de:0,n:2}) },
   { id:'arma_sword',   tree:'alma', icon:'⚔️', name:'Desbloquear Espada',  desc:'A Espada aparecerá na loja durante as runs.',     maxLevel:1, cost:()=>({madeira:10, pedra:7}) },
   { id:'arma_bow',     tree:'alma', icon:'🏹', name:'Desbloquear Arco',    desc:'O Arco aparecerá na loja durante as runs.',       maxLevel:1, cost:()=>({madeira:8, erva:5, pedra:4}) },
   { id:'arma_axe',     tree:'alma', icon:'🪓', name:'Desbloquear Machado', desc:'O Machado aparecerá na loja durante as runs.',    maxLevel:1, cost:()=>({madeira:9, pedra:9}) },
   // Árvore da Fazenda
-  { id:'farm_velocidade', tree:'fazenda', icon:'🌱', name:'Crescimento Rápido', desc:'Plantas crescem 1 onda mais rápido.', maxLevel:3, cost:(lv)=>({trigo:8+lv*4, madeira:5+lv*3, tomate:2+lv}) },
-  { id:'farm_raridade',   tree:'fazenda', icon:'🌺', name:'Terra Fértil',       desc:'+20% chance de sementes raras caírem de inimigos.', maxLevel:3, cost:(lv)=>({erva:5+lv*3, pedra:4+lv*2, raiz_sangue:1+lv}) },
+  { id:'farm_velocidade', tree:'fazenda', icon:'🌱', name:'Crescimento Rápido', desc:'Plantas crescem 1 onda mais rápido.', maxLevel:3, cost:emDegraus({trigo:9,madeira:6,tomate:5}) },
+  { id:'farm_raridade',   tree:'fazenda', icon:'🌺', name:'Terra Fértil',       desc:`+${porCento(META_BONUS.farm_raridade)} chance de sementes raras caírem de inimigos.`, maxLevel:3, cost:emDegraus({erva:6,pedra:6},{id:'raiz_sangue',de:0,n:2}) },
   { id:'farm_parcelas',   tree:'fazenda', icon:'🪴', name:'Nova Parcela',       desc:'Desbloqueia 5 parcelas extras na fazenda.', maxLevel:2, cost:(lv)=>({madeira:12+lv*6, pedra:8+lv*4}) },
   // Árvore de Expedição
-  { id:'exp_resistencia', tree:'expedicao', icon:'🛡', name:'Pele Grossa',      desc:'Reduz o dano recebido em 10% por nível.', maxLevel:4, cost:(lv)=>({pedra:7+lv*4, erva:4+lv*2, madeira:3+lv}) },
-  { id:'exp_eventos',     tree:'expedicao', icon:'🎲', name:'Instinto Selvagem', desc:'Aumenta a chance de eventos positivos em 5 pontos percentuais por nível.', maxLevel:3, cost:(lv)=>({erva:7+lv*3, tomate:5+lv*2, cogumelo_lua:1+lv}) },
-  { id:'exp_recuperacao', tree:'expedicao', icon:'💚', name:'Toque Vital',       desc:'Ao entrar em nova onda, regenera 8% da vida máxima.', maxLevel:3, cost:(lv)=>({tomate:8+lv*4, erva:5+lv*3, raiz_sangue:1+lv}) },
+  { id:'exp_resistencia', tree:'expedicao', icon:'🛡', name:'Pele Grossa',      desc:`Reduz o dano recebido em ${porCento(META_BONUS.exp_resistencia)} por nível.`, maxLevel:4, cost:emDegraus({pedra:7,erva:4,madeira:4}) },
+  { id:'exp_eventos',     tree:'expedicao', icon:'🎲', name:'Instinto Selvagem', desc:'Aumenta a chance de eventos positivos em 5 pontos percentuais por nível.', maxLevel:3, cost:emDegraus({erva:8,tomate:7},{id:'cogumelo_lua',de:0,n:2}) },
+  { id:'exp_recuperacao', tree:'expedicao', icon:'💚', name:'Toque Vital',       desc:`Ao entrar em nova onda, regenera ${porCento(META_BONUS.exp_recuperacao)} da vida máxima.`, maxLevel:3, cost:emDegraus({tomate:9,erva:6},{id:'raiz_sangue',de:0,n:2}) },
   // Árvore do Destino — recursos raros, poucas cargas por partida.
   { id:'destino_reviver', tree:'destino', icon:'🧵', name:'Fio do Destino',
     desc:'Concede 1 renascimento por partida. Retorna com 35% da vida e 2,5s de proteção.',
-    maxLevel:2, cost:(lv)=>({cogumelo_lua:5+lv*5, raiz_sangue:5+lv*5, pedra:18+lv*12, erva:12+lv*8}) },
+    maxLevel:2, cost:lv=>({cogumelo_lua:12+lv*16, raiz_sangue:10+lv*14, pedra:45+lv*55, erva:30+lv*40}) },
 ];
 
 function loadPersistentData(){
@@ -105,25 +134,18 @@ function savePersistentData(immediate=false){
 }
 
 // ── Loot drop durante o jogo ──
-const LOOT_SEED_TYPES = ['semente_trigo','semente_tomate','semente_erva'];
-const LOOT_SEED_RARE  = ['semente_cogumelo_lua','semente_raiz_sangue'];
+const listaDeSaque=pesos=>Object.freeze(Object.entries(pesos).flatMap(([item,n])=>Array(n).fill(item)));
+const SAQUE_COMUM=listaDeSaque({semente_trigo:3,semente_tomate:3,semente_erva:3,madeira:4,pedra:5});
 
 function rollLootDrop(x, y){
-  const chance = Math.min(.60,0.12 + (metaUpgrades.sorte_loot||0)*0.15 + (typeof getCampaignShopLootBonus==='function'?getCampaignShopLootBonus():0));
+  const chance = Math.min(SAQUE_MAXIMO,(SAQUE_BASE + (metaUpgrades.sorte_loot||0)*META_BONUS.sorte_loot)*(1+(typeof getCampaignShopLootBonus==='function'?getCampaignShopLootBonus():0)))*(globalThis.MXDestino?.achados||1);
   if(Math.random() > chance) return;
 
-  const pool = [];
-  pool.push(...Array(5).fill('semente_trigo'));
-  pool.push(...Array(3).fill('semente_tomate'));
-  pool.push(...Array(2).fill('semente_erva'));
-  pool.push(...Array(3).fill('madeira'));
-  pool.push(...Array(3).fill('pedra'));
-  // Rare seeds — chance aumenta com farm_raridade upgrade
-  const rareMult = 1 + (metaUpgrades.farm_raridade||0)*0.2;
-  if(Math.random()<0.08*rareMult) pool.push('semente_cogumelo_lua');
-  if(Math.random()<0.04*rareMult) pool.push('semente_raiz_sangue');
-
-  const item = pool[Math.floor(Math.random()*pool.length)];
+  // Sementes raras saem primeiro: 4% e 2% do que cai, mais Terra Fértil.
+  const rareMult = (1 + (metaUpgrades.farm_raridade||0)*META_BONUS.farm_raridade)*(globalThis.MXDestino?.raros||1), sorte=Math.random();
+  const comum = globalThis.MXDestino?.saque?listaDeSaque(MXDestino.saque):SAQUE_COMUM;
+  const item = sorte<.02*rareMult?'semente_raiz_sangue':sorte<.06*rareMult?'semente_cogumelo_lua':
+    comum[Math.floor(Math.random()*comum.length)];
   globalInventory[item] = (globalInventory[item]||0) + 1;
   savePersistentData();
   spawnLootFlyAnim(x, y, item);

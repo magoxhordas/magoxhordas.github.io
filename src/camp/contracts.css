@@ -19,7 +19,7 @@
 
 /* A caixa fica dentro de uma .screen, que pinta todo texto com sombra escura e dá corpo
    de título a qualquer h3 (vigil.css). Aqui só os nomes são grandes, e papel não leva sombra. */
-:is(#contracts-overlay,#warrior-talk).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs2)!important}
+:is(#contracts-overlay,#warrior-talk,#camp-arq-overlay).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs2)!important}
 #contracts-overlay.gr-fundo .gr-caixa .gr-secao>h3{font-size:var(--fs1)!important}
 #contracts-overlay.gr-fundo .gr-card>:not(.gr-chips,.gr-pe),#contracts-overlay.gr-fundo .gr-premio>span{text-shadow:none!important}
 
@@ -43,6 +43,8 @@
 .gr-fundo .gr-btn{justify-content:center;text-align:center;color:#dbe5f0}
 .gr-fundo .gr-btn.ouro{border-image-source:var(--vk-gold);color:#fbe7a6}
 .gr-fundo :is(.gr-op,.gr-btn):is(:hover,:focus-visible):enabled{border-image-source:var(--vk-hot);color:#fff}
+/* Conversa do Arqueiro: muitos assuntos, em duas colunas, e só a lista rola. */
+.gr-ops{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#58759a #0b1426;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(calc(var(--um) * 190),100%),1fr));gap:calc(var(--um) * 2);align-content:start}
 .gr-dica{text-align:right;color:#8fadcc}
 .gr-rodape{display:flex;align-items:center;gap:calc(var(--um) * 4);flex:none}
 .gr-rodape .gr-dica{flex:1;order:-1;text-align:left}
@@ -91,7 +93,8 @@
 @media(max-height:520px){
  .gr-caixa{padding:calc(var(--um) * 1) calc(var(--um) * 2);gap:calc(var(--um) * 3);margin-bottom:calc(var(--um) * 2)}
  .gr-retrato{width:calc(var(--um) * 32);height:calc(var(--um) * 32)}
- :is(#contracts-overlay,#warrior-talk).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs1)!important;line-height:1.5}
+ :is(#contracts-overlay,#warrior-talk,#camp-arq-overlay).gr-fundo .gr-caixa :is(.gr-nome,.gr-cnome){font-size:var(--fs1)!important;line-height:1.5}
+ #camp-arq-overlay .gr-dica{display:none}
  .gr-dizeres{gap:0}
  .gr-mais{display:none}
  #contracts-overlay .gr-fala{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -17,10 +17,7 @@
   border-radius:6px; padding:12px 14px; transition:all .18s; position:relative;
 }
 .pet-exped-card.on-mission { border-color:rgba(255,180,30,0.6); background:rgba(20,12,4,0.97); }
-.pet-exped-card.on-mission::before { content:'🌿'; position:absolute; top:8px; right:10px; font-size:18px; animation:missionPulse 2s ease-in-out infinite; }
-@keyframes missionPulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.15)} }
 .pet-exped-card.can-collect { border-color:rgba(80,220,80,0.7); background:rgba(6,20,6,0.97); box-shadow:0 0 12px rgba(60,200,60,0.15); }
-.pet-exped-card.can-collect::before { content:'✅'; position:absolute; top:8px; right:10px; font-size:18px; animation:missionPulse 1s ease-in-out infinite; }
 .pet-exped-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .pet-exped-icon { font-size:22px; }
 .pet-exped-name { font-size:17px; font-weight:bold; color:#dd99ff; }

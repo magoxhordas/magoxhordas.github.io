@@ -30,7 +30,7 @@
  const escotilhas=()=>g.MXWorld?.arena==='ship'&&g.MXShipGround?g.MXShipGround.escotilhas(g.MXWorld):[[.25,.55],[.5,.42],[.75,.55]].map(([a,b])=>({x:mundo().w*a,y:mundo().h*b}));
  const som=n=>g.Audio?.reforged?.(n,'kraken');
  const espirra=(x,y,n,forca,cores=['#a37248','#5d4030','#e2b070'])=>{for(let i=0;i<n;i++)gotas.push({x,y,dx:rnd(-1,1)*forca,dy:rnd(-.5,.6)*forca,ms:-rnd(0,60),dur:rnd(280,540),s:2+F(rnd(0,4)),h:rnd(.4,1.1)*forca,c:cores[i%cores.length]})};
- const empurra=(p,x,y,n)=>{p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
+ const empurra=(p,x,y,n)=>{if(n>=20&&g.MXDevorador)return void g.MXDevorador.lanca(p,x*n,y*n,220,false);p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
 
  /* Gelo e marca de quebra: param o chefe por um instante, nunca para sempre. */
  function efeitos(b,dt){

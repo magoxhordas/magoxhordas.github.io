@@ -82,7 +82,7 @@ const {open,out}=require('./browser.cjs'),fs=require('node:fs'),assert=require('
     if(activePetId==='ignis')return false;
     for(const id of ['ignis','zefiro']){
      if(!petMissions[id])petMissionAction(id);
-     petMissions[id].startTime-=EXPEDITION_DURATION+1;petMissionAction(id);
+     petMissions[id].ida--;petMissionAction(id);
     }
     return globalInventory.madeira===old+3&&_allInv().maca_fogo===2;
    })()`),'Missões controladas entregam uma vez e bloqueiam o pet ausente');

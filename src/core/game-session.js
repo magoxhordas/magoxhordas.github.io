@@ -47,10 +47,6 @@ function beginGame(){
   CampProgressionSystem.beginRun([player,player2]);
   player._revivesLeft=Math.min(2,Number(metaUpgrades.destino_reviver||0));
   if(player2) player2._revivesLeft=Math.min(2,Number(metaUpgrades.destino_reviver||0));
-  // Biome modifier — scale enemy HP/reward
-  window._biomeHpMult = window._biomeModHp || 1;
-  window._biomeRewardMult = window._biomeModReward || 1;
-  window._biomeModHp = 1; window._biomeModDmg = 1; window._biomeModReward = 1;
   // Clear cooking buffs after applying (they last one run)
   activeCookingBuffs=[];
   CampProgressionSystem.setPreparedMeals([]);
@@ -60,7 +56,7 @@ function beginGame(){
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.limpar();
   CampProgressionSystem.onWaveStarted([player,player2],wave);
   const initSpawnInt=(DIFF[difficulty]||DIFF.medium).spawnBase;
-  spawnInt=initSpawnInt; spawnTimer=800; lastTs=null;
+  spawnInt=initSpawnInt/MXDestino.ritmo; spawnTimer=800; lastTs=null;
   totalCoins=0; levelNotices=[];
   waveAnnounce=1000; bossOrc=null; bossSkel=null; bossSpider=null; bossMajor=null; bossWarning=0; bossSpawnedThisWave=false;
   templeUsed=false;
@@ -86,6 +82,7 @@ function beginGame(){
   // A tela do primeiro capitulo precisa existir antes do primeiro frame do
   // combate. Abrir no loop deixava o canvas escuro aparecer por um instante.
   if(!bossRushMode) maybeStartCampaignChapter(wave);
+  if(MXDestino.atual.id!=='castelo')spawnLevelUpNotice(W/2,H/2-50,'DESTINO: '+MXDestino.atual.name.toUpperCase(),0);
   if(raf) cancelAnimationFrame(raf);
   raf=null;
   lastTs=null;

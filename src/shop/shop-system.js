@@ -311,7 +311,8 @@ function updateCampaignShopEffects(pl,dt){
 
 function getCampaignShopGoldMult(){return 1+campaignShopMaxEffect('goldBonus');}
 function getCampaignShopPickupRadius(pl){return getCampaignShopEffect(pl).pickupRadius||0;}
-function getCampaignShopLootBonus(){return campaignShopMaxEffect('dropBonus')+campaignShopMaxEffect('shopLuck')*.25;}
+// Quanto o saque da vila cresce por causa da loja: Trevo até +42%, Amuleto até +22%.
+function getCampaignShopLootBonus(){return campaignShopMaxEffect('dropBonus')*3+campaignShopMaxEffect('shopLuck');}
 function getCampaignShopKnockbackMultiplier(pl){return 1-Math.min(.85,getCampaignShopEffect(pl).knockbackResist||0);}
 
 let shopPool=[];

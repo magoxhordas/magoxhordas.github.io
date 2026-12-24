@@ -156,6 +156,9 @@
     ctx.fillStyle='#5a1417';ctx.fillRect(x-width/2,barY,width,5);
     ctx.fillStyle=pct>.5?'#73c65f':pct>.25?'#dbb64a':'#e04b4b';ctx.fillRect(x-width/2,barY,width*pct,5);
   }
+  /* Vida dos mini-chefes por onda, no Normal. Sobem com a força do herói: com os valores antigos
+     o da onda 4 durava meio minuto e o da 23 caía em nove segundos. O Códex lê daqui. */
+  const MINI_HP=Object.freeze({4:3500,9:3000,14:5400,18:8600,23:11500,28:12500});
   const OBJECTIVE_WAVES=Object.freeze({
     2:Object.freeze({id:'bone_altars',title:'Altares de Ossos',required:true}),
     3:Object.freeze({id:'dark_choice',title:'O Preço da Escuridão',required:true}),
@@ -233,6 +236,8 @@
       healPlayer:(pl,amount)=>{if(pl)pl.hp=Math.min(pl.maxHp,pl.hp+amount);},
       addCoins:()=>{},addXp:()=>{},addCampResource:()=>{},setWaveTimer:()=>{},requestWaveEnd:()=>{},
       showChoice:()=>{},hideChoice:()=>{},setHud:()=>{},setAction:()=>{},now:()=>Date.now(),shake:()=>{},sound:()=>{},onDuelWon:()=>{},
+      getAllies:()=>[],damageAlly:(servo,amount)=>{servo.hp-=amount;},damageEnemy:(enemy,amount)=>enemy?.takeDmg?.(amount),
+      arremessar:(quem,dx,dy)=>{quem.x+=dx;quem.y+=dy;},
       ...dependencies,
     };
     const runtime={parts:(...args)=>deps.spawnParts(...args),drawTarget};
@@ -389,11 +394,11 @@
       }else if(definition.id==='brute'){
         // O Brutamontes de verdade, e nao um alvo de objetivo: e' a mesma
         // classe da onda 30, com a vida ajustada ao mini-chefe da onda 4
-        // (3800 aqui, contra 2700+onda*270 la'). Assim ele
+        // (MINI_HP[4] aqui, contra 2700+onda*270 la'). Assim ele
         // chega com os golpes proprios — Salto Esmagador, pedra e furia —
         // e todo o maquinario de chefe do jogo (colisao, dano, desenho,
         // musica) ja' cuida dele sem precisar de nada novo.
-        const vida=Math.round(3800*hpScale);
+        const vida=Math.round(MINI_HP[4]*hpScale);
         current.data.bruto=deps.spawnMiniboss?.(vida,14+Number(deps.getWave()||4)*1.6)||null;
         current.data.brutoVida=vida;
         // Se a classe nao existir, o objetivo se completa em vez de travar a onda.
@@ -411,7 +416,7 @@
           interactive:true,interactionText:`Libertar ${current.data.heroi.nome}`,onDepleted:target=>{startSurvivorDefense(target);return true;}});
         current.data.survivor=survivor;current.data.stage='web';current.data.defenseMs=22000;
       }else if(definition.id==='hunter_spider'){
-        criarCacadora(Math.round(2400*hpScale),()=>{buffs.aracneCooldownMult=Math.max(buffs.aracneCooldownMult,1.06);complete('ARACNE ENFRAQUECIDA: RECARGAS +6%');});
+        criarCacadora(Math.round(MINI_HP[9]*hpScale),()=>{buffs.aracneCooldownMult=Math.max(buffs.aracneCooldownMult,1.06);complete('ARACNE ENFRAQUECIDA: RECARGAS +6%');});
       }else if(definition.id==='freezing_cold'){
         current.data.fires=POSITIONS.frostFires.map(([x,y])=>makeTarget({kind:'fire',label:'Fogueira acesa',x,y,radius:20,damageable:false,autoTarget:false,lit:true}));
         current.data.meters=new Map(players().map(pl=>[pl,{value:0,debuff:false}]));
@@ -449,17 +454,17 @@
         current.data.remaining=60000;current.data.cleanup=false;current.data.stage=0;deps.setWaveTimer(60000);
       }else if(definition.id==='white_wolf'){
         // Chefe de verdade com vida de mini-chefe. A transformação ainda devolve um quarto dela.
-        current.data.lobo=deps.spawnWhiteWolf?.(Math.round(3200*hpScale))||null;
+        current.data.lobo=deps.spawnWhiteWolf?.(Math.round(MINI_HP[14]*hpScale))||null;
         if(!current.data.lobo)complete();
       }else if(definition.id==='dune_breaker'){
-        current.data.rino=deps.spawnDuneBreaker?.(Math.round(3900*hpScale))||null;
+        current.data.rino=deps.spawnDuneBreaker?.(Math.round(MINI_HP[18]*hpScale))||null;
         if(!current.data.rino)complete();
       }else if(definition.id==='borralho'){
-        current.data.brasa=deps.spawnBorralho?.(Math.round(5000*hpScale))||null;
+        current.data.brasa=deps.spawnBorralho?.(Math.round(MINI_HP[23]*hpScale))||null;
         if(!current.data.brasa)complete();
       }else if(definition.id==='kraken'){
         // Chefe de verdade com vida de mini-chefe, como o Brutamontes da onda 4.
-        current.data.kraken=deps.spawnKraken?.(Math.round(6200*hpScale))||null;
+        current.data.kraken=deps.spawnKraken?.(Math.round(MINI_HP[28]*hpScale))||null;
         if(!current.data.kraken)complete();
       }else if(noNavio(definition.id)){
         global.MXNavio.iniciar(definition.id,ferramentasDoNavio());
@@ -794,7 +799,8 @@
       target.spitTimer-=ms;target.lassoTimer-=ms;target.dropTimer-=ms;target.gapTimer=Math.max(0,target.gapTimer-ms);
       if(target.campaignWebTimer>0)target.campaignWebTimer=Math.max(0,target.campaignWebTimer-ms);
       if(target.impactFx&&(target.impactFx.ms+=ms)>420)target.impactFx=null;
-      target.furyMs=Math.max(0,(target.furyMs||0)-ms);target.biteMs=Math.max(0,(target.biteMs||0)-ms);
+      if(target.combatState==='hunt')target.furyMs=Math.max(0,(target.furyMs||0)-ms); // o rugido espera o golpe acabar
+      target.biteMs=Math.max(0,(target.biteMs||0)-ms);
       if(!target.fury&&target.hp<=target.maxHp*HUNTER_SKILLS.furyAt){
         // Ferida, ela para de economizar: tudo volta mais cedo, o cuspe ganha duas gotas
         // e a raiva sai da silhueta (MXBodyFx), sem nada desenhado por cima.
@@ -1104,8 +1110,11 @@
     /* TREMORES DO DEVORADOR. A arena é maior que a tela: um lugar sorteado quase
        sempre caía onde ninguém via. Agora a faixa abre onde um herói está pisando,
        o aviso dura o bastante para sair dela, e o verme atravessa a parte da arena
-       que a câmera mostra. */
-    const TREMOR=Object.freeze({aviso:1700,passagem:1250,rastro:1100,intervalo:8500,alcance:42});
+       que a câmera mostra.
+       O corpo inteiro acerta, da boca à cauda, uma vez por passagem: heróis, a
+       horda e os servos do Necromante. Quem apanha é jogado para fora da faixa. */
+    const TREMOR=Object.freeze({aviso:1700,vel:.73,rastro:1100,intervalo:8500,alcance:42,boca:58,corpo:330,
+      horda:.6,elite:.25,servo:.45,joga:78});
     function trechoVisivel(){
       const cam=global.MXCamera;
       if(!cam||!world)return {l:40,r:right(2)};
@@ -1113,7 +1122,8 @@
     }
     function mirarTremor(tremor){
       const {l,r}=trechoVisivel();
-      tremor.de=tremor.sentido>0?l-100:r+100;tremor.ate=tremor.sentido>0?r+170:l-170;tremor.x=tremor.de;
+      // Só acaba quando a ponta da cauda também saiu da tela.
+      tremor.de=tremor.sentido>0?l-100:r+100;tremor.ate=tremor.sentido>0?r+400:l-400;tremor.x=tremor.de;
     }
     function abrirTremor(data){
       const vivos=players();if(!vivos.length)return;
@@ -1125,6 +1135,27 @@
       deps.spawnNotice((l+r)/2,tremor.y+(emCima?-62:84),'O DEVORADOR VEM AÍ · SAIA DA FAIXA',0);
       deps.sound('windup','boss_sandworm');
     }
+    function atropelar(tremor,antes){
+      const s=tremor.sentido,y=tremor.y,h=tremor.alcance;
+      const pega=quem=>{
+        if(tremor.hits.has(quem)||Math.abs(quem.y-y)>=h)return false;
+        if((quem.x-tremor.x)*s>TREMOR.boca||(quem.x-antes)*s<-TREMOR.corpo)return false;
+        tremor.hits.add(quem);return true;
+      };
+      const jogar=quem=>{
+        // Para o lado em que já estava; se ali é a parede, para o outro.
+        let lado=quem.y<y?-1:1;const fora=h+24;
+        if(y+lado*fora<top(0)||y+lado*fora>bottom(0))lado=-lado;
+        deps.arremessar(quem,s*TREMOR.joga,y+lado*fora-quem.y);
+        runtime.parts(quem.x,quem.y+8,'#d4aa62',7,80);
+      };
+      for(const pl of players())if(!pl._dashActive&&pega(pl)){jogar(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.20,18+current.wave*.45));}
+      for(const enemy of enemies()){
+        if(enemy._campaignEmergingMs>0||(enemy.isSpecter&&enemy.phased)||!pega(enemy))continue;
+        jogar(enemy);deps.damageEnemy(enemy,enemy.maxHp*(enemy.isElite||enemy.isMiniboss||enemy.miniBoss?TREMOR.elite:TREMOR.horda));
+      }
+      for(const servo of alive(deps.getAllies()))if(pega(servo)){jogar(servo);deps.damageAlly(servo,servo.maxHp*TREMOR.servo,s);}
+    }
     function updateTremor(dt){
       const data=current.data,ms=dt*1000;data.nextTremor-=ms;
       if(!data.tremor&&data.nextTremor<=0)abrirTremor(data);
@@ -1135,14 +1166,13 @@
         tremor.pulso-=ms;
         if(tremor.pulso<=0){tremor.pulso=230;deps.shake(1.4+3*(1-tremor.timer/tremor.total),260);}
         if(tremor.timer<=0){
-          tremor.phase='action';tremor.timer=tremor.total=TREMOR.passagem;
-          deps.shake(7,TREMOR.passagem);deps.sound('rupture','boss_sandworm');
+          tremor.phase='action';tremor.timer=tremor.total=Math.abs(tremor.ate-tremor.de)/TREMOR.vel;
+          deps.shake(7,tremor.total*.8);deps.sound('rupture','boss_sandworm');
         }
       }else if(tremor.phase==='action'){
         const antes=tremor.x,feito=clamp(1-tremor.timer/tremor.total,0,1);
         tremor.x=tremor.de+(tremor.ate-tremor.de)*feito;
-        const l=Math.min(antes,tremor.x)-58,r=Math.max(antes,tremor.x)+58;
-        for(const pl of players())if(!tremor.hits.has(pl)&&Math.abs(pl.y-tremor.y)<tremor.alcance&&pl.x>l&&pl.x<r){tremor.hits.add(pl);deps.damagePlayer(pl,Math.min(pl.maxHp*.20,18+current.wave*.45));}
+        atropelar(tremor,antes);
         tremor.poeira-=ms;
         if(tremor.poeira<=0){tremor.poeira=70;runtime.parts(tremor.x,tremor.y+8,'#d4aa62',4,85);}
         if(tremor.timer<=0){tremor.phase='rastro';tremor.timer=tremor.total=TREMOR.rastro;}
@@ -1400,7 +1430,7 @@
           meters:[{label:salvo.nome.toUpperCase(),value:aliado.hp/aliado.maxHp,
                    text:`${Math.ceil(aliado.hp)}/${aliado.maxHp}`,danger:aliado.hp/aliado.maxHp<.3}]};
       }
-      if(current.id==='tremors')return {...base,detail:'Saia da faixa marcada antes da passagem do Devorador.'};
+      if(current.id==='tremors')return {...base,detail:'Saia da faixa e jogue a horda nela!'};
       if(current.id==='infernal_fissures')return {...base,detail:`Sele as fissuras · ${living.length}/3 restantes`,progress:(3-living.length)/3};
       if(current.id==='demon_altar')return {...base,detail:'Opcional: decida entre destruir e usar o altar.'};
       if(current.id==='last_stand')return {...base,detail:current.data.cleanup?'Elimine os sobreviventes. Nenhum novo inimigo surgirá.':`Estágio ${current.data.stage}/4 · ${Math.ceil(current.data.remaining/1000)}s`,progress:1-current.data.remaining/60000};
@@ -2012,5 +2042,5 @@
   }
 
   // O evento Altar dos Deuses compartilha o cache de arte dos objetivos.
-  global.CampaignObjectives=Object.freeze({create,CampaignObjectiveTarget,OBJECTIVE_WAVES,POSITIONS,desenharObjeto});
+  global.CampaignObjectives=Object.freeze({create,CampaignObjectiveTarget,OBJECTIVE_WAVES,MINI_HP,POSITIONS,desenharObjeto});
 })(typeof window!=='undefined'?window:globalThis);

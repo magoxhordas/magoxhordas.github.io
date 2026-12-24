@@ -27,7 +27,7 @@ function advWave(){
   CampProgressionSystem.onWaveStarted([player,player2],wave);
   waveTimer=DIFF[difficulty].waveLen;
   const d=DIFF[difficulty]||DIFF.medium;
-  spawnInt=Math.max(d.spawnMin,d.spawnBase-wave*d.spawnStep);
+  spawnInt=Math.max(d.spawnMin,d.spawnBase-wave*d.spawnStep)/(globalThis.MXDestino?.ritmo||1);
   bossSpawnedThisWave=false;
   // Remove qualquer obstáculo aleatório legado ao trocar de onda.
   const nextArena=campaignArenaForWave(wave);
@@ -92,6 +92,11 @@ function maybeStartCampaignChapter(currentWave){
   return true;
 }
 
+/* Vida de cada senhor de capítulo na campanha, sobre a vida-base da classe dele. A força do
+   herói sobe em degraus e cada chefe tem o próprio jeito de ganhar tempo (escudo, cura, três
+   cabeças): com um multiplicador só, uns caíam em segundos e outros passavam de três minutos.
+   O Modo Chefão não usa esta tabela. */
+const BOSS_HP_ONDA={5:.92,10:2.1,15:.95,20:2.1,25:1.5,30:.75};
 function updateCampaignBiomeAndBoss(wildPetFight){
   // ── Biome transitions ──
   if(wave===6&&currentArena!=='forest'){ buildBG('forest'); if(typeof Audio!=='undefined')Audio.playCombatMusic('forest'); spawnLevelUpNotice(W/2,H/2-30,'TEIA ANCESTRAL',0); }
@@ -115,7 +120,7 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     // Recupera a resistencia original e aumenta a pressao a cada novo bioma.
     const bossDiff=DIFF[difficulty]||DIFF.medium;
     const bossTier=Math.max(0,Math.floor((wave-5)/5));
-    const bossWaveHp=1+bossTier*.08;
+    const bossWaveHp=(BOSS_HP_ONDA[wave]||1+bossTier*.08)*(globalThis.MXDestino?.vida||1);
     const bossWaveDmg=1+bossTier*.04;
     bossMajor.hp=Math.round(bossMajor.hp*bossDiff.bossHp*bossWaveHp);
     bossMajor.maxHp=Math.round(bossMajor.maxHp*bossDiff.bossHp*bossWaveHp);
@@ -239,7 +244,7 @@ function endWave(){
   const activePlayers2=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
   for(const pl of activePlayers2){
     applyCookingWaveRegen(pl);
-    if(metaUpgrades.exp_recuperacao) pl.hp=Math.min(pl.maxHp, pl.hp + pl.maxHp*0.08*metaUpgrades.exp_recuperacao);
+    if(metaUpgrades.exp_recuperacao) pl.hp=Math.min(pl.maxHp, pl.hp + pl.maxHp*META_BONUS.exp_recuperacao*metaUpgrades.exp_recuperacao);
   }
   const prev=SaveSystem.readNumber('mvh_max_wave',0);
   if(wave>prev) SaveSystem.writeText('mvh_max_wave',wave);

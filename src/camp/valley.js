@@ -70,21 +70,23 @@
    guerreiro:['trigo','Assumir a ronda','O Guerreiro entrega a chave do salão. “Hoje posso dormir antes do amanhecer. Faz anos que não sei como é.”','Recolher provisões','tomate','Treinos custam 15% menos moedas']
  };
  const skills=[
-   ['vida','Saúde','+8 de vida máxima','♥','#ff9287'],['dano','Força','+3% de dano','✦','#ffd07a'],
-   ['passo','Velocidade','+2% de velocidade','»','#88e8db'],['guarda','Resistência','−2% de dano recebido','◆','#a2bafa'],
-   ['mente','Sabedoria','+4% de experiência','✧','#dbacff']
+   ['vida','Saúde','+4 de vida máxima','♥','#ff9287'],['dano','Força','+2% de dano','✦','#ffd07a'],
+   ['passo','Velocidade','+1% de velocidade','»','#88e8db'],['guarda','Resistência','−1% de dano recebido','◆','#a2bafa'],
+   ['mente','Sabedoria','+2% de experiência','✧','#dbacff']
  ];
  const int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  const old=obj(villageSave);
- const data=villageSave={friends:{},levels:{},records:{},cool:{},xp:int(old.xp),fishXp:int(old.fishXp),pin:''};
+ const data=villageSave={friends:{},levels:{},records:{},cool:{},xp:int(old.xp),fishXp:int(old.fishXp),pin:'',
+   trips:int(old.trips),iscas:{run:old.iscas?.run,uso:int(old.iscas?.uso)}};
  for(const p of friends){
    const v=obj(old.friends?.[p.id]);
    data.friends[p.id]={done:Math.min(3,int(v.done)),active:!!v.active&&int(v.done)<3,progress:int(v.progress),
      gift:v.gift,received:v.received,story:!!v.story,affection:Math.min(5,int(v.affection))};
  }
  for(const [id] of skills)data.levels[id]=Math.min(5,int(old.levels?.[id]));
- for(const n of CampValley.nodes)data.cool[n.id]=Math.min(Date.now()+90000,int(old.cool?.[n.id]));
+ // Cada ponto volta depois de um número de expedições. Salvamento antigo guardava a hora: conta como pronto.
+ for(const n of CampValley.nodes){const v=int(old.cool?.[n.id]);data.cool[n.id]=v>data.trips+2?0:v}
  for(const f of FISH_DEFS)data.records[f.id]=int(old.records?.[f.id]);
  if(data.friends[old.pin]?.active)data.pin=old.pin;
  const current=()=>g.CampV2?.village?.m;
@@ -112,7 +114,7 @@
    // partida já creditada, nem use abandonos ou treino como progresso.
    for(const r of runs){
      if((r.id||r.date)===data.lastRun)break;
-     event('expedicao');event('abates',r.kills);
+     data.trips++;event('expedicao');event('abates',r.kills);
    }
    data.lastRun=m.returnId;save();
  }
@@ -139,7 +141,7 @@
  }
  function cost(id){
    const n=data.levels[id]+1;
-   return {coins:Math.ceil((n*12+2*n*n)*(level('guerreiro')===5?.85:1)),madeira:n+1,pedra:n+1};
+   return {coins:Math.ceil((n*40+15*n*n)*(level('guerreiro')===5?.85:1)),madeira:2*n+2,pedra:2*n+2};
  }
  function train(id){
    if(!Object.hasOwn(data.levels,id)||data.levels[id]>=5)return false;
@@ -153,25 +155,36 @@
    if(trained.has(p))return;
    trained.add(p);
    const n=data.levels;
-   p.maxHp+=8*n.vida;p.hp+=8*n.vida;p.dmg*=1+.03*n.dano;p.speed*=1+.02*n.passo;
-   if(n.guarda)p.dmgReduce=Math.min(.55,(p.dmgReduce||0)+.02*n.guarda);
-   if(n.mente)p.xpGainMult=(p.xpGainMult||1)*(1+.04*n.mente);
+   p.maxHp+=4*n.vida;p.hp+=4*n.vida;p.dmg*=1+.02*n.dano;p.speed*=1+.01*n.passo;
+   if(n.guarda)reforcaDefesa(p,.01*n.guarda);
+   if(n.mente)p.xpGainMult=(p.xpGainMult||1)*(1+.02*n.mente);
  }
- const ripe=n=>(data.cool[n.id]||0)<=Date.now();
- const rank=()=>Math.min(5,Math.floor(data.xp/8));
+ /* A vila só rende de novo depois de lutar: os pontos comuns voltam na próxima expedição e os
+    raros na outra. Antes bastava esperar pouco mais de um minuto. */
+ const falta=n=>Math.max(0,(data.cool[n.id]||0)-data.trips),ripe=n=>!falta(n);
+ const COLETAS_POR_NIVEL=15,rank=()=>Math.min(5,Math.floor(data.xp/COLETAS_POR_NIVEL));
+ // Iscas da visita: a Iara separa um punhado por expedição, e a vara melhor aproveita mais.
+ const iscasMax=()=>8+2*Math.min(3,Number(workshopUpgrades.vara_pesca)||0);
+ function iscas(){const run=current()?.returnId||'first';return Math.max(0,iscasMax()-(data.iscas.run===run?data.iscas.uso:0))}
+ function usarIsca(){
+   if(!iscas())return false;
+   const run=current()?.returnId||'first';
+   if(data.iscas.run!==run)data.iscas={run,uso:0};
+   data.iscas.uso++;save();return true;
+ }
  function collect(n,m){
    if(!ripe(n))return;
    const key=n.item,lv=rank(),night=m.phase===1,boost=night&&key==='cogumelo_lua'||m.phase===2&&key==='erva';
    const expert={trigo:'cozinha',madeira:'arqueiro',pedra:'oficina',cogumelo_lua:'merlin',raiz_sangue:'santuario'}[key];
-   const rare=boost||Math.random()<.1+.055*lv;
-   const q=1+Number(rare)+Number((key==='madeira'||key==='pedra')||lv>=3)+Number(!!expert&&level(expert)===5);
-   data.cool[n.id]=Date.now()+(75-5*lv)*1000;
-   add(key,q);data.xp++;campCoins+=rare?4:2;totalCoins=campCoins;
-   const seed='semente_'+key,bonus=Object.hasOwn(globalInventory,seed)&&(level('fazenda')===5||Math.random()<.35);
+   const rare=boost||Math.random()<.08+.04*lv;
+   const q=1+Number(rare)+Number(lv>=3)+Number(!!expert&&level(expert)===5);
+   data.cool[n.id]=data.trips+(key==='cogumelo_lua'||key==='raiz_sangue'?2:1);
+   add(key,q);data.xp++;campCoins+=rare?3:1;totalCoins=campCoins;
+   const seed='semente_'+key,bonus=Object.hasOwn(globalInventory,seed)&&(level('fazenda')===5||Math.random()<.25);
    if(bonus)add(seed,1);
    m.pickup={n,start:m.time,q,rare};
    Audio.reforged(rare?'bless':'select');
-   g.CampV2.village.notify((rare?'★ ':'')+'+'+q+' '+itemName(key)+' · +'+(rare?4:2)+' moedas'+(bonus?' · +1 semente':''));
+   g.CampV2.village.notify((rare?'★ ':'')+'+'+q+' '+itemName(key)+' · +'+(rare?3:1)+(rare?' moedas':' moeda')+(bonus?' · +1 semente':''));
    event(key);event('coleta');save();
  }
  function closest(key,from){
@@ -186,5 +199,5 @@
    return {cm,record,quality,extra:Math.round(fish.value*qty*quality*.25)};
  }
  g.CampBonds={friends,guards,skills,zones,bonds,data,level,task,ready,event,enter,accept,claim,gift,receive,
-   itemName,save,train,cost,applyTraining,ripe,collect,closest,rank,catchFish};
+   itemName,save,train,cost,applyTraining,ripe,falta,iscas,usarIsca,collect,closest,rank,catchFish};
 })(globalThis);

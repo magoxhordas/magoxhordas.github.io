@@ -1,6 +1,61 @@
-# Balanceamento e limites da amostra
+# Balanceamento
 
-## Primeira onda no médio
+## Metas (dezembro de 2026)
+
+O jogo é de partidas repetidas: a força vem da expedição (armas, loja, bênçãos) e o acampamento só empurra. As contas abaixo são conferidas por [verify-balanceamento.mjs](../scripts/verify-balanceamento.mjs).
+
+| Situação | Meta | Medido |
+| --- | --- | --- |
+| Normal, sem melhorias | cair entre as ondas 8 e 16, quase nunca vencer | mediana na onda 14, nenhuma vitória em 40 partidas |
+| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 28, 3 vitórias em 25 |
+| Normal, vila completa | vencer perto de 4 em cada 10 | 11 vitórias em 29 |
+| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 26 vitórias em 36 |
+| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 28, 2 vitórias em 33 |
+| Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 3 vitórias em 15 |
+| Vila completa | 30 a 50 expedições | 32 coletando tudo, 48 sem coletar |
+
+Os números vêm de um robô que joga partidas inteiras no jogo real, com as cinco classes, desviando de 70% dos golpes avisados. Servem para comparar versões, não para prever uma pessoa: quem joga bem vai mais longe.
+
+## Onde mexer
+
+- **Dificuldades:** `DIFF` em `src/ui/menu-codex-system.js`. `enemyLateHp` e `enemyLateDmg` crescem da 6ª onda em diante. `spawnGrow` abre uma vaga a mais na tela a cada tantas ondas, até 24 inimigos.
+- **Moedas:** `valorEmMoedas` em `src/world/coins.js`. O valor de cada inimigo cai por onda (`coinWave`) até um piso (`coinFloor`), e a fração é guardada em vez de arredondada para cima.
+- **Chefes:** `BOSS_HP_ONDA` em `src/campaign/campaign-system.js`; mini-chefes em `MINI_HP`, em `src/campaign/campaign-objectives.js`. Chefe raro tem mais vida e paga mais (`premio`, em `src/progression/rarity.js`).
+- **Vila:** `META_BONUS`, `META_DEGRAUS` e `SAQUE_BASE` em `src/progression/persistent-data.js`. Telas e textos leem da mesma tabela.
+- **Mesa:** receitas em `src/camp/cooking.js` e tetos em `LIMITES_DA_MESA`, em `src/camp/meta-progression-system.js`.
+
+## Vila em números
+
+| Parte | Regra |
+| --- | --- |
+| Força permanente | até perto de +60% de dano, +70 de vida e 26% de redução (teto de 30%, com a defesa do Guerreiro por fora) |
+| Preços | sobem em degraus de 1, 2,2, 4, 6,5 e 10 vezes o primeiro nível |
+| Saque | 5% por inimigo, até 8% com Sorte na coleta; a loja da partida multiplica, com teto de 12% |
+| Horta | trigo 3 ondas, tomate 4, erva 6, cogumelo 8, raiz 10; expansões por 300 e 800 moedas |
+| Coleta | volta a cada expedição; cogumelo e raiz, a cada duas |
+| Pesca | 8 iscas por expedição, mais 2 por nível da vara |
+| Mesa | até +35% de dano, +25% de velocidade, 12% de regeneração por onda e 18% de redução |
+
+## Destinos do portal
+
+O destino vale só para a partida aberta pelo portal; pelo menu, é sempre o Castelo. O Modo Chefão não usa destino. A tabela fica em `BIOME_DEFS` (`src/camp/expedition-map.js`), e o cartão da tela lê os mesmos números.
+
+| Destino | Vida dos inimigos | Dano | Ganho | Onde o robô caiu (Normal, metade da vila) |
+| --- | --- | --- | --- | --- |
+| Ruínas do Castelo | igual | igual | igual | ondas 23, 28 e 30 |
+| Aldeia Sitiada | igual, com horda 20% mais rápida | +5% | +10% moedas, trigo e madeira | não medido |
+| Floresta Sombria | +15% | +10% | +35% achados, sementes | não medido |
+| Pântano Maldito | +20% | +15% | +30% achados, sementes raras 2,5 vezes | não medido |
+| Cratera Vulcânica | +35% | +25% | +60% achados, pedra e madeira | ondas 15, 15 e 18 |
+| Abismo Eterno | +60% | +45% | +35% moedas, o dobro de achados, sementes raras 2,5 vezes | ondas 5, 5 e 14 |
+
+A missão dos pets volta depois da próxima partida, como a coleta da vila.
+
+## Amostras antigas
+
+As medições daqui para baixo são de antes do ajuste de dezembro e ficam como histórico.
+
+### Primeira onda no médio
 
 O teste [first-wave.cjs](../scripts/first-wave.cjs) começa com o Mago e alterna A e D ao cruzar dois pontos da Cripta. Usa Shift em intervalos regulares. Depois de entrar em combate, a rotina só envia teclas e lê o estado. Não altera vida, armas, dificuldade ou duração.
 
@@ -11,7 +66,7 @@ O teste [first-wave.cjs](../scripts/first-wave.cjs) começa com o Mago e alterna
 
 Os dois percursos terminaram sem derrota. A primeira execução tinha longos trechos com um único alvo ou nenhum. A segunda alternou grupos de dois ou três com intervalos de alívio. O registro captura aproximadamente um ponto a cada dois segundos. Os picos entre amostras podem ser maiores. A geometria tem semente fixa, mas a sequência de combate e os sorteios de recompensas ainda variam. Esses dois casos motivam testes adicionais de renda e XP.
 
-## Catálogo de armas
+### Catálogo de armas
 
 O script [balance.cjs](../scripts/balance.cjs) abre o jogo, consulta 40 definições comuns e simula intervalos de ataque em 20 s. Calcula dano por segundo a partir de dano e recarga nominal e estima tempo até eliminar um alvo nas ondas 1, 4, 8, 13, 18 e 23. Também calcula contatos teóricos até cair, com base em vida inicial e dano bruto do inimigo. [Planilha de dados em JSON](evidence/balance.json).
 
@@ -25,7 +80,7 @@ O script [balance.cjs](../scripts/balance.cjs) abre o jogo, consulta 40 definiç
 
 Uma amostra de 250 sorteios com reposição e semente 761 apresentou P10 de 19,5 e P90 de 34,6. O indicador omite área, disparos adicionais, acerto, raridades superiores, evolução, armadura, imunidade, sinergias e dano das invocações. O sino do Necromante merece instrumentação de dano indireto antes de qualquer ajuste. O valor de Viking com machados duplos também exige comparação em confronto real.
 
-## 45 aberturas aceleradas
+### 45 aberturas aceleradas
 
 [Rotina de classes](../scripts/class-trials.cjs) · [amostras individuais e repetição de controle](evidence/class-trials.json)
 
@@ -43,6 +98,6 @@ As 45 execuções chegaram ao estado de fim de onda. Médias da dificuldade méd
 
 O Arqueiro atravessou as nove aberturas sem registrar dano. A rota horizontal privilegia alcance e reposicionamento. No difícil, Necromante e Viking sofreram em média 50,8 e 44,7 de dano. No fácil, Arqueiro passou em média 26,9 dos 34 segundos sem inimigos vivos. Há risco de abertura ociosa para ataques à distância e de o menor ritmo de abates reduzir as compras das classes de contato. Testar controle ativo de aproximação, reação a ameaças, habilidades e rotas de tesouro antes de mudar os atributos. A vida média contabiliza apenas inimigos vistos em pelo menos um passo e mortos durante a amostra. O crédito de moedas não mede o saldo disponível após compras.
 
-## Próxima rodada
+### Próxima rodada
 
 Fixar também o gerador de sorteios da campanha em modo de teste. Para cada dificuldade e classe, fazer ao menos 30 partidas com trajetórias distintas. Medir tempo de exposição, dano efetivo por origem, ouro antes de cada loja, opções acessíveis, nível e tempo até o chefe. Separar solo de dupla. Comparar com a mesma política de decisão no snapshot. Ajustar uma variável por execução e registrar sua influência nas escolhas de equipamento.

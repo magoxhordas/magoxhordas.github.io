@@ -71,7 +71,7 @@ for(const f of ['src/rendering/pixel-fx.js','src/rendering/body-fx.js','src/clas
  'src/enemies/enemy-sprites.js','src/enemies/biome-enemy-sprites.js','src/classes/necromancer/necromancer-army.js','src/classes/necromancer/necromancer-summons.js','src/campaign/chest-art.js','src/campaign/campaign-events.js'])rodar(f);
 const N=mundo.NecromancerSystem,E=mundo.MXExercito,B=mundo.MXBaus;
 let alvos=[];
-N.configure({getTargets:()=>alvos,getPlayers:()=>[],modifyDamage:(o,a,d)=>d,notifyDamage(){},notifyHit(){},spawnParts(){},playSfx(){},getGlobalAttackSpeedBonus:()=>0,getGlobalCritChance:()=>0});
+N.configure({servo:false,getTargets:()=>alvos,getPlayers:()=>[],modifyDamage:(o,a,d)=>d,notifyDamage(){},notifyHit(){},spawnParts(){},playSfx(){},getGlobalAttackSpeedBonus:()=>0,getGlobalCritChance:()=>0});
 const dono=()=>({idx:0,classId:'necromancer',x:600,y:400,hp:98,maxHp:98,dmg:21,dead:false,shopEffects:{}});
 const inimigo=(x,y,hp=1e6)=>({x,y,hp,maxHp:hp,radius:14,damage:0,dead:false,golpes:0,takeDmg(d){this.golpes++;this.hp-=d}});
 /* Qual estado, vista e coluna da folha saíram neste quadro. */

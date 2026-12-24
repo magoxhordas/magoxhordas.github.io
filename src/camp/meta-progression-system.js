@@ -24,93 +24,96 @@
 
   const FISH_RECIPES=Object.freeze([
     {id:'truta_ervas',pixelIcon:'peixe:truta',name:'Truta com Ervas',rarity:'comum',duration:'1 expedição',
-      desc:'Restaura 40 HP na largada e regenera 5% da vida por onda.',
-      cost:{truta:1,erva:2,tomate:1},effect:{hp_restore:40,regen_per_wave:.05}},
+      desc:'+14 de vida máxima e 2% de regeneração por onda.',
+      cost:{truta:1,erva:2,tomate:2},effect:{max_hp_flat:14,regen_per_wave:.02}},
     {id:'carpa_assada',pixelIcon:'peixe:carpa',name:'Carpa Dourada Assada',rarity:'comum',duration:'1 expedição',
-      desc:'+10% de velocidade e +20 HP ao iniciar.',
-      cost:{carpa:1,trigo:2,tomate:1},effect:{speed_mult:1.10,hp_restore:20}},
+      desc:'+6% de velocidade e +8 de vida máxima.',
+      cost:{carpa:1,trigo:3,tomate:1},effect:{speed_mult:1.06,max_hp_flat:8}},
     {id:'caldeirada_perca',pixelIcon:'peixe:perca',name:'Caldeirada de Perca',rarity:'comum',duration:'1 expedição',
-      desc:'+10% de XP durante toda a expedição.',
-      cost:{perca:1,tomate:2,trigo:1},effect:{xp_mult:1.10}},
+      desc:'+8% de XP durante toda a expedição.',
+      cost:{perca:1,tomate:2,trigo:2},effect:{xp_mult:1.08}},
     {id:'enguia_eletrificada',pixelIcon:'electric',name:'Enguia Eletrificada',rarity:'rara',duration:'1 expedição',
-      desc:'+15% de dano e +5% de velocidade.',
-      cost:{enguia:1,erva:2,trigo:1},effect:{dmg_mult:1.15,speed_mult:1.05}},
+      desc:'+9% de dano e +3% de velocidade.',
+      cost:{enguia:1,erva:3,trigo:2},effect:{dmg_mult:1.09,speed_mult:1.03}},
     {id:'ensopado_bagre',pixelIcon:'shadow',name:'Ensopado de Bagre-Sombra',rarity:'rara',duration:'1 expedição',
-      desc:'+12% de dano e 6% de redução de dano recebido.',
-      cost:{bagre:1,erva:2,cogumelo_lua:1},effect:{dmg_mult:1.12,damage_reduction:.06}},
+      desc:'+7% de dano e 4% de redução de dano recebido.',
+      cost:{bagre:1,erva:3,cogumelo_lua:1},effect:{dmg_mult:1.07,damage_reduction:.04}},
     {id:'caldo_lampreia',pixelIcon:'bowl',name:'Caldo de Lampreia Antiga',rarity:'rara',duration:'1 expedição',
-      desc:'Recupera 2 HP por abate, no máximo uma vez a cada 1,5s.',
-      cost:{lampreia:1,tomate:2,erva:1},effect:{kill_heal_flat:2,kill_heal_cd:1500}},
+      desc:'Recupera 1 HP por abate, no máximo uma vez a cada 1,5s.',
+      cost:{lampreia:1,tomate:3,erva:2},effect:{kill_heal_flat:1,kill_heal_cd:1500}},
     {id:'lanterna_lunar',pixelIcon:'moon',name:'Peixe-Lanterna ao Molho Lunar',rarity:'rara',duration:'1 expedição',
-      desc:'+15% de dano, +10% de velocidade e 4% de regeneração por onda.',
-      cost:{lanterna:1,cogumelo_lua:1,erva:2},effect:{dmg_mult:1.15,speed_mult:1.10,regen_per_wave:.04}},
+      desc:'+10% de dano, +5% de velocidade e 2% de regeneração por onda.',
+      cost:{lanterna:1,cogumelo_lua:1,erva:3},effect:{dmg_mult:1.10,speed_mult:1.05,regen_per_wave:.02}},
     {id:'fantasma_defumado',pixelIcon:'shadow',name:'Peixe-Fantasma Defumado',rarity:'rara',duration:'1 expedição',
-      desc:'+18% de velocidade e 8% de redução de dano recebido.',
-      cost:{fantasma:1,cogumelo_lua:1,trigo:2},effect:{speed_mult:1.18,damage_reduction:.08}},
+      desc:'+10% de velocidade e 5% de redução de dano recebido.',
+      cost:{fantasma:1,cogumelo_lua:1,trigo:3},effect:{speed_mult:1.10,damage_reduction:.05}},
     {id:'banquete_dragao',pixelIcon:'fire',name:'Banquete do Peixe-Dragão',rarity:'mistica',duration:'1 expedição',requires:'gastro_profundezas',
-      desc:'+25% de dano e +30 de vida máxima nesta expedição.',
-      cost:{dragao:1,raiz_sangue:1,tomate:2,erva:2},effect:{dmg_mult:1.25,max_hp_flat:30}},
+      desc:'+16% de dano e +20 de vida máxima nesta expedição.',
+      cost:{dragao:1,raiz_sangue:2,tomate:3,erva:3},effect:{dmg_mult:1.16,max_hp_flat:20}},
     {id:'banquete_celestial',pixelIcon:'spark',name:'Banquete Celestial',rarity:'mistica',duration:'1 expedição',requires:'gastro_profundezas',
-      desc:'+20% dano, +15% velocidade, +10% vida máxima e 8% de regeneração por onda.',
-      cost:{celestial:1,cogumelo_lua:1,raiz_sangue:1,tomate:2,erva:2},
-      effect:{dmg_mult:1.20,speed_mult:1.15,max_hp_mult:1.10,regen_per_wave:.08}},
+      desc:'+14% de dano, +8% de velocidade, +6% de vida máxima e 4% de regeneração por onda.',
+      cost:{celestial:1,cogumelo_lua:2,raiz_sangue:2,tomate:3,erva:3},
+      effect:{dmg_mult:1.14,speed_mult:1.08,max_hp_mult:1.06,regen_per_wave:.04}},
   ]);
 
+  // Tetos somados de tudo que está na mesa. Prato repetido no mesmo efeito para de compensar.
+  const LIMITES_DA_MESA=Object.freeze({dano:1.35,velocidade:1.25,regen:.12,reducao:.18});
+
   const EXCELLENT_BONUSES=Object.freeze({
-    ensopado_trigo:{regen_per_wave:.06},
-    sopa_tomate:{regen_per_wave:.05},
-    pocao_erva:{damage_reduction:.05},
-    cha_cogumelo:{dmg_mult_bonus:.08},
+    ensopado_trigo:{regen_per_wave:.02},
+    sopa_tomate:{regen_per_wave:.02},
+    pocao_erva:{damage_reduction:.02},
+    cha_cogumelo:{dmg_mult_bonus:.04},
     extrato_raiz:{kill_heal_flat:1},
-    banquete_mago:{max_hp_flat:10},
+    banquete_mago:{max_hp_flat:5},
     refresco_bosque:{speed_mult_bonus:.03},
-    geleia_solar:{xp_mult_bonus:.04},
+    geleia_solar:{xp_mult_bonus:.03},
     infusao_umbral:{max_hp_flat:5},
-    truta_ervas:{regen_per_wave:.03},
-    carpa_assada:{damage_reduction:.03},
-    caldeirada_perca:{xp_mult_bonus:.05},
-    enguia_eletrificada:{speed_mult_bonus:.05},
+    truta_ervas:{regen_per_wave:.01},
+    carpa_assada:{damage_reduction:.02},
+    caldeirada_perca:{xp_mult_bonus:.03},
+    enguia_eletrificada:{speed_mult_bonus:.03},
     ensopado_bagre:{elite_kill_heal_ratio:.02,elite_kill_heal_cd:8000},
     caldo_lampreia:{kill_heal_flat:1,kill_heal_cd_override:1200},
-    lanterna_lunar:{dmg_mult_bonus:.05},
-    fantasma_defumado:{damage_reduction:.05},
+    lanterna_lunar:{dmg_mult_bonus:.03},
+    fantasma_defumado:{damage_reduction:.02},
     banquete_dragao:{max_hp_flat:10},
-    banquete_celestial:{regen_per_wave:.05},
+    banquete_celestial:{regen_per_wave:.02},
   });
 
   const GASTRONOMY_UPGRADES=Object.freeze([
     {id:'gastro_maestria',tree:'gastronomia',pixelKind:'bowl',name:'Maestria Culinária',
       desc:'Aumenta em 5% por nível a eficácia dos bônus positivos das comidas.',maxLevel:3,
       cost:lv=>[
-        {trigo:6,tomate:5,erva:3},
-        {trigo:9,tomate:7,erva:5,truta:1},
-        {trigo:12,tomate:10,erva:8,perca:1,cogumelo_lua:1},
+        {trigo:11,tomate:9,erva:6},
+        {trigo:17,tomate:13,erva:9,truta:1},
+        {trigo:22,tomate:18,erva:15,perca:1,cogumelo_lua:2},
       ][lv]},
     {id:'gastro_precisao',tree:'gastronomia',pixelKind:'target',name:'Precisão do Arquimago',
       desc:'Amplia a faixa Excelente do preparo: 8% → 9,5% → 11% → 12,5%.',maxLevel:3,
       cost:lv=>[
-        {madeira:6,pedra:5,truta:1},
-        {madeira:9,pedra:8,carpa:1,erva:5},
-        {madeira:12,pedra:10,enguia:1,cogumelo_lua:1},
+        {madeira:11,pedra:9,truta:1},
+        {madeira:17,pedra:15,carpa:1,erva:9},
+        {madeira:22,pedra:18,enguia:1,cogumelo_lua:2},
       ][lv]},
     {id:'gastro_mesa',tree:'gastronomia',pixelKind:'feast',name:'Mesa do Arquimago',
       desc:'Desbloqueia o quarto espaço de comida preparada.',maxLevel:1,
-      cost:()=>({madeira:18,pedra:16,cogumelo_lua:3,raiz_sangue:2,dragao:1})},
+      cost:()=>({madeira:33,pedra:29,cogumelo_lua:4,raiz_sangue:3,dragao:1})},
     {id:'gastro_mares',tree:'gastronomia',pixelKind:'fishing',name:'Sabedoria das Marés',
       desc:'Melhora moderadamente a chance de peixes incomuns, raros e épicos sem banalizar o Celestial.',maxLevel:3,
       cost:lv=>[
-        {truta:2,carpa:1,madeira:5},
-        {perca:2,lampreia:1,erva:5,pedra:6},
-        {enguia:1,bagre:1,lanterna:1,cogumelo_lua:1,pedra:8},
+        {truta:2,carpa:1,madeira:9},
+        {perca:2,lampreia:1,erva:9,pedra:11},
+        {enguia:1,bagre:1,lanterna:1,cogumelo_lua:2,pedra:15},
       ][lv]},
     {id:'gastro_profundezas',tree:'gastronomia',pixelKind:'abyss',name:'Receitas das Profundezas',
       desc:'Desbloqueia os banquetes do Peixe-Dragão e do Peixe Celestial.',maxLevel:1,
-      cost:()=>({lanterna:1,fantasma:1,raiz_sangue:2,cogumelo_lua:2,pedra:10})},
+      cost:()=>({lanterna:1,fantasma:1,raiz_sangue:3,cogumelo_lua:3,pedra:18})},
     {id:'gastro_conservacao',tree:'gastronomia',pixelKind:'chest',name:'Conservação Arcana',
       desc:'Economiza até 1 ingrediente comum por nível em cada receita, nunca abaixo de 1.',maxLevel:2,
       cost:lv=>[
-        {trigo:8,tomate:8,erva:5,madeira:5},
-        {trigo:12,tomate:12,erva:8,cogumelo_lua:1,carpa:1},
+        {trigo:15,tomate:15,erva:9,madeira:9},
+        {trigo:22,tomate:22,erva:15,cogumelo_lua:2,carpa:1},
       ][lv]},
   ]);
 
@@ -118,21 +121,21 @@
     return Object.freeze({id,artifact,name,origin:ARTIFACT_DEFS[artifact].origin,desc,cost:Object.freeze(cost)});
   }
   const ECHO_DEFS=Object.freeze([
-    echo('rei_carrasco','coroa_quebrada','Carrasco','Inimigos abaixo de 25% de HP recebem +10% de dano.',{coroa_quebrada:1,trigo:4,pedra:3}),
-    echo('rei_devorador','coroa_quebrada','Devorador de Almas','Matar um Elite cura 4% da vida máxima; recarga de 8s.',{coroa_quebrada:2,tomate:6,erva:4}),
-    echo('rei_ossos','coroa_quebrada','Ossos do Rei','+8% de vida máxima durante a expedição.',{coroa_quebrada:3,cogumelo_lua:2,pedra:8}),
-    echo('aracne_instinto','olho_aracne','Instinto da Caçadora','Após 5s sem sofrer dano, causa +10% de dano.',{olho_aracne:1,erva:5,madeira:4}),
-    echo('aracne_passos','olho_aracne','Passos na Teia','+8% de velocidade de movimento.',{olho_aracne:2,trigo:6,madeira:6}),
-    echo('aracne_carapaca','olho_aracne','Carapaça de Seda','Reduz em 6% o dano recebido, respeitando o limite global.',{olho_aracne:3,cogumelo_lua:2,madeira:8}),
-    echo('gelo_ultimo','coracao_congelado','Último Fôlego','Abaixo de 30% de HP, recebe 15% de redução de dano.',{coracao_congelado:1,tomate:6,pedra:4}),
-    echo('gelo_coracao','coracao_congelado','Coração do Inverno','Ao iniciar cada luta de chefe, recupera 8% da vida máxima.',{coracao_congelado:2,carpa:1,erva:6,pedra:6}),
-    echo('gelo_constituicao','coracao_congelado','Constituição Glacial','+10% de vida máxima durante a expedição.',{coracao_congelado:3,cogumelo_lua:2,pedra:10}),
-    echo('verme_predador','presa_fossil','Predador Ancestral','+12% de dano contra Elites.',{presa_fossil:1,erva:5,pedra:4}),
-    echo('verme_titas','presa_fossil','Caçador de Titãs','+8% de dano contra Chefes.',{presa_fossil:2,perca:1,madeira:7,pedra:7}),
-    echo('verme_fome','presa_fossil','Fome do Deserto','Matar um Elite concede +10% de velocidade por 8s.',{presa_fossil:3,raiz_sangue:1,trigo:8}),
-    echo('balrog_furia','nucleo_infernal','Fúria das Profundezas','Abaixo de 25% de HP: +15% dano e +10% velocidade por 6s; recarga de 35s.',{nucleo_infernal:1,raiz_sangue:1,pedra:8}),
-    echo('balrog_sangue','nucleo_infernal','Sangue Infernal','Na primeira queda abaixo de 35% de HP por onda, recupera 6% da vida máxima.',{nucleo_infernal:2,raiz_sangue:2,cogumelo_lua:2}),
-    echo('balrog_chama','nucleo_infernal','Chama Eterna','Uma vez por expedição, impede dano fatal: permanece com 1 HP e 2s de proteção.',{nucleo_infernal:3,raiz_sangue:3,cogumelo_lua:3,pedra:15}),
+    echo('rei_carrasco','coroa_quebrada','Carrasco','Inimigos abaixo de 25% de HP recebem +10% de dano.',{coroa_quebrada:1,trigo:8,pedra:6}),
+    echo('rei_devorador','coroa_quebrada','Devorador de Almas','Matar um Elite cura 4% da vida máxima; recarga de 8s.',{coroa_quebrada:2,tomate:11,erva:8}),
+    echo('rei_ossos','coroa_quebrada','Ossos do Rei','+8% de vida máxima durante a expedição.',{coroa_quebrada:3,cogumelo_lua:3,pedra:15}),
+    echo('aracne_instinto','olho_aracne','Instinto da Caçadora','Após 5s sem sofrer dano, causa +10% de dano.',{olho_aracne:1,erva:9,madeira:8}),
+    echo('aracne_passos','olho_aracne','Passos na Teia','+8% de velocidade de movimento.',{olho_aracne:2,trigo:11,madeira:11}),
+    echo('aracne_carapaca','olho_aracne','Carapaça de Seda','Reduz em 6% o dano recebido, respeitando o limite global.',{olho_aracne:3,cogumelo_lua:3,madeira:15}),
+    echo('gelo_ultimo','coracao_congelado','Último Fôlego','Abaixo de 30% de HP, recebe 15% de redução de dano.',{coracao_congelado:1,tomate:11,pedra:8}),
+    echo('gelo_coracao','coracao_congelado','Coração do Inverno','Ao iniciar cada luta de chefe, recupera 8% da vida máxima.',{coracao_congelado:2,carpa:1,erva:11,pedra:11}),
+    echo('gelo_constituicao','coracao_congelado','Constituição Glacial','+10% de vida máxima durante a expedição.',{coracao_congelado:3,cogumelo_lua:3,pedra:18}),
+    echo('verme_predador','presa_fossil','Predador Ancestral','+12% de dano contra Elites.',{presa_fossil:1,erva:9,pedra:8}),
+    echo('verme_titas','presa_fossil','Caçador de Titãs','+8% de dano contra Chefes.',{presa_fossil:2,perca:1,madeira:13,pedra:13}),
+    echo('verme_fome','presa_fossil','Fome do Deserto','Matar um Elite concede +10% de velocidade por 8s.',{presa_fossil:3,raiz_sangue:2,trigo:15}),
+    echo('balrog_furia','nucleo_infernal','Fúria das Profundezas','Abaixo de 25% de HP: +15% dano e +10% velocidade por 6s; recarga de 35s.',{nucleo_infernal:1,raiz_sangue:2,pedra:15}),
+    echo('balrog_sangue','nucleo_infernal','Sangue Infernal','Na primeira queda abaixo de 35% de HP por onda, recupera 6% da vida máxima.',{nucleo_infernal:2,raiz_sangue:3,cogumelo_lua:3}),
+    echo('balrog_chama','nucleo_infernal','Chama Eterna','Uma vez por expedição, impede dano fatal: permanece com 1 HP e 2s de proteção.',{nucleo_infernal:3,raiz_sangue:4,cogumelo_lua:4,pedra:27}),
   ]);
 
   function defaultState(){
@@ -246,8 +249,8 @@
     function mealLimit(){ return getMeta().gastro_mesa?4:3; }
     function excellentThreshold(){ return Math.round((.08+.015*Math.min(3,nonNegativeInt(getMeta().gastro_precisao)))*1000)/1000; }
     function qualityBands(){ return [
-      {q:'EXCELENTE',ate:excellentThreshold(),mult:1.60,cor:'#ffd23a',bonus:true},
-      {q:'BOM',ate:.30,mult:1.25,cor:'#7de89a',bonus:false},
+      {q:'EXCELENTE',ate:excellentThreshold(),mult:1.40,cor:'#ffd23a',bonus:true},
+      {q:'BOM',ate:.30,mult:1.15,cor:'#7de89a',bonus:false},
       {q:'COMUM',ate:1,mult:1,cor:'#9ab0a2',bonus:false},
     ]; }
     function buildMealEffect(recipe,quality){
@@ -292,14 +295,14 @@
         if(effect.max_hp_flat){player.maxHp+=effect.max_hp_flat;player.hp+=effect.max_hp_flat;}
         if(effect.max_hp_mult){const extra=Math.round(player.maxHp*(effect.max_hp_mult-1));player.maxHp+=extra;player.hp+=extra;}
       }
-      player.dmg=Math.min(player.dmg,baseDamage*1.75);
-      player.speed=Math.min(player.speed,baseSpeed*1.50);
+      player.dmg=Math.min(player.dmg,baseDamage*LIMITES_DA_MESA.dano);
+      player.speed=Math.min(player.speed,baseSpeed*LIMITES_DA_MESA.velocidade);
       player._campFoodSpeedMultiplier=player.speed/baseSpeed;
       return player;
     }
     function applyMealWaveRegen(player,meals,heal){
       if(!player)return 0;
-      const ratio=Math.min(.25,(Array.isArray(meals)?meals:[]).reduce((sum,meal)=>sum+(meal?.effect?.regen_per_wave||0),0));
+      const ratio=Math.min(LIMITES_DA_MESA.regen,(Array.isArray(meals)?meals:[]).reduce((sum,meal)=>sum+(meal?.effect?.regen_per_wave||0),0));
       if(ratio)(heal||((pl,amount)=>{pl.hp=Math.min(pl.maxHp,pl.hp+amount);}))(player,player.maxHp*ratio);
       return ratio;
     }
@@ -431,7 +434,7 @@
       if(!player)return 0;let reduction=Math.max(0,Number(player._campFoodDamageReduction)||0);
       if(isEchoEquipped(player,'aracne_carapaca'))reduction+=.06;
       if(isEchoEquipped(player,'gelo_ultimo')&&player.maxHp>0&&player.hp/player.maxHp<.30)reduction+=.15;
-      return Math.min(.25,reduction);
+      return Math.min(LIMITES_DA_MESA.reducao,reduction);
     }
     function shouldPreventFatalDamage(player){
       const s=player?._campEchoState;

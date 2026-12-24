@@ -62,7 +62,7 @@ for(const contract of [
   "if(nextWave>=11) return 'snow'","if(nextWave>=6) return 'forest'","return 'crypt'",
   'function resetCampaignMapObjects()','function advWave()','function endWave()',
   'function maybeStartCampaignChapter(currentWave)','function updateCampaignBiomeAndBoss(wildPetFight)',
-  'const bossWaveHp=1+bossTier*.08','const bossWaveDmg=1+bossTier*.04',
+  'const bossWaveHp=(BOSS_HP_ONDA[wave]||1+bossTier*.08)*(globalThis.MXDestino?.vida||1)','const bossWaveDmg=1+bossTier*.04',
   'function removeCampaignRandomObjects()','function spawnWaveObstacles()'
 ]) has(source.campaign,contract);
 has(html,'updateCampaignBiomeAndBoss(wildPetFight);','loop principal não delega transição e criação de chefe');

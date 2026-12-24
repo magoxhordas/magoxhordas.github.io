@@ -98,6 +98,15 @@ class Coin {
   }
 }
 
+/* Quanto vale o XP em moeda nesta onda. A conta guarda a sobra: arredondar cada inimigo para
+   cima fazia bichinho fraco render o dobro, e a loja do fim nunca acompanhava. */
+let moedaSobra=0;
+function valorEmMoedas(xp,mult=1){
+  const d=(typeof DIFF!=='undefined'&&typeof difficulty!=='undefined')?(DIFF[difficulty]||DIFF.medium):null;
+  const onda=typeof wave==='number'?Math.max(1,wave):1;
+  const fator=Math.max(d?.coinFloor||0,(d?.coinFactor||.3)-(d?.coinWave||0)*(onda-1));
+  return Math.max(0,xp||1)*fator*mult*(d?.coinMult||1)*(globalThis.MXDestino?.ouro||1);
+}
 function spawnCoin(x,y,xpVal){
   // Boss Rush has no currency economy. Keep the XP from defeated enemies/bosses,
   // but do not create coin pickups or add money to the run.
@@ -109,16 +118,14 @@ function spawnCoin(x,y,xpVal){
   }
   // Apply gold multiplier and difficulty coinMult
   const activePl = player;
-  const diffCfg=(typeof DIFF!=='undefined'&&typeof difficulty!=='undefined') ? (DIFF[difficulty]||DIFF.medium) : null;
-  const diffMult=diffCfg?.coinMult||1;
-  const mult = getCardGoldMult(activePl) * getCampaignShopGoldMult() * diffMult;
+  const mult = getCardGoldMult(activePl) * getCampaignShopGoldMult();
   // XP remains unchanged; currency uses its own, difficulty-aware economy curve.
-  const coinFactor=diffCfg?.coinFactor||0.22;
-  const coinVal=Math.max(1,Math.round((xpVal||1)*coinFactor*mult));
+  const exato=valorEmMoedas(xpVal||1,mult)+moedaSobra,coinVal=Math.floor(exato+1e-9);
+  moedaSobra=exato-coinVal;
   const count = mult >= 2 ? 2 : 1;
   for(let i=0;i<count;i++){
     coins.push(new Coin(x+(Math.random()-0.5)*14, y, i===0?(xpVal||1):1));
   }
   totalCoins += coinVal;
-  if(typeof RunStats!=='undefined')RunStats.recordCoins({playerIndex:0,amount:coinVal});
+  if(coinVal&&typeof RunStats!=='undefined')RunStats.recordCoins({playerIndex:0,amount:coinVal});
 }

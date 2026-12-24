@@ -9,7 +9,7 @@ const campaignProjectileSystem=CampaignProjectileSystem.create({
   addProjectile:projectile=>projs.push(projectile),
   getEnemies:()=>enemies,
   weaponBurst,
-  addFirePatch:patch=>firePatches.push(patch),
+  addFirePatch:patch=>acenderChao(patch),
   getHeroSkinAttackColors:()=>typeof getHeroSkinAttackColors==='function'?getHeroSkinAttackColors():null,
 });
 class WeaponProj {

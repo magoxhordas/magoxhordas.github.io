@@ -1,4 +1,27 @@
-# Rebalanceamento dos chefes — 02/09/2026
+# Balanceamento dos chefes
+
+## Vida em vigor (dezembro de 2026)
+
+No Normal, com uma pessoa e raridade comum. Os chefes principais multiplicam a vida-base pela dificuldade e por `BOSS_HP_ONDA`; os mini-chefes usam `MINI_HP`.
+
+| Encontro | Onda | Vida na partida |
+| --- | ---: | ---: |
+| Brutamontes da Guerra | 4 | 3.500 |
+| Rei Cadáver | 5 | 5.736 |
+| Aranha Caçadora | 9 | 3.000 |
+| Aracne Ancestral | 10 | 10.962 |
+| Lobo Branco | 14 | 5.400 |
+| Gigante de Gelo | 15 | 5.613 |
+| Quebra-Dunas | 18 | 8.600 |
+| Verme Devorador | 20 | 19.184 |
+| Borralho | 23 | 11.500 |
+| Balrog | 25 | 21.750 |
+| Kraken do Porão | 28 | 12.500 |
+| Hidra dos Afogados | 30 | 9.407 |
+
+Raridade: raro 1,35×, épico 1,7× e lendário 2,2× de vida, pagando 1,6×, 2,4× e 4× de prêmio.
+
+## Rebalanceamento anterior — 02/09/2026
 
 Objetivo inicial: prolongar os primeiros encontros, que estavam terminando cedo, sem aumentar o dano recebido pelo jogador. O reforço é concentrado nos capítulos 1 e 2; os capítulos finais mantêm seus valores e mecânicas. Depois desse ajuste, o dano da Aranha Caçadora recebeu um reforço específico, descrito abaixo.
 

@@ -31,10 +31,10 @@ function statsInimigo(wave,type){
     demon_knight:     {hp:110+wave*15,spd:50+wave*2.5,dmg:20+wave*2,   r:17, xp:15, sc:1.3,  immune:true},
     lava_bat:         {hp:28+wave*4,  spd:60+wave*3,  dmg:10+wave*1.5, r:11, xp:5,  sc:0.9,  flyer:true},
     // ── Bioma 6: Navio dos Afogados ──
-    grumete:          {hp:32+wave*4.4, spd:92+wave*1.9,dmg:10+wave*1.3, r:12, xp:6,  sc:1.0},
+    grumete:          {hp:32+wave*4.4, spd:92+wave*1.1,dmg:10+wave*1.3, r:12, xp:6,  sc:1.0},
     pistoleiro:       {hp:34+wave*4.6, spd:48+wave*1.3,dmg:13+wave*1.5, r:12, xp:9,  sc:1.0,  hold:true},
     bucaneiro:        {hp:70+wave*8,   spd:42+wave*1.2,dmg:15+wave*1.6, r:16, xp:13, sc:1.2,  hold:true},
-    caranguejo:       {hp:135+wave*16, spd:40+wave*1.1,dmg:20+wave*1.9, r:19, xp:18, sc:1.4},
+    caranguejo:       {hp:135+wave*16, spd:40+wave*1.1,dmg:20+wave*1.6, r:19, xp:18, sc:1.4},
     // ── Legacy (fallback) ──
     goblin:    {hp:28+wave*7,  spd:50+wave*3,  dmg:7+wave*0.8, r:13, xp:3, sc:1.0},
     orc:       {hp:75+wave*16, spd:36+wave*2,  dmg:15+wave*1.8,r:17, xp:8, sc:1.2},
@@ -47,6 +47,13 @@ function statsInimigo(wave,type){
     }[type]||{hp:30,spd:50,dmg:8,r:13,xp:3,sc:1.0};
 }
 window.statsInimigo=statsInimigo;
+
+/* Quanto a horda cresce além da tabela, da 6ª onda em diante. O Códex usa a mesma conta. */
+function reforcoDaOnda(wave,d){
+  const tarde=Math.max(0,wave-5);
+  return {hp:1+tarde*d.enemyLateHp,dmg:1+tarde*d.enemyLateDmg};
+}
+window.reforcoDaOnda=reforcoDaOnda;
 
 class Enemy {
   constructor(x,y,wave,type){
@@ -62,12 +69,10 @@ class Enemy {
     const cfg=statsInimigo(wave,type);
 
     // Fewer late-wave enemies, but each one scales enough to remain a threat.
-    const campaignLate=(typeof bossRushMode!=='undefined'&&bossRushMode)?0:Math.max(0,wave-5);
-    const lateHpScale=1+campaignLate*d.enemyLateHp;
-    const lateDmgScale=1+campaignLate*d.enemyLateDmg;
-    this.hp=Math.round(cfg.hp*d.enemyHp*lateHpScale); this.maxHp=this.hp;
+    const reforco=reforcoDaOnda((typeof bossRushMode!=='undefined'&&bossRushMode)?1:wave,d);
+    this.hp=Math.round(cfg.hp*d.enemyHp*reforco.hp*(globalThis.MXDestino?.vida||1)); this.maxHp=this.hp;
     this.speed=cfg.spd*d.enemySpd; this.baseSpeed=this.speed;
-    this.damage=cfg.dmg*d.enemyDmg*lateDmgScale;
+    this.damage=cfg.dmg*d.enemyDmg*reforco.dmg;
     this.radius=cfg.r; this.xpVal=cfg.xp; this.scale=cfg.sc;
     // Special flags from cfg
     if(cfg.shield)        { this.hasShield=true; this.shieldDir=0; }

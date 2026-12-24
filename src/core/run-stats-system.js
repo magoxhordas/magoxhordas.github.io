@@ -197,13 +197,15 @@
   }
   function attachAchievements(items){if(!run)return;run.achievementsUnlocked=Array.isArray(items)?clone(items):[];if(finishedSnapshot)finishedSnapshot.achievementsUnlocked=clone(run.achievementsUnlocked);}
   function setProgressDelta(meta={}){if(!run)return;run.progress={pets:Math.max(0,num(meta.pets)),codex:Math.max(0,num(meta.codex))};}
+  // Um total da partida sem copiar nada. É o que serve para quem pergunta a cada golpe.
+  const total=nome=>num(run?.team?.[nome]);
   function debugSnapshot(){return publicSnapshot()||finishedSnapshot&&clone(finishedSnapshot);}
   function reset(){run=null;finishedSnapshot=null;}
 
   global.RunStats=Object.freeze({
     RECORDS_KEY,HISTORY_KEY,start,tick,finish,reset,on,recordDamage,recordDamageTaken,recordHeal,recordCritical,
     recordKill,recordBossStart,recordBossEnd,recordWaveCompleted,recordWeapon,recordBlessing,recordPet,recordDash,
-    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,setProgressDelta,getSnapshot:()=>publicSnapshot(),debugSnapshot,
+    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,setProgressDelta,getSnapshot:()=>publicSnapshot(),debugSnapshot,total,
     get active(){return !!run&&!run.result;}
   });
 })(typeof window!=='undefined'?window:globalThis);

@@ -5,7 +5,7 @@
 // Para editar as falas, mexa so' na tabela TEMAS abaixo.
 // ══════════════════════════════════════════════════════════════════
 window.ArqueiroNPC = (function(){
-  const COR = '#9fe08a', NOME = 'Arqueiro', PAPEL = 'Veterano da fogueira';
+  const NOME = 'Arqueiro', PAPEL = 'Veterano da fogueira';
   const OI_PRIMEIRA = 'Mais um que resolveu atravessar aquele portal. Senta um pouco — fogo bom é fogo que a gente aproveita <i>antes</i> de precisar dele. Pergunte o que quiser.';
   const OI = '"Veio descansar ou quer saber alguma coisa?"';
 
@@ -144,22 +144,18 @@ window.ArqueiroNPC = (function(){
   let jaFalou = false;
   try{ jaFalou = SaveSystem.readText('mvh_arq_falou')==='1'; }catch(e){}
 
+  /* A mesma caixa azul da conversa do Guerreiro (contracts.css), ancorada embaixo.
+     Só a lista de assuntos rola: retrato, fala e o X ficam sempre à vista. */
   function abrir(){
     document.getElementById('camp-arq-overlay')?.remove();
-    const el=document.createElement('div'); el.id='camp-arq-overlay';
-    el.style.cssText='position:fixed;left:0;right:0;bottom:0;top:0;z-index:64;font-family:Courier New,monospace;'+
-      'display:flex;align-items:flex-end;justify-content:center;'+
-      'background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(2,6,3,0.55) 100%);pointer-events:auto;';
-    document.body.appendChild(el);
-    const box=document.createElement('div'); el.appendChild(box);
-    box.style.cssText='width:min(1080px,97vw);margin:0 8px 22px;background:linear-gradient(165deg,#0a1c10,#05130a 55%,#020a06);'+
-      'border:2px solid '+COR+'aa;border-radius:16px;box-shadow:0 0 0 3px #021006,0 -6px 48px rgba(0,0,0,0.75),0 0 32px '+COR+'44;'+
-      'padding:clamp(20px,2.6vw,34px);box-sizing:border-box;transform:translateY(120%);opacity:0;'+
-      'transition:transform .30s cubic-bezier(.2,.9,.3,1),opacity .30s;';
-    requestAnimationFrame(()=>{ box.style.transform='translateY(0)'; box.style.opacity='1'; });
+    const palco=document.getElementById('camp2-palco'),el=document.createElement('div'),box=document.createElement('div');
+    el.id='camp-arq-overlay';el.className='gr-fundo'+(palco?'':' solto');el.style.zIndex='64';
+    box.className='gr-caixa';box.setAttribute('role','dialog');box.setAttribute('aria-label',NOME);
+    el.appendChild(box);(palco||document.body).appendChild(el);
+    const entrar=()=>box.classList.add('dentro');requestAnimationFrame(entrar);setTimeout(entrar,50);
 
     const fechar=()=>{
-      box.style.transform='translateY(120%)'; box.style.opacity='0';
+      box.classList.remove('dentro');
       document.removeEventListener('keydown',tecla,true);
       setTimeout(()=>el.remove(),300);
     };
@@ -172,42 +168,22 @@ window.ArqueiroNPC = (function(){
       const escolhas=[];
       if(tema===null){
         TEMAS.forEach((tm,i)=>escolhas.push({lbl:tm[0], on:()=>{ tema=i; pintar(OI); }}));
-        escolhas.push({lbl:'Sair', on:fechar, sair:true});
+        escolhas.push({lbl:'Sair', on:fechar});
       } else {
         TEMAS[tema][1].forEach(par=>escolhas.push({lbl:par[0], on:()=>pintar(par[1])}));
-        escolhas.push({lbl:'← Voltar', on:()=>{ tema=null; pintar(OI); }, sair:true});
+        escolhas.push({lbl:'← Voltar', on:()=>{ tema=null; pintar(OI); }});
       }
-      const botoes=escolhas.map((ch,i)=>{
-        const bd=ch.sair?'rgba(90,200,125,0.5)':'rgba(120,220,150,0.55)';
-        const cl=ch.sair?'#9fc0a8':'#dfe8dc';
-        return '<button class="arq-op" data-i="'+i+'" style="display:block;width:100%;text-align:left;margin-top:9px;'+
-          'background:rgba(8,24,14,0.85);border:2px solid '+bd+';border-radius:9px;padding:12px 18px;cursor:pointer;'+
-          'font-family:Courier New,monospace;font-size:clamp(14px,1.5vw,17px);color:'+cl+';letter-spacing:.4px;'+
-          'transition:all .12s;">▸ '+ch.lbl+'</button>';
-      }).join('');
+      const rolou=box.querySelector('.gr-ops')?.scrollTop||0,mesma=box.dataset.tema===String(tema);box.dataset.tema=String(tema);
       box.innerHTML=
-        '<div style="display:flex;align-items:flex-start;gap:20px;">'+
-          '<div style="flex-shrink:0;width:clamp(96px,11vw,124px);height:clamp(96px,11vw,124px);border-radius:14px;'+
-            'background:radial-gradient(circle at 50% 40%,'+COR+'55,rgba(0,0,0,0.7));border:2px solid '+COR+';'+
-            'box-shadow:inset 0 0 18px rgba(0,0,0,0.6),0 0 20px '+COR+'44;display:flex;align-items:center;justify-content:center;overflow:hidden;">'+
-            '<img src="assets/heroes/archer/idle_south.png" alt="" style="width:86%;height:86%;object-fit:contain;image-rendering:pixelated;">'+
-          '</div>'+
-          '<div style="flex:1;min-width:0;">'+
-            '<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;">'+
-              '<span style="font-size:clamp(23px,2.7vw,31px);font-weight:900;color:'+COR+';text-shadow:0 2px 0 rgba(0,0,0,0.5);">'+NOME+'</span>'+
-              '<span style="font-size:12px;color:#7fae8c;letter-spacing:2px;text-transform:uppercase;">'+PAPEL+'</span>'+
-            '</div>'+
-            '<div style="font-size:clamp(17px,1.9vw,22px);color:#eef4ea;line-height:1.8;margin:12px 0 6px;min-height:66px;">'+msg+'</div>'+
-          '</div>'+
-        '</div>'+
-        '<div style="margin-top:8px;max-height:46vh;overflow-y:auto;">'+botoes+'</div>'+
-        '<div style="text-align:right;font-size:11px;color:#5a8a6e;margin-top:8px;letter-spacing:1px;">ESC / clique fora para sair</div>';
-      box.querySelectorAll('.arq-op').forEach(b=>{
-        const ch=escolhas[+b.dataset.i];
-        b.onmouseenter=()=>{ b.style.transform='translateX(4px)'; b.style.filter='brightness(1.15)'; };
-        b.onmouseleave=()=>{ b.style.transform='none'; b.style.filter='none'; };
-        b.onclick=ch.on;
-      });
+        '<div class="gr-cabeca"><div class="gr-retrato"><img src="assets/heroes/archer/idle_south.png" alt="" aria-hidden="true"></div>'+
+          '<div class="gr-dizeres"><div class="gr-quem"><span class="gr-nome">'+NOME+'</span><span class="gr-papel">'+PAPEL+'</span></div>'+
+          '<p class="gr-fala" aria-live="polite">'+msg+'</p></div>'+
+          '<button type="button" class="gr-x" aria-label="Fechar">'+(typeof gamePixelIconHtml==='function'?gamePixelIconHtml('cross',24):'×')+'</button></div>'+
+        '<div class="gr-ops">'+escolhas.map((ch,i)=>'<button type="button" class="gr-op" data-i="'+i+'">▸ '+ch.lbl+'</button>').join('')+'</div>'+
+        '<div class="gr-dica">ESC / clique fora para sair</div>';
+      box.querySelector('.gr-x').onclick=fechar;
+      box.querySelectorAll('.gr-op').forEach(b=>{b.onclick=escolhas[+b.dataset.i].on});
+      if(mesma)box.querySelector('.gr-ops').scrollTop=rolou; // perguntar não devolve a lista ao começo
     }
     const primeira=!jaFalou;
     if(primeira){ jaFalou=true; try{ SaveSystem.writeText('mvh_arq_falou','1'); }catch(e){} }

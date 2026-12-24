@@ -12,7 +12,16 @@
     const presas=global.AchievementData?.RECURSO_POR_ID||{};
     return todas.filter(item=>{const r=presas[item.id];return !r||recursoLigado(r);});
   };
-  const byId=()=>new Map(catalog().map(item=>[item.id,item]));
+  // O catálogo só muda quando um recurso liga ou desliga; antes ele era refeito a cada golpe.
+  let mapa=null,mapaDe=null;
+  const byId=()=>{
+    const de=[global.AchievementData?.ACHIEVEMENTS,global.recursoLigado,...Object.values(global.RECURSOS||{})];
+    if(!mapa||de.length!==mapaDe.length||de.some((v,i)=>v!==mapaDe[i])){mapaDe=de;mapa=new Map(catalog().map(item=>[item.id,item]));}
+    return mapa;
+  };
+  /* Totais da partida. getSnapshot() copia a partida inteira, com um registro por ataque: chamado
+     a cada golpe, pesava cada vez mais até o último chefe. */
+  const totalDaPartida=nome=>number(global.RunStats?.total?global.RunStats.total(nome):global.RunStats?.getSnapshot?.()?.team?.[nome]);
   const clone=value=>JSON.parse(JSON.stringify(value));
   const number=value=>Number.isFinite(Number(value))?Number(value):0;
   const iso=()=>new Date().toISOString();
@@ -52,7 +61,7 @@
   function writeState(){persistTimer=null;try{global.SaveSystem?.writeJSON?.(SAVE_KEY,state);}catch(error){console.warn('[AchievementSystem] Falha ao salvar',error);}}
   function persist(immediate=false){
     if(immediate||typeof global.setTimeout!=='function'){if(persistTimer&&typeof global.clearTimeout==='function')global.clearTimeout(persistTimer);writeState();return;}
-    if(!persistTimer)persistTimer=global.setTimeout(writeState,250);
+    if(!persistTimer)persistTimer=global.setTimeout(writeState,1500);
   }
   function entry(id){const def=byId().get(id);if(!def)return null;if(!state.achievements[id])state.achievements[id]={unlocked:false,unlockedAt:null,currentProgress:0,totalProgress:def.target||1};return state.achievements[id];}
   function setProgress(id,value,options={}){
@@ -85,12 +94,12 @@
     if(event.flawless)unlock('flawless_wave');if(event.flawlessStreak>=3)unlock('three_flawless_waves');
   }
   function onEnemyKilled(event){
-    const snapshot=global.RunStats?.getSnapshot?.();const kills=number(snapshot?.team?.kills);classKill(event.classId,event.count||1);
+    const kills=totalDaPartida('kills');classKill(event.classId,event.count||1);
     setProgress('100_kills_run',kills);setProgress('250_kills_run',kills);setProgress('500_kills_run',kills);
-    if(event.elite)setProgress('elite_hunter',number(snapshot?.team?.elites));if(event.multiKill>=8)setProgress('multi_kill_attack',event.multiKill);
+    if(event.elite)setProgress('elite_hunter',totalDaPartida('elites'));if(event.multiKill>=8)setProgress('multi_kill_attack',event.multiKill);
   }
-  function onDamage(){setProgress('damage_100k',number(global.RunStats?.getSnapshot?.()?.team?.damageDealt));}
-  function onCritical(){const total=number(global.RunStats?.getSnapshot?.()?.team?.criticals);setProgress('25_crits_run',total);setProgress('100_crits_run',total);}
+  function onDamage(){setProgress('damage_100k',totalDaPartida('damageDealt'));}
+  function onCritical(){const total=totalDaPartida('criticals');setProgress('25_crits_run',total);setProgress('100_crits_run',total);}
   const bossAchievement={skeleton_king:'defeat_skeleton_king',skeletonking:'defeat_skeleton_king',rei_cadaver:'defeat_skeleton_king',aracne:'defeat_arachne',arachne:'defeat_arachne',ice_giant:'defeat_ice_giant',frost:'defeat_ice_giant',frost_giant:'defeat_ice_giant',worm:'defeat_worm',sandworm:'defeat_worm',balrog:'defeat_balrog',white_wolf:'defeat_white_wolf',dune_breaker:'defeat_dune_breaker',borralho:'defeat_borralho',kraken:'defeat_kraken',hydra:'defeat_hydra',brute:'defeat_brutamontes',brutamontes:'defeat_brutamontes'};
   function onBossKilled(event){
     const id=String(event.id||event.bossId||'').toLowerCase();if(bossAchievement[id])unlock(bossAchievement[id]);

@@ -119,7 +119,7 @@ let hud=null;ctx.bossMajor=null;
 const objetivos=CampaignObjectives.create({random:()=>.5,getPlayers:()=>ctx.campaignSharedPlayers(),getEnemies:()=>[],getWave:()=>23,getArena:()=>'volcano',isBossRush:()=>false,isDungeon:()=>false,isCampaignActive:()=>true,getObjectiveHpScale:()=>1.5,
   spawnEnemy:nada,spawnMiniboss:nada,getMiniboss:()=>ctx.bossMajor,spawnBorralho:v=>{const w=ctx.bossMajor=new BossBorralho(23);w.hp=w.maxHp=v;return w},spawnParts:nada,spawnNotice:nada,showChoice:nada,hideChoice:nada,setHud:v=>{hud=v},setAction:nada,now:()=>1000,
   damagePlayer:nada,addCoins:nada,addXp:nada,addCampResource:nada,setWaveTimer:nada,requestWaveEnd:nada});
-ok(objetivos.startWave(23),'A onda 23 chama o Borralho');equal(ctx.bossMajor.maxHp,7500,'A vida segue a dificuldade');objetivos.update(passo);
+ok(objetivos.startWave(23),'A onda 23 chama o Borralho');equal(ctx.bossMajor.maxHp,Math.round(CampaignObjectives.MINI_HP[23]*1.5),'A vida segue a dificuldade');objetivos.update(passo);
 ok(!objetivos.canEndWave(23),'A onda espera a luta');ok(/vira pedra/.test(hud.detail),'O objetivo ensina a brecha');
 ctx.bossMajor.phase2=true;objetivos.update(.5);ok(/esquiva/.test(hud.detail),'O objetivo ensina a sair do abraço');
 ctx.bossMajor.dead=true;ctx.bossMajor=null;objetivos.update(passo);ok(objetivos.canEndWave(23),'Vencer libera a onda');

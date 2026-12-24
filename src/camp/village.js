@@ -298,7 +298,7 @@
      const p=neighbors.find(v=>Math.abs(x-v.x)<25&&y>v.y-61&&y<v.y+12);
      const n=CampValley.nodes.find(o=>Math.abs(x-o.x)<20&&y>o.y-31&&y<o.y+8);
      canvas.style.cursor=p||n||brincadeira(x,y)?'pointer':'crosshair';
-     canvas.title=p?p.name+' · '+p.trade:n?B.itemName(n.item)+(B.ripe(n)?' · Coletar':' · '+Math.ceil((B.data.cool[n.id]-Date.now())/1000)+' s'):'';
+     canvas.title=p?p.name+' · '+p.trade:n?B.itemName(n.item)+(B.ripe(n)?' · Coletar':(B.falta(n)>1?' · Volta em '+B.falta(n)+' expedições':' · Volta após a próxima expedição')):'';
    });
    function keydown(k){
      if(k==='j'){stop();ui.journal();return true}

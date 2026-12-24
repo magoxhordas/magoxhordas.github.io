@@ -34,9 +34,9 @@ const data=sandbox.NecromancerData;
 const system=sandbox.NecromancerSystem;
 
 assert(data.CLASS_DEF.id==='necromancer'&&data.CLASS_DEF.name==='Necromante','identidade canonica da classe foi alterada');
-assert(data.CLASS_DEF.baseHp===98&&data.CLASS_DEF.baseDmg===21&&data.CLASS_DEF.baseSpd===132,'atributos-base do Necromante sairam do alvo de balanceamento');
-assert(data.CLASS_DEF.baseHp>=90&&data.CLASS_DEF.baseHp<=105,'vida-base deve ficar proxima de 90% a 95% das classes resistentes');
-assert(data.CLASS_DEF.baseDmg>=20&&data.CLASS_DEF.baseDmg<=22,'dano direto deve permanecer abaixo das classes de dano puro');
+assert(data.CLASS_DEF.baseHp===120&&data.CLASS_DEF.baseDmg===34&&data.CLASS_DEF.baseSpd===132,'atributos-base do Necromante sairam do alvo de balanceamento');
+assert(data.CLASS_DEF.baseHp>95&&data.CLASS_DEF.baseHp<130,'vida-base deve ficar entre a do Mago (95) e a do Viking (130)');
+assert(data.CLASS_DEF.baseDmg/data.CLASS_DEF.baseAtk<.046,'o foco sozinho deve render perto do Guerreiro (40 por segundo), e o resto vem do exercito');
 assert(data.WEAPON_SPECS.length===8&&new Set(data.WEAPON_SPECS.map(spec=>spec[0])).size===8,'classe deve possuir exatamente 8 armas exclusivas');
 assert(data.WEAPON_SPECS.every(spec=>spec[7].length===5),'cada arma deve descrever Comum, Incomum, Raro, Epico e Lendario');
 assert(data.SHOP_BUFFS.length===8&&new Set(data.SHOP_BUFFS.map(buff=>buff.id)).size===8,'classe deve possuir exatamente 8 buffs unicos');
@@ -45,7 +45,7 @@ assert(data.CONFIG.soulDirectChance===.22&&data.CONFIG.soulSummonChance===.14&&d
 assert(data.CONFIG.corpseDirectChance===.35&&data.CONFIG.corpseSummonChance===.22,'probabilidades de cadaveres foram alteradas');
 assert(data.CONFIG.soulBaseCap===12&&data.CONFIG.soulHardCap===20&&data.CONFIG.corpseBaseCap===3&&data.CONFIG.corpseBuffCap===4,'limites de recursos foram alterados');
 assert(data.CONFIG.permanentBaseCap===2&&data.CONFIG.permanentHardCap===5&&data.CONFIG.temporaryCap===3&&data.CONFIG.globalCoopCap===12,'limites de invocacao foram alterados');
-assert(data.CONFIG.summonProcCoefficient===.35&&data.CONFIG.summonBossDamage===.85&&data.CONFIG.bossDamageToSummons===1.35,'coeficientes de combate das invocacoes foram alterados');
+assert(data.CONFIG.summonProcCoefficient===.35&&data.CONFIG.summonBossDamage===1&&data.CONFIG.bossDamageToSummons===1.15,'coeficientes de combate das invocacoes foram alterados');
 
 for(const spec of data.WEAPON_SPECS){
   const icon=path.join(root,'assets','weapons',`${spec[2]}.png`);
@@ -180,7 +180,7 @@ includesAll(systemSource,[
   'bossDamageToSummons',
   'globalAttackSpeedBonus(owner)*.30',
   'globalCritChance(owner)*.50',
-  'globalDamageBonus(owner)*.35',
+  'globalDamageBonus(owner)*.60',
   'DATA.CLASS_DEF.baseDmg*spec.damage*(options.damageMult||1)',
   'angle,player.dmg,player,weapon',
   'noNecroRewards:true',

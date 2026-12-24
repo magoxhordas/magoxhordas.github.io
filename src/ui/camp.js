@@ -95,9 +95,9 @@
    if(forge&&d.level&&!d.max)description='<small>Atual</small>'+d.desc(d.level-1)+'<small>Próximo nível</small>'+description;
    if(mode==='merlin'&&!d.echo){
      const value={
-       vida_base:n=>'+'+20*n+' de vida',dano_base:n=>'+'+10*n+'% de dano',velocidade:n=>'+'+5*n+'% de velocidade',
-       sorte_loot:n=>12+15*n+'% de chance base',exp_recuperacao:n=>8*n+'% de vida por onda',
-       farm_raridade:n=>'+'+20*n+'% de chance relativa',exp_resistencia:n=>10*n+'% de redução',
+       vida_base:n=>'+'+META_BONUS.vida_base*n+' de vida',dano_base:n=>'+'+porCento(META_BONUS.dano_base*n)+' de dano',velocidade:n=>'+'+porCento(META_BONUS.velocidade*n)+' de velocidade',
+       sorte_loot:n=>porCento(SAQUE_BASE+META_BONUS.sorte_loot*n)+' de chance base',exp_recuperacao:n=>porCento(META_BONUS.exp_recuperacao*n)+' de vida por onda',
+       farm_raridade:n=>'+'+porCento(META_BONUS.farm_raridade*n)+' de chance relativa',exp_resistencia:n=>porCento(META_BONUS.exp_resistencia*n)+' de redução',
        farm_velocidade:n=>n+(n===1?' onda a menos':' ondas a menos'),destino_reviver:n=>n+(n===1?' retorno':' retornos')
      }[d.id];
      if(value)description+='<small>'+value(d.level)+(d.max?'':' → '+value(d.level+1))+'</small>';

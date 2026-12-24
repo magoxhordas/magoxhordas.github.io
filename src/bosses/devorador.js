@@ -30,6 +30,26 @@
  const abre=(x,y,dur=1500)=>covas.push({x,y,ms:0,dur});
  const empurra=(p,x,y,n)=>{p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
  const S=()=>g.MXSinais;
+ /* ── Quem está no caminho ──
+    O verme não escolhe lado: além dos heróis, pega a horda e os servos do
+    Necromante. Todo mundo sai voando num arco curto em vez de pular de lugar. */
+ const servos=()=>{const l=[];for(const s of g.NecromancerSystem?.states?.values?.()||[])for(const q of s.summons)if(!q.dead&&q.hp>0)l.push(q);return l};
+ const horda=()=>(typeof enemies==='undefined'?[]:enemies).filter(e=>e&&!e.dead&&!(e._emergeUntil>(g.MXWorld?.elapsed||0))&&!(e.isSpecter&&e.phased));
+ const empurroes=[];
+ function lanca(p,dx,dy,ms=300,areia=true){
+  const k=herois().includes(p)&&typeof getCampaignShopKnockbackMultiplier==='function'?getCampaignShopKnockbackMultiplier(p):1,i=empurroes.findIndex(q=>q.p===p);
+  if(i>=0)empurroes.splice(i,1);empurroes.push({p,dx:dx*k,dy:dy*k,ms:0,dur:ms,areia});
+ }
+ const foraDe=(p,x,y,n)=>{const a=atan2(p.y-y,p.x-x);lanca(p,cos(a)*n,sin(a)*n)};
+ function fereHorda(e,dano,ang=0){
+  e._lastDamageOwner=null;e._lastDamageSource='direct';e._lastHitCrit=false;e._runStatsAttackEventId=null;
+  g.MXBodyFx?.golpe(e,{forca:3,el:'physical',ang});return e.takeDmg(dano);
+ }
+ /* Golpe do chefe em quem não é herói. `pegos` garante um acerto por golpe. */
+ function atropela(b,teste,dano,joga,pegos=new Set()){
+  for(const e of horda())if(!pegos.has(e)&&teste(e)){pegos.add(e);joga(e);fereHorda(e,min(e.maxHp*.6,b.damage*dano*1.6),atan2(e.y-b.y,e.x-b.x))}
+  for(const s of servos())if(!pegos.has(s)&&teste(s)){pegos.add(s);joga(s);g.NecromancerSystem.hurtSummon(s,min(s.maxHp*.6,b.damage*dano),atan2(s.y-b.y,s.x-b.x))}
+ }
  /* Tela baixa (celular deitado): o pescoço encolhe para a cabeça não sumir atrás da barra do chefe. */
  const porte=()=>max(.64,min(1,(typeof H==='number'?H:900)/740));
 
@@ -50,7 +70,7 @@
   get embaixo(){return this.est==='fundo'||this.est==='nasce'&&this.ms<900||this.est==='salto'&&this.k===undefined||this.est==='abraco'&&this.ms<CFG.abraco.aviso}
   get diveState(){return ['nasce','desce','fundo','funil','salto','abraco'].includes(this.est)?'diving':'ground'}
   /* Sem um corpo parado no lugar, ele não empurra quem passa. */
-  get semCorpo(){return this.diveState==='diving'}
+  get semCorpo(){return this.diveState==='diving'||this.est==='sobe'&&this.ms<340}   // ao sair da areia, primeiro o arremesso, depois o corpo
   /* Cabeça enterrada ou boca de fora no funil: a hora de bater. */
   get aberto(){const c=CFG.bote;return this.est==='tonto'||this.est==='bote'&&this.ms>c.arma+c.bate&&this.ms<c.arma+c.bate+c.preso}
   dentro(x,y,m=20){const b=g.MXWorld?.bounds||{l:40,r:mundo().w-40,t:200,b:mundo().h-40};return {x:max(b.l+m,min(b.r-m,x)),y:max(b.t+m*.8,min(b.b-m*.8,y))}}
@@ -106,7 +126,8 @@
   }
   irrompe(raio,dano){
    jorra(this.x,this.y+10,1.35);abre(this.x,this.y+8,2200);triggerScreenShake(12,420);som('rupture');spawnParts(this.x,this.y,'#ecc27a',18,120);
-   for(const p of herois())if(S().noElipse(p,this.x,this.y+8,raio,raio*.72)){danoChefe(this,p,this.damage*dano);const a=atan2(p.y-this.y,p.x-this.x);empurra(p,cos(a),sin(a),46)}
+   for(const p of herois())if(S().noElipse(p,this.x,this.y+8,raio,raio*.72)){danoChefe(this,p,this.damage*dano);foraDe(p,this.x,this.y,max(40,84-hypot(p.x-this.x,p.y-this.y)))}
+   atropela(this,p=>S().noElipse(p,this.x,this.y+8,raio,raio*.72),dano,p=>foraDe(p,this.x,this.y,max(44,88-hypot(p.x-this.x,p.y-this.y))));
   }
   anda(dt,px,py,dx,dy,d){
    this.olha(dx,dy);const v=this.speed*(this.slowed?.62:1);
@@ -132,7 +153,10 @@
    if(!this.acertou&&m>=c.arma+c.bate*.8){
     this.acertou=true;const a=this.ang,L=this.compr-26,x=this.x+cos(a)*L,y=this.y+10+sin(a)*L;triggerScreenShake(11,300);som('hit');jorra(x,y,1.1);abre(x,y,2600);ondas.push({x,y,ms:0,dono:this,pegos:this.pegos});
     if(typeof BossModifierSystem!=='undefined')BossModifierSystem.golpeForte(this,x,y,this.damage);
-    for(const p of herois())if(S().naFaixa(p,this.x,this.y+10,a,this.compr,c.larg)){this.pegos.add(p);danoChefe(this,p,this.damage*c.dano)}
+    // Quem estava na faixa é jogado para o lado, fora da cabeça presa na areia.
+    const naFaixa=p=>S().naFaixa(p,this.x,this.y+10,a,this.compr,c.larg),lado=p=>{const s=(p.y-this.y-10)*cos(a)-(p.x-this.x)*sin(a)<0?-1:1;lanca(p,-sin(a)*s*62+cos(a)*18,cos(a)*s*62+sin(a)*18)};
+    for(const p of herois())if(naFaixa(p)){this.pegos.add(p);danoChefe(this,p,this.damage*c.dano);if(!p._dashActive)lado(p)}
+    atropela(this,naFaixa,c.dano,lado,this.pegos);
    }
    if(m>c.arma+c.bate+c.preso&&!this.saiu){this.saiu=true;espirra(this.x+this.cab.x,this.y+this.cab.y,12,60)}
    if(m>c.arma+c.bate+c.preso+c.volta){this.saiu=false;this.fim(.8)}
@@ -175,8 +199,9 @@
    if(m>c.abre+c.puxa+c.fecha)return this.troca('sobe')
    const k=u01(m/c.abre)*(m<c.abre+c.puxa?1:0);
    for(const p of herois()){const x=this.x-p.x,y=(this.y-p.y)/.76,r=hypot(x,y)||1;if(r<c.raio&&!p._dashActive){const f=c.forca*(1.45-.75*r/c.raio)*k*dt*(typeof getCampaignShopKnockbackMultiplier==='function'?getCampaignShopKnockbackMultiplier(p):1);empurra(p,x/r,y/r,min(f,r))}}
+   for(const p of [...horda(),...servos()]){const x=this.x-p.x,y=(this.y-p.y)/.76,r=hypot(x,y)||1;if(r<c.raio)empurra(p,x/r,y/r,min(c.forca*(1.45-.75*r/c.raio)*k*dt,r))}
    const n=F((m-c.abre)/c.mastiga);
-   if(m>c.abre&&m<c.abre+c.puxa&&n>this.mordidas){this.mordidas=n;som('hit');for(const p of herois())if(S().noElipse(p,this.x,this.y,c.boca,c.boca*.8)){danoChefe(this,p,this.damage*c.dano);triggerScreenShake(6,160)}}
+   if(m>c.abre&&m<c.abre+c.puxa&&n>this.mordidas){this.mordidas=n;som('hit');for(const p of herois())if(S().noElipse(p,this.x,this.y,c.boca,c.boca*.8)){danoChefe(this,p,this.damage*c.dano);triggerScreenShake(6,160)}atropela(this,p=>S().noElipse(p,this.x,this.y,c.boca,c.boca*.8),c.dano,()=>{})}
   }
   /* ── Mergulho triplo: sai da areia, passa em arco e some de novo ── */
   mirar(p){
@@ -191,7 +216,7 @@
    if(m<c.aviso){if(F(m/90)!==F((m-dt*1000)/90))espirra(this.sai.x+rnd(-26,26),this.sai.y+rnd(-12,12),2,30);return}
    if(this.k===undefined){this.k=0;this.x=this.sai.x;this.y=this.sai.y;this.irrompe(c.raioSai,c.dano*.8)}
    this.k=(m-c.aviso)/c.arco;const u=u01(this.k);this.x=mist(this.sai.x,this.cai.x,u);this.y=mist(this.sai.y,this.cai.y,u);
-   if(!this.caiu&&this.k>=1){this.caiu=true;jorra(this.cai.x,this.cai.y+8,1.25);abre(this.cai.x,this.cai.y+8,1900);triggerScreenShake(9,280);som('hit');for(const p of herois())if(S().noElipse(p,this.cai.x,this.cai.y+6,c.raioCai,c.raioCai*.74))danoChefe(this,p,this.damage*c.dano)}
+   if(!this.caiu&&this.k>=1){this.caiu=true;jorra(this.cai.x,this.cai.y+8,1.25);abre(this.cai.x,this.cai.y+8,1900);triggerScreenShake(9,280);som('hit');const cai=p=>S().noElipse(p,this.cai.x,this.cai.y+6,c.raioCai,c.raioCai*.74),joga=p=>foraDe(p,this.cai.x,this.cai.y,70);for(const p of herois())if(cai(p)){danoChefe(this,p,this.damage*c.dano);if(!p._dashActive)joga(p)}atropela(this,cai,c.dano,joga)}
    if(this.k>1.72+c.entre/c.arco){
     this.serie++;this.x=this.cai.x;this.y=this.cai.y;const l=herois();
     if(this.serie<(this.phase2?4:3))this.mirar(l[this.serie%max(1,l.length)]||{x:px,y:py});else{this.k=undefined;this.troca('sobe')}
@@ -213,6 +238,9 @@
     for(const p of herois())if(!p._dashActive)for(const q of nos)if(hypot(p.x-q.x,p.y-q.y)<34+p.radius*.4){
      const b=atan2((p.y-this.cy)/.82,p.x-this.cx),dentro=hypot(p.x-this.cx,(p.y-this.cy)/.82)<r;empurra(p,cos(b)*(dentro?-1:1),sin(b)*(dentro?-1:1),160*dt+1);
      if(!((this.tique.get(p)||0)>m)){this.tique.set(p,m+c.cada);danoChefe(this,p,this.damage*c.dano)}break}
+    // O corpo que rasteja em roda também varre horda e servos.
+    const pisa=p=>nos.some(q=>hypot(p.x-q.x,p.y-q.y)<34+(p.radius||14)*.4),livre={has:p=>(this.tique.get(p)||0)>m,add:p=>this.tique.set(p,m+c.cada)};
+    atropela(this,pisa,c.dano*1.6,p=>{const b=atan2((p.y-this.cy)/.82,p.x-this.cx),s=hypot(p.x-this.cx,(p.y-this.cy)/.82)<r?-1:1;lanca(p,cos(b)*s*58,sin(b)*s*48)},livre);
     return;
    }
    if(m<p1+c.bote)return;
@@ -275,7 +303,7 @@
    }
    if(this.est==='tonto')for(let i=0;i<5;i++){const a=t*.005+i*PI*.4;g.MXPixelFx?.star(c,this.x+this.cab.x+cos(a)*50,this.y-this.cab.z-34+sin(a)*13,10,.3,'#ffe27a','#fffbe0')}
    // Cobra o topo da pose mais alta, para a barra não pular com a cabeça.
-   const topo=this.y-(this.semCorpo?96:204*porte());
+   const topo=this.y-(this.semCorpo&&this.est!=='sobe'?96:204*porte());
    if(!this.embaixo)drawHPBar(this.x,topo,this.hp/this.maxHp,112);
    if(typeof BossHUD!=='undefined')BossHUD.ancorar(this,this.x,topo-8);
    if(!this.embaixo&&(typeof bossHudCobrindo==='undefined'||!bossHudCobrindo)){c.save();c.font='bold 11px Georgia,serif';c.textAlign='center';c.fillStyle='#ffd27a';c.fillText('VERME DEVORADOR',this.x,topo-10);c.restore()}
@@ -285,7 +313,15 @@
  /* ── Areia, bile e cauda ── */
  const tira=(l,f)=>{for(let i=l.length-1;i>=0;i--)if(f(l[i]))l.splice(i,1)};
  function tick(dt){
-  const ms=dt*1000;for(const l of [jorros,covas,pocas,graos,rabos,ondas,globos])for(const q of l)q.ms+=ms;
+  const ms=dt*1000;
+  for(const q of empurroes){
+   const a=1-(1-u01(q.ms/q.dur))**2;q.ms+=ms;const k=1-(1-u01(q.ms/q.dur))**2-a;
+   if(q.p.dead){q.ms=q.dur;continue}
+   q.p.x+=q.dx*k;q.p.y+=q.dy*k;if(typeof clampCampaignEntity==='function')clampCampaignEntity(q.p,q.p.radius||14);
+   if(q.areia&&F(q.ms/45)!==F((q.ms-ms)/45))espirra(q.p.x+rnd(-8,8),q.p.y+14,1,16);
+  }
+  tira(empurroes,q=>q.ms>=q.dur);
+  for(const l of [jorros,covas,pocas,graos,rabos,ondas,globos])for(const q of l)q.ms+=ms;
   tira(jorros,q=>q.ms>620);tira(covas,q=>q.ms>q.dur);tira(graos,q=>q.ms>q.dur);if(graos.length>260)graos.splice(0,graos.length-260);
   for(const q of globos)if(!q.fim&&q.ms>=q.dur){
    q.fim=true;const c=CFG.bile;spawnParts(q.x,q.y,'#c6ff5a',10,70);espirra(q.x,q.y,8,44,['#6fc422','#c6ff5a','#2f6b12']);pocas.push({x:q.x,y:q.y,ms:0,dur:c.poca,r:c.raio*.92,dono:q.dono});
@@ -298,7 +334,9 @@
   tira(ondas,o=>30+o.ms*.001*CFG.bote.velAnel>CFG.bote.anel);
   for(const q of rabos)if(!q.fura&&q.ms>=CFG.cauda.aviso){
    q.fura=true;const c=CFG.cauda;jorra(q.x,q.y+6,.9);abre(q.x,q.y+6,1500);triggerScreenShake(6,180);som('hit');
-   for(const h of herois())if(S().noElipse(h,q.x,q.y+4,c.raio,c.raio*.72))danoChefe(q.dono,h,q.dono.damage*c.dano);
+   const fura=h=>S().noElipse(h,q.x,q.y+4,c.raio,c.raio*.72),joga=h=>foraDe(h,q.x,q.y+4,52);
+   for(const h of herois())if(fura(h)){danoChefe(q.dono,h,q.dono.damage*c.dano);if(!h._dashActive)joga(h)}
+   atropela(q.dono,fura,c.dano,joga);
   }
   tira(rabos,q=>q.ms>CFG.cauda.aviso+CFG.cauda.fora);
   if(adeus){adeus.ms+=ms;if(!adeus.bateu&&adeus.ms>900){adeus.bateu=true;const x=adeus.x+adeus.lado*150,y=adeus.y+26;jorra(x,y,1.3);jorra(x-adeus.lado*70,y,1);triggerScreenShake(12,420);som('hit')}if(adeus.ms>3000)adeus=null}
@@ -362,7 +400,7 @@
   for(const q of graos)if(q.ms>0){const k=q.ms/q.dur,s=max(2,R(q.s*(1-k*.4)));box(c,q.x+q.dx*k-s/2,q.y+q.dy*k-sin(k*PI)*q.h-s/2,s,s,q.c)}
   const s=SW();if(s)for(const q of globos)if(q.ms>0){const p=j=>[mist(q.ox,q.x,j),mist(q.oy,q.y,j)-mist(q.oz,0,j)-sin(j*PI)*96],k=q.ms/q.dur;for(let i=5;i>0;i--){const [x,y]=p(max(0,k-i*.035));box(c,x-5+i/2,y-5+i/2,10-i,10-i,i%2?'#6fc422':'#2f6b12')}const [x,y]=p(k);s.areia(c,'gota',q.ms/60,x,y,.95)}
  }
- function reset(){for(const l of [globos,pocas,jorros,covas,ondas,rabos,graos])l.length=0;adeus=null}
+ function reset(){for(const l of [globos,pocas,jorros,covas,ondas,rabos,graos,empurroes])l.length=0;adeus=null}
  /* Corpo parado para a conversa, virado para o herói à esquerda. */
  function retrato(c,x,y,t,{golpe=0}={}){
   const s=SW();if(!s?.pronto())return false;const k=sin(PI*u01(golpe)),h={x:mist(-34,-52,k)+5*sin(t*1.4),y:14,z:mist(112,122,k)+5*sin(t*2.1),dx:mist(-1,-.75,k),dy:mist(.3,.8,k),dz:mist(-.2,.16,k)};
@@ -371,5 +409,5 @@
   c.restore();return true;
  }
  g.BossSandworm=BossSandworm;
- g.MXDevorador={CFG,tick,under,ents,over,reset,retrato,globos,pocas,rabos,jorros,ondas};
+ g.MXDevorador={CFG,lanca,servos,horda,fereHorda,empurroes,tick,under,ents,over,reset,retrato,globos,pocas,rabos,jorros,ondas};
 })(globalThis);

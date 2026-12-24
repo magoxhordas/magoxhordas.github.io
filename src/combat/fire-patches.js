@@ -2,6 +2,15 @@
 function _spawnFirePatch(x, y){
   firePatches.push({ x, y, timer:2200, r:28 });
 }
+/* Rastro de arma sobre rastro da mesma arma: a chama que já está ali renova o
+   tempo em vez de nascer outra por cima. O dano não muda (o mesmo rastro nunca
+   somou), e o chão não junta dezenas de fogos no mesmo lugar. */
+function acenderChao(patch){
+  if(patch.noStackKey)for(const fp of firePatches)if(fp.noStackKey===patch.noStackKey&&fp.owner===patch.owner&&fp.timer>0&&Math.hypot(fp.x-patch.x,fp.y-patch.y)<14){
+    fp.timer=Math.max(fp.timer,patch.timer);fp.dmgPerSec=Math.max(fp.dmgPerSec||0,patch.dmgPerSec||0);return;
+  }
+  firePatches.push(patch);
+}
 function updateFirePatches(dt){
   for(let i=firePatches.length-1;i>=0;i--){
     const fp=firePatches[i];

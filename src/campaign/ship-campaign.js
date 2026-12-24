@@ -153,7 +153,7 @@
   else if(t.estado==='varre'){
    const v=c.varre,a=anguloVarre(t);
    if(F(t.ms/40)!==F((t.ms-ms)/40)){const d=v.de+(v.ate-v.de)*Math.random();lascas(t.x+cos(a)*d,t.y+sin(a)*d*.9,2,34)}
-   for(const p of herois())if(!t.pegos.has(p)&&g.MXSinais.noLeque(p,t.x,t.y,a,.2,v.de-20,v.ate)){t.pegos.add(p);ferir(p,c.vida*v.dano,c.dano*v.dano);p.x+=-sin(a)*t.lado*40;p.y+=cos(a)*t.lado*40;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)}
+   for(const p of herois())if(!t.pegos.has(p)&&g.MXSinais.noLeque(p,t.x,t.y,a,.2,v.de-20,v.ate)){t.pegos.add(p);ferir(p,c.vida*v.dano,c.dano*v.dano);g.MXDevorador?.lanca(p,-sin(a)*t.lado*40,cos(a)*t.lado*40,220,false)}
    if(t.ms>v.gira){troca('volta');t.espera=c.recarga}
   }
   else if(t.ms>c.volta){troca('solto');t.espera=c.recarga*(.75+.5*Math.random())}

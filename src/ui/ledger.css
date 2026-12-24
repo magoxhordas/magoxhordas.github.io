@@ -121,6 +121,7 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
  .rv-ledger .rv-book :is(button,button.rv-spend){min-height:calc(var(--um) * 20)}
  .rv-ledger .rv-book .rv-list button{min-height:calc(var(--um) * 32)}
  .rv-nicho{width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
+ .rv-list .rv-nicho svg.vg-icon{width:calc(var(--um) * 19)!important;height:calc(var(--um) * 19)!important}
  .rv-detail{gap:calc(var(--um) * 3)}
  .rv-item-head>div:last-child{gap:0}
  .rv-custo li span:not(.rv-nicho),.rv-custo li b{padding:0}

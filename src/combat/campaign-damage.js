@@ -1,6 +1,7 @@
 // Dano da campanha: conecta o CampaignDamageSystem ao estado da partida.
 const campaignDamageSystem=CampaignDamageSystem.create({
   getDifficulty:()=>DIFF[difficulty]||DIFF.medium,
+  getDestinationDamageMultiplier:()=>globalThis.MXDestino?.dano||1,
   getBlessingIncomingDamageMultiplier:pl=>typeof getBlessingIncomingDamageMultiplier==='function'?getBlessingIncomingDamageMultiplier(pl):1,
   getCampaignShopIncomingDamageMultiplier:pl=>campaignShopIncomingDamageMultiplier(pl),
   getWeaponShieldReduction:pl=>weaponShieldReduction(pl),
