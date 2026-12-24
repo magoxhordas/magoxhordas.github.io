@@ -188,7 +188,8 @@ if(fs.existsSync(damagePath)){
 const sharedCombatPath=path.join(root,'src/combat/combat-system.js');
 if(fs.existsSync(sharedCombatPath)){
   const sharedCombatSource=read('src/combat/combat-system.js');
-  const sandbox={console};
+  let relogio=5000;
+  const sandbox={console,performance:{now:()=>relogio}};
   sandbox.window=sandbox;
   vm.createContext(sandbox);
   vm.runInContext(sharedCombatSource,sandbox,{filename:'src/combat/combat-system.js'});
@@ -238,8 +239,12 @@ if(fs.existsSync(sharedCombatPath)){
 
   const viking={classId:'viking',hp:50,maxHp:100,berserkActive:true,lifeSteal:.2,x:5,y:6};
   shared.applyClassHitEffect({owner:viking,dmg:100,weapon:{type:'viking_bloodaxe',rarity:'uncommon'}},{x:0,y:0});
-  assert(viking.hp===72.5,'roubo de vida do Viking ou Machado de Sangue mudou');
-  assert(shopHits===5&&blessingHits===5&&specials===5,'ganchos comuns de loja ou bencao deixaram de executar por acerto');
+  assert(viking.hp===57.5,'Grito de Guerra deve curar até 5% da vida, e o Machado de Sangue os seus 2,5% por fora');
+  relogio+=400;shared.applyClassHitEffect({owner:viking,dmg:100},{x:0,y:0});
+  assert(viking.hp===57.5,'na horda, o Grito nao pode passar do teto no mesmo segundo');
+  relogio+=700;shared.applyClassHitEffect({owner:viking,dmg:20},{x:0,y:0});
+  assert(viking.hp===61.5,'no segundo seguinte o Grito volta a curar, 20% do golpe');
+  assert(shopHits===7&&blessingHits===7&&specials===7,'ganchos comuns de loja ou bencao deixaram de executar por acerto');
 }
 
 console.log(`OK: baseline de combate protege dano, critico, vida, morte, cooldown/status, P1/P2, chefes, Dungeon e Viking (${checks} verificacoes).`);

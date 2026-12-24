@@ -58,7 +58,7 @@ const campaignObjectives=CampaignObjectives.create({
   isCampaignActive:()=>!bossRushMode,
   getObjectiveHpScale:()=>{
     const diff=DIFF[difficulty]||DIFF.medium;
-    return diff.enemyHp*(gameMode===2?1.28:1);
+    return diff.enemyHp*(gameMode===2?1.28:1)*(globalThis.MXDestino?.vida||1);
   },
   spawnEnemy:campaignSpawnEnemy,
   spawnParts:(...args)=>spawnParts(...args),
@@ -66,6 +66,11 @@ const campaignObjectives=CampaignObjectives.create({
   shake:(forca,ms)=>triggerScreenShake(forca,ms),
   sound:(tipo,de)=>Audio.reforged(tipo,de),
   damagePlayer:(pl,amount)=>pl?.takeDmg?.(amount),
+  // O Devorador da onda 19 não escolhe lado: pega a horda e os servos também.
+  getAllies:()=>MXDevorador.servos(),
+  damageAlly:(servo,amount,lado)=>NecromancerSystem.hurtSummon(servo,amount,lado>0?0:Math.PI),
+  damageEnemy:(enemy,amount)=>MXDevorador.fereHorda(enemy,amount),
+  arremessar:(quem,dx,dy)=>MXDevorador.lanca(quem,dx,dy),
   healPlayer:(pl,amount)=>healCampaignPlayer(pl,amount,pl.x,pl.y,false),
   addCoins:amount=>{totalCoins+=Math.max(0,Math.round(amount||0));},
   addXp:amount=>campaignSharedPlayers().forEach(pl=>pl.gainXP(Math.max(0,amount||0))),

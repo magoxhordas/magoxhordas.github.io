@@ -26,11 +26,12 @@ function rollBossRarity(){
   return 'legendary';
 }
 
+// premio: quanto o chefe raro paga a mais em moedas e XP. Antes ele só tinha mais vida.
 const BOSS_RARITY_SCALE = {
-  common:  { hpMult:1.0, scaleMult:1.0, col:'#aaaaaa', label:'COMUM' },
-  rare:    { hpMult:1.60, scaleMult:1.30, col:'#44aaff', label:'RARO' },
-  epic:    { hpMult:2.20, scaleMult:1.60, col:'#cc66ff', label:'ÉPICO' },
-  legendary:{ hpMult:3.00, scaleMult:2.00, col:'#ffcc00', label:'LENDÁRIO' },
+  common:  { hpMult:1.0, premio:1, scaleMult:1.0, col:'#aaaaaa', label:'COMUM' },
+  rare:    { hpMult:1.35, premio:1.6, scaleMult:1.30, col:'#44aaff', label:'RARO' },
+  epic:    { hpMult:1.70, premio:2.4, scaleMult:1.60, col:'#cc66ff', label:'ÉPICO' },
+  legendary:{ hpMult:2.20, premio:4, scaleMult:2.00, col:'#ffcc00', label:'LENDÁRIO' },
 };
 
 function applyBossRarity(boss){
@@ -43,6 +44,7 @@ function applyBossRarity(boss){
   boss.hp = Math.round(boss.hp * scale.hpMult);
   boss.maxHp = Math.round(boss.maxHp * scale.hpMult);
   boss.scale = (boss.scale || 2.0) * scale.scaleMult;
+  if(boss.xpVal) boss.xpVal = Math.round(boss.xpVal * scale.premio);
   return rar;
 }
 

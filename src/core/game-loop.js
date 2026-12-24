@@ -111,7 +111,7 @@ function loop(ts){
       // Skip normal spawns in boss rush (only boss fights)
       if(!bossRushMode && !wildPetFight){
         const d=DIFF[difficulty]||DIFF.medium;
-        const campaignSpawnCap=campaignObjectives.normalSpawnCap(d.spawnMax);
+        const campaignSpawnCap=campaignObjectives.normalSpawnCap(d.spawnMax+Math.floor((wave-1)/(d.spawnGrow||99)));
         if(enemies.filter(e=>!e.dead).length < campaignSpawnCap){
           const baseBatch=1+Math.floor(Math.max(0,wave-1)/d.spawnBatchEvery);
           const maxBatch=MXDirector.batch(baseBatch,d.spawnBatchMax,enemies.length,difficulty);
@@ -156,6 +156,10 @@ function loop(ts){
         // Boss waves have no timer: defeating the boss is the only victory condition.
         if(endWave()) return;
       }
+    }else if(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==30){
+      // O chefe já caiu, mas a partida voltou para esta onda: o pet selvagem aparece depois dela.
+      // Onda de chefe não tem relógio, então ninguém a encerrava de novo e o jogo ficava preso.
+      if(endWave()) return;
     }
     updateUI();
     updateScreenShake(dt);

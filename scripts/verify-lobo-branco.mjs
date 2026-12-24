@@ -106,7 +106,7 @@ let hud=null;ctx.bossMajor=null;
 const objetivos=CampaignObjectives.create({random:()=>.5,getPlayers:()=>ctx.campaignSharedPlayers(),getEnemies:()=>[],getWave:()=>14,getArena:()=>'snow',isBossRush:()=>false,isDungeon:()=>false,isCampaignActive:()=>true,getObjectiveHpScale:()=>1.5,
   spawnEnemy:nada,spawnMiniboss:nada,getMiniboss:()=>ctx.bossMajor,spawnWhiteWolf:v=>{const w=ctx.bossMajor=new BossWhiteWolf(14);w.hp=w.maxHp=v;return w},spawnParts:nada,spawnNotice:nada,showChoice:nada,hideChoice:nada,setHud:v=>{hud=v},setAction:nada,now:()=>1000,
   damagePlayer:nada,addCoins:nada,addXp:nada,addCampResource:nada,setWaveTimer:nada,requestWaveEnd:nada});
-ok(objetivos.startWave(14),'A onda 14 chama o Lobo Branco');equal(ctx.bossMajor.maxHp,4800,'A vida segue a dificuldade');objetivos.update(passo);
+ok(objetivos.startWave(14),'A onda 14 chama o Lobo Branco');equal(ctx.bossMajor.maxHp,Math.round(CampaignObjectives.MINI_HP[14]*1.5),'A vida segue a dificuldade');objetivos.update(passo);
 ok(!objetivos.canEndWave(14),'A onda espera a luta');ok(/metade da vida/.test(hud.detail),'O objetivo explica a primeira forma');
 ctx.bossMajor.fera=true;objetivos.update(.5);ok(/esquiva/.test(hud.detail),'O objetivo ensina a escapar na segunda');
 ctx.bossMajor.dead=true;ctx.bossMajor=null;objetivos.update(passo);ok(objetivos.canEndWave(14),'Vencer o lobo libera a onda');

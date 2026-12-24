@@ -8,8 +8,8 @@
     badge:'NECROMANCIA',desc:'Invoca mortos, recolhe almas e controla o campo.',
     stats:Object.freeze({vida:43,dano:72,veloc:55,crit:42}),
     ability:'Senhor dos Mortos',
-    abilityDesc:'Cajado usa Almas; inimigos abatidos podem ressuscitar e o Sino fortalece os Reanimados.',
-    baseHp:98,baseDmg:21,baseSpd:132,baseAtk:760,baseRange:300,baseMulti:0,
+    abilityDesc:'Começa com um servo esqueleto. O Cajado usa Almas, inimigos abatidos podem ressuscitar e o Sino fortalece os Reanimados.',
+    baseHp:120,baseDmg:34,baseSpd:132,baseAtk:760,baseRange:300,baseMulti:0,
     abilityKey:'necromancy',previewPalKey:'PAL_NECROMANCER',
     shopItems:Object.freeze([]),
   });
@@ -91,7 +91,7 @@
     soulSummonChance:.14,soulPity:6,corpseBaseCap:3,corpseBuffCap:4,
     corpseDirectChance:.35,corpseSummonChance:.22,
     permanentBaseCap:2,permanentHardCap:5,temporaryCap:3,globalCoopCap:12,
-    summonProcCoefficient:.35,summonBossDamage:.85,bossDamageToSummons:1.35,
+    summonProcCoefficient:.35,summonBossDamage:1,bossDamageToSummons:1.15,
   });
 
   global.NecromancerData=Object.freeze({CLASS_DEF,WEAPON_SPECS,SHOP_BUFFS,CONFIG});

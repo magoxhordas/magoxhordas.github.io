@@ -10,6 +10,7 @@
     const no=()=>false;
     const one=()=>1;
     const getDifficulty=options.getDifficulty||(()=>({playerArmorCap:.75}));
+    const getDestinationDamageMultiplier=options.getDestinationDamageMultiplier||one;
     const getBlessingIncomingDamageMultiplier=options.getBlessingIncomingDamageMultiplier||one;
     const getCampaignShopIncomingDamageMultiplier=options.getCampaignShopIncomingDamageMultiplier||one;
     const getWeaponShieldReduction=options.getWeaponShieldReduction||(()=>0);
@@ -35,7 +36,7 @@
     function calculatePlayerDamage(player,amount){
       const difficulty=getDifficulty();
       const blessingMult=getBlessingIncomingDamageMultiplier(player);
-      return amount*blessingMult*getCampaignShopIncomingDamageMultiplier(player)*
+      return amount*getDestinationDamageMultiplier()*blessingMult*getCampaignShopIncomingDamageMultiplier(player)*
         (1-Math.min(difficulty.playerArmorCap,(player.dmgReduce||0)+getWeaponShieldReduction(player)+getCampProgressionDamageReduction(player)));
     }
 

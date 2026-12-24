@@ -33,7 +33,7 @@
  const herois=()=>[player,...(gameMode===2&&player2?[player2]:[])].filter(p=>p&&!p.dead);
  const som=n=>g.Audio?.reforged?.(n,'dune_breaker');
  const fere=(b,p,k,continuo=false)=>danoChefe(b,p,b.damage*k,continuo);
- const empurra=(p,x,y,n)=>{p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
+ const empurra=(p,x,y,n)=>{if(n>=20&&g.MXDevorador)return void g.MXDevorador.lanca(p,x*n,y*n,220,false);p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
  const espalha=(x,y,n,forca,cores=AREIA,alto=1)=>{for(let i=0;i<n;i++)graos.push({x,y,dx:rnd(-1,1)*forca,dy:rnd(-.5,.6)*forca,ms:-rnd(0,50),dur:rnd(300,640),s:2+F(rnd(0,3))*2,h:rnd(.4,1.1)*forca*alto,c:cores[i%cores.length]})};
  const quadroEm=(m,l)=>{for(let i=1;i<l.length;i++)if(m<l[i][0]){const [a,p]=l[i-1],[b,q]=l[i];return mist(p,q,u01((m-a)/(b-a||1)))}return l.at(-1)[1]};
  /* Até onde dá para correr nesta direção antes de bater na borda. */

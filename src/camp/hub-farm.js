@@ -50,17 +50,17 @@ function closeFarm(){
 
 function renderFarm(){
   const expand=document.getElementById('farm-expand');
-  expand.disabled=farmCells.length>=25||campCoins<150;
-  expand.textContent=farmCells.length>=25?'25 parcelas · máximo atingido':'+5 parcelas no painel · 150 moedas · saldo '+campCoins;
+  expand.disabled=farmCells.length>=25||campCoins<custoDaExpansao();
+  expand.textContent=farmCells.length>=25?'25 parcelas · máximo atingido':'+5 parcelas no painel · '+custoDaExpansao()+' moedas · saldo '+campCoins;
   // Seed selector
   const seedRow = document.getElementById('seed-select-row');
   seedRow.innerHTML = '<span style="font-size:11px;color:#4a6a20;letter-spacing:1px;">SEMENTES:</span>';
   const seeds = [
-    {key:'semente_trigo',pixelIcon:'wheat',name:'Trigo',waves:2,rarity:'comum'},
-    {key:'semente_tomate',pixelIcon:'tomato',name:'Tomate',waves:3,rarity:'comum'},
-    {key:'semente_erva',pixelIcon:'herb',name:'Erva',waves:4,rarity:'comum'},
-    {key:'semente_cogumelo_lua',pixelIcon:'mushroom',name:'Cogumelo',waves:5,rarity:'rara'},
-    {key:'semente_raiz_sangue',pixelIcon:'root',name:'Raiz',waves:6,rarity:'mistica'},
+    {key:'semente_trigo',pixelIcon:'wheat',name:'Trigo',waves:LOOT_DEFS.trigo.growTime,rarity:'comum'},
+    {key:'semente_tomate',pixelIcon:'tomato',name:'Tomate',waves:LOOT_DEFS.tomate.growTime,rarity:'comum'},
+    {key:'semente_erva',pixelIcon:'herb',name:'Erva',waves:LOOT_DEFS.erva.growTime,rarity:'comum'},
+    {key:'semente_cogumelo_lua',pixelIcon:'mushroom',name:'Cogumelo',waves:LOOT_DEFS.cogumelo_lua.growTime,rarity:'rara'},
+    {key:'semente_raiz_sangue',pixelIcon:'root',name:'Raiz',waves:LOOT_DEFS.raiz_sangue.growTime,rarity:'mistica'},
   ];
   for(const s of seeds){
     const qty = globalInventory[s.key]||0;
@@ -146,18 +146,12 @@ function farmAction(idx){
     }
   } else if(activeTool==='plant'){
     if(cell.state==='plowed' && selectedSeed && (globalInventory[selectedSeed]||0)>0){
-      const seedDef = {
-        semente_trigo:       {crop:'trigo',        waves:2},
-        semente_tomate:      {crop:'tomate',       waves:3},
-        semente_erva:        {crop:'erva',         waves:4},
-        semente_cogumelo_lua:{crop:'cogumelo_lua', waves:5},
-        semente_raiz_sangue: {crop:'raiz_sangue',  waves:6},
-      }[selectedSeed];
+      const seedDef = LOOT_DEFS[selectedSeed.replace('semente_','')];
       if(!seedDef){ showInvNotif('Semente inválida!'); return; }
       const farmBonus = metaUpgrades.farm_velocidade||0;
       cell.state = 'planted';
       cell.seed = selectedSeed;
-      cell.wavesToGrow = Math.max(1, seedDef.waves - farmBonus);
+      cell.wavesToGrow = Math.max(1, seedDef.growTime - farmBonus);
       cell.wavesWatered = 0;
       globalInventory[selectedSeed]--;
       showInvNotif(`Plantado: ${LOOT_ITEM_NAME(selectedSeed)}!`);
@@ -225,10 +219,11 @@ function harvestAllFarm(){
   renderFarm();
 }
 
-// ── Expansão da fazenda: +5 parcelas por 150 moedas (máx 25) ──
+// ── Expansão da fazenda: +5 parcelas por vez (máx 25); a segunda custa mais ──
+function custoDaExpansao(){ return farmCells.length<20?300:800; }
 function expandFarm(){
   if(farmCells.length >= 25){ showInvNotif('🌾 Fazenda no tamanho máximo!'); return; }
-  const custo = 150;
+  const custo = custoDaExpansao();
   if(campCoins < custo){ showInvNotif(`🪙 Precisa de ${custo} moedas para expandir!`); return; }
   campCoins-=custo;totalCoins=campCoins;
   for(let i=0;i<5;i++) farmCells.push({tilled:false, state:'empty', seed:null, wavesWatered:0, wavesToGrow:0});

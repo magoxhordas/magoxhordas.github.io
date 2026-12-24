@@ -33,7 +33,7 @@ class Player {
     this.fireDur=800;
     this.plasmaChain=cd.basePlasmaChain||1;
     this.baseCrit=cd.baseCrit||0;
-    this.dmgReduce=0;
+    this.dmgReduce=cd.baseArmor||0;
     this.shopEffects={lastDamageAt:performance.now()};
     this.instantFreeze=false;
     this.frozen=false; this.frozenTimer=0;

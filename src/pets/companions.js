@@ -106,11 +106,14 @@ const PET_TRAIN_COSTS = [
 ];
 
 // ── Pet Expeditions ──
-let petMissions = {}; // id -> { startTime, duration, rewardPending }
+let petMissions = {}; // id -> { ida } (número de partidas na saída) ou { startTime } nos salvamentos antigos
 try{ const d=SaveSystem.readJSON('mvh_pet_missions',{}); petMissions=d||{}; }catch(e){}
 function savePetMissions(){ SaveSystem.writeJSON('mvh_pet_missions',petMissions); }
 
-const EXPEDITION_DURATION = 5 * 60 * 1000; // 5 minutos em ms
+const EXPEDITION_DURATION = 5 * 60 * 1000; // só para missões que já estavam em curso num salvamento antigo
+// O pet volta quando você volta da próxima partida: como o resto da vila, só rende para quem luta.
+const petMissionTrips=()=>window.CampBonds?.data?.trips||0;
+const petMissionReady=m=>m.startTime?Date.now()-m.startTime>=EXPEDITION_DURATION:petMissionTrips()!==m.ida;
 
 const EXPEDITION_REWARDS = {
   ignis:  { icon:'🌶️🍎', items:[['maca_fogo',2],['madeira',1]],           label:'Maçã do Fogo ×2, Madeira ×1' },
@@ -163,7 +166,7 @@ function _renderRosterTab(cont){
     const selected=activePetId===id;
     const lv=petLevels[id]||0;
     const onMission=!!petMissions[id];
-    html+=`<div class="pet-card${!captured?' locked':''}${selected?' selected':''}" style="--pet-color:${def.color}" ${captured?`onclick="_selectPet('${id}')"`:''}">
+    html+=`<div class="pet-card${!captured?' locked':''}${selected?' selected':''}" style="--pet-color:${def.color}" ${captured?`onclick="_selectPet('${id}')"`:''}>
       <div class="pet-form-label">FORMA DOMADA</div>
       <div class="pet-card-icon"><span class="pet-pose" aria-hidden="true" style="background-image:url(assets/pets/reforged/${id}.png)"></span></div>
       <div class="pet-card-name">${def.name}</div>
@@ -210,10 +213,9 @@ function _renderMissionTab(cont){
     cont.innerHTML=`<div style="text-align:center;padding:24px;color:#5a2a7a;font-size:14px;letter-spacing:2px;line-height:2;">Nenhum pet capturado ainda.<br>Derrote pets selvagens na arena para capturá-los!</div>`;
     return;
   }
-  const now=Date.now();
   let html=`<div style="font-size:14px;color:#a8d4b4;text-align:center;margin-bottom:12px;letter-spacing:1px;">
-    Envie pets em expedições de 5 minutos para coletar recursos.<br>
-    <span style="color:#4a2a6a;">Pets em missão não estarão disponíveis como companheiros nessa run.</span>
+    Mande um pet buscar recursos. Ele volta quando você voltar da próxima partida.<br>
+    <span class="pet-exped-aviso">Enquanto isso, ele não luta ao seu lado.</span>
   </div>
   <div class="pet-exped-grid">`;
 
@@ -224,20 +226,17 @@ function _renderMissionTab(cont){
     let cardClass='pet-exped-card', btnText=`${gamePixelIconHtml('map',16)} Enviar em Expedição`, btnClass='pet-exped-btn', statusHtml='', btnDisabled='';
 
     if(mission){
-      const elapsed=now-mission.startTime;
-      const remaining=Math.max(0,EXPEDITION_DURATION-elapsed);
-      if(remaining>0){
+      if(!petMissionReady(mission)){
         cardClass+=' on-mission';
-        const mins=Math.floor(remaining/60000), secs=Math.floor((remaining%60000)/1000);
-        statusHtml=`<div class="pet-exped-timer">⏱ Retorna em ${mins}:${secs.toString().padStart(2,'0')}</div>`;
+        statusHtml=`<div class="pet-exped-timer">Volta depois da próxima partida</div>`;
         btnText=`${gamePixelIconHtml('clock',16)} Em missão...`; btnDisabled='disabled'; btnClass+=' locked';
       } else {
         cardClass+=' can-collect';
-        statusHtml=`<div class="pet-exped-timer" style="color:#44cc66;">✅ Missão completa! Colete os recursos.</div>`;
+        statusHtml=`<div class="pet-exped-timer pronta">Voltou! Pegue os recursos.</div>`;
         btnText=`${gamePixelIconHtml('chest',16)} Coletar Recursos`; btnClass+=' collect';
       }
     } else {
-      statusHtml=`<div class="pet-exped-timer" style="color:#5a3a7a;">Disponível para expedição</div>`;
+      statusHtml=`<div class="pet-exped-timer livre">Pronto para sair</div>`;
     }
 
     html+=`<div class="${cardClass}">
@@ -271,18 +270,16 @@ let _missionRefreshTimer=null;
 function petMissionAction(id){
   if(!capturedPets[id]||!PET_DEFS[id])return;
   const mission=petMissions[id];
-  const now=Date.now();
   if(!mission){
     // Enviar em expedição
-    petMissions[id]={startTime:now, duration:EXPEDITION_DURATION};
+    petMissions[id]={ida:petMissionTrips()};
     savePetMissions();
     // Se esse pet estava ativo, desativar
     if(activePetId===id){ activePetId=null; savePetData(); }
     showInvNotif(`🌿 ${PET_DEFS[id].name} foi em expedição!`);
   } else {
     // Coletar recompensa
-    const elapsed=now-mission.startTime;
-    if(elapsed<EXPEDITION_DURATION){ showInvNotif('⏱ Missão ainda em andamento!'); return; }
+    if(!petMissionReady(mission)){ showInvNotif('Ele volta depois da sua próxima partida!'); return; }
     const rewards=EXPEDITION_REWARDS[id];
     if(rewards){
       for(const [item,qty] of rewards.items){
@@ -438,7 +435,7 @@ class PetWildBoss {
     this.petId = petId;
     this.def = PET_DEFS[petId];
     this.x = MXWorld.w/2; this.y = MXWorld.h/2-30;
-    const campaignBossScale=(typeof bossRushMode!=='undefined'&&bossRushMode)?1:(DIFF[difficulty]?.bossHp||1);
+    const campaignBossScale=(typeof bossRushMode!=='undefined'&&bossRushMode)?1:(DIFF[difficulty]?.bossHp||1)*(globalThis.MXDestino?.vida||1);
     this.hp = Math.round((this.def.bossHp + wave*110)*campaignBossScale);
     this.maxHp = this.hp;
     this.dead = false;

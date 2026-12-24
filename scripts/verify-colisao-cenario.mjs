@@ -60,6 +60,17 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   exigir(Math.abs(dist(ent,corpo)-35)<0.01,
     'saiu a '+dist(ent,corpo).toFixed(2)+'px em vez de 35 (24+11)');
 }
+// a2) chefe que pisa em cima do heroi abre espaco aos poucos; pedra barra de vez
+{
+  const heroi={x:325,y:270,radius:16,dead:false},chefe={x:320,y:270,radius:46,dead:false};
+  Object.assign(ctx,{bossOrc:null,bossSkel:null,bossSpider:null,bossMajor:chefe,petBoss:null,player:heroi,player2:null,corposDeCenario:()=>[]});
+  vm.runInContext("const SAIDA_DO_CORPO="+(html.match(/const SAIDA_DO_CORPO=(\d+)/)?.[1]||'NaN')+';'+recortarFuncao(html,'function separarDosCorpos()')+';this.separar=separarDosCorpos;',ctx);
+  let maior=0,quadros=0;
+  for(;dist(heroi,chefe)<61.9&&quadros<30;quadros++){const x=heroi.x;ctx.separar();maior=Math.max(maior,Math.abs(heroi.x-x))}
+  exigir(maior<=11.01&&quadros>=4&&quadros<=8,'chefe em cima do heroi: salto de '+maior.toFixed(1)+' px em '+quadros+' quadros');
+  const pedra={x:320,y:270,radius:24,dead:false};heroi.x=325;ctx.bossMajor=null;ctx.corposDeCenario=()=>[pedra];
+  ctx.separar();exigir(dist(heroi,pedra)>=39.99,'a pedra deixou o heroi atravessar');
+}
 // b) exatamente no centro: sem direcao, mas nao pode travar nem virar NaN
 {
   const corpo={x:320,y:270,radius:24,dead:false};

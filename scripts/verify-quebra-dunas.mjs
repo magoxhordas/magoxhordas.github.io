@@ -103,7 +103,7 @@ let hud=null;ctx.bossMajor=null;
 const objetivos=CampaignObjectives.create({random:()=>.5,getPlayers:()=>ctx.campaignSharedPlayers(),getEnemies:()=>[],getWave:()=>18,getArena:()=>'desert',isBossRush:()=>false,isDungeon:()=>false,isCampaignActive:()=>true,getObjectiveHpScale:()=>1.5,
   spawnEnemy:nada,spawnMiniboss:nada,getMiniboss:()=>ctx.bossMajor,spawnDuneBreaker:v=>{const w=ctx.bossMajor=new BossDuneBreaker(18);w.hp=w.maxHp=v;return w},spawnParts:nada,spawnNotice:nada,showChoice:nada,hideChoice:nada,setHud:v=>{hud=v},setAction:nada,now:()=>1000,
   damagePlayer:nada,addCoins:nada,addXp:nada,addCampResource:nada,setWaveTimer:nada,requestWaveEnd:nada});
-ok(objetivos.startWave(18),'A onda 18 chama o Quebra-Dunas');equal(ctx.bossMajor.maxHp,5850,'A vida segue a dificuldade');objetivos.update(passo);
+ok(objetivos.startWave(18),'A onda 18 chama o Quebra-Dunas');equal(ctx.bossMajor.maxHp,Math.round(CampaignObjectives.MINI_HP[18]*1.5),'A vida segue a dificuldade');objetivos.update(passo);
 ok(!objetivos.canEndWave(18),'A onda espera a luta');ok(/borda da arena/.test(hud.detail),'O objetivo ensina a brecha da investida');
 ctx.bossMajor.phase2=true;objetivos.update(.5);ok(/olhos acesos/.test(hud.detail),'O objetivo ensina a achar o verdadeiro');
 ctx.bossMajor.dead=true;ctx.bossMajor=null;objetivos.update(passo);ok(objetivos.canEndWave(18),'Vencer libera a onda');

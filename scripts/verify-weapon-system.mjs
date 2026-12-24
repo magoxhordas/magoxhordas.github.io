@@ -132,7 +132,7 @@ for(const snippet of [
   'projectile.angle+=diff*.16',
   '>160*(projectile.opts.rangeMult||1)',
   'projectile.hitTargets.clear()',
-  'projectile.opts.fireTrail&&Math.random()<.35',
+  'projectile.opts.fireTrail&&(projectile._brasa=',
   'projectile.speed=520*(1+(owner?.cardEffects?.projectileSpeed||0))',
   'projectile.angle+=diff*0.22',
   'projectile.born=Date.now();projectile.life=2000',
@@ -219,6 +219,15 @@ if(fs.existsSync(weaponDataPath)&&fs.existsSync(weaponSystemPath)){
   projectiles.initializeCampaign(echoProjectile,0,0,0,20,campaignOwner,{type:'mage_shadow_staff'},{echo:{delay:350,mult:.7,reverse:true}});
   projectiles.updateCampaign(echoProjectile,0);
   assert(spawned.length===2&&echoProjectile._echoScheduled,'eco reverso deixou de criar dois projeteis uma unica vez');
+
+  /* Rastro de fogo: a mesma quantidade de chamas em 30, 60 e 144 quadros por segundo. */
+  const chamas=[30,60,144].map(q=>{
+    const antes=patches.length,fogo={};
+    projectiles.initializeCampaign(fogo,0,0,0,20,campaignOwner,{type:'mage_fire_staff'},{fireTrail:true});
+    for(let i=0;i<q/2;i++)projectiles.updateCampaign(fogo,1/q);
+    return patches.length-antes;
+  });
+  assert(Math.max(...chamas)-Math.min(...chamas)<=3&&chamas[0]>=8,'o rastro de fogo voltou a depender dos quadros por segundo: '+chamas);
 
   const arrow={};
   const arrowOwner={cardEffects:{projectileSpeed:.1}};

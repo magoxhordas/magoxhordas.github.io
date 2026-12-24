@@ -41,7 +41,7 @@ return !!(target.isBoss||target.boss||target.type?.startsWith?.('boss')||target.
 function livingTargets(){
 let list=[];
 try{if(typeof allTargets==='function'&&typeof enemies!=='undefined')list=allTargets(enemies)||[];else if(typeof enemies!=='undefined')list=enemies||[];}catch(_){}
-return list.filter(target=>target&&!target.dead&&target.hp!==0);
+return list.filter(target=>target&&!target.dead&&!(target.hp<=0));
 }
 function nearestTargets(x,y,radius,exclude=null,limit=Infinity){
 return livingTargets().filter(target=>target!==exclude&&Math.hypot((target.x||0)-x,(target.y||0)-y)<=radius)
@@ -55,7 +55,10 @@ const before=Number(target.hp)||0;
 if(typeof target.takeDmg==='function')target.takeDmg(amount);else target.hp=Math.max(0,before-amount);
 if(global.MXWorld?.cfg?.particles!==false)particles(target.x??pl.x,target.y??pl.y,color,2,30);
 if(global.RunStats)global.RunStats.recordDamage({playerIndex:pl?.idx||0,hpBefore:before,hpAfter:Number(target.hp)||0,amount,sourceType:'blessing',sourceId:label,sourceName:(pl.cardEffects.boons?.[label]||pl.cardEffects.ascensions?.[label])?.name||'Bênçãos',targetType:isBossTarget(target)?'boss':target.type||'enemy',attackEventId:pl?._runAttackEventId||null});
-if((target.hp||0)<=0||target.dead){target.dead=true;if(global.notifyBlessingKill)global.notifyBlessingKill(pl,target,null);}
+// Quem tem takeDmg morre pelas próprias mãos. Marcar aqui tirava o prêmio dos chefes, a segunda
+// vida do Rei Cadáver e o pet que a pessoa tinha acabado de domar.
+if(typeof target.takeDmg!=='function'&&(target.hp||0)<=0)target.dead=true;
+if((before>0&&(target.hp||0)<=0||target.dead)&&global.notifyBlessingKill)global.notifyBlessingKill(pl,target,null);
 return Math.max(0,before-(Number(target.hp)||0));
 }
 function heal(pl,amount){

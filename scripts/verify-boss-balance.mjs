@@ -40,9 +40,9 @@ run(read('src/campaign/boss-data.js'));
 run(read('src/campaign/campaign-objectives.js'));
 run(between(read('src/campaign/campaign-runtime.js'),'const campaignObjectives=','const campaignEvents='));
 run(between(html,'const BOSS_RARITY_SCALE = {','const BOSS_RARITY_TABLE = ['));
-run(between(read('src/campaign/campaign-system.js'),'function updateCampaignBiomeAndBoss(','// Obstáculos do bioma'));
+run(between(read('src/campaign/campaign-system.js'),'const BOSS_HP_ONDA=','// Obstáculos do bioma'));
 run(between(read('src/campaign/boss-rush-system.js'),'function spawnNextBossRush(){','let campaignCompletionPending='));
-const objectives=run('campaignObjectives'),difficulties=run('DIFF');
+const objectives=run('campaignObjectives'),difficulties=run('DIFF'),porOnda=run('BOSS_HP_ONDA'),mini=run('CampaignObjectives.MINI_HP'),escala=run('BOSS_RARITY_SCALE');
 const regular=[
   {type:'BossSkeletonKing',wave:5,hp:4300,damage:43,speed:35.5},
   {type:'BossAracne',wave:10,hp:3600,damage:60,speed:38},
@@ -59,22 +59,25 @@ for(const spec of regular){
   equal(boss.speed,spec.speed,`${spec.type}: velocidade deve ser preservada`);
 }
 
+// Chefe raro tem mais vida e paga mais por isso.
+for(const [rarity,s] of Object.entries(escala))if(rarity!=='common')ok(s.premio>s.hpMult,`${rarity}: o prêmio precisa compensar a vida extra`);
+
 // Usa o spawn real, incluindo raridade, dificuldade e progressão do capítulo.
 let spawnCases=0;
 for(const gameMode of [1,2])for(const [difficulty,diff] of Object.entries(difficulties)){
-  for(const [rarity,multiplier] of Object.entries({common:1,rare:1.6,epic:2.2,legendary:3})){
+  for(const [rarity,multiplier] of Object.entries({common:1,rare:1.35,epic:1.7,legendary:2.2})){
     for(const spec of regular){
       objectives.resetRun();
       Object.assign(ctx,{gameMode,difficulty,testRarity:rarity,wave:spec.wave,bossMajor:null,bossSpawnedThisWave:false});
       ctx.updateCampaignBiomeAndBoss(false);
       const boss=ctx.bossMajor,tier=(spec.wave-5)/5;
-      const expected=Math.round(Math.round(spec.hp*multiplier)*diff.bossHp*(1+tier*.08));
+      const expected=Math.round(Math.round(spec.hp*multiplier)*diff.bossHp*porOnda[spec.wave]);
       equal(boss.hp,expected,`${spec.type}/${difficulty}/${rarity}/P${gameMode}: HP`);
       equal(boss.maxHp,expected,'Barra de vida deve começar cheia');
       close(boss.damage,spec.damage*diff.bossDmg*(1+tier*.04),'Dano da campanha preservado');
       equal(boss.speed,spec.speed,'Raridade e dificuldade não devem acelerar o chefe');
       if(spec.type==='BossFrostBehemoth'){
-        equal(boss.shieldHp,Math.round(2000*diff.bossHp*(1+tier*.08)),'Escudo inicial preservado');
+        equal(boss.shieldHp,Math.round(2000*diff.bossHp*porOnda[15]),'Escudo inicial preservado');
         equal(boss.shieldHp,boss.shieldMax,'Escudo deve começar cheio');
       }
       ctx.updateCampaignBiomeAndBoss(false);
@@ -87,7 +90,7 @@ for(const gameMode of [1,2])for(const [difficulty,diff] of Object.entries(diffic
 
 // Os dois mini-chefes passam pelo adaptador real (não por cópias dos valores).
 for(const gameMode of [1,2])for(const [difficulty,diff] of Object.entries(difficulties)){
-  for(const spec of [{wave:4,hp:3800},{wave:9,hp:2400}]){
+  for(const spec of [{wave:4,hp:mini[4]},{wave:9,hp:mini[9]}]){
     objectives.resetRun();Object.assign(ctx,{gameMode,difficulty,wave:spec.wave,bossMajor:null});
     ok(objectives.startWave(spec.wave),'Mini-chefe deve iniciar');
     const boss=spec.wave===4?ctx.bossMajor:objectives.getCombatTargets()[0];
@@ -124,9 +127,9 @@ for(const difficulty of Object.keys(difficulties))for(const rarity of ['common',
 // As missões anteriores continuam enfraquecendo Aracne com o HP novo.
 objectives.resetRun();Object.assign(ctx,{difficulty:'medium',gameMode:1,testRarity:'common',wave:7});
 objectives.startWave(7);objectives.getCombatTargets().forEach(target=>target.takeDmg(target.hp));objectives.onWaveEnd(7);
-ctx.wave=9;objectives.startWave(9);objectives.getCombatTargets()[0].takeDmg(2400);objectives.onWaveEnd(9);
+ctx.wave=9;objectives.startWave(9);objectives.getCombatTargets()[0].takeDmg(mini[9]);objectives.onWaveEnd(9);
 Object.assign(ctx,{wave:10,bossMajor:null,bossSpawnedThisWave:false});ctx.updateCampaignBiomeAndBoss(false);
-close(ctx.bossMajor.hp,Math.round(3600*1.45*1.08)*.95,'Ninhos ainda removem 5% do HP de Aracne');
+close(ctx.bossMajor.hp,Math.round(3600*difficulties.medium.bossHp*porOnda[10])*.95,'Ninhos ainda removem 5% do HP de Aracne');
 close(ctx.bossMajor.maxHp,ctx.bossMajor.hp,'Enfraquecimento deve manter a barra cheia');
 for(const [key,base] of Object.entries({eggCd:9000,jumpCd:10000,coneCd:7000})){
   close(ctx.bossMajor[key],base*1.06,`Caçadora ainda aumenta a recarga ${key} em 6%`);

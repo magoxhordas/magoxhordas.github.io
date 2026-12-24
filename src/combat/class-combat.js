@@ -23,7 +23,7 @@ const campaignCombatSystem=CampaignCombatSystem.create({
   notifyBlessingSpecial:owner=>{if(typeof notifyBlessingSpecial==='function')notifyBlessingSpecial(owner);},
   notifyBlessingHit:(owner,enemy,damage,weapon)=>{if(typeof notifyBlessingHit==='function')notifyBlessingHit(owner,enemy,damage,weapon);},
   clampEntity:(entity,radius)=>{if(typeof clampCampaignEntity==='function')clampCampaignEntity(entity,radius);},
-  addFirePatch:patch=>firePatches.push(patch),
+  addFirePatch:patch=>acenderChao(patch),
   addLinkPart:(x,y,color,life)=>parts.push(new Part(x,y,color,life))
 });
 
@@ -45,7 +45,7 @@ function applyClassHitEffect(proj, enemy){
   const result=campaignCombatSystem.applyClassHitEffect(proj,enemy);
   const frost=proj.owner?.frostCharmLevel;
   if(frost>0 && enemy instanceof Enemy && !enemy.isBoss && !enemy.dead && !enemy.freezeImmune &&
-     !enemy.frozen && Math.random()<.2){
+     !enemy.frozen && Math.random()<META_BONUS.talisma_gelo){
     enemy.frozen=true;enemy.slowed=false;enemy.frozenTimer=250*(1+frost);
     markEnemyWeaponStatus(enemy,'ice',enemy.frozenTimer);
   }

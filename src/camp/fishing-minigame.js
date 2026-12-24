@@ -78,11 +78,12 @@ function _setFishPhase(fase){
   document.getElementById('fish-touch-btn').style.display=fase==='bite'||fase==='minigame'?'':'none';
 }
 function _setFishStatus(html){ const el=document.getElementById('fish-status'); if(el) el.innerHTML=html; }
+const _fishSemIsca='As iscas acabaram. Iara separa mais depois da próxima expedição.';
 function _fishIdle(msg){
   fishingState={phase:'idle'};
   _fishSceneState.phase='idle'; _fishSceneState.bobberActive=false; _fishSceneState.catchFish=null;
   _setFishPhase('idle');
-  _setFishStatus(msg||'Escolha uma água para pescar');
+  _setFishStatus((msg?msg+' ':CampBonds.iscas()?'Escolha uma água para pescar. ':'')+(CampBonds.iscas()?'Iscas: '+CampBonds.iscas():_fishSemIsca));
   _renderFishLocGrid(); _renderFishInventory();
 }
 
@@ -230,7 +231,8 @@ function _renderFishLocGrid(){
     btn.type='button'; btn.className='fish-loc-btn'; btn.dataset.loc=loc;
     btn.title=especies.map(f=>_fishSeen(f.id)?f.name:'???').join(' · ');
     btn.innerHTML=`<canvas aria-hidden="true"></canvas><span class="flb-label">${info.label}</span><span class="flb-fish" title="Peixes já vistos aqui">${vistos.length} de ${especies.length}</span>`;
-    btn.onclick=()=>{ if(fishingState?.phase==='idle')ValleyFishing.aim(loc); };
+    btn.disabled=!CampBonds.iscas();
+    btn.onclick=()=>{ if(fishingState?.phase==='idle'&&CampBonds.iscas())ValleyFishing.aim(loc); };
     grid.appendChild(btn);
   });
 }
@@ -256,7 +258,7 @@ function _renderFishInventory(){
 }
 
 function _startFishCast(location){
-  if(fishingState?.phase!=='idle')return;
+  if(fishingState?.phase!=='idle'||!CampBonds.usarIsca())return;
   const trip=fishingState;trip.phase='walking';trip.location=location;
   _fishSceneState.phase='walking';
   _setFishPhase('walking');
@@ -477,7 +479,7 @@ function _onFishCaught(fish){
   _setFishPhase('success');
   _setFishStatus(isDouble?'Captura dupla!':'Captura!');
 
-  const volta=denovo=>{ if(trip!==fishingState)return; trip.off(); _fishIdle(); if(denovo)ValleyFishing.aim(location); };
+  const volta=denovo=>{ if(trip!==fishingState)return; trip.off(); _fishIdle(); if(denovo&&CampBonds.iscas())ValleyFishing.aim(location); };
   const pronta=Date.now()+500;      // quem ainda segura o Espaço da captura não pula a carta
   const tecla=e=>{ if(e.code!=='Space')return; e.preventDefault(); if(!e.repeat&&Date.now()>pronta)volta(true); };
   trip.off=()=>document.removeEventListener('keydown',tecla);

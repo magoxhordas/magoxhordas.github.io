@@ -32,7 +32,7 @@
  // Mesmo teto dos outros golpes extras: nenhum impacto sozinho leva mais de 17,5% da vida.
  const fere=(b,c,p,k)=>danoChefe(b,p,min(b.damage*k,p.maxHp*(c.rage?.175:.145)));
  const esquiva=p=>p._dashActive||p.inv;
- const empurra=(p,x,y,n)=>{p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
+ const empurra=(p,x,y,n)=>{if(n>=20&&g.MXDevorador)return void g.MXDevorador.lanca(p,x*n,y*n,220,false);p.x+=x*n;p.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(p,p.radius)};
  const congela=(p,ms)=>{p.frozen=true;p.frozenTimer=max(p.frozenTimer||0,ms)};
  function espalha(c,x,y,n,forca,cor,alto=1){
   if(g.MXWorld?.cfg?.particles===false||calmo())return;const l=c.d.graos;

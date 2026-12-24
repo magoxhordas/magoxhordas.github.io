@@ -304,8 +304,10 @@
         for(const pl of jogadores()){
           const d=distancia(pl,onda);if(d>=parametro('repulsor','raio'))continue;
           const ang=Math.atan2(pl.y-onda.y,pl.x-onda.x);
-          pl.x+=Math.cos(ang)*parametro('repulsor','empurrao');pl.y+=Math.sin(ang)*parametro('repulsor','empurrao');
-          if(deps.clampEntity)deps.clampEntity(pl);causarDano(chefe,pl,parametro('repulsor','dano'),false);
+          const n=parametro('repulsor','empurrao');
+          if(deps.arremessar)deps.arremessar(pl,Math.cos(ang)*n,Math.sin(ang)*n);
+          else{pl.x+=Math.cos(ang)*n;pl.y+=Math.sin(ang)*n;if(deps.clampEntity)deps.clampEntity(pl)}
+          causarDano(chefe,pl,parametro('repulsor','dano'),false);
         }
         partes(onda.x,onda.y,'#a8d8ff',18,90);
       }

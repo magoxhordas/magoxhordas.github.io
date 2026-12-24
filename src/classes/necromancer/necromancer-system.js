@@ -152,7 +152,7 @@
     const state=stateFor(owner);const spec=SUMMON_TYPES[type];if(!state||!spec)return null;
     const permanent=!!options.permanent;
     const lifeBound=!!options.lifeBound;
-    const sameKind=state.summons.filter(s=>!s.dead&&(permanent?s.permanent:(lifeBound?s.lifeBound:!s.permanent&&!s.lifeBound))).length;
+    const sameKind=state.summons.filter(s=>!s.dead&&(!s.servo&&(permanent?s.permanent:(lifeBound?s.lifeBound:!s.permanent&&!s.lifeBound)))).length;
     const family=options.family||type;
     const familyCount=state.summons.filter(s=>!s.dead&&s.family===family).length;
     if(globalSummonCount()>=CFG.globalCoopCap)return null;
@@ -171,7 +171,7 @@
       attackCd:spec.cd/(options.attackSpeedMult||1),attackTimer:180+Math.random()*240,speed:spec.speed,color:spec.color,
       permanent,lifeBound,fromCorpse:!!options.fromCorpse,duration:permanent||lifeBound?Infinity:(options.duration||10000),dead:false,target:null,
       isSummoned:true,isReanimated:!!options.isReanimated,noNecroRewards:true,hitTimer:0,phase:Math.random()*Math.PI*2,
-      reviveOnce:!!options.reviveOnce,revived:false,weaponType:options.weaponType||'',family,
+      servo:!!options.servo,reviveOnce:!!options.reviveOnce,revived:false,weaponType:options.weaponType||'',family,
       pierce:options.pierce||0,traceEvery:options.traceEvery||0,attackCount:0,
       deathExplosion:options.deathExplosion||0,raiseChance:options.raiseChance||0,noRaise:!!options.noRaise,
       rarityMult:options.damageMult||1,visualTime:Math.random()*620,attackAnim:0,hurtAnim:0,
@@ -261,7 +261,7 @@
       summon.facing=dx<0?'left':'right';
       if(!rising&&distance>summon.range*.8){summon.x+=dx/distance*summon.speed*dt;summon.y+=dy/distance*summon.speed*dt;summon.moving=true;}
       if(distance<=summon.range&&summon.attackTimer<=0){
-        const inheritedDamage=globalDamageBonus(owner)*.35;
+        const inheritedDamage=globalDamageBonus(owner)*.60;
         const attackSpeed=1+(effect(owner).necroSummonAttackSpeed||0)+globalAttackSpeedBonus(owner)*.30+(state.totems.some(t=>Math.hypot(t.x-summon.x,t.y-summon.y)<120&&t.buffTimer>0)?.10:0);
         summon.attackTimer=summon.attackCd/attackSpeed;
         summon.attackAnim=summon.type==='spirit'||summon.type==='skeleton_archer'?320:380;
@@ -296,6 +296,13 @@
         summon.hp-=Math.max(1,(target.damage||8)*(isBoss(target)?CFG.bossDamageToSummons:.55));summon.hitTimer=700;summon.hurtAnim=180;deps.onSummonHit?.(summon,target);break;
       }
     }
+  }
+  /* Golpe de fora (o Devorador passando): mesma dor de um golpe de inimigo. */
+  function hurtSummon(summon,amount,angle=0){
+    if(!summon||summon.dead||!(amount>0))return 0;
+    summon.hp-=amount;summon.hitTimer=700;summon.hurtAnim=180;
+    deps.onSummonHit?.(summon,{x:summon.x-Math.cos(angle)*20,y:summon.y-Math.sin(angle)*20});
+    return amount;
   }
   function separateSummons(state){
     const owner=state.owner;
@@ -353,11 +360,22 @@
       }
     }
   }
+  /* O servo: um Guerreiro Esqueleto que acompanha a classe desde a primeira onda, sem gastar alma
+     nem vaga do exército. Caiu, volta sozinho depois de SERVO_VOLTA. */
+  const SERVO_VOLTA=12000;
+  function servir(state,step,targets){
+    if(!deps.servo||!targets.length||state.summons.some(s=>s.servo&&!s.dead))return;
+    state.servoEm=(state.servoEm??600)-step*1000;
+    if(state.servoEm>0)return;
+    state.servoEm=SERVO_VOLTA;
+    spawnSummon(state.owner,'skeleton_warrior',{servo:true,lifeBound:true,noRaise:true,family:'servo',hpMult:1.6,damageMult:1.6,weaponType:'necromancer_servo'});
+  }
   function update(dt){
     const step=clamp(Number(dt)||0,0,.05);
     const targets=(deps.getTargets?deps.getTargets():[]).filter(target=>target&&Number.isFinite(target.x)&&Number.isFinite(target.y));
     for(const state of states.values()){
       const owner=state.owner;if(!owner||owner.dead)continue;
+      servir(state,step,targets);
       const attract=130+(effect(owner).necroSoulCap?55:0);
       for(const orb of state.soulOrbs){
         orb.ttl-=step*1000;orb.phase+=step*4;if(orb.ttl<=0){orb.dead=true;continue;}
@@ -612,7 +630,7 @@
   const api=Object.freeze({
     configure,initializePlayer,resetRun,clearWorld,update,draw,corpos,stateFor,getHud,
     onEnemyDeath,onBossDamaged,onProjectileHit,updateTargetEffects,getEnemyAggroTarget,
-    spawnSummon,spendSouls,attackWeapon,basicAttack,damageTarget,
+    spawnSummon,hurtSummon,spendSouls,attackWeapon,basicAttack,damageTarget,
     get states(){return states;},
   });
   global.NecromancerSystem=api;

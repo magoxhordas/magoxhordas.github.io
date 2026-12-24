@@ -73,6 +73,7 @@ NecromancerSystem.configure({
   getPlayers:()=>[player,...(gameMode===2&&player2?[player2]:[])].filter(Boolean),
   getGlobalAttackSpeedBonus:owner=>getCampaignShopAttackSpeedBonus(owner)+(typeof getBlessingAttackSpeedBonus==='function'?getBlessingAttackSpeedBonus(owner):0),
   getGlobalCritChance:owner=>(typeof getBlessingCritChance==='function'?getBlessingCritChance(owner):(owner?.cardEffects?.critChance||0))+getCampaignShopCritBonus(owner),
+  servo:true,
   modifyDamage:(owner,target,damage,meta)=>{
     let result=typeof campaignModifyOutgoingDamage==='function'?campaignModifyOutgoingDamage(owner,target,damage):damage;
     if(meta?.summoned&&typeof applyBlessingSummonDamage==='function')result=applyBlessingSummonDamage(owner,target,result,meta);

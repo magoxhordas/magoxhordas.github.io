@@ -30,7 +30,7 @@
   return max(0,antes-p.hp);
  }
  const arde=(b,p,k)=>p.dead?0:danoChefe(b,p,min(b.damage*k,p.maxHp*.05),true);
- const empurra=(p,x,y,n)=>{if(p.dead||p._dashActive)return;p.x+=x*n;p.y+=y*n;clampCampaignEntity(p,p.radius)};
+ const empurra=(p,x,y,n)=>{if(p.dead||p._dashActive)return;if(n>=20&&g.MXDevorador)return void g.MXDevorador.lanca(p,x*n,y*n,220,false);p.x+=x*n;p.y+=y*n;clampCampaignEntity(p,p.radius)};
  // Uma mesma coisa no chão só machuca o mesmo herói de tempos em tempos.
  const pode=(s,p,nome,ms)=>{const m=s.trava[nome]??=new WeakMap();if((m.get(p)??-1)>s.t)return false;m.set(p,s.t+ms);return true};
 

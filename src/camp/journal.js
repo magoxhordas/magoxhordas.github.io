@@ -110,13 +110,13 @@
    }
    function fieldGuide(){
      show('vale-guide','Caderno de campo');
-     modal.append(el('h3','','Coleta  ·  nível '+B.rank()+' / 5'),el('p','','Toque no recurso ou use E de perto. A cada 8 coletas, a renovação acelera e a chance de qualidade aumenta. Cogumelos brilham à noite e ervas ao amanhecer.'));
+     modal.append(el('h3','','Coleta  ·  nível '+B.rank()+' / 5'),el('p','','Toque no recurso ou use E de perto. A cada 15 coletas a chance de qualidade aumenta. O que você colhe volta depois da próxima expedição; cogumelos e raízes levam duas. Cogumelos brilham à noite e ervas ao amanhecer.'));
      const grid=el('div','vale-species');
      for(const id of new Set(CampValley.nodes.map(n=>n.item))){
        const n=B.closest(id,S),all=CampValley.nodes.filter(o=>o.item===id);
        const k=btn('',()=>close(()=>gather(n)));k.disabled=!n;
        k.append(icon(CampProgressionSystem.ingredientPixelKind(id)),el('strong','',itemName(id)),
-         el('small','',all.filter(B.ripe).length+' / '+all.length+' · '+(n?'Buscar':'Renovando')));
+         el('small','',all.filter(B.ripe).length+' / '+all.length+' · '+(n?'Buscar':'Volta após lutar')));
        grid.append(k);
      }
      modal.append(grid,el('h3','','Pesca  ·  '+data.fishXp+' capturas  ·  '+Object.values(data.records).filter(Boolean).length+' / 10 espécies'));

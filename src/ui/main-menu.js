@@ -30,7 +30,7 @@ const DIFICULDADES=[
   {id:'medium', nome:'Guerreiro', cor:'#e8c860', icone:'espada', fundo:'bg-dif-medium',
    desc:'Equilíbrio perfeito.',      linhas:['Vida padrão','Moedas padrão']},
   {id:'hard',   nome:'Lendário',  cor:'#ff6a55', icone:'cranio', fundo:'bg-dif-hard',
-   desc:'Apenas para os mais corajosos.', linhas:['−15% vida','−14% moedas']},
+   desc:'Apenas para os mais corajosos.', linhas:['−10% vida','−10% moedas']},
 ];
 
 let difBgAtual='a';

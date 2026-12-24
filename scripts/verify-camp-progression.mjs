@@ -119,13 +119,13 @@ for(const recipe of allRecipes){
 {
   const h=harness({meta:{gastro_maestria:0,gastro_precisao:0,gastro_mesa:false,gastro_mares:0,gastro_profundezas:false,gastro_conservacao:0}});
   const potion=oldRecipes.find(r=>r.id==='pocao_erva');
-  assert.equal(h.system.buildMealEffect(potion,'EXCELENTE').dmg_mult,1.32,'1.20 Excelente deve virar 1.32, não 1.92');
+  assert.equal(h.system.buildMealEffect(potion,'EXCELENTE').dmg_mult,1.14,'1.10 Excelente deve virar 1.14, não 1.54');
   assert.equal(h.system.excellentThreshold(),.08);
   h.meta.gastro_precisao=3;assert.equal(h.system.excellentThreshold(),.125);
   assert.equal(h.system.mealLimit(),3);h.meta.gastro_mesa=true;assert.equal(h.system.mealLimit(),4);
   const deep=core.FISH_RECIPES.find(r=>r.id==='banquete_dragao');
   assert.equal(h.system.recipeUnlocked(deep),false);h.meta.gastro_profundezas=true;assert.equal(h.system.recipeUnlocked(deep),true);
-  h.meta.gastro_maestria=3;assert.equal(h.system.buildMealEffect(potion,'COMUM').dmg_mult,1.23,'Maestria 3 aumenta +20% para +23%');
+  h.meta.gastro_maestria=3;assert.equal(h.system.buildMealEffect(potion,'COMUM').dmg_mult,1.115,'Maestria 3 aumenta +10% para +11,5%');
   const conservationRecipe={cost:{trigo:3,tomate:2,erva:1,truta:1,cogumelo_lua:1,raiz_sangue:1}};
   h.meta.gastro_conservacao=2;const reduced=clone(h.system.recipeCost(conservationRecipe));
   assert.deepEqual(reduced,{trigo:2,tomate:1,erva:1,truta:1,cogumelo_lua:1,raiz_sangue:1});
@@ -149,13 +149,13 @@ for(const recipe of allRecipes){
     {id:'b',effect:{dmg_mult:1.5,speed_mult:1.4,max_hp_mult:1.1}},
   ];
   h.system.applyMealsToPlayer(player,meals);
-  assert.equal(player.dmg,17.5,'dano de comidas respeita cap de +75%');
-  assert.equal(player.speed,150,'velocidade de comidas respeita cap de +50%');
+  assert.equal(player.dmg,13.5,'dano de comidas respeita cap de +35%');
+  assert.equal(player.speed,125,'velocidade de comidas respeita cap de +25%');
   assert.equal(player.xpGainMult,1.1);assert.equal(player._campFoodDamageReduction,.08);assert.equal(player._campFoodDodge,.1);
   assert.equal(player.maxHp,143);assert.equal(player.hp,113,'cura e maxHP atingem a instância real');
   let xp=0;xp+=10*player.xpGainMult;assert.equal(xp,11,'multiplicador de XP altera o ganho real');
   const ratio=h.system.applyMealWaveRegen(player,[{effect:{regen_per_wave:.18}},{effect:{regen_per_wave:.20}}]);
-  assert.equal(ratio,.25,'regeneração combinada por onda tem cap de 25%');
+  assert.equal(ratio,.12,'regeneração combinada por onda tem cap de 12%');
   player.hp=50;const lamp={id:'lamp',effect:{kill_heal_flat:2,kill_heal_cd:1500}};
   assert.equal(h.system.applyMealKillEffects(player,{type:'runner_goblin'},[lamp],null,10000),2);
   assert.equal(h.system.applyMealKillEffects(player,{type:'runner_goblin'},[lamp],null,11000),0,'cura por abate respeita cooldown');
@@ -208,7 +208,7 @@ function player(){return {hp:100,maxHp:100,dmg:10,speed:100,x:0,y:0,inv:false,in
 // Desbloqueio, custos, persistência e loadout 3/3.
 {
   const artifacts=Object.fromEntries(Object.keys(core.ARTIFACT_DEFS).map(id=>[id,20]));
-  const globals={trigo:100,tomate:100,erva:100,madeira:100,pedra:100,cogumelo_lua:100,raiz_sangue:100};
+  const globals={trigo:200,tomate:200,erva:200,madeira:200,pedra:200,cogumelo_lua:200,raiz_sangue:200};
   const fish=Object.fromEntries(fishDefs.map(f=>[f.id,100]));
   const h=harness({saved:{mvh_camp_progression_v1:{version:1,artifacts,echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{}}},globalInventory:globals,fishInventory:fish});
   for(const def of core.ECHO_DEFS)assert.equal(h.system.unlockEcho(def.id),true,`${def.id}: desbloqueio`);

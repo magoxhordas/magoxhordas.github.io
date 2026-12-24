@@ -127,6 +127,35 @@ for(const [nome,camera,x,y] of [
   const f=arenaComTremor({camera,heroi:{x,y:Math.min(y,600),hp:100,maxHp:100,idx:0},foge:true});
   exigir(f.danos.length===0,`${nome}: quem saiu da faixa apanhou mesmo assim`);
 }
+/* O verme inteiro atropela: herois, horda e servos, uma vez por passagem, e joga para fora. */
+{
+  const sandbox={console,Math,Date,performance:{now:()=>1000}};sandbox.window=sandbox;sandbox.globalThis=sandbox;
+  sandbox.MXWorld={bounds:{l:38,t:205,r:1166,b:707},w:1204,h:731,props:[],free:p=>p,project:(x,y)=>({x,y})};
+  sandbox.MXCamera={x:282,y:100,z:1};
+  vm.runInContext(ler('src/campaign/campaign-objectives.js'),vm.createContext(sandbox));
+  const bicho=(nome,x,y,extra)=>({nome,x,y,hp:100,maxHp:100,radius:14,dead:false,dano:[],voou:[],...extra});
+  const heroi=bicho('heroi',602,440,{idx:0}),comum=bicho('comum',420,450),elite=bicho('elite',700,430,{isElite:true}),
+    longe=bicho('longe',500,330),fantasma=bicho('fantasma',520,440,{isSpecter:true,phased:true}),servo=bicho('servo',760,445),dash=bicho('dash',650,440,{idx:1,_dashActive:true});
+  const todos=[heroi,comum,elite,longe,fantasma,servo,dash];
+  const obj=sandbox.CampaignObjectives.create({getPlayers:()=>[heroi,dash],getEnemies:()=>[comum,elite,longe,fantasma],getAllies:()=>[servo],getWave:()=>19,getArena:()=>'desert',
+    damagePlayer:(q,n)=>q.dano.push(n),damageEnemy:(q,n)=>q.dano.push(n),damageAlly:(q,n)=>q.dano.push(n),arremessar:(q,dx,dy)=>{q.voou.push([dx,dy])},
+    spawnNotice(){},sound(){},shake(){},getObjectiveHpScale:()=>1});
+  obj.startWave(19);let faixa=null,fim=null;
+  for(let i=0;i<60*8.4&&!(fim!==null);i++){obj.update(1/60);const t=obj.getTremor();if(!t)continue;if(t.phase==='telegraph'){faixa??={y:t.y,h:t.alcance};heroi.y=dash.y=t.y;}if(t.phase==='action')faixa.x=t.x,faixa.s=t.sentido;if(t.phase==='rastro')fim=faixa.x;}
+  for(const [q,dano] of [[comum,60],[elite,25],[servo,45]])exigir(q.dano.length===1&&Math.abs(q.dano[0]-dano)<1e-9,q.nome+' deveria levar '+dano+' uma vez: '+q.dano);
+  exigir(heroi.dano.length===1&&heroi.voou.length===1,'o heroi parado na faixa precisa apanhar e voar');
+  for(const q of [heroi,comum,elite,servo]){exigir(q.voou.length===1,q.nome+' nao foi arremessado');exigir(Math.abs(q.y+q.voou[0][1]-faixa.y)>faixa.h,q.nome+' caiu dentro da faixa')}
+  for(const q of [longe,fantasma,dash])exigir(!q.dano.length&&!q.voou.length,q.nome+' nao deveria ser atingido');
+  exigir(faixa.s>0?fim>=282+640+330:fim<=282-330,'o verme sumiu com a cauda ainda na tela (x '+Math.round(fim)+')');
+  const liga=ler('src/campaign/campaign-runtime.js');
+  for(const d of ['getAllies','damageAlly','damageEnemy','arremessar'])exigir(liga.includes(d+':'),'a partida nao liga '+d);
+}
+/* Arremesso: curto, sem teleporte, e a resistencia da loja vale. */
+{
+  const chefes=['borralho','colossos','dune-breaker','kraken','white-wolf','hydra'].map(n=>'src/bosses/'+n+'.js').concat('src/pets/feras.js','src/campaign/ship-campaign.js');
+  for(const f of chefes)exigir(/MXDevorador\??\.lanca\(/.test(ler(f)),f+': empurrao voltou a teleportar o heroi');
+  exigir(/arremessar:\(quem,dx,dy\)=>MXDevorador\.lanca/.test(ler('src/campaign/boss-modifiers-setup.js')),'a onda de choque do modificador voltou a teleportar');
+}
 exigir(ler('src/core/game-loop.js').includes('MXTremorFx.verme(ctx,verme,t)'),'o Devorador nao e desenhado na passagem');
 
 console.log(`OK: casas, duplo clique, minimapa e tremores (${checagens} checagens).`);

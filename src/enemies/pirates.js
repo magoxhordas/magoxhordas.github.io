@@ -35,16 +35,16 @@
   const c=CFG.grumete,d=hypot(alvo.x-e.x,alvo.y-e.y);
   if(e._pir==='arma'){
    anima(e,0,3,12);
-   if(e._pirT<=0){fase(e,'bote',c.bote);e._corte=new Set();g.MXPixelFx&&spawnParts(e.x,e.y+e.radius,'#cfe8e4',4,30)}
+   if(e._pirT<=0){fase(e,'bote',c.bote);e._feridos=new Set();g.MXPixelFx&&spawnParts(e.x,e.y+e.radius,'#cfe8e4',4,30)}
    return;
   }
   if(e._pir==='bote'){
    anima(e,4,7,12);
    const k=e._pirT/c.bote;e.x+=cos(e._ang)*c.impulso*k*mult*dt;e.y+=sin(e._ang)*c.impulso*k*mult*dt;
    for(const p of herois()){
-    if(e._corte.has(p))continue;
+    if(e._feridos?.has(p))continue;
     const q=hypot(p.x-e.x,p.y-e.y);
-    if(q<e.radius+p.radius+c.sabre&&A(virar(atan2(p.y-e.y,p.x-e.x)-e._ang))<.9){e._corte.add(p);p.takeDmg(e.damage)}
+    if(q<e.radius+p.radius+c.sabre&&A(virar(atan2(p.y-e.y,p.x-e.x)-e._ang))<.9){(e._feridos||=new Set()).add(p);p.takeDmg(e.damage)}
    }
    if(e._pirT<=0)fase(e,'volta',c.volta);
    return;

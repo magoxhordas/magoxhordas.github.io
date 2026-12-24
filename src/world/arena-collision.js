@@ -22,6 +22,7 @@ const CAMPAIGN_ARENA_BOUNDS=Object.freeze({
    contra um alcance corpo a corpo de 92 a 130px, entao guerreiro e viking
    continuam alcancando. */
 const _pontoSeparacao={x:0,y:0,radius:0};
+const SAIDA_DO_CORPO=11; // px por quadro: mais rapido que andar, mais lento que um salto
 function separarDosCorpos(){
   const chefes=[bossOrc,bossSkel,bossSpider,bossMajor,petBoss];
   /* Altares, fogueiras, ninhos, obeliscos, baus, o casulo e o objeto do
@@ -32,7 +33,15 @@ function separarDosCorpos(){
   const corpos=chefes.concat(corposDeCenario());
   for(const pl of [player,player2]){
     if(!pl||pl.dead)continue;
-    for(const corpo of corpos)if(!globalThis.MXDuels?.airborne(corpo))empurrarParaForaDe(pl,corpo);
+    for(const corpo of corpos){
+      if(globalThis.MXDuels?.airborne(corpo))continue;
+      const x=pl.x,y=pl.y;
+      if(!empurrarParaForaDe(pl,corpo)||!chefes.includes(corpo))continue;
+      // Chefe que salta ou investe para cima do heroi abre o espaco aos poucos.
+      // De uma vez, o heroi era teleportado ate' 50 px num quadro so'.
+      const d=Math.hypot(pl.x-x,pl.y-y);
+      if(d>SAIDA_DO_CORPO){pl.x=x+(pl.x-x)*SAIDA_DO_CORPO/d;pl.y=y+(pl.y-y)*SAIDA_DO_CORPO/d;clampCampaignEntity(pl);}
+    }
   }
 }
 

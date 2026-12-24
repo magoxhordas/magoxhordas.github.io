@@ -24,6 +24,7 @@ function openCampaignSetup(){
   if(raf){ cancelAnimationFrame(raf); raf=null; }
   if(typeof cleanupCampaignRuntime==='function')cleanupCampaignRuntime('campaign-setup');
   closeCampaignChapterOverlay();
+  MXDestino.escolhe('castelo');
   // Jogar abre primeiro o MODO DE JOGO; a dificuldade e' a tela seguinte.
   resetBossRushState(false);
   state='menu';

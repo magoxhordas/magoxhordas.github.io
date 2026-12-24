@@ -109,17 +109,15 @@ function resetCardBlessings(){
 
 function applyMetaUpgrades(pl){
   window.CampBonds?.applyTraining(pl);
-  if(metaUpgrades.vida_base)  { pl.maxHp += metaUpgrades.vida_base*20; pl.hp = pl.maxHp; }
-  if(metaUpgrades.dano_base)  pl.dmg *= (1 + metaUpgrades.dano_base*0.10);
-  if(metaUpgrades.velocidade) pl.speed *= (1 + metaUpgrades.velocidade*0.05);
+  if(metaUpgrades.vida_base)  { pl.maxHp += metaUpgrades.vida_base*META_BONUS.vida_base; pl.hp = pl.maxHp; }
+  if(metaUpgrades.dano_base)  pl.dmg *= (1 + metaUpgrades.dano_base*META_BONUS.dano_base);
+  if(metaUpgrades.velocidade) pl.speed *= (1 + metaUpgrades.velocidade*META_BONUS.velocidade);
   // Árvore de Expedição
-  if(metaUpgrades.exp_resistencia) pl.dmgReduce = Math.min(0.5,(pl.dmgReduce||0)+metaUpgrades.exp_resistencia*0.10);
+  if(metaUpgrades.exp_resistencia) reforcaDefesa(pl,metaUpgrades.exp_resistencia*META_BONUS.exp_resistencia);
   // Workshop enchants
-  if(workshopUpgrades.talismã_fogo)   pl.dmg *= (1 + (workshopUpgrades.talismã_fogo||0)*0.15);
-  if(workshopUpgrades.talismã_sombra) { pl.dmgReduce = Math.min(0.55,(pl.dmgReduce||0)+(workshopUpgrades.talismã_sombra||0)*0.10); }
+  if(workshopUpgrades.talismã_fogo)   pl.dmg *= (1 + (workshopUpgrades.talismã_fogo||0)*META_BONUS.talisma_fogo);
+  if(workshopUpgrades.talismã_sombra) reforcaDefesa(pl,workshopUpgrades.talismã_sombra*META_BONUS.talisma_sombra);
   pl.frostCharmLevel=Math.min(3,Number(workshopUpgrades.talismã_gelo)||0);
-  // Biome modifiers
-  if(window._biomeModDmg) pl.dmg *= window._biomeModDmg;
   // Cooking buffs
   applyCookingBuffs(pl);
 }

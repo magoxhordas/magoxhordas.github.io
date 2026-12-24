@@ -44,7 +44,7 @@ function armSilk(h){h.spider.silkTimer=0;h.system.update(0);h.system.update(.65)
 
 // Marca o percurso antes de atacar, sem movimento/dano durante os 800 ms de aviso.
 let h=harness();startCharge(h);
-equal(h.spider.maxHp,2400,'Vida-base solicitada deve permanecer');
+equal(h.spider.maxHp,3000,'Vida-base solicitada deve permanecer');
 equal(h.spider.combatState,'charge_wind','Investida precisa de preparação');
 const destination={...h.spider.charge.end};
 h.players.forEach(pl=>{pl.x=200;pl.y=430;});
@@ -59,7 +59,7 @@ equal(h.spider.x,destination.x,'Investida deve terminar no destino marcado');
 equal(h.spider.y,destination.y,'Investida deve preservar trajetória reta');
 equal(h.hits.length,0,'Jogador fora do corredor deve conseguir esquivar');
 equal(h.spider.combatState,'charge_recover','Investida deve abrir contra-ataque');
-h.spider.takeDmg(100);equal(h.spider.hp,2300,'Aranha continua vulnerável durante a recuperação');
+h.spider.takeDmg(100);equal(h.spider.hp,2900,'Aranha continua vulnerável durante a recuperação');
 h.system.update(.999);equal(h.spider.combatState,'charge_recover','Recuperação deve durar um segundo');
 equal(h.spider.x,destination.x,'Aranha deve ficar parada na recuperação');
 h.system.update(.001);equal(h.spider.combatState,'hunt','Retorna à perseguição após recuperar');
@@ -89,7 +89,7 @@ for(const [kind,base,cap] of [['bite',30,.22],['phase',40,.28],['charge',48,.32]
     close(h.hits[0].amount,raw,`${kind}: dano e teto percentual`);
     close(h.players[0].hp,maxHp-raw*(1-armor),`${kind}: armadura preservada`);
     ok(h.players[0].inv&&h.players[0].invT===600,`${kind}: proteção após dano preservada`);
-    equal(h.spider.maxHp,2400,`${kind}: vida da aranha não pode mudar`);
+    equal(h.spider.maxHp,3000,`${kind}: vida da aranha não pode mudar`);
     if(kind==='bite')equal(h.spider.attackTimer,950,'Aumento de dano não pode acelerar mordidas');
   }
   h=harness({realDamage:true});Object.assign(h.players[0],{inv:true,_dashActive:true});
@@ -238,7 +238,7 @@ equal(h.spider.combatState,'hunt','Colado nela o laço não sai');ok(h.spider.la
 h=harness();soP1(h);h.spider.dropTimer=0;h.system.update(0);
 equal(h.spider.combatState,'drop_rise','Emboscada começa subindo');
 equal(h.system.getCombatTargets().length,0,'No alto ela não é alvo');
-h.spider.takeDmg(100);equal(h.spider.hp,2400,'No alto ela não leva dano');
+h.spider.takeDmg(100);equal(h.spider.hp,3000,'No alto ela não leva dano');
 h.system.update(.52);equal(h.spider.combatState,'drop_stalk','Depois de subir, a sombra persegue');
 let sx=h.spider.x,sy=h.spider.y;h.system.update(.5);
 ok(Math.hypot(h.spider.x-sx,h.spider.y-sy)<=70.001,'A sombra anda no máximo 140 px/s');
@@ -254,9 +254,9 @@ h.system.update(.45);equal(h.spider.combatState,'hunt','Depois da queda ela volt
 h=harness();soP1(h);h.spider.dropTimer=0;h.system.update(0);h.system.update(.52);h.system.update(1.5);
 Object.assign(h.players[0],{x:h.spider.x+200,y:h.spider.y});h.system.update(.55);h.system.update(.16);
 equal(h.hits.length,0,'Quem sai da sombra escapa da queda');ok(h.spider.drop.stuck,'Errar a queda deixa a aranha enroscada');
-h.spider.takeDmg(100);close(h.spider.hp,2275,'Enroscada ela sofre 25% a mais');
+h.spider.takeDmg(100);close(h.spider.hp,2875,'Enroscada ela sofre 25% a mais');
 h.system.update(1.3);equal(h.spider.combatState,'hunt','Ela se solta depois de 1,3 s');
-h.spider.takeDmg(100);close(h.spider.hp,2175,'Solta, o dano volta ao normal');
+h.spider.takeDmg(100);close(h.spider.hp,2775,'Solta, o dano volta ao normal');
 
 // ── Fúria: abaixo da metade da vida ──
 h=harness();soP1(h);h.spider.hp=1199;h.system.update(0);

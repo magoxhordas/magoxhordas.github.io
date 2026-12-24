@@ -43,11 +43,11 @@ const CLASS_DEFS = {
   warrior: {
     id:'warrior', name:'Guerreiro', weapon:'Espada', color:'#cc4422',
     badge:'TANKER',
-    desc:'Alta defesa e combate corpo a corpo.',
+    desc:'Combate corpo a corpo. Já entra com 10% de defesa.',
     stats:{ vida:95, dano:65, veloc:50, crit:40 },
     ability:'Lâmina Incendiária',
     abilityDesc:'Ataques deixam fogo no chão.',
-    baseHp:135, baseDmg:28, baseSpd:118, baseAtk:800, baseRange:225, baseMulti:0,
+    baseHp:155, baseDmg:35, baseArmor:.10, baseSpd:118, baseAtk:800, baseRange:225, baseMulti:0,
     abilityKey:'fire',
     previewPalKey:'PAL_WARRIOR_P',
     shopItems:[
@@ -138,8 +138,8 @@ const CLASS_DEFS = {
     desc:'Dano alto e roubo de vida.',
     stats:{ vida:80, dano:85, veloc:60, crit:65 },
     ability:'Grito de Guerra',
-    abilityDesc:'Converte 15% do dano em vida por 5s.',
-    baseHp:125, baseDmg:29, baseSpd:135, baseAtk:780, baseRange:250, baseMulti:0,
+    abilityDesc:'Converte 15% do dano em vida por 5s, até 5% da vida por segundo.',
+    baseHp:130, baseDmg:34, baseSpd:135, baseAtk:780, baseRange:250, baseMulti:0,
     abilityKey:'berserk',
     previewPalKey:'PAL_VIKING_P',
     shopItems:[

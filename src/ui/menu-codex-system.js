@@ -4,40 +4,43 @@ let charSelectStep = 1; // which player we're picking for
 
 // ── Difficulty multipliers ──
 // Campaign balance is centralized here so visuals and mechanics stay untouched.
+// enemyLate*: quanto a horda cresce por onda depois da 5ª. coinFactor cai coinWave por onda até
+// coinFloor: o começo paga como sempre e o fim não afoga a loja. spawnGrow: uma vaga a mais na
+// tela a cada tantas ondas. Metas e medições em docs/BALANCING.md.
 const DIFF = {
   easy: {
-    enemyHp:0.80, enemyDmg:0.60, enemySpd:0.84,
-    enemyLateHp:0.008, enemyLateDmg:0.007,
-    bossHp:1.15, bossDmg:0.78,
-    coinMult:1.12, coinFactor:0.23,
+    enemyHp:0.86, enemyDmg:0.68, enemySpd:0.84,
+    enemyLateHp:0.042, enemyLateDmg:0.032,
+    bossHp:1.28, bossDmg:0.86,
+    coinMult:1.12, coinFactor:0.31, coinWave:0.0072, coinFloor:0.12,
     playerHp:120, playerArmorCap:0.55, waveLen:34000,
-    spawnBase:2800, spawnMin:1400, spawnStep:45,
-    spawnMax:13, spawnBatchMax:2, spawnBatchEvery:9,
-    shopBase:0.92, shopWave:0.050, shopBiome:0.09, shopCap:2.55,
+    spawnBase:2800, spawnMin:1250, spawnStep:45,
+    spawnMax:13, spawnGrow:8, spawnBatchMax:2, spawnBatchEvery:9,
+    shopBase:0.92, shopWave:0.058, shopBiome:0.10, shopCap:3.10,
     rerollBase:2, rerollWave:0.35,
     waveBonusBase:2, waveBonusRate:0.50,
   },
   medium: {
     enemyHp:1.00, enemyDmg:0.82, enemySpd:0.95,
-    enemyLateHp:0.012, enemyLateDmg:0.010,
+    enemyLateHp:0.053, enemyLateDmg:0.035,
     bossHp:1.45, bossDmg:1.00,
-    coinMult:1.00, coinFactor:0.23,
+    coinMult:1.00, coinFactor:0.30, coinWave:0.0075, coinFloor:0.105,
     playerHp:100, playerArmorCap:0.50, waveLen:32000,
-    spawnBase:2350, spawnMin:1100, spawnStep:52,
-    spawnMax:17, spawnBatchMax:2, spawnBatchEvery:8,
-    shopBase:0.98, shopWave:0.060, shopBiome:0.12, shopCap:3.05,
+    spawnBase:2350, spawnMin:950, spawnStep:52,
+    spawnMax:17, spawnGrow:6, spawnBatchMax:2, spawnBatchEvery:8,
+    shopBase:0.98, shopWave:0.075, shopBiome:0.14, shopCap:3.90,
     rerollBase:2, rerollWave:0.45,
     waveBonusBase:2, waveBonusRate:0.45,
   },
   hard: {
-    enemyHp:1.25, enemyDmg:1.05, enemySpd:1.05,
-    enemyLateHp:0.016, enemyLateDmg:0.014,
-    bossHp:1.80, bossDmg:1.30,
-    coinMult:0.86, coinFactor:0.23,
-    playerHp:85, playerArmorCap:0.45, waveLen:29000,
-    spawnBase:2150, spawnMin:900, spawnStep:55,
-    spawnMax:20, spawnBatchMax:3, spawnBatchEvery:10,
-    shopBase:1.02, shopWave:0.072, shopBiome:0.15, shopCap:3.65,
+    enemyHp:1.12, enemyDmg:0.90, enemySpd:1.02,
+    enemyLateHp:0.046, enemyLateDmg:0.029,
+    bossHp:1.52, bossDmg:1.05,
+    coinMult:0.90, coinFactor:0.30, coinWave:0.0080, coinFloor:0.095,
+    playerHp:90, playerArmorCap:0.45, waveLen:29000,
+    spawnBase:2150, spawnMin:880, spawnStep:55,
+    spawnMax:18, spawnGrow:6, spawnBatchMax:3, spawnBatchEvery:10,
+    shopBase:1.02, shopWave:0.083, shopBiome:0.16, shopCap:4.20,
     rerollBase:2, rerollWave:0.55,
     waveBonusBase:1, waveBonusRate:0.35,
   },
@@ -1569,17 +1572,21 @@ function showCollEnemyDetail(e0){
   const enemyIcon=e.art?{artPath:e.art,color:e.color}
                   :e.spr?{spr:e.spr(),pal:e.pal()}:collGameIcon('skull');
   const kills=defeatedEnemies[e.id]||0;
-  const hpMax=e.hp+30*e.hpGrow;
-  const hpBars=Array.from({length:30},(_,i)=>{const hp=Math.round(e.hp+(i+1)*e.hpGrow);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
+  // Vida e dano no Normal, com o reforço das ondas finais: o que chega na partida.
+  const normal=typeof DIFF!=='undefined'?DIFF.medium:null;
+  const forca=o=>normal&&typeof reforcoDaOnda==='function'?reforcoDaOnda(o,normal):{hp:1,dmg:1};
+  const vidaEm=o=>Math.round((e.hp+o*e.hpGrow)*(normal?.enemyHp||1)*forca(o).hp),danoEm=o=>Math.round((e.dmg+o*e.dmgGrow)*(normal?.enemyDmg||1)*forca(o).dmg*10)/10;
+  const hpMax=vidaEm(30);
+  const hpBars=Array.from({length:30},(_,i)=>{const hp=vidaEm(i+1);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
   // A Aranha Cuspidora nao causa dano nenhum: sem dano de contato, e a teia
   // dela so' reduz velocidade. Sem esta guarda o grafico dividia 0 por 0 e
   // saia com height:NaN%.
-  const dmgMax=e.dmg+30*e.dmgGrow;
+  const dmgMax=danoEm(30);
   const semDano=!(dmgMax>0);
-  const dmgBars=semDano?'':Array.from({length:30},(_,i)=>{const dmg=Math.round((e.dmg+(i+1)*e.dmgGrow)*10)/10;const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
+  const dmgBars=semDano?'':Array.from({length:30},(_,i)=>{const dmg=danoEm(i+1);const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
   det.innerHTML=`<div class="coll-det-header"><div class="coll-det-icon">${collIconHtml(enemyIcon,54)}</div><div class="coll-det-info"><div class="coll-det-name">${e.name}</div><div class="coll-det-type">${e.biome}</div><div class="coll-det-kills">${kills} eliminados</div></div></div>`
-    +`<div class="coll-det-stats">${collStatBar('Vida onda 1',Math.round(e.hp+e.hpGrow),300,'#44cc66')}${collStatBar('Dano onda 1',Math.round((e.dmg+e.dmgGrow)*10)/10,50,'#ff5555')}</div>`
-    +`<div style="font-size:12px;color:#8a6830;margin-top:2px;">+${e.hpGrow} HP / +${e.dmgGrow} dano por onda</div>`
+    +`<div class="coll-det-stats">${collStatBar('Vida onda 1',vidaEm(1),300,'#44cc66')}${collStatBar('Dano onda 1',danoEm(1),50,'#ff5555')}</div>`
+    +`<div style="font-size:12px;color:#8a6830;margin-top:2px;">Valores do Normal. Da 6ª onda em diante toda a horda ganha um reforço extra.</div>`
     +`<div class="coll-chart-wrap"><div class="coll-chart-title">VIDA POR ONDA (1-30)</div><div class="coll-chart">${hpBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div>`
     +(semDano
       ?`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-30)</div><div style="font-size:12px;color:#8a6830;padding:6px 2px;">Não causa dano direto — atrapalha em vez de ferir.</div></div>`
@@ -1676,24 +1683,31 @@ function renderCollBosses(grid){
           ${collStatBar('Dano',b.dmg,175,'#ff5555')}
           ${collStatBar('Onda',b.wave,30,'#ffcc44')}
         </div>
-        <p class="coll-det-copy coll-det-note">${b.statsNote||'Valores antes dos modificadores de dificuldade, raridade e progressão do capítulo. Vida, dano e escudos podem variar na partida.'}</p>
+        <p class="coll-det-copy coll-det-note">${vidaNaCampanha(b)}${b.statsNote||'Valores antes dos modificadores de dificuldade, raridade e progressão do capítulo. Vida, dano e escudos podem variar na partida.'}</p>
       `;
     }:null,null,b.color));
   });
+}
+
+// A vida com que o chefe chega na campanha: Normal, uma pessoa, raridade comum.
+function vidaNaCampanha(b){
+  const mini=typeof CampaignObjectives!=='undefined'?CampaignObjectives.MINI_HP?.[b.wave]:0;
+  const vida=mini||(typeof BOSS_HP_ONDA!=='undefined'&&BOSS_HP_ONDA[b.wave]?Math.round(b.hp*DIFF.medium.bossHp*BOSS_HP_ONDA[b.wave]):0);
+  return vida?`Na campanha, no Normal, chega com <b>${vida.toLocaleString('pt-BR')}</b> de vida. `:'';
 }
 
 // Os senhores do Códex. Também mora aqui o que a ficha do Modo Chefão mostra
 // (golpes), para as duas telas contarem a mesma coisa. Fica antes de "PETS": os
 // testes rodam só este trecho.
 const CODEX_BOSS_DATA=[
-  {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:3800,dmg:20.4,art:'assets/bosses/orc/icon.png',
+  {id:'brute',name:'Brutamontes da Guerra',wave:4,biome:'Castelo',color:'#4a7a28',hp:3500,dmg:20.4,art:'assets/bosses/orc/icon.png',
     story:'Antes da queda do castelo, o Brutamontes abria caminho para os exércitos do rei. Quando os portões ruíram, ele permaneceu entre os escombros, esperando uma ordem que nunca chegou. A corrupção transformou sua lealdade em fúria: agora, qualquer viajante é um invasor, e cada pedra da fortaleza se tornou uma arma.',
     powers:[['Pedras giratórias','Prepara a mira e arremessa três pedras em leque.'],['Salto Esmagador Triplo','Encadeia três saltos sobre áreas marcadas; o último impacto é maior e mais forte.'],['Soco brutal','Golpeia quem fica perto e à sua frente.'],['Fúria de guerra','Abaixo de 40% de vida, ganha 55% de velocidade e reduz os intervalos dos arremessos e saltos.']],
     statsNote:'Valores base da onda 4. A vida varia com a dificuldade e o cooperativo.'},
   {id:'skeleton_king',name:'Rei Cadáver',wave:5,biome:'Castelo',color:'#ece4cc',hp:4300,dmg:43,art:'assets/bosses/skelking/icon.png',
     story:'O último soberano do castelo jurou que a morte jamais tomaria seu trono. Para cumprir a promessa, condenou a própria guarda a uma vigília eterna. Restam ossos sob a coroa, mas a vontade de governar ainda percorre as criptas — e o rei continua convocando súditos que já não podem recusar.',
     powers:[['Guarda dos mortos','Invoca oito esqueletos arqueiros para cercar a arena.'],['Giro Mortal e espada bumerangue','Avisa antes de girar, atinge a área próxima e lança a espada, que volta para sua mão.'],['Lâmina real','Ataca de perto com a espada.'],['Ressurreição','Ao cair pela primeira vez, retorna com 30% da vida máxima e fica 50% mais veloz.']]},
-  {id:'hunter_spider',name:'Aranha Caçadora',wave:9,biome:'Floresta',color:'#e08a45',hp:2400,dmg:30,art:'assets/bosses/huntress/icon.png',
+  {id:'hunter_spider',name:'Aranha Caçadora',wave:9,biome:'Floresta',color:'#e08a45',hp:3000,dmg:30,art:'assets/bosses/huntress/icon.png',
     story:'Nas trilhas onde as lanternas se apagam, a Caçadora vigia os limites do domínio de Aracne. Ela aprendeu a atravessar as frestas entre as sombras e a esperar pelo passo mais hesitante. Não guarda tesouros: guarda o caminho até sua rainha, deixando fios quase invisíveis entre as árvores.',
     powers:[['Mordida da caçadora','Persegue o herói e ataca quando alcança sua presa.'],['Investida da Caçadora','Marca uma direção por 0,8 segundo e avança em linha reta, sem corrigir a trajetória. Acerta cada herói uma única vez e depois fica parada por 1 segundo para se recuperar.'],['Armadilhas de Seda','Tece até três armadilhas no chão, com aviso antes de ativar. Duram 6 segundos e reduzem a velocidade em 30% enquanto o herói pisa nelas, sem causar dano nem imobilizar.'],['Fase Parcial','Desaparece por instantes e reaparece perto do alvo para atacar e desacelerar.'],['Cuspe Peçonhento','Marca no chão onde cada gota vai cair e cospe um leque de veneno. A gota fere quem está na marca e vira uma poça que envenena e deixa 20% mais lento por 4 segundos.'],['Laço de Seda','Mostra a linha do fio e o lança na direção marcada. Quem é fisgado é puxado até a boca e leva uma mordida. A esquiva atravessa o fio.'],['Emboscada do Alto','Sobe pelo fio e fica fora do alcance dos ataques. A sombra persegue o herói, para e pisca antes da queda. Se errar, fica enroscada por 1,3 segundo e sofre 25% a mais de dano.'],['Fúria da Caçadora','Abaixo da metade da vida, todos os golpes voltam 25% mais cedo e o cuspe ganha duas gotas.'],['Vínculo com Aracne','Derrotá-la aumenta em 6% o tempo de recarga dos ataques de Aracne no capítulo.']],
     statsNote:'Vida base: varia com a dificuldade e o cooperativo. Dano antes das defesas do herói: mordida até 30 (limite de 22% da vida máxima), Fase Parcial até 40 (28%), investida até 48 (32%), gota de veneno até 22 (16%), laço até 34 (24%) e queda até 44 (30%). Teias e poças não acumulam lentidão e somem ao derrotar a Caçadora.'},

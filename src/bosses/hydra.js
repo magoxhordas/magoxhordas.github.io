@@ -130,7 +130,7 @@
    if(m>1380)this.troca('morta');
   }
   solta(extra=0){this.troca('livre');this.ordem=0;this.seq=0;this.pronta=(this.rei?1750:2250)*(this.dono.phase2?.72:1)*rnd(.85,1.2)+extra}
-  empurra(h,x,y,n){h.x+=x*n;h.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(h,h.radius)}
+  empurra(h,x,y,n){if(n>=20&&g.MXDevorador)return void g.MXDevorador.lanca(h,x*n,y*n,220,false);h.x+=x*n;h.y+=y*n;if(typeof clampCampaignEntity==='function')clampCampaignEntity(h,h.radius)}
 
   /* ── Escolha do golpe ── */
   escolhe(p){
@@ -444,7 +444,7 @@
   // Anel da cabeçada: corre pelo convés e pega cada herói uma vez só.
   for(const a of aneis){
    a.ms+=ms;const r=raioDoAnel(a);if(F(a.ms/50)!==F((a.ms-ms)/50)){const an=rnd(0,PI*2);lascas(a.x+cos(an)*r,a.y+sin(an)*r*.72,2,30)}
-   for(const h of herois())if(!a.bateu.has(h)&&g.MXSinais.noAnel(h,a.x,a.y,r,CFG.martela.larg)){a.bateu.add(h);danoChefe(a.dono,h,a.dono.damage*CFG.martela.danoAnel);const d=hypot(h.x-a.x,h.y-a.y)||1;h.x+=(h.x-a.x)/d*26;h.y+=(h.y-a.y)/d*26;if(typeof clampCampaignEntity==='function')clampCampaignEntity(h,h.radius)}
+   for(const h of herois())if(!a.bateu.has(h)&&g.MXSinais.noAnel(h,a.x,a.y,r,CFG.martela.larg)){a.bateu.add(h);danoChefe(a.dono,h,a.dono.damage*CFG.martela.danoAnel);const d=hypot(h.x-a.x,h.y-a.y)||1;g.MXDevorador?.lanca(h,(h.x-a.x)/d*26,(h.y-a.y)/d*26,220,false)}
   }
   tira(aneis,a=>a.ms>=CFG.martela.corre);
   for(const q of quedas){
@@ -458,7 +458,7 @@
    const o=CFG.onda,b=mundo();onda.ms+=ms;
    if(onda.ms>o.arma){
     onda.x+=onda.de*o.vel*dt;if(F(onda.ms/90)!==F((onda.ms-ms)/90))triggerScreenShake(3,110);
-    for(const h of herois())if(!onda.bateu.has(h)&&A(h.x-onda.x)<o.larg+h.radius*.5&&!onda.vaos.some(v=>A(h.y-v)<o.vao)){onda.bateu.add(h);const d=ultima;if(d)danoChefe(d,h,d.damage*o.dano);h.x+=onda.de*46;if(typeof clampCampaignEntity==='function')clampCampaignEntity(h,h.radius)}
+    for(const h of herois())if(!onda.bateu.has(h)&&A(h.x-onda.x)<o.larg+h.radius*.5&&!onda.vaos.some(v=>A(h.y-v)<o.vao)){onda.bateu.add(h);const d=ultima;if(d)danoChefe(d,h,d.damage*o.dano);g.MXDevorador?.lanca(h,onda.de*46,0,220,false)}
     if(onda.de>0?onda.x>b.r+60:onda.x<b.l-60)onda=null;
    }
   }
