@@ -28,7 +28,11 @@ const MXDestino=(()=>{
   let id='castelo';
   const atual=()=>typeof bossRushMode!=='undefined'&&bossRushMode?BIOME_DEFS[0]:BIOME_DEFS.find(b=>b.id===id)||BIOME_DEFS[0];
   const o={escolhe(novo){id=BIOME_DEFS.some(b=>b.id===novo)?novo:'castelo'},get atual(){return atual()},get saque(){return atual().saque||null}};
-  for(const k of ['vida','dano','ouro','achados','raros','ritmo'])Object.defineProperty(o,k,{get:()=>atual()[k]||1});
+  // A maldição do Merlin pesa por cima do lugar; o prêmio dela soma, para não multiplicar com o do Abismo.
+  const praga=()=>globalThis.MXMaldicao;
+  for(const k of ['vida','dano','ouro','ritmo'])Object.defineProperty(o,k,{get:()=>(atual()[k]||1)*(praga()?.[k]||1)});
+  Object.defineProperty(o,'achados',{get:()=>(atual().achados||1)+(praga()?.achados||0)});
+  Object.defineProperty(o,'raros',{get:()=>atual().raros||1});
   return Object.freeze(o);
 })();
 globalThis.MXDestino=MXDestino;

@@ -161,12 +161,13 @@ function laco(){
  try{pintar(s.c,s,performance.now())}catch(erro){console.error('Templo:',erro);fechar();return}
  quadroId=requestAnimationFrame(laco);
 }
-/* grupo: [{id}], pet: id do mascote, viva(): enquanto a tela for esta. */
-function abrir(canvas,{grupo,pet,viva}){
+/* grupo: [{id}], pet e pet2: ids dos mascotes, viva(): enquanto a tela for esta. */
+function abrir(canvas,{grupo,pet,pet2,viva}){
  fechar();preparar();
  const lugar=grupo.length>1?[[290,257,true],[414,257,false]]:[[292,257,true]];
  const lista=grupo.slice(0,2).map((p,i)=>({id:p.id,x:lugar[i][0],y:lugar[i][1],flip:lugar[i][2],fase:i*430}));
  if(pet)lista.unshift(grupo.length>1?{id:pet,pet:true,x:236,y:247,flip:false}:{id:pet,pet:true,x:410,y:254,flip:true});
+ if(pet2)lista.unshift(grupo.length>1?{id:pet2,pet:true,x:466,y:247,flip:true}:{id:pet2,pet:true,x:208,y:250,flip:false});
  lista.sort((a,b)=>a.y-b.y);
  cena={c:canvas.getContext('2d'),grupo:lista,viva,inicio:performance.now(),quieto:parado(),escolha:null,desde:0,dura:0};
  laco();

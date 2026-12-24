@@ -262,6 +262,10 @@ body :is(#farm-panel,#cooking-panel,#pet-sanctuary).open :is(.farm-tool-btn,.pet
 body #pet-sanctuary.open :is(.pet-exped-card,.pet-train-card){
  display:flex;flex-direction:column;min-width:0;background:#0b152a!important;border:1px solid #4d6a87!important;border-radius:0!important;box-shadow:none
 }
+body #pet-sanctuary.open .pet-sanc-info{background:#0b152a;border:1px solid #4d6a87;border-radius:0}
+body #pet-sanctuary.open .pet-sanc-info-name{color:#d7f1ff}
+body #pet-sanctuary.open :is(.pet-sanc-info,.pet-card,.pet-sanc-info-name) [style*="#aa66dd"]{color:#b9a2ff!important}
+body #pet-sanctuary.open #pet-evolucao{background:#050b1af2!important}
 body #pet-sanctuary.open .pet-exped-card.on-mission{border-color:#c9a45a!important}
 body #pet-sanctuary.open .pet-exped-card.can-collect{border-color:#8fe0a6!important;box-shadow:inset 0 0 0 1px #8fe0a666}
 body #pet-sanctuary.open .pet-exped-name{color:#d7f1ff}

@@ -72,6 +72,7 @@
       spawnParts(player.x,player.y,'#ff4444',8,65);
       triggerScreenShake(6,220);
       if(player.hp<=0){
+        if(globalThis.MXTreino?.salva(player))return damageDealt;
         if(shouldCampProgressionPreventDeath(player))return damageDealt;
         if(shouldBlessingPreventDeath(player))return damageDealt;
         if((player._revivesLeft||0)>0){

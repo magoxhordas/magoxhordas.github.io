@@ -15,7 +15,8 @@
    const m={time:0,phase:0,phaseTime:0,people,trip:null,near:null,visits:{},pop:null,latest:null,round:null,tales:0};
    const neighbors=[...people,...B.guards.map(p=>({...p,...point(destinations[p.id])}))];
    const data={S,m,points,paths,size,station,people,neighbors,go,arrived,chat,request,round,stop,notify,finish,pause,resume,interact,gather};
-   const jogos=data.jogos=CampPassatempos.create({S,m,people,classe:()=>typeof selectedClass!=='undefined'&&selectedClass.p1||'mage'});
+   const classe=()=>typeof selectedClass!=='undefined'&&selectedClass.p1||'mage',fogo=data.fogo=MXFogueira.create({S,m,classe});
+   const jogos=data.jogos=CampPassatempos.create({S,m,people,classe,fogo});
    const ui=CampVillageUI.create(data),art=CampVillageArt.create(data);
    ui.hide();
    function enter(){
@@ -32,6 +33,7 @@
      m.latest=history[0]||null;
      m.returnId=m.latest?.id||m.latest?.date||'first';
      B.enter(m,history);
+     if(fogo.enter())paths.refaz();
      stop();jogos.sair();S.voltarAoFechar=false;
      m.pop=null;m.near=null;m.round=null;
      const last=m.latest;
@@ -286,7 +288,7 @@
    }
    // Objeto ou pet debaixo do toque, com o lugar de onde se mexe nele.
    function brincadeira(x,y){
-     const k=jogos.coisas.find(k=>Math.abs(x-k.o.x)<28&&y>k.o.y-72&&y<k.o.y+10);
+     const k=jogos.todas().find(k=>Math.abs(x-k.o.x)<28&&y>k.o.y-72&&y<k.o.y+10);
      if(k)return {...k,ir:k.fixo||{x:k.o.x,y:k.o.y+(k.o.nome==='banco'?16:24)}};
      const p=(m.soltos||[]).find(p=>Math.abs(x-p.x)<24&&y>p.y-44&&y<p.y+10);
      return p&&{...p,ir:{x:p.x,y:p.y+26}};

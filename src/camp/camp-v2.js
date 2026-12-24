@@ -55,7 +55,7 @@ window.CampV2 = (function(){
     if(x<10||pesY<5||x>worldW-10||pesY>worldH-5) return false;
     // Uma sola de 16x10 px substitui o antigo ponto unico de colisao.
     const sola=window.CampCollisionMap.FOOTPRINT;
-    for(const [ox,oy] of sola) if(pontoBloqueado(x+ox,pesY+oy)) return false;
+    for(const [ox,oy] of sola) if(pontoBloqueado(x+ox,pesY+oy)||globalThis.MXFogueira?.solido(x+ox,pesY+oy)) return false;
     return true;
   };
   // Se uma versao anterior deixou o heroi dentro de uma construcao, a colisao
@@ -124,6 +124,7 @@ window.CampV2 = (function(){
     getImageSets:()=>typeof PET_IMG_SETS==='undefined'?null:PET_IMG_SETS,
     getCapturedPets:()=>Object.fromEntries(Object.entries(capturedPets).filter(([id,ok])=>ok&&!petMissions[id])),
     getActivePetId:()=>typeof activePetId==='undefined'?null:activePetId,
+    getActivePet2Id:()=>petDuplaPronta(activePetId,activePet2Id)?activePet2Id:null,
     getFlyingPets:()=>typeof PET_FLIES==='undefined'?null:PET_FLIES,
     getFlyLift:()=>typeof PET_FLY_LIFT==='undefined'?11:PET_FLY_LIFT,
     getDrawPetImage:()=>typeof drawPetImg==='function'?drawPetImg:null,
@@ -273,13 +274,10 @@ window.CampV2 = (function(){
       if(QUADRO.fy*MH <= S.y) desenharQuadro(c,t);
       if(GUERREIRO.fy*MH <= S.y) desenharGuerreiro(c,t);
       if(petAtras) desenharPet(c,t);
+      if(S.pet2&&S.pet2.y<=S.y) desenharPet(c,t,S.pet2);
     }
     const hero=()=>{
-      if(S.sentado){                                        // no banco: o corpo sobe e as pernas encurtam
-        c.fillStyle='rgba(0,0,0,.34)'; c.fillRect(hx-11,hy-13,22,4);
-        c.beginPath(); c.rect(hx-60,hy-120,120,109); c.clip();
-        desenharHeroi(c,cls,'down',false,hx,hy-5,false,t); return;
-      }
+      if(S.sentado && window.MXFogueira?.senta(c,cls,hx,hy,t,village.jogos.falando(),MXWorld.cfg.motion)) return;
       c.fillStyle='rgba(0,0,0,.34)'; c.beginPath(); c.ellipse(hx,hy+7,11,4,0,0,Math.PI*2); c.fill();
       desenharHeroi(c,cls,dir,S.dir==='right',hx,hy+8,S.andando,t,village.jogos.progresso(),S.golpe?.ang);
     };
@@ -289,10 +287,12 @@ window.CampV2 = (function(){
         {y:QUADRO.fy*MH,draw:()=>desenharQuadro(c,t)},
         {y:GUERREIRO.fy*MH,draw:()=>desenharGuerreiro(c,t)});
       if(S.pet)layers.push({y:S.pet.y,draw:()=>desenharPet(c,t)});
+      if(S.pet2)layers.push({y:S.pet2.y,draw:()=>desenharPet(c,t,S.pet2)});
     }
     village.art.actors(c,layers);
     if(MXWorld.cfg.classicCamp){
       if(!petAtras) desenharPet(c,t);
+      if(S.pet2&&S.pet2.y>S.y) desenharPet(c,t,S.pet2);
       if(ARQ.fy*MH > S.y) desenharArqueiro(c,t);
       if(QUADRO.fy*MH > S.y) desenharQuadro(c,t);
       if(GUERREIRO.fy*MH > S.y) desenharGuerreiro(c,t);

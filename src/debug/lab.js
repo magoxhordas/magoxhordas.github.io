@@ -41,7 +41,7 @@
    btn('practice','Treinar',()=>{
      bossRushSelected=[value('duel')];
      startBossRush();selectedClass.p1=value('class');confirmCharSelect();
-     if(value('familiar'))currentPet=new PetCompanion(value('familiar'),player);
+     if(value('familiar')){currentPet=new PetCompanion(value('familiar'),player);currentPet2=duplaDePets=null;}
      lab.open=false;
    });
    group('Mapa');check('grid','Grade de 128 px');check('collision','Corpos e colisões');

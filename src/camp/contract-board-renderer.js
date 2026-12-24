@@ -23,14 +23,14 @@
       throw new TypeError('CampContractBoard.create recebeu dependencias invalidas.');
 
     // O estado do quadro muda so' quando o jogador mexe nele: basta olhar duas vezes por segundo.
-    let visto=-1e9,quadro={selos:['#ff7a5c','#7cc4ff'],levados:0,premio:false};
+    let visto=-1e9,quadro={selos:['#ff7a5c','#7cc4ff'],levados:0,premio:false,procurado:false};
     function estado(t){
       if(t-visto<500&&t>=visto) return quadro;
       visto=t;
       const C=global.ContractsSystem,D=global.ContractsData;
       if(C&&D) try{
         const e=C.estado(),cor=id=>D.CATEGORIAS[D.CONTRATOS.find(c=>c.id===id)?.categoria]?.cor||MEL;
-        quadro={selos:e.oferta.map(cor),levados:e.ativos.length,premio:e.concluidos.length>0};
+        quadro={selos:e.oferta.map(cor),levados:e.ativos.length,premio:e.concluidos.length>0,procurado:!!e.vinganca};
       }catch(_){}
       return quadro;
     }
@@ -96,7 +96,9 @@
       const lugares=[[-14,-24,8,12],[-5,-25,8,12]], vagas=[[5,-24,5,7],[5,-16,5,6]];
       lugares.forEach(([u,v,w,h],i)=>e.selos[i]?folha(u,v,w,h,e.selos[i],vento===i*2):marca(u,v,w,h));
       vagas.forEach(([u,v,w,h],i)=>{ if(i<e.levados) marca(u,v,w,h); else folha(u,v,w,h,'',vento===3+i); });
-      p(11,-23,3,4,PAPEL_SOMBRA); p(11,-23,3,1,PAPEL); p(12,-22,1,1,LETRA);      // um bilhete velho
+      if(e.procurado){                                     // cartaz de procurado: faixa vermelha e a foto
+        p(10,-24,6,10,'#1b0e15'); p(10,-25,5,10,PAPEL); p(10,-25,5,2,'#b23a34'); p(11,-22,3,4,TINTA); p(11,-21,1,1,'#ff7a6a'); p(13,-21,1,1,'#ff7a6a'); p(11,-17,3,1,LETRA);
+      }else{ p(11,-23,3,4,PAPEL_SOMBRA); p(11,-23,3,1,PAPEL); p(12,-22,1,1,LETRA); }      // um bilhete velho
 
       // pagamento parado: a moeda quica em cima do telhado e solta faiscas
       if(e.premio){

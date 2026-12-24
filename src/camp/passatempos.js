@@ -19,7 +19,7 @@
  };
  // Quanto vale cada distância do centro, em unidades de mundo.
  const pontos=d=>d<5?10:d<9?8:d<13?6:d<17?4:d<=RAIO-3?2:0;
- function create({S,m,people,dist,notify,classe}){
+ function create({S,m,people,dist,notify,classe,fogo}){
    const F=g.CampPassatemposFalas,ordem={};
    const coisas=CampValley.objetos.filter(o=>TIPOS[o.nome]).map(o=>{
      const t=TIPOS[o.nome];return {...t,o,x:t.fixo?.x??o.x,y:t.fixo?.y??o.y+t.dy};
@@ -42,9 +42,10 @@
      return lista[ordem[k+'-']=fila.shift()];
    }
    // ── Conversa em cena ──
-   function dizer(k,lista,onde){
-     m.fala={linhas:sortear(k,lista),i:0,ate:0,onde,x:S.x,y:S.y};proxima(true);
+   function falar(linhas,onde,raio=150){
+     m.fala={linhas,i:0,ate:0,onde,raio,x:raio>150?onde.x:S.x,y:raio>150?onde.y:S.y};proxima(true);
    }
+   function dizer(k,lista,onde){falar(sortear(k,lista),onde)}
    function proxima(primeira){
      const f=m.fala;if(!f)return;
      if(!primeira)f.i++;
@@ -52,6 +53,7 @@
      const [quem,texto]=f.linhas[f.i],p=people.find(p=>p.name===quem);
      f.ate=m.time+1.25+texto.length*.05;
      if(p){p.wave=1.04;som('neighbor',p.id)}else som('hover');
+     f.ate+=fogo?.quem(quem)?.35:0;
    }
    function conversar(tipo,onde){
      const b=F.FALAS[tipo],id=classe();
@@ -61,8 +63,10 @@
    function balao(){
      const f=m.fala;if(!f)return null;
      const [quem,texto]=f.linhas[f.i];
-     if(quem==='H')return {texto,cor:MXAnimation.colors[classe()]||ivory,x:S.x,y:S.y-(S.sentado?72:58),lado:!!f.onde.alto};
+     if(quem==='H')return {texto,cor:MXAnimation.colors[classe()]||ivory,x:S.x,y:S.y-(S.sentado?76:58),lado:!!f.onde.alto};
      const p=people.find(p=>p.name===quem);
+     const h=fogo?.quem(quem);
+     if(h)return {nome:quem,texto,cor:h.cor||gold,x:h.x,y:h.y-(quem==='Arqueiro'?52:76)};
      if(p)return {nome:quem,texto,cor:p.color,x:p.x,y:p.y-57,p};
      return {nome:quem,texto,cor:f.onde.cor||gold,x:f.onde.x,y:f.onde.y-(f.onde.alto||72)};
    }
@@ -70,7 +74,8 @@
    function virar(x,y){const dx=x-S.x,dy=y-S.y;S.dir=abs(dx)>abs(dy)*1.1?(dx<0?'left':'right'):dy<0?'up':'down'}
    function golpear(o){virar(o.x,o.y-20);S.golpe={t:m.time,ang:Math.atan2(o.y-20-S.y,o.x-S.x)}}
    function sentar(o){
-     const lado=S.x<o.x?-13:13;
+     const lado=fogo?fogo.lugar(o):S.x<o.x?-13:13;
+     if(lado===null){fogo.ouvir();return}
      S.sentado={x:o.x+lado,desde:m.time,prosa:m.time+1.6};S.x=o.x+lado;S.y=o.y+16;S.dir='down';som('back');
    }
    function levantar(){if(S.sentado){S.sentado=null;m.fala=null}}
@@ -125,12 +130,13 @@
    // ── O que está ao alcance ──
    const ocupado=()=>!!(m.mira||S.sentado);
    function alvoDe(k){
-     const o=k.o;
-     return {id:'passatempo',vivo:true,rotulo:k.rotulo,cor:k.cor,abrir(){
+     const o=k.o,cheio=o.nome==='banco'&&fogo?.lugar(o)===null;
+     return {id:'passatempo',vivo:true,rotulo:cheio?'Ouvir a conversa':k.rotulo,cor:k.cor,abrir(){
        if(o.nome==='alvo'){atirar();return}
        if(o.nome==='boneco'){pancada(o);return}
        if(o.nome==='bigorna'){malhar(o);return}
        if(m.fala){proxima();return}
+       if(k.abrir){virar(o.x,o.y-10);k.abrir();return}
        if(o.nome==='banco'){sentar(o);return}
        virar(o.x,o.y-10);
        if(o.nome==='caldeirao')m.provou=m.time;
@@ -138,9 +144,10 @@
        conversar(k.falas,{x:o.x,y:o.y,alto:o.nome==='espantalho'?96:78,cor:k.cor});
      }};
    }
+   const todas=()=>fogo?[...coisas,...fogo.coisas()]:coisas;
    function perto(){
      let melhor=null,menor=Infinity;
-     for(const k of coisas){const d=hypot(S.x-k.x,S.y-k.y);if(d<k.raio&&d<menor){menor=d;melhor=alvoDe(k)}}
+     for(const k of todas()){const d=hypot(S.x-k.x,S.y-k.y);if(d<k.raio&&d<menor){menor=d;melhor=alvoDe(k)}}
      for(const p of m.soltos||[]){
        const d=hypot(S.x-p.x,S.y-p.y);
        if(d<44&&d<menor){menor=d;melhor={id:'passatempo',vivo:true,rotulo:'Carinho em '+PET_DEFS[p.id].name,cor:PET_DEFS[p.id].color,abrir:()=>m.fala?proxima():carinho(p)}}
@@ -160,11 +167,14 @@
      if(S.golpe&&m.time-S.golpe.t>GOLPE)S.golpe=null;
      const f=m.fala;
      if(f){
-       if(hypot(S.x-f.x,S.y-f.y)>150)m.fala=null;
+       if(hypot(S.x-f.x,S.y-f.y)>(f.raio||150))m.fala=null;
        else if(m.time>f.ate)proxima();
      }else if(S.sentado&&m.time>S.sentado.prosa&&!m.round){
-       conversar('banco',{x:S.x,y:S.y});S.sentado.prosa=m.time+22;
-     }
+       // No banco, os heróis falam da última partida; de vez em quando a vila também puxa assunto.
+       S.sentado.vez=(S.sentado.vez||0)+1;
+       if(S.sentado.vez%4===0||!fogo?.ouvir())conversar('banco',{x:S.x,y:S.y});
+       S.sentado.prosa=m.time+22;
+     }else if(!m.round&&!m.mira){const c=fogo?.estreia();if(c)falar(c,g.MXFogueira.FOGO,260)}
    }
    function sair(){levantar();m.mira=null;m.fala=null;S.golpe=null}
    // ── Desenho em cima da cena, em coordenadas do mundo ──
@@ -216,7 +226,8 @@
        return {x:o.x,y:o.y-94,baixo:o.y+20,cor:'#ffd486',texto:m.serie+' golpes seguidos · recorde '+marcas.boneco}}
      return null;
    }
-   return {perto,preso,passo,sair,ocupado,mirando:()=>!!m.mira,agir:atirar,desenhar,chao,balao,placar,coisas,pontos,progresso:()=>S.golpe?min(.99,(m.time-S.golpe.t)/GOLPE):null};
+   m.jogos={falar,dizer};
+   return {todas,perto,preso,passo,sair,ocupado,mirando:()=>!!m.mira,falando:()=>m.fala?.linhas[m.fala.i]?.[0]==='H',agir:atirar,desenhar,chao,balao,placar,coisas,pontos,progresso:()=>S.golpe?min(.99,(m.time-S.golpe.t)/GOLPE):null};
  }
  g.CampPassatempos={create,TIPOS,LINHA};
 })(globalThis);

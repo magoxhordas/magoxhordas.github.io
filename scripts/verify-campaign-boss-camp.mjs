@@ -168,7 +168,7 @@ assert(environmentSource.includes('function desenharAmbiente(c,t)')&&
 assert(!camp.includes('function petAtivo()')&&!camp.includes('function atualizarPet(dt)')&&!camp.includes('function desenharPet(c,t)'),
   'implementacao do pet voltou para o index');
 assert(petSource.includes('function petAtivo()')&&petSource.includes('function atualizarPet(dt)')&&
-  petSource.includes('function desenharPet(c,t)'),'pet-system nao contem o comportamento extraido');
+  petSource.includes('function desenharPet(c,t,p=S.pet)'),'pet-system nao contem o comportamento extraido');
 assert(html.includes('window.CampPetSystem.create({')&&html.includes('getActivePetId:()=>')&&
   html.includes('getDrawPetImage:()=>'),'CampV2 nao injeta as dependencias no pet-system');
 assert(html.includes('const petAtras = S.pet && S.pet.y <= S.y;')&&

@@ -17,6 +17,8 @@
        if(grid[i-cols]&&clear(point(i),point(i-cols))){links[i]|=4;links[i-cols]|=8}
      }
    }
+   // Um troféu novo muda o chão: a grade é refeita no próximo trajeto.
+   const refaz=()=>{tag=null};
    const point=i=>({x:i%cols*step,y:Math.floor(i/cols)*step});
    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
    function clear(a,b){
@@ -92,7 +94,7 @@
      if(len>=d)route.shift();
      return {dx,dy,x,y,len};
    }
-   return {path,follow,clear,distance};
+   return {path,follow,clear,distance,refaz};
  }
  g.CampPaths={create};
 })(globalThis);

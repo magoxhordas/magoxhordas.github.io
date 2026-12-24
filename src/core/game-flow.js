@@ -1,5 +1,6 @@
 // Fluxo entre telas: voltar ao menu, sair, pausar e retomar a partida.
 function goMainMenu(){
+  if(globalThis.MXTreino?.sair(true))return; // do treino a volta é para a Casa de Treino
   if(typeof RunStats!=='undefined'&&RunStats.active&&typeof PostRunScreen!=='undefined'){
     PostRunScreen.finishAndOpen('abandoned',{wave:typeof wave==='number'?wave:1,level:typeof player!=='undefined'&&player?player.level:1});
     return;

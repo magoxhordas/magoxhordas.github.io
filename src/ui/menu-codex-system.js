@@ -1232,7 +1232,7 @@ function gamePetIconHtml(id,size=38,extraClass=''){
   // arte nova (PNG) quando existir — o sprite de grade ficava borrado ao ampliar
   if(typeof PET_IMG_SETS!=='undefined'&&PET_IMG_SETS[id]){
     const px=Math.max(12,Number(size)||38);
-    return `<img class="game-pixel-icon ${extraClass}" src="assets/pets/${id}/icon.png" `
+    return `<img class="game-pixel-icon ${extraClass}" src="assets/pets/${id}/icon${globalThis.MXFamiliars?.evoluiu(id)?'-evo':''}.png" `
          + `width="${px}" height="${px}" alt="" aria-hidden="true" `
          + `style="image-rendering:pixelated;object-fit:contain;">`;
   }

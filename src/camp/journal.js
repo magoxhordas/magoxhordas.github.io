@@ -87,7 +87,11 @@
      for(const [key,n] of [['coin',campCoins],['wood',globalInventory.madeira],['stone',globalInventory.pedra]]){
        const item=el('span','');item.append(icon(key,25),el('strong','',n+' '+(key==='coin'?'moedas':itemName(key==='wood'?'madeira':'pedra'))));top.append(item);
      }
-     modal.append(top,el('p','','Cada nível é permanente e vale para os dois heróis a partir da próxima expedição.'));
+     const classe=selectedClass.p1||'mage',rec=g.MXTreino.recorde(classe),pratica=el('div','vale-boneco');
+     const dito=el('div','');dito.append(el('strong','','Boneco de treino'),el('small','',rec?'Seu recorde com '+CLASS_DEFS[classe].name+': '+rec+' de dano por segundo':'Bata nele e veja o seu dano por segundo. Dá para testar todas as armas.'));
+     const vai=btn('Bater no boneco',()=>close(()=>g.MXTreino.entra('boneco')),'vale-accept');vai.dataset.boneco='1';
+     pratica.append(dito,vai);
+     modal.append(top,pratica,el('p','','Cada nível é permanente e vale para os dois heróis a partir da próxima expedição. O nível 5 pede uma prova curta.'));
      if(feedback)modal.append(el('div','vale-result',feedback));
      const grid=el('div','vale-levels');
      for(const [id,name,desc,symbol,color] of B.skills){
@@ -96,9 +100,11 @@
        const title=el('div','');title.append(el('strong','',name),el('small','',desc+' por nível'));
        const ticks=el('div','vale-ticks');ticks.setAttribute('aria-label',v+' de 5');
        for(let i=0;i<5;i++)ticks.append(el('i',i<v?'lit':''));
-       const cost=el('small','',v===5?'Treino completo':c.coins+' moedas · '+c.madeira+' madeira · '+c.pedra+' pedra');
+       const prova=B.faltaProva(id)&&g.MXTreino.PROVAS[id];
+       const cost=el('small','',prova?'Prova: '+prova.nome+'. '+prova.dica:v===5?'Treino completo':c.coins+' moedas · '+c.madeira+' madeira · '+c.pedra+' pedra');
        const buy=btn(v===5?'Máximo':'Treinar',()=>{if(B.train(id))training(name+' alcançou o nível '+(v+1)+'. '+desc+'.')});
        buy.dataset.train=id;buy.disabled=v===5||campCoins<c.coins||globalInventory.madeira<c.madeira||globalInventory.pedra<c.pedra;
+       if(prova){buy.textContent='Fazer a prova';buy.disabled=false;buy.classList.add('vale-prova');buy.onclick=()=>close(()=>g.MXTreino.entra(id))}
        row.append(el('b','',symbol),title,ticks,cost,buy);grid.append(row);
      }
      const routes=el('div','vale-buttons');

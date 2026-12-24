@@ -142,7 +142,7 @@
      if(g.MXLab)MXLab.overlay(c);
    },
    hud(c,t){
-     g.MXMiniMapa?.desenhar(c,t);
+     if(!g.MXTreino?.ativo)g.MXMiniMapa?.desenhar(c,t);
      c.save();
      const mx=g.MXView.w/2,my=g.MXView.h/2;
      // Setas na borda da tela para o chefe e os avisos que ficaram fora da vista.

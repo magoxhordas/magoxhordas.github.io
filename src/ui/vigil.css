@@ -54,6 +54,8 @@ body.vg-hud.campaign-hud-active :is(#ui-top,#rv-party,#weapon-slots-wrap,#dash-b
 #vg-hud .vh-chip svg{width:var(--ic);height:var(--ic)}
 #vg-hud .vh-chip b{margin-left:auto;color:#fbe7a6}
 #vg-hud .vh-kills b{color:#eaf6ff}
+#vg-hud .vh-praga{display:none;min-width:0;padding-right:0;justify-content:center;filter:sepia(1) hue-rotate(300deg) saturate(2.4)}
+#vg-hud .vh-praga.on{display:flex}
 body.boss-rush-no-coins #vg-hud .vh-gold{display:none}
 
 /* Herói: embaixo à esquerda. Retrato, vida, XP e a fileira de espaços. */
@@ -121,7 +123,7 @@ body.vg-band #vg-hud .vh-body{display:contents}
 body.vg-band #vg-hud .vh-portrait{grid-row:1/4;width:calc(var(--u) * 26);height:calc(var(--u) * 26);border-width:calc(var(--u) * 4)}
 body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 18);height:calc(var(--u) * 18)}
 body.vg-band #vg-hud .vh-head{grid-column:2;height:calc(var(--u) * 8);gap:calc(var(--u) * 2);min-width:0}
-body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;min-width:0}
+body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body.vg-band #vg-hud .vh-lv{flex:none}
 body.vg-band #vg-hud :is(.vh-hp,.vh-xp){grid-column:2}
 body.vg-band #vg-hud .vh-slots{display:none}
@@ -138,6 +140,7 @@ body.vg-band.boss-rush-no-coins #vg-hud .vh-clock{display:none}
 body.vg-band #vg-hud .vh-purse{flex-direction:row;gap:calc(var(--u) * 2)}
 body.vg-band #vg-hud .vh-chip{flex:1 1 0;width:auto;min-width:0;height:calc(var(--u) * 16);gap:var(--u)}
 body.vg-band #vg-hud .vh-chip svg{width:calc(var(--u) * 10);height:calc(var(--u) * 10)}
+body.vg-band #vg-hud .vh-praga{flex:0 0 auto}
 body.vg-band.boss-rush-no-coins #vg-hud .vh-kills{flex:0 0 calc(50% - var(--u))}
 body.vg-band.campaign-coop-active #vg-hud .vh-purse{display:none}
 /* Direita: o objetivo diz o que fazer em duas linhas; o rótulo "objetivo obrigatório" sai. */
@@ -155,7 +158,7 @@ body.vg-band.campaign-hud-active #necromancer-resource-hud{
  left:var(--sl)!important;right:auto!important;top:calc(var(--st) + var(--u) * 84)!important;bottom:auto!important;
  width:max-content!important;min-width:var(--bw)!important;max-width:none!important;transform:none!important;flex-flow:column!important;align-items:stretch!important}
 body.vg-band.campaign-coop-active #necromancer-resource-hud{top:calc(var(--st) + var(--u) * 104)!important}
-body.vg-band #necromancer-resource-hud .necro-ficha{display:grid}
+body.vg-band #necromancer-resource-hud .necro-ficha{display:grid;row-gap:var(--u)}
 /* Em dupla, cada ficha diz de quem é: aqui elas não ficam em cima do cartão. */
 body.vg-band.campaign-coop-active #necromancer-resource-hud .necro-ficha::before{content:"P1";color:#fbe7a6}
 body.vg-band.campaign-coop-active #necromancer-resource-hud .necro-ficha[data-vaga="1"]::before{content:"P2"}
@@ -564,3 +567,49 @@ body .achievement-toast-icon{border:calc(var(--um) * 4) solid transparent!import
 #village-dialog .vill-faces button span:not(.vill-portrait){font-size:calc(var(--um) * 4)!important;line-height:1.5!important;white-space:nowrap}
 #village-dialog :is(.vill-pin,.vale-place,.vill-faces button):is(:hover,:focus-visible){background:#2c4a73!important;border-color:#d6f5ff!important}
 #village-dialog .vill-stops button i{white-space:nowrap;min-width:2ch}
+
+/* ── Casa de Treino (camp/treino.js) ─────────────────────────────────
+   O painel do treino toma o lugar da onda: mesmo canto, mesma moldura. */
+body.em-treino #vg-hud :is(.vh-wave,.vh-purse,.vh-slots){display:none!important}
+body.em-treino #campaign-objective-panel{display:none!important}
+#vg-hud .treino-hud{position:absolute;inset:0;pointer-events:none}
+#vg-hud .tr-quadro{position:absolute;left:calc(var(--gl) + var(--u) * 3);top:calc(var(--gt) + var(--u) * 3);width:calc(var(--u) * 104);
+ display:grid;gap:calc(var(--u) * 3);padding:var(--u) calc(var(--u) * 2)}
+#vg-hud .tr-quadro small{font-size:calc(var(--u) * 8);color:#8fadcc}
+#vg-hud .tr-quadro strong{font-size:calc(var(--u) * 16);line-height:1;color:#fbe7a6;text-shadow:calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--vg-ink)}
+#vg-hud .tr-quadro .tr-placar{font-size:calc(var(--u) * 8);line-height:1.25}
+#vg-hud .tr-quadro .tr-oque{color:#9fb0c6}
+#vg-hud .tr-quadro dl{display:grid;grid-template-columns:1fr auto;gap:calc(var(--u) * 2);margin:0;color:#9fb0c6}
+#vg-hud .tr-quadro dd{margin:0;color:#eaf6ff;text-align:right}
+#vg-hud .treino-hud.novo .tr-rec{color:#8ff0b4}
+#vg-hud .tr-tempo{height:calc(var(--u) * 5);padding:var(--u);background:var(--vg-ink)}
+#vg-hud .tr-tempo i{display:block;height:100%;width:100%;background:linear-gradient(#d6f5ff 0 var(--u),#3683b4 var(--u))}
+#vg-hud .treino-hud.acaba .tr-tempo i{background:linear-gradient(#ffa0b0 0 var(--u),#cf4a62 var(--u))}
+#vg-hud .tr-botoes{position:absolute;right:calc(var(--gr) + var(--u) * 3);top:calc(var(--gt) + var(--u) * 3);width:calc(var(--u) * 96);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 2)}
+#vg-hud .tr-botoes .tr-arma,#vg-hud .tr-botoes .tr-sair:only-child{grid-column:1/-1}
+.tr-bot{pointer-events:auto;cursor:pointer;min-height:44px;padding:4px 8px;border:calc(var(--u) * 4) solid transparent;border-image:var(--vk-plate) 4 fill / calc(var(--u) * 4) stretch;
+ background:none;color:#dbe5f0;font:normal calc(var(--u) * 8)/1.15 var(--vg-font);text-shadow:var(--u) var(--u) 0 var(--vg-ink)}
+.tr-bot:hover:enabled,.tr-bot:focus-visible{border-image-source:var(--vk-gold);color:#fff3c4;outline:none}
+.tr-bot:disabled{opacity:.55;cursor:default}
+#vg-hud .tr-conta{position:absolute;left:0;right:0;top:26%;display:grid;justify-items:center;gap:calc(var(--u) * 4);text-align:center}
+#vg-hud .tr-conta[hidden]{display:none}
+#vg-hud .tr-conta b{font-size:calc(var(--u) * 32);line-height:1;color:#fbe7a6;text-shadow:calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--vg-ink)}
+#vg-hud .tr-conta p{margin:0;max-width:calc(var(--u) * 190);padding:calc(var(--u) * 3) calc(var(--u) * 5);background:#060d1ce0;color:#eaf6ff;line-height:1.4}
+/* Celular: o quadro entra na pilha da esquerda e os botões ficam embaixo da pausa. */
+body.vg-band.em-treino #vg-hud .treino-hud{position:static;display:contents}
+body.vg-band.em-treino #vg-hud .tr-quadro{position:static;width:var(--bw);padding:0 var(--u)}
+body.vg-band.em-treino #vg-hud .tr-botoes{left:auto;right:var(--sr);top:calc(var(--st) + var(--u) * 34);width:var(--bwr);max-height:calc(100dvh - var(--u) * 100);gap:4px}
+/* O quadro das almas desce para baixo do placar, que é mais alto que o da onda. */
+body.vg-band.em-treino.campaign-hud-active #necromancer-resource-hud{top:calc(var(--st) + var(--u) * 105)!important}
+body.vg-band.em-treino #vg-hud .tr-bot{padding:0 2px;border-width:calc(var(--u) * 3)}
+
+.treino-fim{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:12px;background:#030713b8;font:normal 16px/1.35 var(--vg-font);color:#dbe5f0}
+.tr-cartao{--u:2px;width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:10px;padding:12px 16px;text-align:center}
+.tr-cartao small{color:#8fadcc;font-size:16px}
+.tr-cartao h3{margin:0;font:normal 32px/1.1 var(--vg-font);color:#fbe7a6;text-shadow:2px 2px 0 var(--vg-ink)}
+.tr-fala{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left}
+.tr-fala img{width:64px;height:64px;image-rendering:pixelated}
+.tr-fala p,.tr-cartao .tr-saldo{margin:0}
+.tr-cartao .tr-saldo{color:#8ff0b4}
+.tr-fim-botoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tr-fim-botoes .tr-bot{--u:2px;padding:4px 14px}

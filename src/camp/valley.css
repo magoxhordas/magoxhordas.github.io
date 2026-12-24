@@ -93,3 +93,8 @@
 }
 @media(prefers-reduced-motion:reduce){.vale-name .vill-portrait{animation:none}}
 body.rv-still .vale-name .vill-portrait{animation:none}
+/* Boneco de treino: a primeira coisa da Casa de Treino. */
+.vale-boneco{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 14px;margin:8px 0;background:#12203a;border-left:2px solid #7fc4ea}
+.vale-boneco>div{flex:1 1 240px}
+.vale-boneco strong{font:20px Georgia;color:#cfeaff}
+.vale-boneco small{display:block;font:14px/1.4 "Segoe UI",sans-serif;color:#b9c6dd}

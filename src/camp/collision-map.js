@@ -65,12 +65,16 @@
    ...varias('cristal',[1652,143],[1766,112,1],[1880,140,2]),
    ...varias('rocha',[112,612,30],[1046,744,20],[1990,1096,26],[1898,860,20],[1078,1350,26])
  ];
+ /* Troféus dos chefes vencidos em volta da fogueira, um para cada canto livre da praça e a
+    Hidra no lugar de honra, atrás do fogo. Nenhum encosta em outra peça nem fica na estrada
+    de quem passa. O pedestal só vira obstáculo depois da vitória (fogueira.js). */
+ const trofeus=[['skeleton_king',590,682],['aracne',584,570],['ice_giant',953,570],['balrog',912,682],['worm',1012,674],['hydra',764,460]];
  // Onde cada pet solto descansa, em volta do Santuário.
  const ninhos=[[1052,1030],[1290,1006],[1258,1052],[1008,952],[1312,960]];
  const nodes=[];
  const groups={
    madeira:[[484,674],[488,752],[300,1072],[260,1314],[328,1368],[544,1038],[924,1304],[1910,1180],[1790,1164]],
-   pedra:[[950,554],[1000,656],[412,1064],[1104,1122],[1660,224],[1762,206],[1890,214],[1834,862],[1744,788]],
+   pedra:[[1440,860],[1580,1340],[412,1064],[1104,1122],[1660,224],[1762,206],[1890,214],[1834,862],[1744,788]],
    erva:[[540,818],[1336,892],[1342,740],[672,1158],[1012,1316],[1174,1234],[1840,930],[1924,1118]],
    cogumelo_lua:[[946,1056],[244,1400],[904,1380],[1204,1108],[1414,316],[1948,1012]],
    raiz_sangue:[[504,1140],[1100,1220],[1812,1224],[1930,812]],
@@ -82,7 +86,7 @@
  /* Plantas de enfeite: poucas, inteiras e longe de tudo. scripts/verify-acampamento.mjs mede o
     desenho de cada peça e reprova a que encostar em lâmpada, recurso, estrada ou construção. */
  const flora=[
-   ['moita1',144,186],['touceira0',706,436],['moita3',866,444],['touceira0',418,454],['touceira0',294,650],['touceira3',1024,798],
+   ['moita1',144,186],['touceira0',698,436],['moita3',866,444],['touceira0',418,454],['touceira0',294,650],['touceira3',1024,798],
    ['moita0',1338,816],['moita2',506,878],['touceira0',1756,988],['touceira3',830,1182]
  ].map(([nome,x,y])=>({nome,x,y}));
  function create(F,E){
@@ -138,6 +142,6 @@
  ]);
  // Quem chega ao vale aparece na estrada entre a fogueira e o portal.
  const chegada={x:752,y:812};
- global.CampValley={chegada,width,height,homes,portas,bridges,river,ponte,RIO,lago,pier,objetos,BASES,nodes,ninhos,estradas,flora};
+ global.CampValley={chegada,width,height,homes,portas,bridges,river,ponte,RIO,lago,pier,objetos,trofeus,BASES,nodes,ninhos,estradas,flora};
  global.CampCollisionMap=Object.freeze({create,index,FOOTPRINT});
 })(window);

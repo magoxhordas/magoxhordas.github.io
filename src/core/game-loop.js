@@ -165,7 +165,8 @@ function loop(ts){
     updateScreenShake(dt);
     if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.atualizar(dt);
     // Pet companion update
-    if(currentPet){ currentPet.update(dt); clampCampaignEntity(currentPet); }
+    if(currentPet){ duplaDePets?.update(dt); currentPet.update(dt); clampCampaignEntity(currentPet); }
+    if(currentPet2){ currentPet2.update(dt); clampCampaignEntity(currentPet2); }
     // Wild pet boss update
     if(petBoss&&!petBoss.dead){
       const alvo=gameMode===2&&player2&&!player2.dead&&
@@ -181,6 +182,7 @@ function loop(ts){
     checkPetProjCollisions();
     MXEncounters.tick();
     MXRun.after(dt);
+    globalThis.MXTreino?.tick(dt);
     } catch(err){ console.error('[GameLoop]', err); }
   }
 
@@ -203,10 +205,11 @@ function loop(ts){
   drawFirePatches(t);
   MXScene.under(ctx,t);
   globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);
+  globalThis.MXTreino?.chao(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t,true);
   campaignEvents.draw(ctx,t);
-    MXFamiliars.drawTrail(ctx,currentPet);
+    MXFamiliars.drawTrail(ctx,currentPet);MXFamiliars.drawTrail(ctx,currentPet2);
   for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss]){
     if(boss&&!BossModifierSystem.chefeOculto(boss))MXDuelFX.ground(ctx,boss);
   }
@@ -215,7 +218,7 @@ function loop(ts){
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
     ...NecromancerSystem.corpos(ctx,t),
-    ...(globalThis.MXBaus?.ents(ctx,t)||[]),
+    ...(globalThis.MXBaus?.ents(ctx,t)||[]),...(globalThis.MXTreino?.ents(ctx,t)||[]),
     ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
     ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),
@@ -223,6 +226,7 @@ function loop(ts){
     ...(bossSpider&&!bossSpider.dead?[{y:bossSpider.y,fn:()=>desenharChefe(bossSpider,t)}]:[]),
     ...(bossMajor&&!bossMajor.dead?[{y:bossMajor.y,fn:()=>desenharChefe(bossMajor,t)}]:[]),
     ...(currentPet?[{y:currentPet.y,fn:()=>currentPet.draw()}]:[]),
+    ...(currentPet2?[{y:currentPet2.y,fn:()=>currentPet2.draw()}]:[]),
     ...(petBoss&&!petBoss.dead?[{y:petBoss.y,fn:()=>{
       if(!MXFeras.oculta(petBoss))MXActors.boss(ctx,petBoss,petBoss.clock);
       petBoss.draw();
@@ -250,18 +254,19 @@ function loop(ts){
   }
   if(typeof BossModifierSystem!=='undefined')BossModifierSystem.draw(ctx,t);
   // Draw pet companion and wild pet boss
-  MXFamiliars.effects(ctx,currentPet);
+  MXFamiliars.effects(ctx,currentPet);MXFamiliars.effects(ctx,currentPet2);
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
   globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
+  globalThis.MXTreino?.ar(ctx,t);
   MXScene.over(ctx,t);
   MXQueda.sobre(ctx);
   drawLevelNotices();
   ctx.restore();
   ctx.save();
   campaignObjectives.drawOverlay(ctx,t,W,H);
-  if(typeof ComboHUD!=='undefined')ComboHUD.desenhar(ctx,[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),W,H);
+  if(typeof ComboHUD!=='undefined'&&!globalThis.MXTreino?.ativo)ComboHUD.desenhar(ctx,[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),W,H);
   // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar
   // por cima dele, e antes dos avisos de onda, que precisam ficar acima.
   if(typeof BossHUD!=='undefined'){

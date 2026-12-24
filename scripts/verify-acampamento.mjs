@@ -71,9 +71,9 @@ for(let i=0;i<tudo.length;i++)for(let j=i+1;j<tudo.length;j++){
 }
 /* A regra do vale: nenhum desenho encosta em outro. Mede a tinta de cada peça, sem a sombra, e
    compara todas: construção, lâmpada, árvore, pedra, recurso, planta, ponte e píer. */
-const pega=createRequire(import.meta.url),{pecas:OBJ}=pega('./lib/vila-objetos.cjs'),{pecas:NAT}=pega('./lib/vila-natureza.cjs'),casas=pega('./lib/vila-casas.cjs'),tintas={};
+const pega=createRequire(import.meta.url),{pecas:OBJ}=pega('./lib/vila-objetos.cjs'),{pecas:NAT}=pega('./lib/vila-natureza.cjs'),casas=pega('./lib/vila-casas.cjs'),{pecas:PREMIOS}=pega('./lib/vila-premios.cjs'),tintas={};
 const tinta=nome=>tintas[nome]??=(()=>{
-  const o=(OBJ[nome]||NAT[nome]||casas[nome])(),b=[1e9,1e9,-1e9,-1e9];
+  const o=(OBJ[nome]||NAT[nome]||casas[nome]||PREMIOS[nome])(),b=[1e9,1e9,-1e9,-1e9];
   for(const q of o.q||[o.tela])for(let y=0;y<q.h;y++)for(let x=0;x<q.w;x++)if(q.d[(y*q.w+x)*4+3]>140){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+1);b[3]=Math.max(b[3],y+1)}
   return b.map((v,i)=>2*(v-(i%2?o.ay:o.ax)));
 })();
@@ -85,19 +85,21 @@ const desenho=(nome,x,y,base=nome)=>{
 };
 const desenhos=[...V.objetos.map(o=>[o.nome+' '+o.x+','+o.y,desenho(o.casa?o.nome:cena.nomeDe(o),o.x,o.y,o.nome),o]),
   ...V.nodes.map(n=>[n.item+' '+n.id,desenho('no_'+n.item,n.x,n.y),n]),...V.flora.map(f=>[f.nome+' '+f.x+','+f.y,desenho(f.nome,f.x,f.y),f]),
-  ...V.bridges.map(y=>['ponte '+y,desenho('ponte',V.ponte(y),y)]),...V.bridges.map(y=>['lamparina da ponte '+y,desenho('lamparina',V.ponte(y)+92,y-84)]),['píer',desenho('pier',V.pier.x,V.pier.y)],['horta, alto',[294,140,634,212]],['horta',[380,212,634,412]]];
+  ...V.trofeus.map(([id,x,y])=>['troféu '+id,desenho('trofeu_'+id,x,y),{nome:'trofeu',x,y}]),...V.bridges.map(y=>['ponte '+y,desenho('ponte',V.ponte(y),y)]),...V.bridges.map(y=>['lamparina da ponte '+y,desenho('lamparina',V.ponte(y)+92,y-84)]),['píer',desenho('pier',V.pier.x,V.pier.y)],['horta, alto',[294,140,634,212]],['horta',[380,212,634,412]]];
 for(let i=0;i<desenhos.length;i++)for(let j=i+1;j<desenhos.length;j++){
   const [m,a]=desenhos[i],[n,b]=desenhos[j];
+  // A Hidra fica atrás do fogo de propósito: a ponta da chama só pode lamber o pedestal.
+  if(m.startsWith('fogueira')&&n.endsWith('hydra')){ok(b[3]-a[1]<=24,'a chama cobre o troféu da Hidra');continue}
   ok(a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1],`o desenho de ${m} encosta no de ${n}`);
 }
 // Planta e recurso ficam fora das estradas; lâmpada fica na beira, longe de quem para por perto.
 const daEstrada=(x,y)=>Math.min(...V.estradas.flatMap(([r,p])=>{const l=[];for(let i=2;i<p.length;i+=2){
   const ax=2*p[i-2],ay=2*p[i-1],vx=2*p[i]-ax,vy=2*p[i+1]-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));l.push(Math.hypot(x-ax-vx*t,y-ay-vy*t)-2*r)}return l}));
-for(const [nome,,o] of desenhos)if(o&&!o.casa&&!['portal','fogueira','bigorna','boneco','alvo'].includes(o.nome))ok(daEstrada(o.x,o.y-4)>0,nome+' está no meio da estrada');
+for(const [nome,,o] of desenhos)if(o&&!o.casa&&!['portal','fogueira','bigorna','boneco','alvo'].includes(o.nome)&&!nome.endsWith('hydra'))ok(daEstrada(o.x,o.y-4)>0,nome+' está no meio da estrada');
 const gente=[...R.cast.flatMap(p=>[...p.stops,p.seat].map(s=>[p.name,...s])),...R.circle.map(s=>['roda',...s])];
 const tiro=[g.CampPassatempos.LINHA.x-22,640,g.CampPassatempos.LINHA.x+22,g.CampPassatempos.LINHA.y+8];
 for(const [nome,b,o] of desenhos)if(o?.nome!=='alvo')ok(b[0]>=tiro[2]||b[2]<=tiro[0]||b[1]>=tiro[3]||b[3]<=tiro[1],nome+' está na frente do alvo');
-for(const [nome,b,o] of desenhos)if(['poste','varal'].includes(o?.nome))for(const [quem,x,y] of gente)ok(b[0]>=x+13||b[2]<=x-13||b[1]>=y+8||b[3]<=y-40,`${nome} fica em cima de ${quem} em ${x},${y}`);
+for(const [nome,b,o] of desenhos)if(['poste','varal','trofeu'].includes(o?.nome))for(const [quem,x,y] of gente)ok(b[0]>=x+13||b[2]<=x-13||b[1]>=y+8||b[3]<=y-40,`${nome} fica em cima de ${quem} em ${x},${y}`);
 const altos=cena.cena.filter(o=>o.alto);
 for(const n of V.nodes)for(const o of altos){const [l,t,w]=o.caixa;ok(!(n.y<o.y0&&n.y-14>t+16&&n.x>l+w*.07&&n.x<l+w*.93),`${n.item} ${n.id} fica atrás de ${o.nome}`)}
 for(const o of cena.cena)ok(Number.isFinite(o.y0),'peça sem linha de profundidade: '+o.nome);

@@ -34,7 +34,7 @@ function openTempleEvent(){
 function drawTempleCampfire(){
   const cv=document.getElementById('temple-canvas');
   if(!cv||state!=='temple') return;
-  MXTemplo.abrir(cv,{grupo:templeGrupo(),pet:currentPet?.petId,viva:()=>state==='temple'});
+  MXTemplo.abrir(cv,{grupo:templeGrupo(),pet:currentPet?.petId,pet2:currentPet2?.petId,viva:()=>state==='temple'});
 }
 
 /* A primeira escolha vale; clicar de novo só adianta a animação.

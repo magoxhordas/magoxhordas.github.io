@@ -45,6 +45,16 @@
       'Tem pagamento parado no quadro. Não é caridade, é o que você ganhou.',
       'Fez o serviço. Agora receba por ele.',
     ],
+    vinganca:[
+      '%c matou você na onda %o. Está contando para todo mundo.',
+      'Preguei o cartaz de %c bem no meio. De nada.',
+      '%c ainda ri de você. Eu ouvi daqui.',
+      'Dizem que a vingança é um prato frio. Eu prefiro quente. Vá buscar %c.',
+    ],
+    semanaFeita:[
+      'Contrato da semana cumprido. Agora descanse. Brincadeira. Ande.',
+      'Fechou a semana antes do fim. O outro grupo ainda está amarrando a bota.',
+    ],
     ocioso:[
       'Disciplina vence a força bruta.',
       'Não basta sobreviver. É preciso superar.',
@@ -63,7 +73,9 @@
     const S=sis();
     try{
       if(S.concluidosDetalhados().length) return sorteio(CONVERSA.premioPronto);
-      const ativos=S.ativosDetalhados();
+      const ativos=S.ativosDetalhados(),v=S.vinganca?.();
+      if(v&&Math.random()<.6) return sorteio(CONVERSA.vinganca).replace('%c',v.contrato.nome).replace('%o',v.onda||1);
+      if(S.semana?.().feito&&Math.random()<.3) return sorteio(CONVERSA.semanaFeita);
       if(ativos.length) return sorteio(CONVERSA.comContrato).replace(/\.$/,`. “${ativos[0].nome}”.`);
       return sorteio(Math.random()<0.35?CONVERSA.ocioso:CONVERSA.semContrato);
     }catch(_){ return sorteio(CONVERSA.ocioso); }
@@ -148,7 +160,7 @@
   let fecharQuadroAtual=null;
   /* Um icone por categoria e a raridade em quatro pedras: da' para
      comparar dois avisos sem ler o texto. */
-  const ICONE_CAT={espada:'sword2',bandeira:'portal',orbe:'orb',elmo:'emblem',cranio:'cranio'};
+  const ICONE_CAT={espada:'sword2',bandeira:'portal',orbe:'orb',elmo:'emblem',cranio:'cranio',lua:'moon'};
   const ORDEM_TIER=['comum','veterano','epico','lendario'];
   function premios(recompensa){
     const P=global.CampProgressionSystem||(typeof CampProgressionSystem!=='undefined'?CampProgressionSystem:null);
@@ -162,19 +174,35 @@
     }
     return out.join('');
   }
+  const prazo=w=>w.dias>1?`Muda em ${w.dias} dias`:w.dias===1?'Muda amanhã':w.horas>1?`Muda em ${w.horas} horas`:'Muda daqui a pouco';
+  // Cartaz de procurado: a cara do chefe, o deboche dele e quantas vezes ele já ganhou.
+  function cartaz(c,opts){
+    const feito=opts.pronto,vezes=c.mortes>1?`Matou você ${c.mortes}${c.mortes>=dad().MAX_MORTES?' vezes ou mais':' vezes'}`:`Matou você${opts.onda?' na onda '+opts.onda:''}`;
+    return `<article class="gr-card gr-procurado${feito?' pronto':''}">
+      <div class="gr-foto"><img src="assets/${c.icone}/icon.png" alt="">${feito?'<span class="gr-selo">FEITO</span>':''}</div>
+      <div class="gr-ficha">
+        <span class="gr-manchete">${feito?'Vingança cumprida':'Procurado'}</span>
+        <span class="gr-cnome">${esc(c.nome)}</span>
+        <p class="gr-cdesc">${esc(feito?'O deboche acabou. Receba a sua parte.':vezes+'. '+c.desc)}</p>
+        ${feito?'':`<p class="gr-deboche">“${esc(c.deboche)}”</p>`}
+        <div class="gr-pe"><div class="gr-premio"><span>Paga</span><ul>${premios(c.recompensa)}</ul></div>${opts.botao||''}</div>
+      </div>
+    </article>`;
+  }
   function cartao(c,opts){
+    if(c.categoria==='vinganca') return cartaz(c,opts);
     const D=dad();
     const cat=D.CATEGORIAS[c.categoria]||{nome:c.categoria,cor:COR};
     const tier=D.TIERS[c.tier]||{nome:c.tier,cor:COR}, nivel=ORDEM_TIER.indexOf(c.tier);
     const av=opts.avaliacao;
     const barra = av ? `<div class="gr-barra"><i style="width:${Math.round(av.progresso*100)}%"></i></div>
       <span class="gr-prog">${Math.min(num(av.valor),c.alvo).toLocaleString('pt-BR')} / ${c.alvo.toLocaleString('pt-BR')}</span>` : '';
-    return `<article class="gr-card${opts.pronto?' pronto':''}" style="--cc:${cat.cor};--tc:${tier.cor}">
+    return `<article class="gr-card${opts.pronto?' pronto':''}${c.categoria==='semana'?' gr-semana':''}" style="--cc:${cat.cor};--tc:${tier.cor}">
       <div class="gr-chips">
         <span class="gr-cat">${icone(ICONE_CAT[cat.icone]||'target')}${esc(cat.nome)}</span>
-        <span class="gr-tier">${ORDEM_TIER.map((_,i)=>`<i${i<=nivel?' class="on"':''}></i>`).join('')}<em>${esc(tier.nome)}</em></span>
+        <span class="gr-tier">${opts.prazo?'':ORDEM_TIER.map((_,i)=>`<i${i<=nivel?' class="on"':''}></i>`).join('')}<em>${esc(opts.prazo||tier.nome)}</em></span>
       </div>
-      ${opts.pronto?'<span class="gr-selo">CONCLUÍDO</span>':''}
+      ${opts.pronto||opts.feito?`<span class="gr-selo">${opts.feito?'FEITO NESTA SEMANA':'CONCLUÍDO'}</span>`:''}
       <span class="gr-cnome">${esc(c.nome)}</span>
       <p class="gr-cdesc">${esc(c.desc)}</p>
       ${barra}
@@ -200,6 +228,14 @@
       prontos.map(c=>cartao(c,{pronto:true,
         botao:botao('Coletar',`ContractsUI.coletar('${c.id}')`,{ouro:true})})).join('')):'';
 
+    // Valem sozinhos, sem aceitar e sem ocupar vaga.
+    const w=S.semana(),v=S.vinganca();
+    const secFixos=secao('Sempre valendo',
+      (w.feito&&prontos.some(c=>c.id===w.contrato.id)?'':cartao(w.contrato,{prazo:'Igual para todos · '+prazo(w).toLowerCase(),feito:w.feito,
+        avaliacao:S.avaliarSemana(global.RunStats?.active?global.RunStats.getSnapshot():null)}))
+      +(v?cartao(v.contrato,{onda:v.onda})
+        :'<p class="gr-vaga">Nenhum chefe na sua lista de vingança. Morra para um e ele ganha um cartaz.</p>'));
+
     const secDisp=secao('No quadro', disponiveis.length
       ? disponiveis.map(c=>cartao(c,{
           botao:botao(cheio?'Sem espaço':'Aceitar',`ContractsUI.aceitar('${c.id}')`,{ouro:!cheio,desligado:cheio})})).join('')
@@ -213,7 +249,7 @@
         botao:botao('Abandonar',`ContractsUI.abandonar('${c.id}')`)})).join('')+vagas);
 
     caixa.innerHTML=cabeca('Quadro de Contratos', caixa.dataset.fala||falaDoMomento(),'ContractsUI.fechar()')
-      + `<div class="gr-corpo">${secPremio}${secDisp}${secAtivos}</div>`
+      + `<div class="gr-corpo">${secPremio}${secFixos}${secDisp}${secAtivos}</div>`
       + `<div class="gr-rodape">`
       + botao(est.rerolls>0?`Trocar avisos (${est.rerolls})`:'Sem trocas nesta visita','ContractsUI.atualizar()',{desligado:est.rerolls<=0})
       + botao('Voltar','ContractsUI.fechar()')

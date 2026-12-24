@@ -119,7 +119,8 @@
        const [a,b]=[mastros[i],mastros[i+1]];
        add(a.y-5,()=>festoon(a.x,a.y-98,b.x-a.x));
      }
-     const pets=Object.keys(PET_DEFS).filter(id=>capturedPets[id]&&!petMissions[id]&&S.pet?.id!==id);
+     data.fogo.desenhar(add,{c,t,peca,sombra:shadow,brilho:glow,quieto:cfg.motion});
+     const pets=Object.keys(PET_DEFS).filter(id=>capturedPets[id]&&!petMissions[id]&&S.pet?.id!==id&&S.pet2?.id!==id);
      m.soltos=pets.map((id,i)=>{
        const [u,v]=CampValley.ninhos[i%CampValley.ninhos.length],x=u+R(sin(t*.99+i)*8),y=v;
        add(y-8,()=>{shadow(x,y);MXFamiliars.camp(c,id,x,y-(id==='zefiro'?10:0),false,false,t*1000+i*433,'south')});

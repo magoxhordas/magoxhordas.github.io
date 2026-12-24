@@ -1,5 +1,5 @@
 // CampV2 companion behavior extracted without changing movement or rendering.
-// The CampV2 closure keeps the single S.pet state and injects accessors for the
+// The CampV2 closure keeps S.pet (and S.pet2, o par da dupla) and injects accessors for the
 // existing global pet selection/assets instead of duplicating them here.
 (function(global){
   'use strict';
@@ -7,7 +7,7 @@
   function create(deps){
     const {
       S,livre,getImageSets,getCapturedPets,getActivePetId,getFlyingPets,
-      getFlyLift,getDrawPetImage,
+      getFlyLift,getDrawPetImage,getActivePet2Id=()=>null,
     }=deps||{};
     if(!S||typeof livre!=='function'||typeof getImageSets!=='function'||
        typeof getCapturedPets!=='function'||typeof getActivePetId!=='function'||
@@ -28,25 +28,28 @@
       return null;
     }
 
-    function pontosLaterais(){
+    // lado 1: o lugar de sempre, à esquerda. lado -1: o par da dupla, à direita.
+    function pontosLaterais(lado){
       // Prioriza o lado tradicional, mas oferece alternativas ao redor do
       // jogador. Assim casas, tendas, fogueira e portal nao fazem o pet sumir
       // quando exatamente aquele primeiro ponto esta bloqueado.
       return [
-        {x:S.x+PET_OFFSET_X,y:S.y+PET_OFFSET_Y},
-        {x:S.x-PET_OFFSET_X,y:S.y+PET_OFFSET_Y},
-        {x:S.x-28,y:S.y+28},
-        {x:S.x+28,y:S.y+28},
-        {x:S.x,y:S.y-34},
-        {x:S.x,y:S.y+34},
+        {x:S.x+PET_OFFSET_X*lado,y:S.y+PET_OFFSET_Y},
+        {x:S.x-PET_OFFSET_X*lado,y:S.y+PET_OFFSET_Y},
+        {x:S.x-28*lado,y:S.y+28},
+        {x:S.x+28*lado,y:S.y+28},
+        {x:S.x,y:S.y-34*lado},
+        {x:S.x,y:S.y+34*lado},
       ];
     }
 
-    function pontoLateral(){ return pontosLaterais().find(pos=>livre(pos.x,pos.y))||null; }
+    // O par não escolhe o lugar onde o primeiro já está.
+    const vago=(pos,lado)=>lado>0||!S.pet||Math.hypot(pos.x-S.pet.x,pos.y-S.pet.y)>22;
+    function pontoLateral(lado){ return pontosLaterais(lado).find(pos=>livre(pos.x,pos.y)&&vago(pos,lado))||null; }
     function pontoPadrao(){ return {x:S.x,y:S.y}; }
 
-    function reposicionarAoLado(p){
-      const alvo=pontoLateral();
+    function reposicionarAoLado(p,lado){
+      const alvo=pontoLateral(lado);
       if(!alvo) return false;
       p.x=alvo.x; p.y=alvo.y;
       p.seguindo=false; p.andando=false; p.presoMs=0;
@@ -54,19 +57,26 @@
     }
 
     function atualizarPet(dt){
-      const id=petAtivo();
-      if(!id){ S.pet=null; return; }
-      if(!S.pet || S.pet.id!==id){
-        const alvo=pontoLateral()||pontoPadrao();
-        S.pet={id,x:alvo.x,y:alvo.y,dir:'south',flip:false,andando:false,seguindo:false,presoMs:0};
+      S.pet=seguir(S.pet,petAtivo(),1,dt);
+      const par=S.pet&&getActivePet2Id();
+      S.pet2=seguir(S.pet2,par&&par!==S.pet.id?par:null,-1,dt);
+    }
+    function seguir(p,id,lado,dt){
+      if(!id)return null;
+      if(!p || p.id!==id){
+        const alvo=pontoLateral(lado)||pontoPadrao();
+        p={id,x:alvo.x,y:alvo.y,dir:'south',flip:false,andando:false,seguindo:false,presoMs:0};
       }
-      const p=S.pet;
-      const alvo=pontoLateral()||pontoPadrao();
+      andar(p,lado,dt);
+      return p;
+    }
+    function andar(p,lado,dt){
+      const alvo=pontoLateral(lado)||pontoPadrao();
       const dx=alvo.x-p.x, dy=alvo.y-p.y, d=Math.hypot(dx,dy);
 
       // Se o jogador disparou para longe, nao deixa o companheiro atravessar o
       // mapa tentando alcancar a posicao antiga: recupera-o no ponto lateral.
-      if(d>PET_LONGE&&reposicionarAoLado(p)) return;
+      if(d>PET_LONGE&&reposicionarAoLado(p,lado)) return;
       if(d>PET_SEGUE) p.seguindo=true;
       else if(d<PET_PARA) p.seguindo=false;
       if(!p.seguindo){ p.andando=false; p.presoMs=0; return; }
@@ -91,7 +101,7 @@
           // Objetos estreitos podem bloquear os dois eixos do passo incremental.
           // O ponto lateral e validado por `livre`, portanto o recovery nao
           // atravessa paredes: apenas recoloca o pet num destino navegavel.
-          reposicionarAoLado(p);
+          reposicionarAoLado(p,lado);
         }
       }
 
@@ -99,8 +109,8 @@
       else if(Math.abs(dy)>.5) p.dir=dy<0?'north':'south';
     }
 
-    function desenharPet(c,t){
-      const p=S.pet; if(!p) return;
+    function desenharPet(c,t,p=S.pet){
+      if(!p) return;
       const flyingPets=getFlyingPets();
       const voa=!!(flyingPets&&flyingPets[p.id]);
       const sobe=voa?getFlyLift():0;

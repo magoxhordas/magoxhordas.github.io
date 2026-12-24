@@ -30,7 +30,15 @@
 
   const num=v=>Number.isFinite(Number(v))?Number(v):0;
   const dados=()=>global.ContractsData;
-  const porId=id=>dados()?.CONTRATOS.find(c=>c.id===id)||null;
+  const numeroDaSemana=()=>dados().semanaDe();
+  // Os do quadro vêm do catálogo; os da semana e os de vingança se montam pelo próprio id.
+  function porId(id){
+    const D=dados(),[tipo,a,b]=String(id||'').split(':');
+    if(!D) return null;
+    if(tipo==='semana'&&a) return Number.isSafeInteger(+a)?D.daSemana(+a):null;
+    if(tipo==='vinganca'&&a) return D.vinganca(a,+b);
+    return D.CONTRATOS.find(c=>c.id===id)||null;
+  }
 
   /* ── Metricas: cada uma le' o retrato da run e devolve UM numero ──
      Toda metrica citada no catalogo precisa existir aqui; o verificador
@@ -61,13 +69,14 @@
     },
   };
 
-  let estado=vazio();
+  let estado=vazio(),ultimos=[];
   let deps={
     adicionarMoedas:null, adicionarItem:null, notificar:null, salvar:null,
   };
 
   function vazio(){
-    return {versao:VERSAO,oferta:[],ativos:[],concluidos:[],rerolls:REROLLS_POR_VISITA,cumpridos:0};
+    return {versao:VERSAO,oferta:[],ativos:[],concluidos:[],rerolls:REROLLS_POR_VISITA,cumpridos:0,
+      semana:{numero:0,soma:0,feito:false}, vinganca:null, mortes:{}};
   }
 
   /* ── Persistencia ── */
@@ -83,6 +92,11 @@
         .map(c=>({id:c.id,concluidoEm:c.concluidoEm||null}));
       limpo.rerolls=Math.max(0,num(bruto.rerolls));
       limpo.cumpridos=Math.max(0,num(bruto.cumpridos));
+      const w=bruto.semana||{};
+      limpo.semana={numero:Math.floor(num(w.numero)),soma:Math.max(0,num(w.soma)),feito:w.feito===true};
+      for(const [id,n] of Object.entries(bruto.mortes||{})) if(dados()?.CHEFES[id]&&num(n)>0) limpo.mortes[id]=Math.floor(num(n));
+      const v=bruto.vinganca;
+      if(v&&dados()?.CHEFES[v.chefe]) limpo.vinganca={chefe:v.chefe,onda:Math.max(0,Math.floor(num(v.onda))),classe:String(v.classe||'')};
       return limpo;
     }catch(_){ return vazio(); }
   }
@@ -166,6 +180,54 @@
     }).filter(Boolean);
   }
 
+  /* ── Contrato da semana ──
+     Vale sem aceitar. Quando a semana vira, a soma volta a zero; prêmio já ganho continua
+     esperando no quadro, porque o id guarda o número da semana. */
+  function semanaAtual(){
+    const n=numeroDaSemana();
+    if(estado.semana.numero!==n){ estado.semana={numero:n,soma:0,feito:false}; persistir(); }
+    return dados().daSemana(n);
+  }
+  function avaliarSemana(s){
+    const c=semanaAtual(),av=s?avaliarContrato(c,s):{valor:0,progresso:0,contexto:true,concluido:false};
+    if(estado.semana.feito) return {...av,id:c.id,valor:c.alvo,alvo:c.alvo,progresso:1,concluido:true,contrato:c};
+    if(!c.soma) return {...av,id:c.id,alvo:c.alvo,contrato:c};
+    const valor=estado.semana.soma+(av.contexto?av.valor:0);
+    return {id:c.id,valor,alvo:c.alvo,progresso:Math.min(1,valor/c.alvo),contexto:av.contexto,concluido:av.contexto&&valor>=c.alvo,contrato:c};
+  }
+  function semana(){
+    const c=semanaAtual(),falta=Math.max(0,dados().fimDaSemana(estado.semana.numero)-Date.now());
+    return {contrato:c,feito:estado.semana.feito,soma:estado.semana.soma,dias:Math.floor(falta/864e5),horas:Math.floor(falta/36e5)};
+  }
+  /* ── Vingança ── */
+  function vinganca(){
+    const v=estado.vinganca;
+    return v?{contrato:dados().vinganca(v.chefe,estado.mortes[v.chefe]),onda:v.onda,classe:v.classe}:null;
+  }
+  const venceu=(s,chefe)=>(s?.bossFights||[]).some(f=>f&&f.victory&&dados().chefeId(f.id)===chefe);
+  function fecharEspeciais(s){
+    const fim=[];
+    const w=avaliarSemana(s);
+    if(!estado.semana.feito){
+      if(w.concluido){ estado.semana.feito=true; estado.concluidos.push({id:w.id,concluidoEm:Date.now()}); }
+      else if(w.contrato.soma) estado.semana.soma=w.valor;
+      fim.push(w);
+    }
+    const v=vinganca();
+    if(v&&venceu(s,v.contrato.chefe)){
+      estado.concluidos.push({id:v.contrato.id,concluidoEm:Date.now()});
+      delete estado.mortes[v.contrato.chefe]; estado.vinganca=null;
+      fim.push({id:v.contrato.id,valor:1,alvo:1,progresso:1,contexto:true,concluido:true,contrato:v.contrato});
+    }
+    // Quem matou agora vira o próximo procurado, mesmo que outra conta acabe de fechar.
+    const algoz=s.result==='defeat'&&s.mode!=='dungeon'?dados().chefeId(s.killer):null;
+    if(algoz){
+      estado.mortes[algoz]=Math.min(99,num(estado.mortes[algoz])+1);
+      estado.vinganca={chefe:algoz,onda:num(s.maxWave),classe:String(s.players?.[0]?.classId||'')};
+    }
+    return fim;
+  }
+
   /* ── Acoes do jogador ── */
   function aceitar(id){
     const c=porId(id); if(!c) return {ok:false,motivo:'contrato desconhecido'};
@@ -224,6 +286,7 @@
       else restantes.push(ativo);   // nao concluiu: continua ativo para a proxima
     }
     estado.ativos=restantes;
+    ultimos=fecharEspeciais(s);
     gerarOferta();                  // quadro renovado a cada run
     persistir();
     return resultado;
@@ -248,6 +311,11 @@
     if(global.RunStats?.on) global.RunStats.on('runFinished',ev=>{
       try{ aoTerminarRun(ev?.snapshot); }catch(e){ console.warn('[Contratos] falha ao fechar a run',e); }
     });
+    // O golpe final no procurado merece aviso na hora.
+    if(global.RunStats?.on) global.RunStats.on('bossKilled',ev=>{
+      const v=estado.vinganca;
+      if(v&&dados().chefeId(ev?.id)===v.chefe) setTimeout(()=>aviso('Vingança cumprida: '+dados().CHEFES[v.chefe].nome+'!'),1900);
+    });
     return true;
   }
 
@@ -262,6 +330,7 @@
     gerarOferta,garantirOferta,ofertaDetalhada,ativosDetalhados,concluidosDetalhados,
     aceitar,abandonar,atualizarOferta,coletar,coletarTudo,
     avaliar,avaliarContrato,aoTerminarRun,aoEntrarNoAcampamento,
+    semana,avaliarSemana,vinganca,ultimosEspeciais:()=>ultimos,
     _resetParaTestes:()=>{estado=vazio();persistir();},
   });
 })(typeof window!=='undefined'?window:globalThis);

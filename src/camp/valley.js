@@ -77,14 +77,17 @@
  const int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  const old=obj(villageSave);
- const data=villageSave={friends:{},levels:{},records:{},cool:{},xp:int(old.xp),fishXp:int(old.fishXp),pin:'',
+ const data=villageSave={friends:{},levels:{},provas:{},boneco:{},records:{},cool:{},xp:int(old.xp),fishXp:int(old.fishXp),espera:Math.min(60,int(old.espera)),pin:'',
    trips:int(old.trips),iscas:{run:old.iscas?.run,uso:int(old.iscas?.uso)}};
  for(const p of friends){
    const v=obj(old.friends?.[p.id]);
    data.friends[p.id]={done:Math.min(3,int(v.done)),active:!!v.active&&int(v.done)<3,progress:int(v.progress),
      gift:v.gift,received:v.received,story:!!v.story,affection:Math.min(5,int(v.affection))};
  }
- for(const [id] of skills)data.levels[id]=Math.min(5,int(old.levels?.[id]));
+ // O nível 5 pede a prova daquela habilidade (treino.js). Quem já tinha o nível 5 fica com a prova vencida.
+ for(const [id] of skills){data.levels[id]=Math.min(5,int(old.levels?.[id]));data.provas[id]=old.provas?.[id]===true||data.levels[id]===5}
+ // Recorde de dano por segundo no boneco: classe:arma:raridade.
+ for(const [k,n] of Object.entries(obj(old.boneco)))if(/^[a-z]+:[a-z_]+:[a-z]+$/.test(k)&&int(n))data.boneco[k]=n;
  // Cada ponto volta depois de um número de expedições. Salvamento antigo guardava a hora: conta como pronto.
  for(const n of CampValley.nodes){const v=int(old.cool?.[n.id]);data.cool[n.id]=v>data.trips+2?0:v}
  for(const f of FISH_DEFS)data.records[f.id]=int(old.records?.[f.id]);
@@ -143,8 +146,9 @@
    const n=data.levels[id]+1;
    return {coins:Math.ceil((n*40+15*n*n)*(level('guerreiro')===5?.85:1)),madeira:2*n+2,pedra:2*n+2};
  }
+ const faltaProva=id=>data.levels[id]===4&&!data.provas[id];
  function train(id){
-   if(!Object.hasOwn(data.levels,id)||data.levels[id]>=5)return false;
+   if(!Object.hasOwn(data.levels,id)||data.levels[id]>=5||faltaProva(id))return false;
    const c=cost(id);
    if(campCoins<c.coins||globalInventory.madeira<c.madeira||globalInventory.pedra<c.pedra)return false;
    campCoins-=c.coins;totalCoins=campCoins;globalInventory.madeira-=c.madeira;globalInventory.pedra-=c.pedra;
@@ -191,6 +195,9 @@
    return CampValley.nodes.filter(n=>(key==='coleta'||n.item===key)&&ripe(n))
      .sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
  }
+ // Paciência com o Peixe Celestial: lançamentos seguidos sem ele aparecer.
+ const curiosidade=()=>data.espera*.2;
+ function lancou(veio,n=1){data.espera=veio?0:Math.min(60,data.espera+n);save()}
  function catchFish(fish,qty,location,ratio,power){
    const quality=ratio>=.91&&power>.65?2:ratio>=.67?1:0;
    const cm=Math.round((12+fish.spd*14)*(1+power*.64+Math.random()*.32+quality*.11));
@@ -199,5 +206,5 @@
    return {cm,record,quality,extra:Math.round(fish.value*qty*quality*.25)};
  }
  g.CampBonds={friends,guards,skills,zones,bonds,data,level,task,ready,event,enter,accept,claim,gift,receive,
-   itemName,save,train,cost,applyTraining,ripe,falta,iscas,usarIsca,collect,closest,rank,catchFish};
+   itemName,save,train,faltaProva,cost,applyTraining,ripe,falta,iscas,usarIsca,curiosidade,lancou,collect,closest,rank,catchFish};
 })(globalThis);

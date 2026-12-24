@@ -73,13 +73,15 @@ const PET_DEFS = {
 let capturedPets = {};      // id -> true if captured
 let activePetId = null;     // which pet is selected for next run
 let currentPet = null;      // active pet companion object during game
+let activePet2Id = null;    // o segundo da dupla (só com os dois treinados até PET_DUPLA_NIVEL)
+let currentPet2 = null, duplaDePets = null;
 let petEncounterUsed = false;
 let petEncounterPetId = null;
 let petBoss = null;         // the wild pet boss entity
 
 // Load/save
 function savePetData(){
-  SaveSystem.writeJSON('mvh_pets',{capturedPets,activePetId});
+  SaveSystem.writeJSON('mvh_pets',{capturedPets,activePetId,activePet2Id});
   if(typeof GameSettings!=='undefined'&&typeof GameSettings.refreshSkinUnlocks==='function') GameSettings.refreshSkinUnlocks();
 }
 function loadPetData(){
@@ -87,6 +89,7 @@ function loadPetData(){
     const d = SaveSystem.readJSON('mvh_pets',{});
     if(d.capturedPets) capturedPets = d.capturedPets;
     if(d.activePetId) activePetId = d.activePetId;
+    if(d.activePet2Id) activePet2Id = d.activePet2Id;
   } catch(e){}
 }
 
@@ -97,6 +100,19 @@ try{ const d=SaveSystem.readJSON('mvh_pet_levels',{}); petLevels=d.levels||{}; p
 function savePetLevels(){ SaveSystem.writeJSON('mvh_pet_levels',{levels:petLevels,prog:petTrainProg}); }
 
 const PET_TRAIN_MAX_LEVEL = 5;
+// Dupla: dois companheiros na mesma partida, cada um com 70% do dano.
+const PET_DUPLA_NIVEL = 3, PET_DUPLA_FORCA = .7;
+const petDuplaApto=id=>!!id&&!!capturedPets[id]&&!petMissions[id]&&(petLevels[id]||0)>=PET_DUPLA_NIVEL;
+const petDuplaPronta=(a,b)=>a!==b&&petDuplaApto(a)&&petDuplaApto(b);
+// Nome de quem já evoluiu.
+const PET_EVOLUIDOS = {
+  ignis:{title:'Senhor das Brasas',fala:'Cresceu, ganhou chifres e continua com medo de trovão.'},
+  zefiro:{title:'Olho do Furacão',fala:'Agora faz sombra em casa inteira. E cobra por ela.'},
+  aurora:{title:'Rainha da Geada',fala:'Três caudas, uma coroa de gelo e nenhuma humildade.'},
+  umbra:{title:'Noite de Garras',fala:'Ficou maior que a almofada. A culpa é da almofada.'},
+  aegis:{title:'Sol de Juba',fala:'Mandou fazer uma coroa. Ninguém teve coragem de dizer não.'},
+};
+const petTitulo=id=>MXFamiliars.evoluiu(id)?PET_EVOLUIDOS[id].title:PET_DEFS[id].title;
 const PET_TRAIN_COSTS = [
   {trigo:3, time:0},   // level 0→1
   {trigo:6, time:0},   // level 1→2
@@ -157,23 +173,23 @@ function _renderPetTabContent(){
 
 // ── ROSTER TAB ──
 function _renderRosterTab(cont){
-  let html=`<div class="pet-sanc-info" id="pet-sanc-info">
+  let html=_duplaHtml()+`<div class="pet-sanc-info" id="pet-sanc-info">
     <div class="pet-sanc-none">Selecione um companheiro para ver seus poderes</div>
   </div>
   <div class="pet-cards-row" id="pet-cards-row">`;
   for(const [id,def] of Object.entries(PET_DEFS)){
-    const captured=!!capturedPets[id];
-    const selected=activePetId===id;
+    const captured=!!capturedPets[id],evo=captured&&MXFamiliars.evoluiu(id);
+    const par=activePet2Id===id,selected=activePetId===id||par;
     const lv=petLevels[id]||0;
     const onMission=!!petMissions[id];
     html+=`<div class="pet-card${!captured?' locked':''}${selected?' selected':''}" style="--pet-color:${def.color}" ${captured?`onclick="_selectPet('${id}')"`:''}>
-      <div class="pet-form-label">FORMA DOMADA</div>
-      <div class="pet-card-icon"><span class="pet-pose" aria-hidden="true" style="background-image:url(assets/pets/reforged/${id}.png)"></span></div>
+      <div class="pet-form-label"${selected?' style="visibility:hidden"':''}>${evo?'FORMA EVOLUÍDA':'FORMA DOMADA'}</div>
+      <div class="pet-card-icon"><span class="pet-pose${evo?' pet-pose-evo':''}" aria-hidden="true" style="background-image:url(assets/pets/reforged/${id}${evo?'-evo':''}.png)"></span></div>
       <div class="pet-card-name">${def.name}</div>
       <div class="pet-card-role">${def.role}</div>
       ${lv>0?`<div style="font-size:11px;color:#aa66dd;margin:2px 0;">Nv${lv} · +${lv*15}% dano</div>`:''}
       <div class="pet-card-desc">${captured?(def.shortDesc||def.desc):'??? Ainda não capturado'}</div>
-      ${selected?'<div class="pet-selected-badge">✓ ATIVO</div>':''}
+      ${selected?`<div class="pet-selected-badge">${par?'✓ DUPLA':'✓ ATIVO'}</div>`:''}
       ${onMission?`<div class="pixel-inline" style="font-size:11px;color:#c8a84b;margin-top:4px;">${gamePixelIconHtml('map',15)} Em missão...</div>`:''}
       ${!captured?'<div class="pet-card-locked-msg">Encontre na arena</div>':''}
     </div>`;
@@ -186,9 +202,38 @@ function _renderRosterTab(cont){
   if(activePetId&&capturedPets[activePetId]) _updateRosterInfo(activePetId);
 }
 
+// Os dois lugares ao lado do herói. O segundo abre com dois pets no nível PET_DUPLA_NIVEL.
+let _petLugar=1;
+function _duplaHtml(){
+  if(!Object.keys(capturedPets).length)return '';
+  const aptos=Object.keys(PET_DEFS).filter(petDuplaApto),aberta=aptos.length>1;
+  const lugar=(n,id,vazio)=>`<button type="button" class="pet-lugar${_petLugar===n?' alvo':''}${id?' cheio':''}" aria-pressed="${_petLugar===n}" ${n===2&&!aberta?'disabled':''} onclick="_petEscolheLugar(${n})">`+
+    `${id?gamePetIconHtml(id,40):gamePixelIconHtml(n===2&&!aberta?'lock':'paw',28)}<span><small>${n===1?'AO SEU LADO':'DUPLA'}</small>${id?PET_DEFS[id].name:vazio}</span></button>`;
+  const junto=petDuplaPronta(activePetId,activePet2Id);
+  return `<div class="pet-dupla">${lugar(1,activePetId,'Escolha um pet')}${lugar(2,activePet2Id,aberta?'Toque e escolha o par':'Treine dois pets até o nível '+PET_DUPLA_NIVEL)}
+    <p>${junto?`Golpe em dupla: <b>${MXFamiliars.nomeDaDupla(activePetId,activePet2Id)}</b>. Cada um bate com ${Math.round(PET_DUPLA_FORCA*100)}% da força.`:'Em dupla, os dois atacam juntos de tempos em tempos.'}</p></div>`;
+}
+function _petEscolheLugar(n){ _petLugar=n; _renderRosterTab(document.getElementById('pet-sanc-tab-content')); }
+// Quem saiu da vaga principal deixa o par sozinho: ele assume.
+function _petArruma(){
+  if(!activePetId||petMissions[activePetId]){activePetId=activePet2Id;activePet2Id=null;}
+  if(!petDuplaPronta(activePetId,activePet2Id))activePet2Id=null;
+}
+
 function _selectPet(id){
   if(!capturedPets[id]||petMissions[id])return;
-  activePetId = (activePetId===id) ? null : id;
+  if(id===activePet2Id){
+    if(_petLugar===1){activePet2Id=activePetId;activePetId=id;} // tocar no par com a vaga 1 aberta troca os dois de lugar
+    else activePet2Id=null;
+  }else if(id===activePetId)activePetId=null;
+  else if(_petLugar===2&&activePetId){
+    if(!petDuplaPronta(activePetId,id)){
+      const fraco=petDuplaApto(id)?activePetId:id;
+      showInvNotif(`${PET_DEFS[fraco].name} precisa chegar ao nível ${PET_DUPLA_NIVEL} para lutar em dupla`);return;
+    }
+    activePet2Id=id;
+  }else activePetId=id;
+  _petArruma();
   savePetData(); _renderRosterTab(document.getElementById('pet-sanc-tab-content'));
   if(activePetId) _updateRosterInfo(activePetId);
 }
@@ -199,7 +244,7 @@ function _updateRosterInfo(id){
   const dmgBonus=lv*15;
   const el=document.getElementById('pet-sanc-info');
   if(el) el.innerHTML=`
-    <div class="pet-sanc-info-name pixel-inline">${gamePetIconHtml(id,28)} ${def.name}, ${def.title} ${lv>0?`<span style="color:#aa66dd;font-size:15px;">• Nível ${lv}</span>`:''}</div>
+    <div class="pet-sanc-info-name pixel-inline">${gamePetIconHtml(id,28)} ${def.name}, ${petTitulo(id)} ${lv>0?`<span style="color:#aa66dd;font-size:15px;">• Nível ${lv}</span>`:''}</div>
     <div class="pet-sanc-info-ability" style="color:${def.color}">${def.ability}</div>
     <div class="pet-sanc-info-ability">${def.shortAbility||def.abilityDesc}</div>
     ${dmgBonus>0?`<div style="font-size:14px;color:#aa66dd;margin-top:4px;">Treino: +${dmgBonus}% dano</div>`:''}
@@ -275,7 +320,10 @@ function petMissionAction(id){
     petMissions[id]={ida:petMissionTrips()};
     savePetMissions();
     // Se esse pet estava ativo, desativar
-    if(activePetId===id){ activePetId=null; savePetData(); }
+    if(activePetId===id||activePet2Id===id){
+      if(activePet2Id===id)activePet2Id=null;
+      _petArruma();savePetData();
+    }
     showInvNotif(`🌿 ${PET_DEFS[id].name} foi em expedição!`);
   } else {
     // Coletar recompensa
@@ -355,6 +403,43 @@ function trainPet(id){
   savePetLevels(); savePersistentData(true);
   showInvNotif(`⚗ ${PET_DEFS[id].name} — Nível ${petLevels[id]}! +${petLevels[id]*15}% dano`);
   _renderTrainTab(document.getElementById('pet-sanc-tab-content'));
+  if(petLevels[id]===PET_TRAIN_MAX_LEVEL)petEvolui(id);
+}
+
+/* A evolução: o corpo antigo treme, vira silhueta, as duas formas se alternam cada vez mais
+   depressa e a nova aparece com uma chuva de lascas. Um toque pula. */
+function petEvolui(id){
+  const def=PET_DEFS[id],novo=PET_EVOLUIDOS[id];
+  document.getElementById('pet-evolucao')?.remove();
+  const tela=document.createElement('div');tela.id='pet-evolucao';tela.className='pet-evolucao';tela.setAttribute('role','dialog');tela.setAttribute('aria-label',def.name+' evoluiu');
+  tela.innerHTML=`<canvas width="160" height="120"></canvas><h3></h3><p></p><button type="button">Continuar</button>`;
+  tela.style.setProperty('--pet-color',def.color);
+  document.getElementById('pet-sanctuary').append(tela);
+  const c=tela.querySelector('canvas').getContext('2d'),cor=document.createElement('canvas');cor.width=160;cor.height=120;const m=cor.getContext('2d');
+  const titulo=tela.querySelector('h3'),texto=tela.querySelector('p'),botao=tela.querySelector('button');
+  titulo.textContent=def.name+' está mudando...';botao.style.visibility='hidden';
+  const parado=document.body.classList.contains('rv-still');let inicio=performance.now()-(parado?3300:0),pronto=false;
+  const fecha=()=>{if(!tela.isConnected)return;tela.remove();_renderPetTabContent();};
+  tela.onclick=()=>{if(pronto)fecha();else inicio=performance.now()-3300;};
+  Audio.reforged('familiar',id);
+  const corpo=(q,forma,t,linha=7)=>MXFamiliars.sprite(q,id,forma,80,100,false,linha,t/120);
+  (function pinta(agora){
+    if(!tela.isConnected)return;
+    requestAnimationFrame(pinta);
+    const t=agora-inicio;c.clearRect(0,0,160,120);
+    if(t<900){c.save();c.translate(t>400?Math.round(Math.sin(t*.09)*2):0,0);corpo(c,false,t);c.restore();return;}
+    if(t<3300){
+      const ritmo=Math.max(70,420-(t-900)*.16),evo=Math.floor((t-900)/ritmo)%2;
+      m.globalCompositeOperation='source-over';m.clearRect(0,0,160,120);corpo(m,evo&&'evo',t);
+      m.globalCompositeOperation='source-in';m.fillStyle=t%160<80?'#ffffff':def.color;m.fillRect(0,0,160,120);c.drawImage(cor,0,0);
+      for(let i=0;i<14;i++){const k=((t*.0011+i*.071)%1),a=i*2.4+t*.002,r=(1-k)*62;c.fillStyle=i%2?'#fffbe5':def.color;c.fillRect(Math.round(80+Math.cos(a)*r),Math.round(72+Math.sin(a)*r*.7),2+(i%2),2+(i%2));}
+      return;
+    }
+    if(!pronto){pronto=true;titulo.textContent=def.name+', '+novo.title;texto.textContent=novo.fala;botao.style.visibility='';botao.focus({preventScroll:true});Audio.reforged('level');}
+    const k=(t-3300)/1100;corpo(c,'evo',t,k<.6?3:7);
+    if(k<1)for(let i=0;i<30;i++){const a=i*2.4,r=k*(30+(i%5)*11);c.globalAlpha=1-k;c.fillStyle=i%3?def.color:'#fffbe5';c.fillRect(Math.round(80+Math.cos(a)*r),Math.round(66+Math.sin(a)*r*.75+k*k*22),3,3);}
+    c.globalAlpha=1;
+  })(performance.now());
 }
 
 function updatePetInfo(id){ _updateRosterInfo(id); }
@@ -513,14 +598,20 @@ class PetWildBoss {
 class PetCompanion extends MXFamiliars.Companion {}
 
 function initPetForRun(){
-  currentPet = null;
+  currentPet = currentPet2 = duplaDePets = null;
   if(activePetId && capturedPets[activePetId]){
     // Não usar pet que está em missão
     if(petMissions[activePetId]){
       showInvNotif(`🌿 ${PET_DEFS[activePetId]?.name} está em expedição!`);
       return;
     }
-    currentPet = new PetCompanion(activePetId, player);
+    // Em dupla, cada um bate com 70% da força; o golpe em dupla compensa a divisão da ração.
+    const par=petDuplaPronta(activePetId,activePet2Id)?activePet2Id:null;
+    currentPet = new PetCompanion(activePetId, player, -1, par?PET_DUPLA_FORCA:1);
+    if(par){
+      currentPet2 = new PetCompanion(par, player, 1, PET_DUPLA_FORCA);
+      duplaDePets = new MXFamiliars.Dupla(currentPet,currentPet2);
+    }
   }
 }
 

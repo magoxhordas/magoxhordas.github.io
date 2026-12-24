@@ -534,6 +534,7 @@ function completeCampaign(){
   state='victory';
   document.body.classList.remove('campaign-coop-active');
   totalWavesSurvived++;
+  MXMaldicao.paga(30);
   growFarm(1);
   const d=DIFF[difficulty]||DIFF.medium;
   totalCoins+=Math.max(1,Math.round(d.waveBonusBase+30*d.waveBonusRate));

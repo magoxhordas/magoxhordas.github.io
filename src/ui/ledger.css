@@ -24,6 +24,9 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
 .rv-ledger .rv-book button.rv-spend{justify-content:center;flex:none;min-height:calc(var(--um) * 28)}
 .rv-ledger .rv-book button.rv-spend:enabled{border-image-source:var(--vk-gold);color:#fbe7a6}
 .rv-ledger .rv-book button.rv-spend:enabled:hover{filter:brightness(1.2);color:#fff}
+/* Desfazer é discreto; no segundo toque, o de confirmar, fica vermelho. */
+.rv-ledger .rv-book button.rv-undo{justify-content:center;flex:none;color:#8fadcc}
+.rv-ledger .rv-book button.rv-undo.certeza{color:#ffa0b0;box-shadow:inset 0 0 0 calc(var(--um) * 2) #4c1123}
 /* O X tem 12 da arte, mas a área de toque vai a 24 sem empurrar o cabeçalho. */
 .rv-ledger .rv-book button.rv-exit{flex:none;min-height:0;padding:calc(var(--um) * 6);margin:calc(var(--um) * -4);line-height:0;border:0}
 .rv-exit:hover{filter:brightness(1.35)}
@@ -88,6 +91,9 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
 .rv-custo li b em{color:#8fadcc}
 .rv-usos li{display:flex;justify-content:space-between;gap:calc(var(--um) * 6);padding:calc(var(--um) * 3) 0;border-bottom:var(--um) solid #16223a}
 .rv-usos li small{color:#8fadcc;text-align:right}
+:is(.rv-ruim,.rv-bom) li{padding:calc(var(--um) * 1) 0;border:0}
+.rv-ruim span{color:#ff8f9f}
+.rv-bom span{color:#8ff0a8}
 
 .rv-filter{display:flex;align-items:center;gap:calc(var(--um) * 4);flex:none}
 .rv-filter input[type=search]{flex:1;height:calc(var(--um) * 22);padding:0 calc(var(--um) * 5);user-select:text;color:#eaf6ff;background:#060b16;border:var(--um) solid #34507e;border-radius:0}
