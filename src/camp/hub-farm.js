@@ -112,7 +112,13 @@ function renderFarm(){
   }
 }
 
-function farmAction(idx){
+// Quem encosta em quem no painel, que tem 5 colunas: direita, esquerda, embaixo, em cima.
+// O canteiro do vale tem outro desenho e manda as vizinhas dele (src/camp/farming-system.js).
+function vizinhasNoPainel(i){
+  const c=i%5;
+  return [c<4?i+1:-1, c>0?i-1:-1, i+5, i-5].filter(n=>n>=0&&n<farmCells.length);
+}
+function farmAction(idx, vizinhas=vizinhasNoPainel(idx)){
   const cell = farmCells[idx];
   const enxadaLv = workshopUpgrades.enxada_metal||0;
   const regadorLv = workshopUpgrades.regador_ferro||0;
@@ -125,19 +131,15 @@ function farmAction(idx){
         farmCells.forEach(c=>{ if(c.state==='empty'){ c.state='plowed'; c.tilled=true; count++; } });
         showInvNotif(`⛏ Enxada Max: ${count} parcelas aradas!`);
       } else if(enxadaLv>=2){
-        // Nível 2: ara 4 parcelas ao redor do clique
-        const targets=[idx, idx+1, idx-1, idx+5, idx-5].filter(i=>i>=0&&i<farmCells.length);
+        // Nível 2: ara a parcela e as que encostam nela
         let count=0;
-        targets.forEach(i=>{ if(farmCells[i].state==='empty'){ farmCells[i].state='plowed'; farmCells[i].tilled=true; count++; } });
-        showInvNotif(`⛏ ${count} parcelas aradas!`);
+        [idx, ...vizinhas].forEach(i=>{ if(farmCells[i]?.state==='empty'){ farmCells[i].state='plowed'; farmCells[i].tilled=true; count++; } });
+        showInvNotif(count===1?'⛏ 1 parcela arada!':`⛏ ${count} parcelas aradas!`);
       } else if(enxadaLv>=1){
-        // Nível 1: ara 2 parcelas (atual + próxima)
-        [idx, idx+1].forEach(i=>{
-          if(i<farmCells.length && farmCells[i].state==='empty'){
-            farmCells[i].state='plowed'; farmCells[i].tilled=true;
-          }
-        });
-        showInvNotif('⛏ 2 parcelas aradas!');
+        // Nível 1: ara a parcela e a primeira vizinha livre
+        const junto=vizinhas.find(i=>farmCells[i]?.state==='empty');
+        [idx, junto].forEach(i=>{ if(farmCells[i]){ farmCells[i].state='plowed'; farmCells[i].tilled=true; } });
+        showInvNotif(junto===undefined?'⛏ 1 parcela arada!':'⛏ 2 parcelas aradas!');
       } else {
         cell.state='plowed'; cell.tilled=true;
         showInvNotif('Terra arada!');

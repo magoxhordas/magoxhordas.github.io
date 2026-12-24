@@ -68,14 +68,14 @@ class BeaconArrow {
   constructor(x,y,ang,dmg){
     this.x=x; this.y=y; this.angle=ang; this.dmg=dmg;
     this.vx=Math.cos(ang)*420; this.vy=Math.sin(ang)*420;
-    this.radius=5; this.dead=false; this.born=Date.now(); this.life=1200;
+    this.radius=5; this.dead=false; this.idade=0; this.life=1200;
     this.trail=[];
   }
   update(dt){
     this.trail.push({x:this.x,y:this.y});
     if(this.trail.length>6) this.trail.shift();
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     for(let i=0;i<this.trail.length;i++){
@@ -413,14 +413,14 @@ class BallistaBolt {
   constructor(x,y,ang,dmg){
     this.x=x; this.y=y; this.angle=ang; this.dmg=dmg;
     this.vx=Math.cos(ang)*550; this.vy=Math.sin(ang)*550;
-    this.radius=6; this.dead=false; this.born=Date.now(); this.life=1500;
+    this.radius=6; this.dead=false; this.idade=0; this.life=1500;
     this.trail=[];
   }
   update(dt){
     this.trail.push({x:this.x,y:this.y});
     if(this.trail.length>8) this.trail.shift();
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     for(let i=0;i<this.trail.length;i++){

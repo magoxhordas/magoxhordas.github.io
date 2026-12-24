@@ -2,8 +2,8 @@
 // ENEMY PROJECTILES (new types)
 // ═══════════════════════════════════════════════════════
 class EnemyProj {
-  constructor(x,y,angle,dmg,color,tipo){ this.x=x; this.y=y; this.dmg=dmg; this.color=color||'#ff8800'; this.tipo=tipo||'bola'; this.dead=false; this.born=Date.now(); this.life=1800; this.radius=this.tipo==='vento'?11:6; const spd=this.tipo==='flecha'?420:this.tipo==='bala'?470:this.tipo==='vento'?300:280; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[]; }
-  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>8) this.trail.shift(); this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true; }
+  constructor(x,y,angle,dmg,color,tipo){ this.x=x; this.y=y; this.dmg=dmg; this.color=color||'#ff8800'; this.tipo=tipo||'bola'; this.dead=false; this.born=Date.now(); this.idade=0; this.life=1800; this.radius=this.tipo==='vento'?11:6; const spd=this.tipo==='flecha'?420:this.tipo==='bala'?470:this.tipo==='vento'?300:280; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[]; }
+  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>8) this.trail.shift(); this.x+=this.vx*dt; this.y+=this.vy*dt; if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true; }
   draw(){
     if(this.tipo==='flecha'){ this._desenharFlecha(); return; }
     if(this.tipo==='lava'){ this._desenharLava(); return; }
@@ -91,7 +91,7 @@ class EnemyProj {
 
 class WebShotProj {
   constructor(x,y,angle){
-    this.x=x; this.y=y; this.dead=false; this.born=Date.now(); this.life=2200; this.radius=8;
+    this.x=x; this.y=y; this.dead=false; this.idade=0; this.life=2200; this.radius=8;
     const spd=160; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd;
     // Giro e pontas sorteados por tiro, para dois bolos de seda nunca saírem iguais.
     this.giro=Math.random()*Math.PI*2; this.semente=Math.random()*50;
@@ -100,7 +100,7 @@ class WebShotProj {
   update(dt){
     this.giro+=this.giroVel*dt;
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){ MXPixelFx.silk(ctx,this.x,this.y,this.radius+1,this.giro,this.vx,this.vy,this.semente); }
   hitPlayer(pl){ const d=Math.hypot(pl.x-this.x,pl.y-this.y); if(d<pl.radius+this.radius){ pl.webbed=true; pl.webbedTimer=Math.max(pl.webbedTimer||0,3200); pl.slowed=true; pl.slowTimer=Math.max(pl.slowTimer||0,3200); this.dead=true; spawnParts(this.x,this.y,'#dceee6',9,32); return true; } return false; }
@@ -108,7 +108,7 @@ class WebShotProj {
 
 class AcidShotProj {
   constructor(x,y,angle,dmg){
-    this.x=x; this.y=y; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.life=2200; this.radius=7;
+    this.x=x; this.y=y; this.dmg=dmg; this.dead=false; this.idade=0; this.life=2200; this.radius=7;
     const spd=195; this.vx=Math.cos(angle)*spd; this.vy=Math.sin(angle)*spd; this.trail=[];
     this.onda=Math.random()*Math.PI*2;   // deforma a gota, para nao ser um circulo parado
     this.pingos=[]; this.pingoT=70;      // gotas que se soltam pelo caminho
@@ -124,7 +124,7 @@ class AcidShotProj {
     for(const g of this.pingos){ g.t-=dt*1000; g.x+=g.vx*dt; g.y+=g.vy*dt; g.vy+=110*dt; }
     if(this.pingos.length) this.pingos=this.pingos.filter(g=>g.t>0);
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     ctx.save();
@@ -189,8 +189,8 @@ class AcidShotProj {
    perseguia com o dobro da força. */
 const BOLA_CULTISTA=Object.freeze({velocidade:158,curva:2.3,persegue:1100,vida:2600});
 class HomingFireball {
-  constructor(x,y,target,dmg){ this.x=x; this.y=y; this.target=target; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.life=BOLA_CULTISTA.vida; this.voo=0; this.radius=8; this.speed=BOLA_CULTISTA.velocidade; const ang=Math.atan2(target.y-y,target.x-x); this.vx=Math.cos(ang)*this.speed; this.vy=Math.sin(ang)*this.speed; this.angle=ang; this.trail=[]; }
-  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); this.voo+=dt*1000; if(this.target&&!this.target.dead&&this.voo<BOLA_CULTISTA.persegue){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*(1-Math.exp(-BOLA_CULTISTA.curva*dt)); this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if(Date.now()-this.born>this.life||this.x<-20||this.x>MXWorld.w+20||this.y<-20||this.y>MXWorld.h+20) this.dead=true; }
+  constructor(x,y,target,dmg){ this.x=x; this.y=y; this.target=target; this.dmg=dmg; this.dead=false; this.born=Date.now(); this.idade=0; this.life=BOLA_CULTISTA.vida; this.voo=0; this.radius=8; this.speed=BOLA_CULTISTA.velocidade; const ang=Math.atan2(target.y-y,target.x-x); this.vx=Math.cos(ang)*this.speed; this.vy=Math.sin(ang)*this.speed; this.angle=ang; this.trail=[]; }
+  update(dt){ this.trail.push({x:this.x,y:this.y}); if(this.trail.length>12) this.trail.shift(); this.voo+=dt*1000; if(this.target&&!this.target.dead&&this.voo<BOLA_CULTISTA.persegue){ const des=Math.atan2(this.target.y-this.y,this.target.x-this.x); let diff=des-this.angle; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2; this.angle+=diff*(1-Math.exp(-BOLA_CULTISTA.curva*dt)); this.vx=Math.cos(this.angle)*this.speed; this.vy=Math.sin(this.angle)*this.speed; } this.x+=this.vx*dt; this.y+=this.vy*dt; if((this.idade+=dt*1000)>this.life||this.x<-20||this.x>MXWorld.w+20||this.y<-20||this.y>MXWorld.h+20) this.dead=true; }
   // A bola do Cultista era um borrao radial laranja com um rastro de
   // quadradinhos — o mesmo desenho de qualquer outro projetil do jogo.
   // Agora tem fumaca soprando para tras, brasas no rastro, linguas de fogo

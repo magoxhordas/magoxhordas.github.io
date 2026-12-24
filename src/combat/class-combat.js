@@ -49,5 +49,6 @@ function applyClassHitEffect(proj, enemy){
     enemy.frozen=true;enemy.slowed=false;enemy.frozenTimer=250*(1+frost);
     markEnemyWeaponStatus(enemy,'ice',enemy.frozenTimer);
   }
+  globalThis.MXBonus?.acertou(proj.owner,enemy);
   return result;
 }

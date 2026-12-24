@@ -2,6 +2,11 @@
 (function(global){
   'use strict';
 
+  /* Relógio da partida, em ms: só anda enquanto a luta anda. Recargas e efeitos com duração leem daqui.
+     Com o relógio do computador, pausar, abrir a loja ou ouvir o chefe gastava o efeito parado. */
+  let partida=1;
+  global.MXTempo=Object.freeze({agora:()=>partida,passa(ms){partida+=Math.max(0,Number(ms)||0);}});
+
   class FrameClock {
     constructor(maxDeltaMs){
       this.maxDeltaMs=Math.max(1,Number(maxDeltaMs)||50);

@@ -181,7 +181,8 @@
    const key=n.item,lv=rank(),night=m.phase===1,boost=night&&key==='cogumelo_lua'||m.phase===2&&key==='erva';
    const expert={trigo:'cozinha',madeira:'arqueiro',pedra:'oficina',cogumelo_lua:'merlin',raiz_sangue:'santuario'}[key];
    const rare=boost||Math.random()<.08+.04*lv;
-   const q=1+Number(rare)+Number(lv>=3)+Number(!!expert&&level(expert)===5);
+   const ferramenta=key==='madeira'||key==='pedra'?Math.min(3,Number(workshopUpgrades.machado_picareta)||0)*META_BONUS.coleta:0;
+   const q=1+Number(rare)+Number(lv>=3)+Number(!!expert&&level(expert)===5)+ferramenta;
    data.cool[n.id]=data.trips+(key==='cogumelo_lua'||key==='raiz_sangue'?2:1);
    add(key,q);data.xp++;campCoins+=rare?3:1;totalCoins=campCoins;
    const seed='semente_'+key,bonus=Object.hasOwn(globalInventory,seed)&&(level('fazenda')===5||Math.random()<.25);

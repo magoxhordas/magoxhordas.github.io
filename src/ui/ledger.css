@@ -27,6 +27,19 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
 /* Desfazer é discreto; no segundo toque, o de confirmar, fica vermelho. */
 .rv-ledger .rv-book button.rv-undo{justify-content:center;flex:none;color:#8fadcc}
 .rv-ledger .rv-book button.rv-undo.certeza{color:#ffa0b0;box-shadow:inset 0 0 0 calc(var(--um) * 2) #4c1123}
+/* O que gasta ocupa a linha inteira; levar o talismã e desfazer dividem a de baixo. */
+.rv-acoes{display:flex;flex-wrap:wrap;flex:none;gap:calc(var(--um) * 2)}
+.rv-acoes:empty{display:none}
+.rv-ledger .rv-book .rv-acoes button{flex:1 1 auto;justify-content:center;text-align:center}
+.rv-ledger .rv-book .rv-acoes button.rv-spend{flex-basis:100%}
+.rv-ledger .rv-book button.rv-leva:enabled{color:#bfe9ff}
+.rv-ledger .rv-book button.rv-leva[aria-pressed=true]{color:#fbe7a6}
+/* As quinze divindades do Padroeiro. */
+.rv-deuses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--um) * 2)}
+.rv-ledger .rv-book .rv-deuses button{flex-direction:column;justify-content:center;gap:calc(var(--um) * 1);padding:calc(var(--um) * 2) 0;border-image-source:var(--vk-plate);text-align:center}
+.rv-ledger .rv-book .rv-deuses button:is(:hover,:focus-visible){border-image-source:var(--vk-hot)}
+.rv-ledger .rv-book .rv-deuses button[aria-pressed=true]{border-image-source:var(--vk-gold);color:#fbe7a6}
+.rv-deuses button svg{filter:drop-shadow(0 0 calc(var(--um) * 2) var(--deus))}
 /* O X tem 12 da arte, mas a área de toque vai a 24 sem empurrar o cabeçalho. */
 .rv-ledger .rv-book button.rv-exit{flex:none;min-height:0;padding:calc(var(--um) * 6);margin:calc(var(--um) * -4);line-height:0;border:0}
 .rv-exit:hover{filter:brightness(1.35)}
@@ -122,12 +135,14 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
  .rv-detail p small{display:inline}
  .rv-detail p small::before,.rv-detail p small::after{content:" "}
  .rv-forja+.rv-item-head .rv-seal{display:grid}
+ .rv-ledger .rv-book .rv-acoes button.rv-spend{flex-basis:auto}
+ .rv-ledger .rv-book .rv-deuses button svg.vg-icon{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important}
  .rv-seal{width:calc(var(--um) * 32);height:calc(var(--um) * 32)}
  .rv-seal svg.vg-icon{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
  .rv-ledger .rv-book :is(button,button.rv-spend){min-height:calc(var(--um) * 20)}
  .rv-ledger .rv-book .rv-list button{min-height:calc(var(--um) * 32)}
  .rv-nicho{width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
- .rv-list .rv-nicho svg.vg-icon{width:calc(var(--um) * 19)!important;height:calc(var(--um) * 19)!important}
+ .rv-ledger .rv-nicho svg.vg-icon{width:calc(var(--um) * 19)!important;height:calc(var(--um) * 19)!important}
  .rv-detail{gap:calc(var(--um) * 3)}
  .rv-item-head>div:last-child{gap:0}
  .rv-custo li span:not(.rv-nicho),.rv-custo li b{padding:0}

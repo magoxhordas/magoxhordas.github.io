@@ -247,9 +247,9 @@ A mochila mostra 33 tipos de recursos e permite buscar por nome, filtrar o estoq
 
 ### O que mudou no acampamento
 
-- A mochila reúne cinco colheitas, cinco sementes, madeira, pedra, seis materiais de missões, dez peixes e cinco artefatos. A lista de usos considera o estoque compartilhado, a próxima melhoria e os descontos da cozinha.
+- A mochila reúne cinco colheitas, cinco sementes, madeira, pedra, seis materiais de missões, dez peixes e seis artefatos. A lista de usos considera o estoque compartilhado, a próxima melhoria e os descontos da cozinha.
 - A oficina salva imediatamente. A reabertura volta a Ferramentas. O Talismã de Gelo agora tem 20% de chance nos acertos que aplicam o efeito de classe a inimigos comuns. Os três níveis congelam por 0,50 s, 0,75 s e 1 s, preservando imunidades. Os outros talismãs descrevem o dano e a redução já aplicados na expedição.
-- Merlin mostra o avanço da árvore e o limite de três Ecos ativos. Ao encontrar um artefato novo, a próxima conversa abre a aba Ecos. A seleção e o desbloqueio usam os registros existentes.
+- Merlin mostra o avanço da árvore e o limite de três Ecos ativos, ou quatro com a melhoria Quarto Eco. Ao encontrar um artefato novo, a próxima conversa abre a aba Ecos. A seleção e o desbloqueio usam os registros existentes.
 - A pesca e os contratos alimentam um saldo persistente no acampamento, separado do ouro de cada partida. O painel da fazenda permite comprar até duas expansões de cinco parcelas por 150 moedas cada. A horta no mapa mantém os 13 canteiros alcançáveis. O painel permite administrar todas as parcelas, inclusive as adicionais.
 - O treino cobra o trigo colhido indicado no santuário. Os pets em missão não podem ser equipados e a coleta de recompensa não duplica mais os itens no inventário de criação. Refresco do Bosque, Geleia Solar e Infusão Umbral aproveitam os seis materiais de missão. Há 19 receitas com bônus de qualidade no total.
 - Fechar a pescaria interrompe o lançamento, a fisgada e os controles do minijogo. As mensagens de captura indicam receitas existentes. A cozinha permite filtrar o que já é possível preparar.

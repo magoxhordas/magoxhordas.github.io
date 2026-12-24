@@ -23,7 +23,17 @@
    c.drawImage(im,(q&7)*48,row*56,48,56,-24,-44,48,56);
    c.restore();
  }
+ /* Ferramentas, aparas e itens da coleta (scripts/build-bonus.cjs). */
+ let folha=null,vez=0;
+ function baixa(){
+   if(folha||!g.MXColetaAtlas)return;
+   const im=folha=new Image();im.onerror=()=>{folha=null;if(vez<6)g.setTimeout(baixa,Math.min(8000,600*2**vez++))};
+   im.src='assets/effects/coleta.png'+(vez?'?r='+vez:'');
+ }
+ const GOLPE=[80,90,50,60,100,80],VOO=.95;                       // quadros do golpe (460 ms) e tempo do item até o herói
+ const FERRAMENTA={madeira:'machado',pedra:'picareta'},APARA={madeira:'lasca_madeira',pedra:'lasca_pedra'};
  function create(data){
+   baixa();
    const {S,m,people}=data;
    const {cfg}=MXWorld;
    let c,t,phase=0;
@@ -133,7 +143,9 @@
    }
    function resource(n){
      const {x,y,item}=n,lit=CampBonds.ripe(n),wind=R(sin(t*2+x));
-     peca('no_'+item,x,y,lit?0:1);
+     // O tronco e a pedra sentem a pancada.
+     const h=m.harvesting,bate=h?.n===n&&!cfg.motion?(m.time-h.start)*1000-GOLPE[0]-GOLPE[1]-GOLPE[2]:-1;
+     peca('no_'+item,x+(bate>0&&bate<150?(Math.floor(bate/38)%2?-1:1)*(n.x<S.x?-1:1)*2:0),y,lit?0:1);
      if(lit&&item==='cogumelo_lua'&&m.phase===1)glow(x,y-16,34,'#b277ff',.4);
      if(!lit)return;
      const active=m.resource===n;
@@ -143,21 +155,53 @@
        rect(a-1,b-4,2,10,ivory);rect(a-4,b,8,2,gold);
      }
    }
+   function solta(nome,i,x,y,lado=1){
+     const q=g.MXColetaAtlas?.[nome];if(!q||!folha?.naturalWidth)return;
+     const [sx,sy,w,h,ax,ay,n]=q;
+     c.save();c.translate(R(x),R(y));if(lado<0)c.scale(-1,1);
+     c.drawImage(folha,sx+(i%n)*(w+1),sy,w,h,-ax,-ay,w,h);c.restore();
+   }
+   const acaso=(i,s)=>{const x=sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
+   /* Ergue, puxa, desce de uma vez e volta com o coice; do ponto do golpe saltam aparas. */
    function harvest(){
      if(m.harvesting){
-       const {n,start}=m.harvesting,u=Math.min(1,(m.time-start)/.46);
-       const s=n.x<S.x?-1:1,a=(-1.7+2.4*u)*s;
-       c.save();c.translate(R(S.x+s*8),R(S.y-12));c.rotate(a);
-       rect(0,-2,s*24,4,bark);rect(0,-1,s*24,2,honey);
-       rect(s*21,-9,s*5,17,'#77819c');rect(s*23,-8,s*3,13,'#daece6');c.restore();
+       const {n,start}=m.harvesting,ms=(m.time-start)*1000,s=n.x<S.x?-1:1;
+       const nome=FERRAMENTA[n.item],nv=Math.max(0,Math.min(3,Number(workshopUpgrades.machado_picareta)||0));
+       let i=0,k=ms;while(i<5&&k>=GOLPE[i])k-=GOLPE[i++];
+       solta(nome?nome+nv:'foice',i,S.x+s*7,S.y-12,s);
+       const depois=ms-GOLPE[0]-GOLPE[1]-GOLPE[2];
+       if(depois>0&&cfg.particles)aparas(n,depois,s);
+       const u=Math.min(1,ms/460);
        rect(n.x-18,n.y-43,36,5,ink);rect(n.x-17,n.y-42,R(u*34),3,gold);
      }
-     if(!m.pickup)return;
-     const {n,start,rare}=m.pickup,u=(m.time-start)/.72;
-     if(u>=1){m.pickup=null;return}
-     c.globalAlpha=1-u;
-     for(let i=0;i<9;i++)gem(n.x+sin(i*7)*u*34,n.y-12-45*u+cos(i*8)*u*23,3,rare?gold:'#a4ffd5');
-     c.globalAlpha=1;
+     if(m.pickup)entrega();
+   }
+   function aparas(n,ms,s){
+     const x=n.x-s*6,y=n.y-15,tipo=APARA[n.item]||'lasca_folha';
+     if(ms<90)for(let i=0;i<7;i++){const a=i*.9+.3,d=5+ms*.13;rect(x+cos(a)*d,y+sin(a)*d*.8,i%2?2:3,i%2?2:3,i%2?gold:ivory)}
+     for(let i=0;i<9;i++){
+       const k=ms/(330+150*acaso(i,2));if(k>1)continue;
+       const vx=(-s*(.35+acaso(i,3))+(acaso(i,4)-.5)*.9)*34,alto=20+22*acaso(i,5);
+       solta(tipo,Math.floor(ms/45)+i,x+vx*k,y-alto*4*k*(1-k)+k*k*17);
+     }
+   }
+   /* Cada item salta do recurso, para um instante no ar e corre para o herói. */
+   function entrega(){
+     const {n,start,rare,q=1}=m.pickup,seg=m.time-start,qtd=Math.min(6,q);
+     if(seg>=VOO+.05*qtd){m.pickup=null;return}
+     if(seg<.3&&cfg.particles)aparas(n,240+seg*1000,n.x<S.x?-1:1);
+     for(let i=0;i<qtd;i++){
+       const u=(seg-i*.05)/VOO;if(u<=0||u>=1)continue;
+       const x0=n.x+(i-(qtd-1)/2)*17,y0=n.y-42-(i%2)*7;let x,y;
+       if(u<.32){const k=u/.32,e=1-(1-k)**2;x=n.x+(x0-n.x)*e;y=n.y-12+(y0-n.y+12)*e}
+       else if(u<.5){x=x0;y=y0+R(sin(u*40))}
+       else{const k=(u-.5)/.5,e=k*k;x=x0+(S.x-x0)*e;y=y0+(S.y-20-y0)*e-sin(k*PI)*12;if(cfg.particles)for(let j=1;j<4;j++){const z=Math.max(0,k-j*.09)**2;rect(x0+(S.x-x0)*z,y0+(S.y-20-y0)*z-sin(Math.max(0,k-j*.09)*PI)*12,4-j,4-j,rare?gold:'#a4ffd5')}}
+       solta(n.item,0,x,y);
+       if(rare&&u>.2&&u<.55)for(let j=0;j<4;j++){const a=j*PI/2+u*5;rect(x+cos(a)*11,y+sin(a)*11,2,2,j%2?ivory:gold)}
+     }
+     // O herói recebe: um brilho curto nos pés da mochila, um para cada item.
+     const chegou=seg-VOO*.93;
+     if(chegou>0)for(let j=0;j<6;j++){const a=j*PI/3+.4,d=6+chegou*70;rect(S.x+cos(a)*d,S.y-20+sin(a)*d,2,2,j%2?ivory:rare?gold:'#a4ffd5')}
    }
    function ground(ctx){
      world(ctx);

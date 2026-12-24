@@ -114,13 +114,13 @@ body .cs-aba-grade,body .cs-ficha-poder,body .mn-ameaca{background:#0b1529e8!imp
 body .cs-heroi-badge,body .cs-ficha-badge{color:var(--ice)!important;border-color:#6093b057!important;background:#081627!important;font:600 10px var(--l-body)!important}
 body .cs-atributo-trilho{border-radius:0;background:#23314b}
 body .cs-atributo-barra{border-radius:0;background:linear-gradient(90deg,#5587af,#acdef9)!important}
-body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn),#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn){
+body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn),#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn,.card-reread-btn){
  font:600 14px/1.25 var(--l-body)!important;letter-spacing:.11em!important;text-transform:uppercase;box-shadow:inset 0 0 0 3px #071020!important;background:#10213a!important;color:#c3dff4!important;border:1px solid #5e829e!important;border-radius:0!important;clip-path:var(--l-bevel);text-shadow:0 1px #000!important;cursor:pointer
 }
 body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.pr-actions button:first-child),#deity-intro-screen .deity-dialogue-continue,#card-screen .card-confirm-btn:not(:disabled){
  color:var(--paper)!important;background:linear-gradient(#31506e,#1a3551)!important;border-color:#b1d6ea!important
 }
-body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn):is(:hover,:focus-visible):enabled,#deity-intro-screen .deity-dialogue-continue:is(:hover,:focus-visible),#card-screen :is(.card-confirm-btn,.card-skip-btn):enabled:is(:hover,:focus-visible){
+body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn):is(:hover,:focus-visible):enabled,#deity-intro-screen .deity-dialogue-continue:is(:hover,:focus-visible),#card-screen :is(.card-confirm-btn,.card-skip-btn,.card-reread-btn):enabled:is(:hover,:focus-visible){
  color:#fff!important;border-color:white!important;background:#386288!important;box-shadow:inset 0 0 0 3px #10233c!important
 }
 body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn):disabled{opacity:.45!important;cursor:default}

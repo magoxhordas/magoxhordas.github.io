@@ -91,8 +91,23 @@ body #deity-intro-screen.veil .deity-dialogue-continue:disabled{color:#fff3cf!im
 #card-screen.veil .v-bottom button:disabled{opacity:.54;cursor:default}
 #card-screen.veil .v-bottom .card-skip-btn{font-size:12px!important;border-color:transparent!important;color:#c2c8db!important;background:none!important;box-shadow:none!important}
 #card-screen.veil .card-skip-btn:disabled{visibility:hidden}
+#card-screen.veil .card-reread-btn[hidden]{display:none!important}
 .veil.leaving{animation:v-leave .39s ease both}
 #card-screen #cards-row .bless-card.confirmed{animation:v-chosen .32s both!important;animation-delay:0s!important}
+/* Segunda Leitura: cada carta vira de costas em passos, a figura se fecha e tudo sai. */
+#card-screen.trocando{pointer-events:none}
+#card-screen.trocando #cards-row .bless-card{transition:none;transform:none;animation:v-vira .4s steps(5,jump-none) calc(var(--vez)*.09s) both,v-parte .24s steps(6) calc(.58s + var(--vez)*.04s) forwards}
+.v-verso{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:var(--divine);opacity:0;
+ background:repeating-conic-gradient(#16264a 0 25%,#0d1730 0 50%) 50% 50%/16px 16px;
+ box-shadow:inset 0 0 0 3px #33405a,inset 0 0 0 7px #090f21,inset 0 0 0 9px color-mix(in srgb,var(--divine) 55%,#090f21);
+ animation:v-verso .4s step-end calc(var(--vez)*.09s) forwards}
+.v-verso svg{height:58%;width:auto}
+#card-screen.trocando .v-art canvas{animation:v-fecha .56s steps(9) .12s forwards}
+#card-screen.trocando .v-bottom{animation:v-parte .24s steps(5) forwards}
+@keyframes v-vira{0%{transform:scaleY(1)}50%{transform:scaleY(.04);filter:brightness(1.7)}100%{transform:scaleY(1)}}
+@keyframes v-verso{0%{opacity:0}50%,100%{opacity:1}}
+@keyframes v-parte{to{opacity:0;transform:translateX(34px)}}
+@keyframes v-fecha{35%{filter:brightness(1.9)}to{clip-path:inset(50% 0);filter:brightness(3)}}
 @keyframes v-summon{from{opacity:0;filter:brightness(3);transform:translate(-52%,-45%) scale(.92)}to{opacity:1;filter:none}}
 @keyframes v-rise{from{transform:translateY(15px);opacity:0}to{opacity:1}}
 @keyframes v-card{from{transform:translateX(22px);opacity:0}}

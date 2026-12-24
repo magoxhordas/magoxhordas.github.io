@@ -24,7 +24,7 @@ function updateFirePatches(dt){
       if(!e||e.dead)continue;
       if(Math.hypot(e.x-fp.x,e.y-fp.y)<fp.r+(e.radius||0)){
         if(fp.noStackKey){
-          e._fireTrailTick=e._fireTrailTick||{};const now=Date.now();if(now-(e._fireTrailTick[fp.noStackKey]||0)<360)continue;e._fireTrailTick[fp.noStackKey]=now;
+          e._fireTrailTick=e._fireTrailTick||{};const now=globalThis.MXTempo?.agora()??Date.now();if(now-(e._fireTrailTick[fp.noStackKey]??-Infinity)<360)continue;e._fireTrailTick[fp.noStackKey]=now;
         }
         const rawTickDamage=fp.noStackKey?damage*.4:damage;
         const tickDamage=typeof campaignModifyOutgoingDamage==='function'?campaignModifyOutgoingDamage(fp.owner,e,rawTickDamage):rawTickDamage;

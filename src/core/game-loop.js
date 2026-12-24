@@ -24,6 +24,7 @@ function loop(ts){
     MXQueda.passo(dt);
     if(state!=='playing'){campaignClock.reset(ts);return;}
   }else if(state==='playing'){
+    MXTempo.passa(dt*1000);
     try {
     // Modo Chefao: cobra o proximo chefe se a hora dele chegou. Fica aqui, no
     // laco, porque um setTimeout era perdido quando o jogador pausava.
@@ -53,7 +54,7 @@ function loop(ts){
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
-    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXCacadora?.tick(dt);
+    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXBonus?.tick(dt);globalThis.MXCacadora?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
     if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
@@ -140,6 +141,7 @@ function loop(ts){
       MXEncounters.tick();
       const defeatedBossWave=wave;
       bossMajor=null;
+      if(!bossRushMode&&defeatedBossWave!==30)globalThis.MXBonus?.trofeu(defeatedBossWave);
       if(typeof Audio!=='undefined'){
         Audio.playBossDefeat();
         if(!bossRushMode&&defeatedBossWave!==30)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
@@ -204,7 +206,7 @@ function loop(ts){
   for(const wp of webPuddles) wp.draw();
   drawFirePatches(t);
   MXScene.under(ctx,t);
-  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);
+  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);globalThis.MXBonus?.chao(ctx);
   globalThis.MXTreino?.chao(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t,true);
@@ -218,7 +220,7 @@ function loop(ts){
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
     ...NecromancerSystem.corpos(ctx,t),
-    ...(globalThis.MXBaus?.ents(ctx,t)||[]),...(globalThis.MXTreino?.ents(ctx,t)||[]),
+    ...(globalThis.MXBaus?.ents(ctx,t)||[]),...(globalThis.MXBonus?.ents(ctx)||[]),...(globalThis.MXTreino?.ents(ctx,t)||[]),
     ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
     ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),
@@ -258,7 +260,7 @@ function loop(ts){
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
-  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
+  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   globalThis.MXTreino?.ar(ctx,t);
   MXScene.over(ctx,t);
   MXQueda.sobre(ctx);

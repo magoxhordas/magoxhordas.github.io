@@ -68,6 +68,22 @@ Cada família de arma tem uma animação de oito quadros no corpo de quem apanha
 
 Nada disso altera dano, alcance ou posição. Com os clarões reduzidos, o estalo branco do começo não aparece. Enquanto a folha não carrega, vale o traço antigo. Depois de mudar um desenho, rode `node scripts/build-acertos.cjs`, `node scripts/marcar-versao.mjs` e `node scripts/verify-acertos.mjs`.
 
+## Os bônus da vila em ação
+
+A sarça dos Espinhos, o raio do Trovão, o rastro do Solado, a bigorna, o saco de moedas, o troféu em chamas e os três Ecos da Hidra são esculpidos quadro a quadro, com 1 pixel de arte por pixel do mundo. As cabeças das Três Bocas, da Maré e da Cabeça Nova usam a mesma escultura do chefe (`scripts/lib/hidra.cjs`), em outro tamanho e outra pele.
+
+| Arquivo | Papel |
+| --- | --- |
+| `scripts/lib/bonus-oficina.cjs` | Espinhos, Trovão e Solado de Ferro |
+| `scripts/lib/bonus-hidra.cjs` | Três Bocas, Maré Cheia e Cabeça Nova |
+| `scripts/lib/bonus-forja.cjs` | Bigorna, saco, troféu, ferramentas e itens da coleta |
+| `scripts/build-bonus.cjs` | Grava `assets/effects/bonus.png` e `coleta.png`, com os atlas |
+| `src/combat/bonus-da-vila.js` | Regras e a lista de efeitos, no tempo de luta |
+| `src/combat/bonus-cena.js` | Tempo de cada quadro e a camada: chão, corpos por profundidade ou por cima |
+| `src/camp/village-art.js` | Golpe, aparas e itens da coleta no vale |
+
+A folha da luta só é baixada por quem comprou algum desses bônus. Sem ela, a partida segue igual, sem o desenho. A troca de divindade da Segunda Leitura vira as cartas em `src/blessings/veil.css`; com movimento reduzido, a troca é direta. Depois de mudar um desenho, rode `node scripts/build-bonus.cjs`, `node scripts/marcar-versao.mjs` e `node scripts/verify-bonus-da-vila.mjs`.
+
 ## Inimigos, chefes e cenário
 
 [Prévia das classes](evidence/0.1.2/classes.gif) · [Amostras de movimento](evidence/0.1.2/motion.json) · [Combate](evidence/0.1.2/duelo.jpg)

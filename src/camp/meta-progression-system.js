@@ -6,7 +6,10 @@
 
   const SAVE_KEY='mvh_camp_progression_v1';
   const COMMON_RECIPE_INGREDIENTS=new Set(['trigo','tomate','erva']);
-  const ELITE_ENEMY_TYPES=new Set(['shield_orc','corrupt_ent','crystal_golem','demon_knight','troll','ice_golem']);
+  // O bruto de cada mapa. Sem o do deserto e o do navio, tudo que fala de elite ficava parado nas ondas 16-20 e 26-30.
+  const ELITE_ENEMY_TYPES=new Set(['shield_orc','corrupt_ent','crystal_golem','obsidian_scorpion','demon_knight','caranguejo','troll','ice_golem']);
+  // Ecos e refeições contam só o tempo de luta: pausa e loja não gastam duração nem recarga.
+  const agoraNaLuta=()=>global.MXTempo?.agora()??performance.now();
 
   const ARTIFACT_DEFS=Object.freeze({
     coroa_quebrada:{id:'coroa_quebrada',name:'Coroa Quebrada',origin:'Rei Cadáver',wave:5,pixelKind:'crown',color:'#d7c36a'},
@@ -14,6 +17,7 @@
     coracao_congelado:{id:'coracao_congelado',name:'Coração Congelado',origin:'Gigante de Gelo',wave:15,pixelKind:'ice',color:'#7de8ff'},
     presa_fossil:{id:'presa_fossil',name:'Presa Fóssil',origin:'Verme Devorador',wave:20,pixelKind:'fang',color:'#e8d39a'},
     nucleo_infernal:{id:'nucleo_infernal',name:'Núcleo Infernal',origin:'Balrog',wave:25,pixelKind:'fire',color:'#ff5b2d'},
+    perola_afogada:{id:'perola_afogada',name:'Pérola Afogada',origin:'Hidra dos Afogados',wave:30,pixelKind:'perola',color:'#5fdcc6'},
   });
 
   const FISH_NAMES=Object.freeze({
@@ -136,13 +140,22 @@
     echo('balrog_furia','nucleo_infernal','Fúria das Profundezas','Abaixo de 25% de HP: +15% dano e +10% velocidade por 6s; recarga de 35s.',{nucleo_infernal:1,raiz_sangue:2,pedra:15}),
     echo('balrog_sangue','nucleo_infernal','Sangue Infernal','Na primeira queda abaixo de 35% de HP por onda, recupera 6% da vida máxima.',{nucleo_infernal:2,raiz_sangue:3,cogumelo_lua:3}),
     echo('balrog_chama','nucleo_infernal','Chama Eterna','Uma vez por expedição, impede dano fatal: permanece com 1 HP e 2s de proteção.',{nucleo_infernal:3,raiz_sangue:4,cogumelo_lua:4,pedra:27}),
+    echo('hidra_bocas','perola_afogada','Três Bocas','A cada 7 ataques básicos, o golpe sai mais duas vezes, com metade do dano.',{perola_afogada:1,raiz_sangue:3,madeira:18}),
+    echo('hidra_mare','perola_afogada','Maré Cheia','Ao apanhar com menos de 40% de HP, uma onda empurra todos para longe e os deixa lentos. Uma vez por onda.',{perola_afogada:1,cogumelo_lua:4,pedra:22}),
+    echo('hidra_cabeca','perola_afogada','Cabeça Nova','Depois de 6s sem sofrer dano, recupera 0,8% da vida máxima por segundo.',{perola_afogada:2,raiz_sangue:4,cogumelo_lua:4,erva:30}),
   ]);
+
+  // Quantos cabem no máximo; a partida e a tela usam o limite do que já foi aberto (echoLimit).
+  const ECOS_ABERTOS=3,ECOS_NO_MAXIMO=4;
+  const TALISMAS_ANTIGOS=['talismã_fogo','talismã_gelo','talismã_sombra'];
 
   function defaultState(){
     return {
       version:1,
       artifacts:Object.fromEntries(Object.keys(ARTIFACT_DEFS).map(id=>[id,0])),
       echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{},curse:null,
+      // null = ainda não escolheu: quem já tinha talismãs segue levando os três de antes.
+      talismans:null,patron:null,
     };
   }
 
@@ -154,11 +167,13 @@
     for(const def of ECHO_DEFS) if(raw.echoesUnlocked?.[def.id]) base.echoesUnlocked[def.id]=true;
     const valid=new Set(ECHO_DEFS.map(item=>item.id));
     base.equippedEchoes=Array.from(new Set(Array.isArray(raw.equippedEchoes)?raw.equippedEchoes:[]))
-      .filter(id=>valid.has(id)&&base.echoesUnlocked[id]).slice(0,3);
+      .filter(id=>valid.has(id)&&base.echoesUnlocked[id]).slice(0,ECOS_NO_MAXIMO);
     base.preparedMeals=Array.isArray(raw.preparedMeals)?raw.preparedMeals.filter(meal=>meal&&typeof meal.id==='string').slice(0,4):[];
     for(const id of Object.keys(base.artifacts)) if(raw.seenArtifacts?.[id]) base.seenArtifacts[id]=true;
     // A lista de maldições mora com o Merlin (meta-shop.js); aqui só fica a escolhida.
     if(typeof raw.curse==='string'&&/^[a-z]{1,20}$/.test(raw.curse)) base.curse=raw.curse;
+    if(Array.isArray(raw.talismans)) base.talismans=Array.from(new Set(raw.talismans.filter(id=>typeof id==='string'&&/^talismã_[a-z]{3,20}$/.test(id)))).slice(0,3);
+    if(typeof raw.patron==='string'&&/^[a-z]{1,20}$/.test(raw.patron)) base.patron=raw.patron;
     return base;
   }
 
@@ -188,6 +203,8 @@
     const getGlobal=d.getGlobalInventory||(()=>({}));
     const getFish=d.getFishInventory||(()=>({}));
     const getMeta=d.getMetaUpgrades||(()=>({}));
+    const getWorkshop=d.getWorkshopUpgrades||(()=>({}));
+    const onTide=d.onTide||(()=>{});
     const saveGlobal=d.saveGlobal||(()=>{});
     const saveFish=d.saveFish||(()=>{});
     const notify=d.notify||(()=>{});
@@ -244,6 +261,26 @@
     }
     function curse(){ return state.curse; }
     function setCurse(id){ state.curse=id||null;save(); }
+    // Divindade que o Padroeiro chama mais vezes (Merlin).
+    function patron(){ return state.patron; }
+    function setPatron(id){ state.patron=id||null;save(); }
+    /* Talismãs que vão para a partida: só os já forjados, até três. Quem nunca escolheu leva os
+       três de antes, para nenhum salvamento perder força. */
+    function talismas(){
+      const niveis=getWorkshop();
+      return (state.talismans||TALISMAS_ANTIGOS).filter(id=>Number(niveis[id])>0).slice(0,3);
+    }
+    function levaTalisma(id){ return talismas().includes(id); }
+    function talismaNivel(id){ return levaTalisma(id)?nonNegativeInt(getWorkshop()[id]):0; }
+    function toggleTalisma(id,soEntra=false){
+      if(!(Number(getWorkshop()[id])>0)) return {ok:false,reason:'locked'};
+      const lista=talismas(),i=lista.indexOf(id);
+      if(i>=0&&soEntra) return {ok:true,equipped:true};
+      if(i<0&&lista.length>=3) return {ok:false,reason:'limit'};
+      if(i>=0)lista.splice(i,1);else lista.push(id);
+      state.talismans=lista;save();return {ok:true,equipped:i<0};
+    }
+    function echoLimit(){ return getMeta().destino_eco?ECOS_NO_MAXIMO:ECOS_ABERTOS; }
 
     function recipeCost(recipe){
       const cost={...(recipe?.cost||{})};
@@ -323,7 +360,7 @@
     }
     function applyMealKillEffects(player,target,meals,heal,at){
       if(!player)return 0;
-      const restore=heal||((pl,amount)=>{pl.hp=Math.min(pl.maxHp,pl.hp+amount);}),now=Number(at)||performance.now();
+      const restore=heal||((pl,amount)=>{pl.hp=Math.min(pl.maxHp,pl.hp+amount);}),now=Number(at)||agoraNaLuta();
       player._campMealTimers=player._campMealTimers||{};let healed=0;
       for(const meal of Array.isArray(meals)?meals:[]){
         const effect=meal?.effect||{},id=meal.id||'meal';
@@ -369,15 +406,16 @@
       if(!state.echoesUnlocked[id]) return {ok:false,reason:'locked'};
       const index=state.equippedEchoes.indexOf(id);
       if(index>=0){state.equippedEchoes.splice(index,1);save();return {ok:true,equipped:false};}
-      if(state.equippedEchoes.length>=3) return {ok:false,reason:'limit'};
+      if(state.equippedEchoes.length>=echoLimit()) return {ok:false,reason:'limit'};
       state.equippedEchoes.push(id);save();return {ok:true,equipped:true};
     }
     function isEchoEquipped(player,id){ return Boolean(player?._campEchoes?.has(id)); }
     function beginRun(players){
       for(const player of players.filter(Boolean)){
-        player._campEchoes=new Set(state.equippedEchoes.filter(id=>state.echoesUnlocked[id]));
-        player._campEchoState={lastDamageAt:performance.now(),eliteHealReadyAt:0,hungerUntil:0,
-          furyUntil:0,furyReadyAt:0,bloodWaveUsed:null,eternalFlameReady:true,bossHealed:new WeakSet()};
+        player._campEchoes=new Set(state.equippedEchoes.filter(id=>state.echoesUnlocked[id]).slice(0,echoLimit()));
+        player._campEchoState={lastDamageAt:agoraNaLuta(),eliteHealReadyAt:0,hungerUntil:0,
+          furyUntil:0,furyReadyAt:0,bloodWaveUsed:null,eternalFlameReady:true,bossHealed:new WeakSet(),
+          tideWaveUsed:null,regenAt:0};
         let hpMult=1;
         if(isEchoEquipped(player,'rei_ossos')) hpMult*=1.08;
         if(isEchoEquipped(player,'gelo_constituicao')) hpMult*=1.10;
@@ -389,25 +427,33 @@
     }
     function updatePlayer(player,now){
       const s=player?._campEchoState;if(!s)return;
-      const time=Number(now)||performance.now();
+      const time=Number(now)||agoraNaLuta();
       if(s.furyUntil&&time>=s.furyUntil)s.furyUntil=0;
       if(s.hungerUntil&&time>=s.hungerUntil)s.hungerUntil=0;
+      if(isEchoEquipped(player,'hidra_cabeca')){
+        const passo=Math.min(250,Math.max(0,time-(s.regenAt||time)));s.regenAt=time;
+        s.regrowing=time-s.lastDamageAt>=6000&&player.hp>0&&player.hp<player.maxHp;
+        if(s.regrowing)player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.008*passo/1000);
+      }
     }
     function onPlayerDamaged(player){
       const s=player?._campEchoState;if(!s)return;
-      const now=performance.now();s.lastDamageAt=now;
+      const now=agoraNaLuta();s.lastDamageAt=now;
       if(player.hp<=0)return;
       const ratio=player.maxHp>0?player.hp/player.maxHp:0;
       if(isEchoEquipped(player,'balrog_sangue')&&ratio<.35&&s.bloodWaveUsed!==getWave()){
         s.bloodWaveUsed=getWave();player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.06);
         announce(player.x,player.y-28,'SANGUE INFERNAL');
       }
+      if(isEchoEquipped(player,'hidra_mare')&&ratio<.40&&s.tideWaveUsed!==getWave()){
+        s.tideWaveUsed=getWave();onTide(player);announce(player.x,player.y-28,'MARÉ CHEIA');
+      }
       if(isEchoEquipped(player,'balrog_furia')&&ratio<.25&&now>=s.furyReadyAt){
         s.furyUntil=now+6000;s.furyReadyAt=now+35000;announce(player.x,player.y-28,'FÚRIA DAS PROFUNDEZAS');
       }
     }
     function onWaveStarted(players,waveNumber){
-      for(const player of players.filter(Boolean)) if(player._campEchoState) player._campEchoState.bloodWaveUsed=null;
+      for(const player of players.filter(Boolean)) if(player._campEchoState) player._campEchoState.bloodWaveUsed=player._campEchoState.tideWaveUsed=null;
       return waveNumber;
     }
     function onBossStarted(players,boss){
@@ -420,7 +466,7 @@
     }
     function onEnemyKilled(player,target){
       const s=player?._campEchoState;if(!s||!isElite(target))return;
-      const now=performance.now();
+      const now=agoraNaLuta();
       if(isEchoEquipped(player,'rei_devorador')&&now>=s.eliteHealReadyAt){
         s.eliteHealReadyAt=now+8000;player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.04);
       }
@@ -428,7 +474,7 @@
     }
     function damageBonus(player,target){
       if(!player?._campEchoState)return 0;
-      const s=player._campEchoState,now=performance.now();let bonus=0;
+      const s=player._campEchoState,now=agoraNaLuta();let bonus=Math.max(0,Number(player._trofeuVivo)||0);
       if(isEchoEquipped(player,'rei_carrasco')&&target?.maxHp>0&&target.hp/target.maxHp<.25)bonus+=.10;
       if(isEchoEquipped(player,'aracne_instinto')&&now-s.lastDamageAt>=5000)bonus+=.10;
       if(isEchoEquipped(player,'verme_predador')&&isElite(target))bonus+=.12;
@@ -438,7 +484,7 @@
     }
     function movementMultiplier(player){
       if(!player?._campEchoState)return 1;
-      const s=player._campEchoState,now=performance.now();let mult=1;
+      const s=player._campEchoState,now=agoraNaLuta();let mult=1;
       if(isEchoEquipped(player,'aracne_passos'))mult+=.08;
       if(isEchoEquipped(player,'verme_fome')&&now<s.hungerUntil)mult+=.10;
       if(isEchoEquipped(player,'balrog_furia')&&now<s.furyUntil)mult+=.10;
@@ -469,6 +515,11 @@
         c.beginPath();c.moveTo(0,-11*s);c.lineTo(9*s,-1*s);c.lineTo(5*s,9*s);c.lineTo(-5*s,9*s);c.lineTo(-9*s,-1*s);c.closePath();c.fill();
       }else if(kind==='fang'){
         c.beginPath();c.moveTo(-7*s,-9*s);c.quadraticCurveTo(9*s,-5*s,3*s,11*s);c.lineTo(-2*s,3*s);c.closePath();c.fill();
+      }else if(kind==='perola'){
+        // Concha aberta com a pérola dentro, em blocos.
+        c.fillStyle='#1f6f6b';c.fillRect(-9*s,2*s,18*s,5*s);c.fillRect(-6*s,7*s,12*s,2*s);c.fillRect(-8*s,-8*s,16*s,5*s);c.fillRect(-5*s,-10*s,10*s,2*s);
+        c.fillStyle=color;c.fillRect(-7*s,-7*s,14*s,2*s);c.fillRect(-7*s,3*s,14*s,2*s);
+        c.fillStyle='#f3fffb';c.fillRect(-3*s,-4*s,6*s,7*s);c.fillRect(-4*s,-3*s,8*s,5*s);c.fillStyle='#ffffff';c.fillRect(-2*s,-3*s,2*s,2*s);
       }else{
         c.shadowColor=color;c.shadowBlur=12*s;c.beginPath();c.arc(0,0,8*s,0,Math.PI*2);c.fill();c.fillStyle='#ffd166';c.fillRect(-2*s,-3*s,4*s,6*s);
       }
@@ -490,6 +541,7 @@
     return Object.freeze({
       SAVE_KEY,ARTIFACT_DEFS,ECHO_DEFS,FISH_RECIPES,GASTRONOMY_UPGRADES,EXCELLENT_BONUSES,
       exportState,save,quantity,ingredientSource,ingredientName,ingredientPixelKind,canAfford,consume,giveBack,curse,setCurse,
+      patron,setPatron,talismas,levaTalisma,talismaNivel,toggleTalisma,echoLimit,isEchoEquipped,
       recipeCost,recipeUnlocked,mealLimit,excellentThreshold,qualityBands,buildMealEffect,setPreparedMeals,preparedMeals,
       fishWeight,recordFishCatch,applyMealsToPlayer,applyMealWaveRegen,applyMealKillEffects,
       awardCampaignArtifact,hasNewDiscoveries,markDiscoveriesSeen,unlockEcho,toggleEcho,

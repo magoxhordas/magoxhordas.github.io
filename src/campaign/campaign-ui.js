@@ -70,6 +70,7 @@
         border-color:rgba(240,208,128,.72);box-shadow:0 0 22px rgba(200,168,75,.18),inset 0 0 22px rgba(200,168,75,.05)}
       .campaign-choice-option:hover::after,.campaign-choice-option:focus-visible::after{
         background:linear-gradient(90deg,transparent,rgba(240,208,128,.85),transparent)}
+      .campaign-choice-option-icon{display:grid;place-items:center;height:64px;margin-bottom:4px;line-height:0}
       .campaign-choice-option-title{display:block;font-size:13px;font-weight:bold;letter-spacing:1.1px;color:#f0d080;
         text-shadow:0 1px 0 #000}
       .campaign-choice-option-detail{display:block;font-size:9.5px;letter-spacing:.5px;line-height:1.5;color:#9a8fae}
@@ -201,6 +202,7 @@
            acao secundaria do mercador. */
         const neutra=option.neutral===true;
         button.className=`campaign-choice-option${option.costly?' costly':''}${neutra?' neutra':''}`;
+        if(option.icone){const figura=doc.createElement('span');figura.className='campaign-choice-option-icon';figura.setAttribute('aria-hidden','true');figura.innerHTML=option.icone;button.append(figura);}
         const optionTitle=doc.createElement('span');optionTitle.className='campaign-choice-option-title';optionTitle.textContent=nome;
         button.append(optionTitle);
         if(preco){

@@ -90,7 +90,7 @@
         if(owner.berserkActive){
           /* Um giro acerta vários de uma vez e cada acerto curava por inteiro: na horda o Viking
              não morria. O Grito agora devolve no máximo 5% da vida por segundo. */
-          const agora=performance.now();
+          const agora=globalThis.MXTempo?.agora()??performance.now();
           if(agora-(owner._grito??-Infinity)>=1000){owner._grito=agora;owner._gritoCura=0;}
           const cura=Math.min(proj.dmg*owner.lifeSteal,owner.maxHp*.05-owner._gritoCura);
           if(cura>0){owner._gritoCura+=cura;healPlayer(owner,cura,owner.x,owner.y);}

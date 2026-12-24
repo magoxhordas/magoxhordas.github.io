@@ -106,7 +106,7 @@ function applyCookingWaveRegen(p){
   CampProgressionSystem.applyMealWaveRegen(p,runCookingBuffs,(pl,amount)=>healCampaignPlayer(pl,amount,undefined,undefined,true));
 }
 function applyCookingKillEffects(p,target){
-  CampProgressionSystem.applyMealKillEffects(p,target,runCookingBuffs,(pl,amount)=>healCampaignPlayer(pl,amount,undefined,undefined,true),performance.now());
+  CampProgressionSystem.applyMealKillEffects(p,target,runCookingBuffs,(pl,amount)=>healCampaignPlayer(pl,amount,undefined,undefined,true));
 }
 
 const CampProgressionSystem=CampProgressionCore.create({
@@ -114,6 +114,8 @@ const CampProgressionSystem=CampProgressionCore.create({
   getGlobalInventory:()=>globalInventory,
   getFishInventory:()=>fishInventory,
   getMetaUpgrades:()=>metaUpgrades,
+  getWorkshopUpgrades:()=>workshopUpgrades,
+  onTide:pl=>globalThis.MXBonus?.mare(pl),
   saveGlobal:immediate=>savePersistentData(Boolean(immediate)),
   saveFish:()=>saveFishInventory(),
   itemName:id=>LOOT_ITEM_NAME(id),

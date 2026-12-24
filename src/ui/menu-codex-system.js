@@ -148,7 +148,7 @@ function shopUpgradeSelected(){
   const w = slots[idx]; if(!w||w.rarity==='legendary') return;
   const mi = slots.findIndex((s,si)=>si!==idx&&s&&s.type===w.type&&s.rarity===w.rarity);
   if(mi<0) return;
-  const nr=nextRarity(w.rarity);
+  const nr=raridadeDaFusao(w.rarity,true,{id:w.type,pidx});
   slots[idx]={...w,rarity:nr,timer:0};
   slots[mi]=null; shopSelectedSlot=null;
   updateWeaponUI(); renderShopInventory(); buildFuseUI();

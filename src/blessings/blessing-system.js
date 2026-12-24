@@ -93,7 +93,7 @@ return deities.filter(deity=>deityOwnedCount(deity.id)===2);
 }
 function weightedDeityPick(deities){
 const focus=affinityFocusPool(deities),pool=focus.length?focus:deities;
-const weighted=pool.map(deity=>({deity,weight:[1,1.6,2.8][Math.min(2,deityOwnedCount(deity.id))]}));
+const weighted=pool.map(deity=>({deity,weight:[1,1.6,2.8][Math.min(2,deityOwnedCount(deity.id))]*(global.MXBonus?.peso(deity.id)||1)}));
 let roll=Math.random()*weighted.reduce((sum,item)=>sum+item.weight,0);
 for(const item of weighted){roll-=item.weight;if(roll<=0)return item.deity;}return weighted[weighted.length-1]?.deity||null;
 }
@@ -103,8 +103,8 @@ const late=w>20?3:w>10?1.5:0,weights={comum:48,incomum:25,rara:18+late*1.2,epica
 const shift=Math.min(18,omen*100);weights.comum=Math.max(24,weights.comum-shift);weights.incomum+=shift*.20;weights.rara+=shift*.42;weights.epica+=shift*.25;weights.lendaria+=shift*.13;
 let roll=Math.random()*Object.values(weights).reduce((a,b)=>a+b,0);for(const rarity of RARITY_ORDER){roll-=weights[rarity];if(roll<=0)return rarity;}return 'comum';
 };
-global.rollCardOffer=function(count=3){
-const deities=eligibleDeities();if(!deities.length)return [];
+global.rollCardOffer=function(count=3,menos=null){
+const deities=eligibleDeities().filter(deity=>deity.id!==menos);if(!deities.length)return [];
 const focused=affinityFocusPool(deities),deity=weightedDeityPick(deities),owned=ownedIds();let pool=deity.boons.filter(boon=>!owned.has(boon.id)),offers=[];
 const limit=Math.min(3,count,pool.length);while(offers.length<limit){const index=Math.floor(Math.random()*pool.length),raw=pool.splice(index,1)[0];offers.push(materialize(deity,raw,rollCardRarity()));}
 const guarantees=gamePlayers().filter(pl=>(pl.cardEffects?.omenGuarantee||0)>0);
@@ -141,6 +141,7 @@ const label=document?.getElementById?.('card-deity-label');if(label&&deity)label
 selectedCardOffer=null;selectedCardElement=null;
 const confirm=document?.getElementById?.('card-confirm-btn');if(confirm){confirm.disabled=true;confirm.textContent='CONFIRMAR ›';}
 const skip=document?.querySelector?.('#card-screen .card-skip-btn');if(skip){skip.textContent=offers.isAscension?'ASCENSÃO OBRIGATÓRIA':'Recusar';skip.disabled=!!offers.isAscension;}
+const troca=document?.getElementById?.('card-reread-btn'),leituras=global.MXBonus?.leituras||0;if(troca){troca.hidden=!leituras||!!offers.isAscension||eligibleDeities().length<2;troca.textContent='Outra divindade · '+leituras;}
 const waveLabel=document?.getElementById?.('card-wave-label');if(waveLabel)waveLabel.textContent=offers.isAscension?'3 bênçãos reunidas · escolha 1 Ascensão':`Onda ${waveNumber()} concluída`;
 const frame=document?.getElementById?.('card-screen');global.VeilStage?.show(frame,deity,offers,deityOwnedCount(deity.id));if(frame?.dataset)frame.dataset.deity=deity?.id||'';
 renderCardOffers(offers);document?.getElementById?.('card-screen')?.classList.add('open');
@@ -171,6 +172,19 @@ global.VeilStage?.pick(card);
 const confirm=document?.getElementById?.('card-confirm-btn');if(confirm){confirm.disabled=false;confirm.textContent=card.isAscension?'Ascender  ›':'Aceitar bênção  ›';confirm.focus({preventScroll:true});}
 };
 global.skipCardOffer=function(){if(committing||currentOfferIsAscension)return false;selectedCardOffer=null;legacySkipCardOffer();return true;};
+// Segunda Leitura (Merlin): dispensa a divindade da vez e chama outra. Ascensão não se troca.
+global.rereadCardOffer=function(){
+if(committing||currentOfferIsAscension||!global.MXBonus?.leituras)return false;
+const offers=global.rollCardOffer(3,document.getElementById('card-screen')?.dataset.deity);if(offers.length!==3)return false;
+global.MXBonus.gastaLeitura();selectedCardOffer=null;selectedCardElement=null;
+const tela=document.getElementById('card-screen'),cartas=[...document.querySelectorAll('#cards-row .bless-card')];
+const chama=()=>{committing=false;tela.classList.remove('open','trocando');openDeityIntro(offers.deityId,offers);};
+if(document.body.classList.contains('rv-still')||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches){chama();return true;}
+// As cartas viram uma a uma, a figura se fecha e só então a outra divindade chega.
+committing=true;try{Audio?.reforged?.('select');}catch(_){}
+cartas.forEach((carta,i)=>{carta.style.animationDelay='';carta.style.setProperty('--vez',i);carta.classList.remove('selected');const verso=document.createElement('span');verso.className='v-verso';verso.setAttribute('aria-hidden','true');verso.innerHTML=global.LunarArt?.icon?.('leitura',30)||'';carta.appendChild(verso);});
+tela.classList.add('trocando');setTimeout(chama,900);return true;
+};
 global.confirmCardOffer=function(){
 const card=selectedCardOffer;if(committing||!card||activeCards().some(owned=>owned.id===card.id))return;
 committing=true;global.VeilStage?.confirm(card);

@@ -8,11 +8,11 @@ class WebBlob {
     const ang=Math.atan2(ty-y,tx-x);
     this.vx=Math.cos(ang)*280; this.vy=Math.sin(ang)*280;
     this.radius=9; this.dead=false;
-    this.born=Date.now(); this.life=2200;
+    this.born=Date.now(); this.idade=0; this.life=2200;
   }
   update(dt){
     this.x+=this.vx*dt; this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   // Mesmo bolo de seda das aranhas comuns, maior.
   draw(){ MXPixelFx.silk(ctx,this.x,this.y,this.radius+4,(Date.now()-this.born)*.003,this.vx,this.vy,this.born%50); }

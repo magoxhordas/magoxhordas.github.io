@@ -77,6 +77,7 @@ function beginGame(){
   buildBG(initialArena);
   weaponSlots=[null,null,null]; weaponSlots2=[null,null,null];
   updateWeaponUI();
+  globalThis.MXBonus?.comeca([player,player2]);
   state='playing';
   campaignObjectives.startWave(wave);
   if(bossRushMode&&typeof window.resumeCampaignMusic==='function') window.resumeCampaignMusic();
@@ -86,6 +87,8 @@ function beginGame(){
   // A tela do primeiro capitulo precisa existir antes do primeiro frame do
   // combate. Abrir no loop deixava o canvas escuro aparecer por um instante.
   if(!bossRushMode) maybeStartCampaignChapter(wave);
+  // Sem abertura de capítulo, a escolha da Arma de Partida vem direto.
+  if(state==='playing') globalThis.MXBonus?.naLargada();
   if(MXDestino.atual.id!=='castelo')spawnLevelUpNotice(W/2,H/2-50,'DESTINO: '+MXDestino.atual.name.toUpperCase(),0);
   if(maldicao)spawnLevelUpNotice(W/2,H/2-84,'MALDIÇÃO: '+maldicao.name.toUpperCase(),0);
   if(raf) cancelAnimationFrame(raf);

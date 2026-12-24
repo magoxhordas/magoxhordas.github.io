@@ -135,7 +135,7 @@ for(const snippet of [
   'projectile.opts.fireTrail&&(projectile._brasa=',
   'projectile.speed=520*(1+(owner?.cardEffects?.projectileSpeed||0))',
   'projectile.angle+=diff*0.22',
-  'projectile.born=Date.now();projectile.life=2000',
+  'projectile.idade=0;projectile.life=2000',
 ])assert(source.includes(snippet),`fisica/comportamento de projetil ausente: ${snippet}`);
 
 for(const snippet of [
