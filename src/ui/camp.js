@@ -7,7 +7,7 @@
    bag:{root:'inventory-panel',grid:'inv-grid',icon:'chest',title:'Mochila',tag:'Inventário',tabs:{
      all:'Tudo',raw:'Materiais',seed:'Sementes',crop:'Colheitas',fish:'Peixes',artifact:'Artefatos'}},
    forge:{root:'workshop-panel',grid:'ws-grid',icon:'hammer',title:'Oficina',tag:'Forja permanente',tabs:{
-     tools:'Ferramentas',enchants:'Talismãs'}},
+     tools:'Ferramentas',arsenal:'Arsenal',enchants:'Talismãs'}},
    merlin:{root:'meta-shop',grid:'meta-grid',icon:'wizard',title:'Merlin',tag:'Progressão permanente',tabs:{
      alma:'Alma',fazenda:'Fazenda',expedicao:'Expedição',destino:'Destino',gastronomia:'Gastronomia',ecos:'Ecos',maldicao:'Maldições'}}
  };
@@ -24,13 +24,15 @@
  function upgrade(def,forge){
    const id=def.id,level=Number((forge?workshopUpgrades:metaUpgrades)[id])||0;
    const max=level>=def.maxLevel,cost=max?{}:def.cost(level);
-   return {...def,level,max,cost,ready:!max&&P.canAfford(cost),kind:forge?def.pixelIcon:metaUpgradePixelKind(id)};
+   const talisma=forge&&id.startsWith('talismã_');
+   return {...def,level,max,cost,ready:!max&&P.canAfford(cost),kind:forge?def.pixelIcon:metaUpgradePixelKind(id),
+     talisma,equipped:talisma&&P.levaTalisma(id)};
  }
  function echoes(){
    const data=P.exportState();
    return P.ECHO_DEFS.map(d=>({...d,echo:true,kind:P.ARTIFACT_DEFS[d.artifact].pixelKind,
      unlocked:!!data.echoesUnlocked[d.id],equipped:data.equippedEchoes.includes(d.id),
-     full:data.equippedEchoes.length>=3,ready:P.canAfford(d.cost)}));
+     full:data.equippedEchoes.length>=P.echoLimit(),ready:P.canAfford(d.cost)}));
  }
  function entries(){
    if(mode==='bag')return items().filter(d=>(tab==='all'||d.group===tab)&&(!owned||d.qty)&&fold(d.name).includes(fold(query)));
@@ -83,7 +85,7 @@
    return (d.max?'Máximo':'Nível '+d.level+' / '+d.maxLevel)+' <span class="rv-points">'+points(d)+'</span>';
  }
  function tile(d){
-   const status=mode==='bag'?'×'+d.qty:d.praga?(d.equipped?'Aceita':''):d.equipped?'Ativo':d.max||d.unlocked?'✓':d.ready?'Pronto':'';
+   const status=mode==='bag'?'×'+d.qty:d.praga?(d.equipped?'Aceita':''):d.equipped?(d.talisma?'Vai':'Ativo'):d.max||d.unlocked?'✓':d.ready?'Pronto':'';
    return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+niche(d.kind)+
      '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':d.max||d.unlocked?'ouro':'')+'">'+status+'</b></button>';
  }
@@ -101,7 +103,10 @@
        vida_base:n=>'+'+META_BONUS.vida_base*n+' de vida',dano_base:n=>'+'+porCento(META_BONUS.dano_base*n)+' de dano',velocidade:n=>'+'+porCento(META_BONUS.velocidade*n)+' de velocidade',
        sorte_loot:n=>porCento(SAQUE_BASE+META_BONUS.sorte_loot*n)+' de chance base',exp_recuperacao:n=>porCento(META_BONUS.exp_recuperacao*n)+' de vida por onda',
        farm_raridade:n=>'+'+porCento(META_BONUS.farm_raridade*n)+' de chance relativa',exp_resistencia:n=>porCento(META_BONUS.exp_resistencia*n)+' de redução',
-       farm_velocidade:n=>n+(n===1?' onda a menos':' ondas a menos'),destino_reviver:n=>n+(n===1?' retorno':' retornos')
+       farm_velocidade:n=>n+(n===1?' onda a menos':' ondas a menos'),destino_reviver:n=>n+(n===1?' retorno':' retornos'),
+       destino_credito:n=>META_BONUS.credito*n+' moedas na saída',destino_leitura:n=>META_BONUS.leitura*n+(n===1?' troca por partida':' trocas por partida'),
+       destino_padroeiro:n=>{const k=n?META_BONUS.padroeiro[n-1]:1;return Math.round(100*k/(14+k))+'%'},
+       destino_trofeu:n=>'+'+porCento(n?META_BONUS.trofeu[n-1]:0)+' de dano por chefe'
      }[d.id];
      if(value)description+='<small>'+value(d.level)+(d.max?'':' → '+value(d.level+1))+'</small>';
    }
@@ -109,9 +114,9 @@
    const action=bag?(atCamp&&seed&&d.qty?'Selecionar semente':''):d.echo&&d.unlocked?(d.equipped?'Desequipar':full?'Desequipe um Eco primeiro':'Equipar'):
      d.max?'Nível máximo':!d.ready?'Faltam materiais':d.echo?'Despertar Eco':forge?'Forjar nível '+(d.level+1):'Adquirir nível '+(d.level+1);
    detail.innerHTML='<div class="rv-detail">'+(forge?'<div class="rv-forja"><canvas aria-hidden="true"></canvas></div>':'')+'<div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,96)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
-     '<p>'+description+'</p>'+(bag?uses(d.id):ingredients(d))+'</div>'+
-     (action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'')+(mode==='merlin'&&!d.echo?undoButton(d):'');
-   undoAction(detail,d);
+     '<p>'+description+'</p>'+(d.id==='destino_padroeiro'&&d.level?gods():'')+(bag?uses(d.id):ingredients(d))+'</div>'+
+     '<div class="rv-acoes">'+(action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'')+(bag||d.echo?'':carryButton(d)+undoButton(d))+'</div>';
+   undoAction(detail,d);carryAction(detail,d);godAction(detail);
    if(forge)scene={kind:d.kind,state:d.max?'maximo':d.ready?'pronto':'falta'};
    const button=detail.querySelector('.rv-spend');
    if(button)button.onclick=e=>{
@@ -132,22 +137,55 @@
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
  }
+ /* Talismãs: a mochila leva três. Aqui se escolhe quais. */
+ function carryButton(d){
+   if(!d.talisma||!d.level)return '';
+   const cheio=!d.equipped&&P.talismas().length>=TALISMAS_POR_PARTIDA;
+   return '<button class="rv-leva" aria-pressed="'+d.equipped+'" '+(cheio?'disabled':'')+'>'+(d.equipped?'Deixar em casa':cheio?'Mochila cheia':'Levar na partida')+'</button>';
+ }
+ function carryAction(detail,d){
+   const el=detail.querySelector('.rv-leva');if(!el||el.disabled)return;
+   el.onclick=e=>{
+     if(e.detail>1)return;
+     const r=P.toggleTalisma(d.id);Audio.reforged(r.equipped?'hit':'paw');refresh();
+     notice(d.name+(r.equipped?' vai na próxima partida.':' fica em casa. Dramático, mas fica.'));
+     find('.rv-leva')?.focus({preventScroll:true});
+   };
+ }
+ /* Deus Padroeiro: as quinze divindades do Véu, uma escolhida. */
+ function gods(){
+   const id=P.patron(),deuses=MagoBlessingData.DEITIES,d=deuses.find(v=>v.id===id);
+   return '<h4>Padroeiro <small>'+(d?d.name+' · '+d.title:'Escolha uma divindade')+'</small></h4><div class="rv-deuses">'+deuses.map(v=>
+     '<button data-deus="'+v.id+'" aria-pressed="'+(v.id===id)+'" title="'+v.name+' · '+v.title+'" style="--deus:'+v.color+'">'+icon(v.glyph,32)+'<span>'+v.name+'</span></button>').join('')+'</div>';
+ }
+ function godAction(detail){
+   const box=detail.querySelector('.rv-deuses');if(!box)return;
+   box.onclick=e=>{
+     const el=e.target.closest('[data-deus]');if(!el||e.detail>1)return;
+     const id=el.dataset.deus,larga=P.patron()===id;
+     P.setPatron(larga?null:id);Audio.reforged(larga?'paw':'hit');refresh();
+     const d=MagoBlessingData.DEITIES.find(v=>v.id===id);
+     notice(larga?d.name+' anotou a sua ingratidão.':d.name+' vai atender primeiro.');
+     find('[data-deus="'+id+'"]')?.focus({preventScroll:true});
+   };
+ }
  /* Desfazer pede dois toques: o primeiro mostra o que volta e quanto custa. */
+ const undoInfo=d=>mode==='forge'?workshopUndoInfo(d.id):metaUndoInfo(d.id);
  function undoButton(d){
-   const u=metaUndoInfo(d.id);if(!u)return '';
+   const u=undoInfo(d);if(!u)return '';
    const pobre=campCoins<u.taxa;
-   return '<button class="rv-undo" '+(u.impede||pobre?'disabled':'')+'>'+(u.impede||'Desfazer nível '+u.level+' · '+(pobre?'custa '+u.taxa+', você tem '+campCoins:'taxa de '+u.taxa+' moedas'))+'</button>';
+   return '<button class="rv-undo" '+(u.impede||pobre?'disabled':'')+'>'+(u.impede||'Desfazer · '+(pobre?'custa '+u.taxa+', você tem '+campCoins:u.taxa+' moedas'))+'</button>';
  }
  function undoAction(detail,d){
    const el=detail.querySelector('.rv-undo');if(!el||el.disabled)return;
    el.onclick=e=>{
      if(e.detail>1)return;
-     const u=metaUndoInfo(d.id);
+     const u=undoInfo(d);
      if(!el.classList.contains('certeza')){
        el.classList.add('certeza');el.textContent='Confirmar: pagar '+u.taxa+' moedas';
        notice('Volta: '+Object.entries(u.volta).map(([id,n])=>n+' '+label(id)).join(', '));return;
      }
-     const ok=undoMetaUpgrade(d.id);
+     const ok=mode==='forge'?undoWorkshop(d.id):undoMetaUpgrade(d.id);
      notice(ok?d.name+' · nível '+u.level+' desfeito, materiais de volta':'Não deu para desfazer agora.');
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
@@ -187,16 +225,18 @@
    const list=find('.rv-list'),old=reset?0:list.scrollTop,rows=entries();
    const d=rows.find(v=>v.id===selected)||rows[0];selected=d?.id;
    const count=mode==='bag'?items().filter(v=>v.qty).length+' / '+stock().length+' tipos':
-     tab==='ecos'?P.exportState().equippedEchoes.length+' / 3 ativos':
+     tab==='ecos'?P.exportState().equippedEchoes.length+' / '+P.echoLimit()+' ativos':
+     tab==='enchants'?P.talismas().length+' / '+TALISMAS_POR_PARTIDA+' na mochila':
      tab==='maldicao'?(MXMaldicao.escolhida?'1 aceita':'nenhuma aceita'):
      rows.reduce((n,v)=>n+v.level,0)+' / '+rows.reduce((n,v)=>n+v.maxLevel,0)+' níveis';
    find('.rv-count').textContent=count;
    list.innerHTML=rows.map(tile).join('')||'<p>Lista vazia</p>';
    list.scrollTop=old;details(d);
    find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
-   if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / 3');
+   if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / '+P.echoLimit());
    else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
    else if(tab==='maldicao')notice(MXMaldicao.escolhida?'Na próxima partida: '+MXMaldicao.escolhida.name:'Escolha uma, ou nenhuma. Merlin não insiste. Muito.');
+   else if(tab==='enchants')notice('Vão com você · '+(rows.filter(v=>v.equipped).map(v=>v.name.replace(/^Talismã \S+ /,'')).join('  ·  ')||'nenhum'));
    else {const n=rows.filter(v=>v.ready).length;notice(!n?'Faltam materiais para as melhorias desta aba':n===1?'Uma melhoria pronta nesta aba':n+' melhorias prontas nesta aba');}
  }
  function show(key,group='all'){
@@ -295,7 +335,7 @@
        if(lit)box(u-1,a-1,2,2,'#ffefd1');
      }
    }
-   if(casa==='oficina')banner(x+22,y-78,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),17,'#ff7631');
+   if(casa==='oficina')banner(x+22,y-78,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),Object.values(WORKSHOP_DEFS).flat().reduce((n,d)=>n+d.maxLevel,0),'#ff7631');
    if(casa==='merlin')banner(x+44,y-78,META_UPGRADE_DEFS.reduce((n,d)=>n+Number(metaUpgrades[d.id]||0),0),META_UPGRADE_DEFS.reduce((n,d)=>n+d.maxLevel,0),'#b993ff');
  }
  g.MXCampUI={show,close,notice,insignia};

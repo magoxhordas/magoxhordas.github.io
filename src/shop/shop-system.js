@@ -168,9 +168,11 @@ window.CAMPAIGN_CLASS_BUFFS=CAMPAIGN_CLASS_BUFFS;
 window.CAMPAIGN_UNIVERSAL_ITEMS=CAMPAIGN_UNIVERSAL_ITEMS;
 window.CAMPAIGN_POTIONS=CAMPAIGN_POTIONS;
 
+// Efeitos com duração e recarga contam só o tempo de luta (src/core/game-runtime.js).
+const tempoDaLoja=()=>globalThis.MXTempo?.agora()??performance.now();
 function getCampaignShopDamageBonus(pl,target){
   if(!pl)return 0;
-  const e=getCampaignShopEffect(pl),now=performance.now(),hp=pl.maxHp?pl.hp/pl.maxHp:1;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja(),hp=pl.maxHp?pl.hp/pl.maxHp:1;
   let bonus=0;
   if(pl.classId==='mage')bonus+=e.magicDamage||0;
   if(pl.classId==='warrior'||pl.classId==='viking')bonus+=e.meleeDamage||0;
@@ -190,7 +192,7 @@ function getCampaignShopDamageBonus(pl,target){
 
 function getCampaignShopCritBonus(pl){
   if(!pl)return 0;
-  const e=getCampaignShopEffect(pl),now=performance.now();let chance=e.critChance||0;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja();let chance=e.critChance||0;
   if(pl.classId==='mage')chance+=e.magicCrit||0;
   if((pl.classId==='warrior'||pl.classId==='viking'))chance+=e.meleeCrit||0;
   if(pl.classId==='archer'&&now-(e.lastDamageAt||-Infinity)>=1000)chance+=e.safeCrit||0;
@@ -199,7 +201,7 @@ function getCampaignShopCritBonus(pl){
 
 function getCampaignShopAttackSpeedBonus(pl){
   if(!pl)return 0;
-  const e=getCampaignShopEffect(pl),now=performance.now(),hp=pl.maxHp?Math.max(0,Math.min(1,pl.hp/pl.maxHp)):1;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja(),hp=pl.maxHp?Math.max(0,Math.min(1,pl.hp/pl.maxHp)):1;
   let bonus=e.attackSpeed||0;
   if(e.cooldownReduction)bonus+=1/(1-Math.min(.45,e.cooldownReduction))-1;
   if(pl.classId==='viking'&&e.lowHpAttackSpeed)bonus+=e.lowHpAttackSpeed*Math.min(1,(1-hp)/.75);
@@ -214,7 +216,7 @@ function notifyCampaignShopAttack(pl,target,sourceDamage,weapon=null){
   let cooldownMult=1;
   if(pl.classId==='mage'&&e[`${'mage_spellbook'}Rarity`]==='legendary'&&e.attackCount%8===0)cooldownMult*=.5;
   if(pl.classId==='warrior'&&e.thirdAttackSpeed&&e.attackCount%3===0)cooldownMult/=1.10;
-  if(e.ironDefense&&e.attackCount%5===0)e.ironDefenseUntil=performance.now()+3000;
+  if(e.ironDefense&&e.attackCount%5===0)e.ironDefenseUntil=tempoDaLoja()+3000;
   const actualTarget=target&&(!target.dead||target._manualAim)?target:(typeof nearestWeaponTargets==='function'?nearestWeaponTargets(pl,enemies,Math.max(360,pl.range||0),1)[0]:null);
   if(actualTarget&&pl.classId==='mage'&&e.spellDuplicate&&Math.random()<e.spellDuplicate&&typeof CampaignWeaponProj!=='undefined'){
     const angle=Math.atan2(actualTarget.y-pl.y,actualTarget.x-pl.x),duplicateWeapon=weapon||{type:'mage_arcane_staff',damageDone:0};
@@ -235,7 +237,7 @@ function notifyCampaignShopAttack(pl,target,sourceDamage,weapon=null){
 
 function campaignShopIncomingDamageMultiplier(pl){
   if(!pl)return 1;
-  const e=getCampaignShopEffect(pl),now=performance.now(),hp=pl.maxHp?pl.hp/pl.maxHp:1;let reduction=0;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja(),hp=pl.maxHp?pl.hp/pl.maxHp:1;let reduction=0;
   if(now<(e.ironDefenseUntil||0))reduction+=e.ironDefense||0;
   if(e.guardianLowHp&&hp<.25){
     if(now>=(e.guardianReadyAt||0)){e.guardianUntil=now+4000;e.guardianReadyAt=now+20000;}
@@ -245,13 +247,13 @@ function campaignShopIncomingDamageMultiplier(pl){
 }
 
 function shouldCampaignShopBlock(pl){
-  const e=getCampaignShopEffect(pl),now=performance.now();
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja();
   if(!e.astralBlock||now<(e.astralBlockReadyAt||0))return false;
   e.astralBlockReadyAt=now+15000;spawnParts(pl.x,pl.y,'#c68cff',14,72);spawnLevelUpNotice(pl.x,pl.y-28,'BLOQUEIO ASTRAL',pl.idx||0);return true;
 }
 
 function notifyCampaignShopDamageTaken(pl){
-  const e=getCampaignShopEffect(pl),now=performance.now();e.lastDamageAt=now;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja();e.lastDamageAt=now;
   if(e.revengeDamage)e.revengeUntil=now+2000;
 }
 
@@ -263,7 +265,7 @@ function notifyCampaignShopTargetKilled(pl,target){
   if(e.killHealChance&&Math.random()<e.killHealChance*(boss?3:elite?2:1)){
     healCampaignPlayer(pl,1,target.x,target.y,false);spawnLevelUpNotice(pl.x,pl.y-24,'+1 VALHALLA',pl.idx||0);
   }
-  if(pl.classId==='archer'&&e.critKillSpeed&&target._lastHitCrit)e.critKillSpeedUntil=performance.now()+1000;
+  if(pl.classId==='archer'&&e.critKillSpeed&&target._lastHitCrit)e.critKillSpeedUntil=tempoDaLoja()+1000;
   if(e.dropBonus&&Math.random()<e.dropBonus){
     if(Math.random()<.5){healCampaignPlayer(pl,Math.max(1,Math.round(pl.maxHp*.02)),target.x,target.y,false);spawnLevelUpNotice(target.x,target.y-18,'CURA EXTRA',pl.idx||0);}
     else{totalCoins+=1;spawnLevelUpNotice(target.x,target.y-18,'+1 MOEDA',pl.idx||0);}
@@ -272,7 +274,7 @@ function notifyCampaignShopTargetKilled(pl,target){
 
 function applyCampaignShopHitEffects(pl,target,dmg){
   if(!pl||!target)return;
-  const e=getCampaignShopEffect(pl),now=performance.now(),crit=!!pl._lastAttackWasCrit;
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja(),crit=!!pl._lastAttackWasCrit;
   target._lastDamageOwner=pl;target._lastHitCrit=crit;
   if(e.runeMax){target._campaignRuneHits=target._campaignRuneHits||{};const key=pl.idx||0,old=target._campaignRuneHits[key];target._campaignRuneHits[key]={hits:old&&now-old.at<3000?Math.min(e.runeMax,(old.hits||0)+1):1,at:now};}
   if(e.lifeStealPct&&dmg>0){
@@ -292,7 +294,7 @@ function applyCampaignShopHitEffects(pl,target,dmg){
 
 function updateCampaignShopEffects(pl,dt){
   if(!pl)return;
-  const e=getCampaignShopEffect(pl),now=performance.now();
+  const e=getCampaignShopEffect(pl),now=tempoDaLoja();
   for(const [intervalKey,timerKey] of [['vikingRegenInterval','vikingRegenTimer'],['universalRegenInterval','universalRegenTimer']]){
     if(!e[intervalKey])continue;e[timerKey]=(e[timerKey]||e[intervalKey])-dt*1000;
     if(e[timerKey]<=0){e[timerKey]+=e[intervalKey];if(healCampaignPlayer(pl,1,pl.x,pl.y,false)>0)spawnParts(pl.x,pl.y,'#59d982',3,24);}

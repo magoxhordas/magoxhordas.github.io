@@ -7,12 +7,12 @@ O jogo é de partidas repetidas: a força vem da expedição (armas, loja, bên�
 | Situação | Meta | Medido |
 | --- | --- | --- |
 | Normal, sem melhorias | cair entre as ondas 8 e 16, quase nunca vencer | mediana na onda 14, nenhuma vitória em 40 partidas |
-| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 28, 3 vitórias em 25 |
-| Normal, vila completa | vencer perto de 4 em cada 10 | 11 vitórias em 29 |
-| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 26 vitórias em 36 |
-| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 28, 2 vitórias em 33 |
+| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 27, 2 vitórias em 25 |
+| Normal, vila completa | vencer perto de 4 em cada 10 | 12 vitórias em 25 |
+| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 20 vitórias em 25 |
+| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 29, 5 vitórias em 25 |
 | Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 3 vitórias em 15 |
-| Vila completa | 30 a 50 expedições | 32 coletando tudo, 48 sem coletar |
+| Vila completa | 30 a 50 expedições para quem coleta | 39 coletando tudo, 50 coletando pela metade, 71 sem coletar nada |
 
 Os números vêm de um robô que joga partidas inteiras no jogo real, com as cinco classes, desviando de 70% dos golpes avisados. Servem para comparar versões, não para prever uma pessoa: quem joga bem vai mais longe.
 
@@ -35,6 +35,13 @@ Os números vêm de um robô que joga partidas inteiras no jogo real, com as cin
 | Coleta | volta a cada expedição; cogumelo e raiz, a cada duas |
 | Pesca | 8 iscas por expedição, mais 2 por nível da vara |
 | Mesa | até +35% de dano, +25% de velocidade, 12% de regeneração por onda e 18% de redução |
+
+## Tempo de luta e elites
+
+- **Relógio:** recarga, efeito com duração e vida de tiro contam `MXTempo.agora()` (`src/core/game-runtime.js`) ou somam o `dt` do quadro. Nunca `performance.now()` nem `Date.now()`: esses andam com o jogo pausado, na loja e na fala do chefe.
+- **Elites:** cada mapa tem o seu. Orc de escudo (castelo), ente corrompido (floresta), golem de cristal (neve), escorpião de obsidiana (deserto), cavaleiro demônio (vulcão) e caranguejo de casco (navio). A lista fica em `ELITE_ENEMY_TYPES`, em `src/camp/meta-progression-system.js`, e vale para Ecos, refeições e contratos.
+
+Conferido em `scripts/verify-tempo-de-luta.mjs`.
 
 ## Destinos do portal
 
@@ -63,6 +70,39 @@ Conferidas em `scripts/verify-novidades-acampamento.mjs`.
 - **Contrato da semana:** paga de 320 a 420 moedas, é o mesmo para todo mundo e muda na segunda-feira, à meia-noite UTC.
 - **Vingança:** paga de 90 a 260 moedas pelo último chefe que derrubou o jogador, com 35% a mais por morte repetida, até a terceira.
 - **Troféus (Fogueira):** só enfeitam. Aparecem para os seis grandes chefes já vencidos.
+
+## Bônus novos do Ferreiro e do Merlin
+
+Conferidos em `scripts/verify-bonus-da-vila.mjs`. O código fica em `src/combat/bonus-da-vila.js`, os números em `META_BONUS` e os preços em `src/camp/workshop.js` e `src/progression/persistent-data.js`. Tudo que tem duração conta o tempo de luta.
+
+| Bônus | Regra |
+| --- | --- |
+| Arma de Partida | nível 1, arma comum da classe; 2, incomum; 3, escolha entre duas incomuns |
+| Bigorna de Viagem | a primeira fusão da partida anda duas raridades; na dupla, vale uma vez para os dois |
+| Solado de Ferro | o dash fere com 60%, 90% ou 130% do dano e empurra; chefe sente, mas não sai do lugar |
+| Machado e Picareta | +1 madeira ou pedra por ponto do vale, por nível |
+| Talismã de Espinhos | devolve 40%, 70% ou 100% do golpe somado ao dano do herói; no chefe, só o dano do herói, a cada 0,6 s |
+| Talismã do Trovão | a cada 12, 10 ou 8 acertos, um raio de 60% do dano pula em dois inimigos; espera de 0,9 s |
+| Mochila de talismãs | três por partida, entre os cinco |
+| Desfazer na Oficina | devolve os materiais do último nível; taxa de 20 moedas da vila por nível |
+| Crédito do Mercador | começa a partida com 10, 20 ou 30 moedas |
+| Segunda Leitura | troca a divindade uma, duas ou três vezes por partida; Ascensão não se troca |
+| Padroeiro | a divindade escolhida pesa 3, 5 ou 8 vezes mais no sorteio |
+| Troféu Vivo | +2%, 3% ou 4% de dano por grande chefe vencido, só naquela partida |
+| Ecos da Hidra | a Pérola Afogada cai na onda 30 e abre Três Bocas, Maré Cheia e Cabeça Nova |
+| Quarto Eco | custa 233 materiais e uma Pérola Afogada |
+
+Modo Chefão e Casa de Treino não usam arma, crédito, Segunda Leitura, Padroeiro nem Troféu Vivo.
+
+As mesmas 25 partidas, com e sem os bônus novos:
+
+| Situação | Sem | Com |
+| --- | --- | --- |
+| Normal, vila completa | 10 vitórias | 12 vitórias |
+| Normal, vila completa e mesa posta | 17 vitórias | 20 vitórias |
+| Difícil, vila completa e mesa posta | nenhuma vitória | 5 vitórias |
+
+Com o Quarto Eco e o Três Bocas, a vila completa com mesa venceu 19 em 25, dentro da mesma faixa.
 
 ## Amostras antigas
 

@@ -115,9 +115,12 @@ function applyMetaUpgrades(pl){
   // Árvore de Expedição
   if(metaUpgrades.exp_resistencia) reforcaDefesa(pl,metaUpgrades.exp_resistencia*META_BONUS.exp_resistencia);
   // Workshop enchants
-  if(workshopUpgrades.talismã_fogo)   pl.dmg *= (1 + (workshopUpgrades.talismã_fogo||0)*META_BONUS.talisma_fogo);
-  if(workshopUpgrades.talismã_sombra) reforcaDefesa(pl,workshopUpgrades.talismã_sombra*META_BONUS.talisma_sombra);
-  pl.frostCharmLevel=Math.min(3,Number(workshopUpgrades.talismã_gelo)||0);
+  // Só valem os talismãs que a pessoa escolheu levar (Oficina).
+  const talisma=id=>Math.min(3,CampProgressionSystem.talismaNivel(id));
+  const fogo=talisma('talismã_fogo'),sombra=talisma('talismã_sombra');
+  if(fogo) pl.dmg *= 1 + fogo*META_BONUS.talisma_fogo;
+  if(sombra) reforcaDefesa(pl,sombra*META_BONUS.talisma_sombra);
+  pl.frostCharmLevel=talisma('talismã_gelo');
   // Cooking buffs
   applyCookingBuffs(pl);
 }

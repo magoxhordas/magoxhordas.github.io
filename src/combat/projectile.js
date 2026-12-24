@@ -5,7 +5,7 @@ class Proj {
     this.x=x;this.y=y;
     this.vx=Math.cos(angle)*400;this.vy=Math.sin(angle)*400;
     this.radius=7;this.dmg=dmg;this.dead=false;
-    this.born=Date.now();this.life=1400;
+    this.idade=0;this.life=1400;
     this.trailX=new Float32Array(10);
     this.trailY=new Float32Array(10);
     this.trailCount=0;
@@ -21,7 +21,7 @@ class Proj {
     this.trailHead=(this.trailHead+1)%this.trailX.length;
     this.trailCount=Math.min(this.trailCount+1,this.trailX.length);
     this.x+=this.vx*dt;this.y+=this.vy*dt;
-    if(Date.now()-this.born>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
+    if((this.idade+=dt*1000)>this.life||this.x<0||this.x>MXWorld.w||this.y<0||this.y>MXWorld.h) this.dead=true;
   }
   draw(){
     ctx.save();

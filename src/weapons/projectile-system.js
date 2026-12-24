@@ -20,7 +20,7 @@
       projectile.owner=owner;
       const spd=wtype==='bow'?500:350;
       projectile.vx=Math.cos(angle)*spd;projectile.vy=Math.sin(angle)*spd;
-      projectile.radius=6;projectile.dead=false;projectile.born=Date.now();projectile.life=1600;
+      projectile.radius=6;projectile.dead=false;projectile.idade=0;projectile.life=1600;
       projectile.trail=[];
     }
 
@@ -29,12 +29,12 @@
       projectile.trail.push({x:projectile.x,y:projectile.y});
       if(projectile.trail.length>14)projectile.trail.shift();
       projectile.x+=projectile.vx*dt;projectile.y+=projectile.vy*dt;
-      if(Date.now()-projectile.born>projectile.life||projectile.x<0||projectile.x>W||projectile.y<0||projectile.y>H)projectile.dead=true;
+      if((projectile.idade+=dt*1000)>projectile.life||projectile.x<0||projectile.x>W||projectile.y<0||projectile.y>H)projectile.dead=true;
     }
 
     function initializeCampaign(projectile,x,y,angle,dmg,owner,weapon,opts={}){
       projectile.x=x;projectile.y=y;projectile.angle=angle;projectile.dmg=dmg;projectile.owner=owner;projectile.weapon=weapon;projectile.opts=opts;
-      projectile.color=opts.color||'#ffffff';projectile.radius=(opts.radius||7)*(1+(owner?.classId==='mage'?(getShopEffect(owner).magicArea||0):0));projectile.dead=false;projectile.born=Date.now();projectile.life=2200*(opts.rangeMult||1);
+      projectile.color=opts.color||'#ffffff';projectile.radius=(opts.radius||7)*(1+(owner?.classId==='mage'?(getShopEffect(owner).magicArea||0):0));projectile.dead=false;projectile.idade=0;projectile.life=2200*(opts.rangeMult||1);
       projectile.speed=420*(opts.speed||1);projectile.vx=Math.cos(angle)*projectile.speed;projectile.vy=Math.sin(angle)*projectile.speed;
       projectile.target=opts.target||null;projectile.homing=!!opts.homing;projectile.pierce=opts.pierce||0;projectile.hitTargets=new Set();projectile.trail=[];projectile.isCampaignWeaponProj=true;
       projectile.originX=x;projectile.originY=y;projectile.returning=false;projectile._brasa=undefined;
@@ -58,7 +58,7 @@
       projectile.x+=projectile.vx*dt;projectile.y+=projectile.vy*dt;
       // Uma chama a cada 19 px, com qualquer taxa de quadros: o rastro é o mesmo em 30, 60 ou 144 Hz.
       if(projectile.opts.fireTrail&&(projectile._brasa=(projectile._brasa??19)+Math.hypot(projectile.vx,projectile.vy)*dt)>=19&&(projectile._brasa=0,true))addFirePatch({x:projectile.x,y:projectile.y,timer:3000,r:22,dmgTick:0,dmgPerSec:projectile.dmg*.25,owner:projectile.owner,noStackKey:projectile.weapon.type});
-      if(Date.now()-projectile.born>projectile.life||projectile.x<-40||projectile.x>W+40||projectile.y<-40||projectile.y>H+40)projectile.dead=true;
+      if((projectile.idade+=dt*1000)>projectile.life||projectile.x<-40||projectile.x>W+40||projectile.y<-40||projectile.y>H+40)projectile.dead=true;
     }
 
     function initializeArrow(projectile,x,y,target,dmg,owner){
@@ -67,7 +67,7 @@
       projectile.owner=owner;
       projectile.dmg=dmg;
       projectile.radius=6;projectile.dead=false;
-      projectile.born=Date.now();projectile.life=2000;
+      projectile.idade=0;projectile.life=2000;
       projectile.speed=520*(1+(owner?.cardEffects?.projectileSpeed||0))*(1+(getShopEffect(owner).critProjectileSpeed||0));
       const dx=target.x-x,dy=target.y-y;
       projectile.angle=Math.atan2(dy,dx);
@@ -94,7 +94,7 @@
         projectile.vy=Math.sin(projectile.angle)*projectile.speed;
       }
       projectile.x+=projectile.vx*dt;projectile.y+=projectile.vy*dt;
-      if(Date.now()-projectile.born>projectile.life||projectile.x<-20||projectile.x>W+20||projectile.y<-20||projectile.y>H+20)projectile.dead=true;
+      if((projectile.idade+=dt*1000)>projectile.life||projectile.x<-20||projectile.x>W+20||projectile.y<-20||projectile.y>H+20)projectile.dead=true;
     }
 
     return Object.freeze({initializeWeapon,updateWeapon,initializeCampaign,updateCampaign,initializeArrow,updateArrow});

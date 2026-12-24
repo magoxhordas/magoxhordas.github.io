@@ -413,7 +413,7 @@
   _dropLoot(){
    const c=this.cab;restos.push({c,ms:0,t:this._t||0});onda=null;cuspes.length=pocas.length=aneis.length=quedas.length=0;g.MXNavio?.jato(c.bx,c.by,{alto:220,dur:1200});
    if(typeof BossModifierSystem!=='undefined')BossModifierSystem.pagarBonus(this.xpVal,this.x,this.y);
-   g.MXKraken.espolio(this,'hydra','Hidra dos Afogados','#3aa898',30,null,'derrotada');
+   g.MXKraken.espolio(this,'hydra','Hidra dos Afogados','#3aa898',30,'perola_afogada','derrotada');
   }
   draw(t){
    if(!this.nasceu)return;const c=this.cab;c.desenhar(ctx,this._t||t);if(c.est==='espera')return;

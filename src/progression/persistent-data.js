@@ -30,14 +30,16 @@ let metaUpgrades = {
   // Árvore de Expedição
   exp_resistencia:0, exp_eventos:0, exp_recuperacao:0,
   // Árvore do Destino
-  destino_reviver:0,
+  destino_reviver:0, destino_credito:0, destino_leitura:0, destino_padroeiro:0, destino_trofeu:0, destino_eco:false,
   // Gastronomia Arcana
   gastro_maestria:0, gastro_precisao:0, gastro_mesa:false,
   gastro_mares:0, gastro_profundezas:false, gastro_conservacao:0,
 };
 
 // Workshops e crafting state
-let workshopUpgrades = { enxada_metal:0, regador_ferro:0, vara_pesca:0, talismã_fogo:0, talismã_gelo:0, talismã_sombra:0 };
+let workshopUpgrades = { enxada_metal:0, regador_ferro:0, vara_pesca:0, machado_picareta:0,
+  primeira_arma:0, solado_ferro:0, bigorna_viagem:0,
+  talismã_fogo:0, talismã_gelo:0, talismã_sombra:0, talismã_espinhos:0, talismã_trovao:0 };
 let activeCookingBuffs = []; // [{id, name, icon, timer, effect}]
 let runCookingBuffs = [];    // snapshot aplicado à expedição atual
 let selectedBiome = 'castelo';
@@ -49,7 +51,13 @@ const META_BONUS=Object.freeze({
   vida_base:10, dano_base:.05, velocidade:.03, sorte_loot:.01, farm_raridade:.25,
   exp_resistencia:.03, exp_recuperacao:.03,
   talisma_fogo:.05, talisma_gelo:.10, talisma_sombra:.03,
+  coleta:1, credito:10, leitura:1,
+  // Um valor por nível, na ordem.
+  espinhos:Object.freeze([.4,.7,1]), trovao_acertos:Object.freeze([12,10,8]), trovao_dano:.6,
+  solado:Object.freeze([.6,.9,1.3]), padroeiro:Object.freeze([3,5,8]), trofeu:Object.freeze([.02,.03,.04]),
 });
+// Talismãs que cabem na mochila: comprar todos abre escolhas, não soma tudo.
+const TALISMAS_POR_PARTIDA=3;
 const REDUCAO_DA_VILA=.30;           // teto somado de Pele Grossa, treino e Talismã das Sombras
 // A defesa da classe fica por fora do teto da vila.
 function reforcaDefesa(pl,quanto){
@@ -93,6 +101,21 @@ const META_UPGRADE_DEFS = [
   { id:'destino_reviver', tree:'destino', icon:'🧵', name:'Fio do Destino',
     desc:'Concede 1 renascimento por partida. Retorna com 35% da vida e 2,5s de proteção.',
     maxLevel:2, cost:lv=>({cogumelo_lua:12+lv*16, raiz_sangue:10+lv*14, pedra:45+lv*55, erva:30+lv*40}) },
+  { id:'destino_credito', tree:'destino', icon:'🪙', name:'Crédito do Mercador',
+    desc:`Começa a campanha com ${META_BONUS.credito} moedas por nível para a primeira loja. Ele anota tudo.`,
+    maxLevel:3, cost:emDegraus({trigo:10,tomate:8,madeira:6}) },
+  { id:'destino_leitura', tree:'destino', icon:'📖', name:'Segunda Leitura',
+    desc:'Na escolha da bênção, dispensa a divindade e chama outra. Uma troca por partida a cada nível.',
+    maxLevel:3, cost:emDegraus({erva:9,tomate:9},{id:'cogumelo_lua',de:0,n:3}) },
+  { id:'destino_padroeiro', tree:'destino', icon:'🕯', name:'Deus Padroeiro',
+    desc:'Escolha uma das 15 divindades para atender mais vezes. Chance de ser ela na primeira bênção:',
+    maxLevel:3, cost:emDegraus({trigo:9,erva:8},{id:'raiz_sangue',de:0,n:3}) },
+  { id:'destino_trofeu', tree:'destino', icon:'🏆', name:'Troféu Vivo',
+    desc:'Cada senhor de capítulo vencido na campanha aumenta o seu dano até o fim da partida.',
+    maxLevel:3, cost:emDegraus({pedra:12,erva:9},{id:'raiz_sangue',de:0,n:4}) },
+  { id:'destino_eco', tree:'destino', icon:'💠', name:'Quarto Eco',
+    desc:'Abre mais um espaço de Eco. Pede uma Pérola Afogada, que só a Hidra guarda.',
+    maxLevel:1, cost:()=>({perola_afogada:1, cogumelo_lua:28, raiz_sangue:24, pedra:110, erva:70}) },
 ];
 
 function loadPersistentData(){

@@ -74,6 +74,7 @@ function finishCampaignChapter(chapter,token){
   if(typeof Audio!=='undefined') Audio.playCombatMusic(chapter.arena);
   waveAnnounce=Math.max(waveAnnounce,900);
   state='playing'; lastTs=null; campaignClock.reset();
+  globalThis.MXBonus?.naLargada();
 }
 
 function maybeStartCampaignChapter(currentWave){

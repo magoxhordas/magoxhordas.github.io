@@ -158,7 +158,7 @@ function collide(){
     for(const pl of allPlayers){
       if(Math.hypot(pl.x-e.x,pl.y-e.y)<pl.radius+e.radius){
         if(pl._dashActive&&e.damage>0){pl.takeDmg(e.damage);continue;}
-        pl.takeDmg(e.damage);
+        if(pl.takeDmg(e.damage)>0)globalThis.MXBonus?.espinhos(pl,e,e.damage);
         // Veneno do Escorpiao Obsidiana. A bandeira poison/isScorpion existia
         // na configuracao dele e nao era lida em lugar nenhum: ele picava como
         // um inimigo comum. Renova a cada picada e continua fora de contato.
@@ -187,16 +187,16 @@ function collide(){
     }
   }
   if(bossOrc&&!bossOrc.dead){
-    if(globalThis.MXDuels?.contact(bossOrc)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossOrc.x,pl.y-bossOrc.y)<pl.radius+bossOrc.radius) pl.takeDmg(bossOrc.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossOrc)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossOrc.x,pl.y-bossOrc.y)<pl.radius+bossOrc.radius) if(pl.takeDmg(bossOrc.damage*0.016,true)>0)globalThis.MXBonus?.espinhos(pl,bossOrc,0);
   }
   if(bossSkel&&!bossSkel.dead){
-    if(globalThis.MXDuels?.contact(bossSkel)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSkel.x,pl.y-bossSkel.y)<pl.radius+bossSkel.radius) pl.takeDmg(bossSkel.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossSkel)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSkel.x,pl.y-bossSkel.y)<pl.radius+bossSkel.radius) if(pl.takeDmg(bossSkel.damage*0.016,true)>0)globalThis.MXBonus?.espinhos(pl,bossSkel,0);
   }
   if(bossSpider&&!bossSpider.dead){
-    if(globalThis.MXDuels?.contact(bossSpider)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSpider.x,pl.y-bossSpider.y)<pl.radius+bossSpider.radius) pl.takeDmg(bossSpider.damage*0.016,true);
+    if(globalThis.MXDuels?.contact(bossSpider)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossSpider.x,pl.y-bossSpider.y)<pl.radius+bossSpider.radius) if(pl.takeDmg(bossSpider.damage*0.016,true)>0)globalThis.MXBonus?.espinhos(pl,bossSpider,0);
   }
   if(bossMajor&&!bossMajor.dead&&!(typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor))){
-    if(globalThis.MXDuels?.contact(bossMajor)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossMajor.x,pl.y-bossMajor.y)<pl.radius+(bossMajor.radius||40)) danoChefe(bossMajor,pl,(bossMajor.damage||30)*0.016,true);
+    if(globalThis.MXDuels?.contact(bossMajor)!==false)for(const pl of allPlayers) if(Math.hypot(pl.x-bossMajor.x,pl.y-bossMajor.y)<pl.radius+(bossMajor.radius||40)) if(danoChefe(bossMajor,pl,(bossMajor.damage||30)*0.016,true)>0)globalThis.MXBonus?.espinhos(pl,bossMajor,0);
   }
   // Structure projectiles (BeaconArrow, BallistaBolt) hit enemies
   for(const p of projs){

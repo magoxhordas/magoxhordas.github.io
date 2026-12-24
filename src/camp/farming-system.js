@@ -21,10 +21,12 @@
       let n=0;
       for(let r=0;r<HORTA.linhas;r++) for(let c=0;c<HORTA.cols;c++){
         if(OCULTOS_PELA_CABANA(c,r)) continue;
-        out.push({fx:HORTA.fx+c*cw, fy:HORTA.fy+r*ch, fw:cw, fh:ch, idx:n++});
+        out.push({fx:HORTA.fx+c*cw, fy:HORTA.fy+r*ch, fw:cw, fh:ch, idx:n++, col:c, lin:r});
       }
       return out;
     })();
+    // Direita, esquerda, embaixo, em cima. As linhas têm 4, 3, 3 e 3 canteiros: conta pelo lugar, não pelo número.
+    const vizinhas=k=>[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>CANTEIROS.find(o=>o.col===k.col+x&&o.lin===k.lin+y)?.idx).filter(i=>i!==undefined);
 
     function canteiroEm(x,y){ return CANTEIROS.find(k=>dentro(x,y+6,k))||null; }
     function celula(k){
@@ -48,7 +50,7 @@
         activeTool = cell.state==='empty' ? 'plow' : (cell.state==='ready'?'harvest':'water');
       }
       const antes=cell.state;
-      if(typeof farmAction==='function') farmAction(k.idx);
+      if(typeof farmAction==='function') farmAction(k.idx,vizinhas(k));
       if(cell.state!==antes) aviso(ACAO[antes]+' ok');
     }
     function sementeAtual(){

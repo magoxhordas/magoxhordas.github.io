@@ -366,7 +366,7 @@ body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(button,h1,h2
 /* Botões: moldura de pixel; foco e passar o mouse acendem o aro; principal em ouro. */
 body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn,
  .hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn,.expmap-start-btn,.settings-resolution,.settings-key),
-#post-run-screen .pr-tabs button,#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn){
+#post-run-screen .pr-tabs button,#deity-intro-screen .deity-dialogue-continue,#card-screen :is(.card-confirm-btn,.card-skip-btn,.card-reread-btn){
  box-sizing:border-box!important;border-radius:0!important;clip-path:none!important;background:none!important;box-shadow:none!important;
  border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;
  color:#dbe5f0!important;text-transform:uppercase;min-height:calc(var(--um) * 22)!important;padding:calc(var(--um) * 2) calc(var(--um) * 8)!important;
@@ -375,7 +375,7 @@ body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.s-buy-btn
 body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn)::after{display:none!important}
 body :is(.mn-btn,.cs-btn,.menu-btn,.settings-close,.pr-actions button,.pr-inline-btn,.s-buy-btn,.s-lock-btn,.reroll-btn,.advance-btn,.mn-passo,.campaign-choice-btn,
  .hub-btn,.vic-btn,.coll-tab,.settings-tab,.cm-btn,.expmap-start-btn,.settings-resolution,.settings-key):is(:hover,:focus-visible,.active,.selected,.is-on):not(:disabled),
-#post-run-screen .pr-tabs button:is(:hover,:focus-visible,.active),#card-screen :is(.card-confirm-btn,.card-skip-btn):is(:hover,:focus-visible):not(:disabled){
+#post-run-screen .pr-tabs button:is(:hover,:focus-visible,.active),#card-screen :is(.card-confirm-btn,.card-skip-btn,.card-reread-btn):is(:hover,:focus-visible):not(:disabled){
  border-image-source:var(--vk-hot)!important;color:#ffffff!important}
 body :is(.mn-btn-principal,.cs-btn-principal,.menu-btn.primary,.advance-btn,.s-buy-btn,.pr-actions button:first-child,.hub-btn.primary,.vic-btn:not(.secondary)),
 #deity-intro-screen .deity-dialogue-continue,#card-screen .card-confirm-btn:not(:disabled){border-image-source:var(--vk-gold)!important;color:#fbe7a6!important}

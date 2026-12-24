@@ -34,7 +34,7 @@ class Player {
     this.plasmaChain=cd.basePlasmaChain||1;
     this.baseCrit=cd.baseCrit||0;
     this.dmgReduce=cd.baseArmor||0;
-    this.shopEffects={lastDamageAt:performance.now()};
+    this.shopEffects={lastDamageAt:tempoDaLoja()};
     this.instantFreeze=false;
     this.frozen=false; this.frozenTimer=0;
     // Dash
@@ -48,7 +48,7 @@ class Player {
 
   update(dt, el){
     if(this.dead) return;
-    CampProgressionSystem.updatePlayer(this,performance.now());
+    CampProgressionSystem.updatePlayer(this);
     if(typeof updateBlessingEffects==='function') updateBlessingEffects(this,dt);
     updateCampaignShopEffects(this,dt);
     if(this.frozen){
@@ -105,6 +105,7 @@ class Player {
       this.x+=this._dashVx*dt; this.y+=this._dashVy*dt;
       this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
       this.y=Math.max(205,Math.min(MXWorld.h-24,this.y));
+      globalThis.MXBonus?.passo(this);
       // After-image trail
       if(Math.random()<0.7) this._dashAfterImages.push({x:this.x,y:this.y,dir:this.dir,frameIdx:this.frameIdx,alpha:0.55,life:200});
       // Invincible during dash
@@ -189,6 +190,7 @@ class Player {
         const cdBasico=Math.max(120,this.atkCd/((1+getCampaignShopAttackSpeedBonus(this))*(1+comboSpeed))*proc*objectiveCd);
         if(typeof ComboSystem!=='undefined')ComboSystem.abrirEvento(this,null,cdBasico,'player_weapon');
         this.fireAt(tgt);MXCombat.cast(this,tgt);this.atkTimer=cdBasico;
+        globalThis.MXBonus?.atacou(this,tgt);
       }
     }
     this.updateArrowQueue(dt);
@@ -374,7 +376,7 @@ class Player {
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
     const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');
-    this._aro=this.inv&&!this.frozen&&MXWorld.cfg.flash?'#ffffff':guarda?guarda.color:null;
+    this._aro=this.inv&&!this.frozen&&MXWorld.cfg.flash?'#ffffff':guarda?guarda.color:globalThis.MXBonus?.aro(this)||null;
     this._furia=Boolean(this.berserkActive);
     // Shadow
     ctx.fillStyle='rgba(0,0,0,0.25)';

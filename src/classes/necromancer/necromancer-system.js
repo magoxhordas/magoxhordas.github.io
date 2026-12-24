@@ -14,7 +14,7 @@
   const ownerKey=owner=>Number(owner?.idx||0);
   const isNecromancer=owner=>!!owner&&owner.classId==='necromancer';
   const effect=owner=>owner?.shopEffects||{};
-  const now=()=>typeof performance!=='undefined'?performance.now():Date.now();
+  const now=()=>globalThis.MXTempo?.agora()??(typeof performance!=='undefined'?performance.now():Date.now());
   function playSfx(name,cooldown=0){
     const current=now();
     if(current-(sfxTimers[name]??-Infinity)<cooldown)return;

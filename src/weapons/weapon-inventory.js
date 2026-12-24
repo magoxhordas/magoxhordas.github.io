@@ -7,6 +7,9 @@ let weaponDmgDone=[0,0,0];  // damage dealt this wave per slot
 
 function getSlots(pidx){ return pidx===0?weaponSlots:weaponSlots2; }
 
+// A Bigorna de Viagem (Oficina) faz a primeira fusão da partida andar duas raridades.
+function raridadeDaFusao(rarity,gasta=false,quem){ return globalThis.MXBonus?.fusao(rarity,gasta,quem)||nextRarity(rarity); }
+
 function addWeapon(type, rarity, pidx){
   const slots=getSlots(pidx);
   const def=WEAPON_DEFS[type];
@@ -14,7 +17,7 @@ function addWeapon(type, rarity, pidx){
   if(!def||def.classId!==expectedClass) return false;
   for(let i=0;i<3;i++){
     if(rarity!=='legendary'&&slots[i]&&slots[i].type===type&&slots[i].rarity===rarity){
-      slots[i]={...slots[i],rarity:nextRarity(rarity),timer:0};
+      slots[i]={...slots[i],rarity:raridadeDaFusao(rarity,true,{id:type,pidx}),timer:0};
       if(typeof RunStats!=='undefined')RunStats.recordWeapon({playerIndex:pidx,id:type,name:def.name,rarity:slots[i].rarity});
       updateWeaponUI(); return true;
     }
@@ -77,7 +80,7 @@ function getFusiblePairs(pidx){
 
 function fuseWeapons(pidx,si,sj,type,rarity){
   const slots=getSlots(pidx);
-  const newRar=nextRarity(rarity);
+  const newRar=raridadeDaFusao(rarity,true,{id:type,pidx});
   slots[si]={...slots[si],rarity:newRar,timer:0};
   slots[sj]=null;
   if(typeof RunStats!=='undefined')RunStats.recordWeapon({playerIndex:pidx,id:type,name:WEAPON_DEFS[type]?.name||type,rarity:newRar});
@@ -100,7 +103,7 @@ function buildFuseUI(){
   list.innerHTML='';
   for(const p of all){
     const def=WEAPON_DEFS[p.type];
-    const nextR=nextRarity(p.rarity);
+    const nextR=raridadeDaFusao(p.rarity);
     const curC=RARITY_COLORS[p.rarity], nxtC=RARITY_COLORS[nextR];
     const card=document.createElement('div');
     card.className='fuse-card';
