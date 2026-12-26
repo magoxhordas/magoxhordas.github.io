@@ -758,7 +758,7 @@ const Audio = (function(){
   function reforged(kind,arena){
     if(!enabled||!ctx||!sfxGain)return;
     if(kind==='forge'){playScore('forge');return}
-    if(!admit(kind,({step:.14,hover:.092,critical:.09,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
+    if(!admit(kind,({step:.14,hover:.092,critical:.09,queda:.03,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
     const t=ctx.currentTime,waver=1+.047*Math.sin(t*13);
     const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235,ship:430}[arena]||525)*waver;
     if(kind==='veil'||kind==='pact'||kind==='ascend'||kind==='seal'){
@@ -809,6 +809,26 @@ const Audio = (function(){
         noise(.17,attackGain,t,.25,root*6,.88);
         if(root>200)cue(root*4.04,root*3.96,.036,.47,.052,'sine',attackGain);
       }
+      return;
+    }
+    if(kind==='queda'){
+      // Os barulhos das cenas de queda (src/bosses/quedas-cenas.js).
+      const o=sfxGain;
+      if(arena==='pancada'){cue(170,52,0,.2,.16,'sine',o);noise(.13,o,t,.12,900,.8);}
+      else if(arena==='estouro'){cue(120,28,0,.9,.24,'sine',o);cue(300,60,0,.3,.1,'sawtooth',o);noise(.28,o,t,.9,420,.5);noise(.12,o,t+.12,1.1,1500,.6);}
+      else if(arena==='ossos')for(let i=0;i<7;i++){const f=520+(i*197)%560;cue(f*1.5,f,i*.045+(i%3)*.012,.05,.05,'triangle',o);noise(.05,o,t+i*.05,.04,2600,1.6);}
+      else if(arena==='metal'){cue(1180,1120,0,.34,.045,'triangle',o);cue(2470,2390,.01,.24,.024,'sine',o);noise(.06,o,t,.05,3200,1.2);}
+      else if(arena==='coroa')for(let i=0;i<6;i++)cue(1760+(i%2)*330,1740+(i%2)*330,i*(.085-i*.006),.12,.036-.004*i,'triangle',o);
+      else if(arena==='trinca'){noise(.13,o,t,.06,3800,2.2);cue(1900,620,.01,.11,.045,'triangle',o);noise(.06,o,t+.06,.12,2600,1.4);}
+      else if(arena==='gelo')for(let i=0;i<9;i++){cue(1500+(i*431)%1700,1300+(i*431)%1700,i*.038,.13,.028,'sine',o);if(i%2)noise(.05,o,t+i*.04,.05,5200,1.8);}
+      else if(arena==='pata'){for(let i=0;i<4;i++)noise(.055,o,t+i*.05,.035,1700+i*260,2.4);cue(240,120,.02,.1,.04,'triangle',o);}
+      else if(arena==='rasga'){noise(.13,o,t,.26,1100,1.1);cue(320,96,0,.26,.06,'sawtooth',o);}
+      else if(arena==='ninhada')for(let i=0;i<8;i++)cue(2300+(i*353)%1100,2700+(i*353)%1100,i*.034,.035,.02,'square',o);
+      else if(arena==='sopro'){noise(.1,o,t,.42,620,.7);cue(210,96,.02,.36,.04,'sine',o);}
+      else if(arena==='bonk'){cue(640,180,0,.17,.17,'triangle',o);cue(980,960,.05,.5,.035,'sine',o);cue(1310,1290,.12,.46,.026,'sine',o);}
+      else if(arena==='agua'){noise(.17,o,t,.55,760,.6);cue(190,70,0,.4,.07,'sine',o);for(let i=0;i<5;i++)cue(420+i*90,700+i*120,.2+i*.07,.07,.026,'sine',o);}
+      else if(arena==='vento'){noise(.08,o,t,1.2,900,1.2);noise(.05,o,t+.3,1.1,1700,1.6);}
+      else if(arena==='alma'){[1,1.5,2,2.5].forEach((m,i)=>cue(392*m,396*m,i*.09,.6,.03,'sine',o));}
       return;
     }
     if(kind==='ambient'){

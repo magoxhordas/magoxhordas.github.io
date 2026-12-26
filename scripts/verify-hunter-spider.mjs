@@ -378,9 +378,11 @@ for(const finish of ['death','wave-end','cleanup']){
   equal(h.system.bodyEnts({},0).length,1,'O corpo entra na fila de profundidade');
   const hud=read('src/ui/boss-hud.js');ok(/chefe\.kind==='hunter_spider'\) return CACADORA/.test(hud)&&hud.includes("icone: 'huntress'"),'Barra de chefe com o retrato novo, na onda 9 e no duelo');
   ok(read('src/core/game-loop.js').includes('campaignObjectives.getBossTarget?.()'),'A tela desenha a barra dela');
+  // A queda é uma cena: a missão da onda só termina quando ela acaba.
+  let fim=null;h.ctx.MXDerrota={toca:(alvo,f)=>{equal(alvo,h.spider,'A cena recebe a Caçadora');fim=f;return true},prepara(){}};
   h.spider.airborne=false;h.spider.damageable=true;h.spider.takeDmg(1e6);
-  equal(M.mortas.length,1,'Ao cair, a carcaça fica um instante na arena');equal(h.system.getBossTarget(),null,'Sem Caçadora, sem barra');
-  M.tick(4);equal(M.mortas.length,0,'A carcaça some');
+  ok(typeof fim==='function'&&!h.system.canEndWave(9),'A onda espera a cena');equal(h.system.getBossTarget(),null,'Sem Caçadora, sem barra');
+  fim();ok(h.system.canEndWave(9),'Depois da cena, a missão está cumprida');
 }
 
 console.log(`OK: Aranha Caçadora validou aviso, esquiva, colisão contínua, coop, seda, cuspe, laço, emboscada, fúria, limpeza, animações e quatro minutos simulados (${checks} verificações).`);

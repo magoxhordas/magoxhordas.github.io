@@ -5,7 +5,7 @@
 // START / END
 // ═══════════════════════════════════════════════════════
 function beginGame(){
-  globalThis.MXQueda?.limpa();
+  globalThis.MXQueda?.limpa();globalThis.MXDerrota?.limpa();
   MXEncounters.reset('new-run');
   // Sair pela pausa (Menu principal → Jogar novamente / Nova run) deixava a camada da
   // missão escondida na partida seguinte: painel, aviso e o botão INTERAGIR do celular.

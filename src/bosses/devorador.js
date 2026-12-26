@@ -19,7 +19,7 @@
   desce:600,sobe:620,urro:860,alto:116,
  });
  const NOMES={bote:'BOTE!',bile:'BILE ÁCIDA!',cauda:'CUIDADO COM A CAUDA!',funil:'REDEMOINHO DE AREIA!',salto:'MERGULHO TRIPLO!',abraco:'ELE ESTÁ TE CERCANDO!'};
- const globos=[],pocas=[],jorros=[],covas=[],ondas=[],rabos=[],graos=[];let adeus=null;
+ const globos=[],pocas=[],jorros=[],covas=[],ondas=[],rabos=[],graos=[];
  const SW=()=>g.SandwormSprites;
  const mundo=()=>({w:g.MXWorld?.w||W,h:g.MXWorld?.h||H});
  const herois=()=>[player,...(gameMode===2&&player2?[player2]:[])].filter(p=>p&&!p.dead);
@@ -256,8 +256,7 @@
    return a;
   }
   _dropLoot(){
-   reset();const b=this.dentro(this.x,this.y,44);adeus={x:b.x,y:b.y,ms:0,ang:this.ang,lado:cos(this.ang)<0?-1:1,cab:{...this.cab}};
-   if(this.semCorpo){jorra(b.x,b.y+10,1.35);Object.assign(adeus.cab,{x:0,y:8,z:120})}
+   reset();
    g.MXKraken.espolio(this,'worm','Verme Devorador','#c8a840',12,'presa_fossil');
   }
   /* ── Desenho ── */
@@ -339,7 +338,6 @@
    atropela(q.dono,fura,c.dano,joga);
   }
   tira(rabos,q=>q.ms>CFG.cauda.aviso+CFG.cauda.fora);
-  if(adeus){adeus.ms+=ms;if(!adeus.bateu&&adeus.ms>900){adeus.bateu=true;const x=adeus.x+adeus.lado*150,y=adeus.y+26;jorra(x,y,1.3);jorra(x-adeus.lado*70,y,1);triggerScreenShake(12,420);som('hit')}if(adeus.ms>3000)adeus=null}
  }
  const chefeVivo=()=>typeof bossMajor!=='undefined'&&bossMajor?.type==='boss_sandworm'&&!bossMajor.dead&&bossMajor.cab?bossMajor:null;
  function mancha(c,x,y,rx,ry,alfa){c.globalAlpha=alfa;for(let j=-ry;j<=ry;j+=4){const l=rx*Math.sqrt(1-(j/(ry+2))**2);box(c,x-l,y+j,R(l*2),4,'#120804')}c.globalAlpha=1}
@@ -353,7 +351,6 @@
    const r=30+o.ms*.001*CFG.bote.velAnel,k=1-r/CFG.bote.anel*.7,n=R(r*.17)+5,l=Array.from({length:n},(_,i)=>i/n*PI*2-PI/2).sort((p,q)=>sin(p)-sin(q));
    for(const w of l)s.areia(c,'onda',o.ms/70+w*3,o.x+cos(w)*r,o.y+6+sin(w)*r*.72,.2+.12*k,min(1,k*1.5));
   }
-  if(adeus)mancha(c,adeus.x,adeus.y+12,50,18,.3*u01((3000-adeus.ms)/600));
   if(!b)return;const m=b.ms;
   switch(b.est){
    case 'nasce':if(m<900){const k=m/900;s.areia(c,'cova',k*4,b.x,b.y+8,1);K.elipse(c,b.x,b.y+8,70,50,k)}break;
@@ -390,9 +387,6 @@
     for(let i=0;i<n;i+=2){const p=nos.slice(max(0,i-1),i+3),q=nos.slice(i,i+2);l.push({y:nos[i].y+6,fn(){c.save();c.imageSmoothingEnabled=false;for(const o of q){const j=nos.indexOf(o),u=nos[max(0,j-1)],v=nos[min(n-1,j+1)],d={x:v.x-u.x,y:v.y-u.y,z:v.z-u.z},r=s.GROSSURA[o.g].raio;if(o.z<-r*.9)continue;const corte=o.y+r*.52;if(o===h)s.cabeca(c,o.x,o.y-o.z,{x:cos(w),y:sin(w)*.82,z:.05},morde?1:.45,corte+8);else if(j===0)s.cauda(c,o.x,o.y-o.z,d,corte);else s.anel(c,o.x,o.y-o.z,d,o.g,o.tipo?1:0,corte)}c.restore();if(i%4===0&&p[0].z>-30)s.areia(c,'gola',t/130+i,nos[i].x,nos[i].y+8,.6)}})}
    }
   }
-  if(adeus)l.push({y:adeus.y+10,fn(){ // tomba de lado, levanta poeira e a areia leva
-   const o=adeus,m=o.ms,k=u01((m-250)/650),q=k*k,cai=u01((m-1700)/1200),h=o.cab,B=BossSandworm.prototype,d={x:mist(h.x,o.lado*158,q),y:mist(h.y,26,q),z:mist(max(h.z,90)+22*sin(u01(m/250)*PI),18,q)-cai*cai*90,dx:mist(o.lado*.4,o.lado,q),dy:mist(.5,.24,q),dz:mist(.7,-.3,q)};
-   const nos=B.pescoco.call(null,d,o.x,o.y);for(const p of nos)p.z-=cai*cai*70;s.corpo(c,nos,{fim:{d:{x:d.dx,y:d.dy,z:d.dz},ab:m<900?1.3:.45}});if(cai<.95)s.areia(c,'gola',t/130,o.x,o.y+4,1,1-cai);if(k>=1)s.areia(c,'gola',t/130,o.x+o.lado*150,o.y+32,1.1,1-cai)}});
   for(const q of jorros)l.push({y:q.y+8,fn(){s.areia(c,'jorro',q.ms/620*8,q.x,q.y,q.esc,1-max(0,q.ms-420)/260)}});
   return l;
  }
@@ -400,7 +394,7 @@
   for(const q of graos)if(q.ms>0){const k=q.ms/q.dur,s=max(2,R(q.s*(1-k*.4)));box(c,q.x+q.dx*k-s/2,q.y+q.dy*k-sin(k*PI)*q.h-s/2,s,s,q.c)}
   const s=SW();if(s)for(const q of globos)if(q.ms>0){const p=j=>[mist(q.ox,q.x,j),mist(q.oy,q.y,j)-mist(q.oz,0,j)-sin(j*PI)*96],k=q.ms/q.dur;for(let i=5;i>0;i--){const [x,y]=p(max(0,k-i*.035));box(c,x-5+i/2,y-5+i/2,10-i,10-i,i%2?'#6fc422':'#2f6b12')}const [x,y]=p(k);s.areia(c,'gota',q.ms/60,x,y,.95)}
  }
- function reset(){for(const l of [globos,pocas,jorros,covas,ondas,rabos,graos,empurroes])l.length=0;adeus=null}
+ function reset(){for(const l of [globos,pocas,jorros,covas,ondas,rabos,graos,empurroes])l.length=0}
  /* Corpo parado para a conversa, virado para o herói à esquerda. */
  function retrato(c,x,y,t,{golpe=0}={}){
   const s=SW();if(!s?.pronto())return false;const k=sin(PI*u01(golpe)),h={x:mist(-34,-52,k)+5*sin(t*1.4),y:14,z:mist(112,122,k)+5*sin(t*2.1),dx:mist(-1,-.75,k),dy:mist(.3,.8,k),dz:mist(-.2,.16,k)};

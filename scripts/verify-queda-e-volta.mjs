@@ -84,7 +84,7 @@ for(const [x,y] of [[20,40],[1900,1060],[960,500]]){
 
 // O laço do jogo respeita a cena, e a Masmorra usa a mesma, com o próprio relógio.
 {
- const laco=ler('src/core/game-loop.js');ok(/MXQueda\.passo\(dt\)/.test(laco)&&/MXQueda\.sobre\(ctx\)/.test(laco),'laço chama a cena');
+ const laco=ler('src/core/game-loop.js');ok(/\(MXQueda\.ativa\(\)\?MXQueda:MXDerrota\)\.passo\(dt\)/.test(laco)&&/MXQueda\.sobre\(ctx\)/.test(laco),'laço chama a cena');
  const html=ler('index.html'),pos=f=>html.indexOf(f);ok(pos('src/player/queda-e-volta.js')>0&&pos('src/player/queda-e-volta.js')<pos('src/combat/campaign-damage.js'),'ordem dos arquivos');
  const {Q,desenhos}=mundo(),c=folha();for(const tipo of ['morte','volta']){const s=Q.avulsa(tipo);for(;s.t<s.dura;s.t+=DT)Q.pinta(c,s,{classId:'mage'},0,0,-20);ok(desenhos.length>60,'cena avulsa: '+tipo)}
  igual([...new Set(desenhos.map(d=>d[0]))],['morte','volta'],'a avulsa também cai e levanta');

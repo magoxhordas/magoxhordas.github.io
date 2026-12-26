@@ -1,0 +1,15 @@
+// Gerado por scripts/build-quedas.cjs. Folha: [largura, altura, meio do corpo, chão, quadros, colunas, ms por quadro].
+globalThis.MXQuedasFolhas=Object.freeze({"aracne":[103,70,51,60,39,19,80],
+ "balrog":[158,125,74,107,40,12,80],
+ "brute":[101,82,49,72,39,20,80],
+ "chaminha":[17,23,8,21,32,32,1000],
+ "engolidos":[39,37,19,19,48,48,1000],
+ "fera_aegis":[112,81,60,76,35,18,80],
+ "fera_aurora":[99,123,54,118,32,20,80],
+ "fera_ignis":[123,123,65,118,36,16,80],
+ "fera_umbra":[104,96,57,83,32,19,80],
+ "fera_zefiro":[115,135,58,118,34,17,80],
+ "frost":[92,62,44,57,39,22,80],
+ "hunter_spider":[130,136,49,118,39,15,80],
+ "skeleton_king":[85,74,37,68,40,24,80],
+ "white_wolf":[176,120,88,104,42,11,80]});

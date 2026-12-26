@@ -187,4 +187,10 @@ function quadro_(dir,est,i){
  t.olhos=olhos;t.pontos={boca,ponta:S([PERNAS[0].p[0]+o.p1[0],0,o.p1[2]+4])};return t;
 }
 const quadro=cabe(quadro_);
-module.exports={LARG,ALT,CX,PE,RITMO,C,quadro,quadro_,pose};
+/* Só a caveira de cervo, sem presas nem corpo: rola pelo chão na queda dela. */
+function caveira(olhos){
+ const t=new Tela(LARG,ALT),v=vista('south',CX,PE,.46),fila=new Fila(t,v);mascara(fila,v,()=>[CX,60],{...base,boca:0,brilho:olhos,morta:olhos<=0},zero,0);fila.pinta();
+ const q=new Tela(LARG,ALT);for(let y=0;y<ALT;y++)for(let x=0;x<LARG;x++)if(t.cheio(x,y)&&(y<66||abs(x-CX)<=5&&y<76)){const k=(y*LARG+x)*4;if(t.d[k]-t.d[k+2]<62||t.d[k+1]>t.d[k])q.ponto(x,y,[t.d[k],t.d[k+1],t.d[k+2],255])}
+ return q;
+}
+module.exports={LARG,ALT,CX,PE,RITMO,C,quadro,quadro_,pose,caveira};

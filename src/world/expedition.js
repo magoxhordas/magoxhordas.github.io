@@ -25,11 +25,11 @@
    Audio.reforged('pulse',w.arena);spawnParts(o.x,o.y,'#f9c465',12,65);
  }
  const run={
-   hazard,start(){w.arena=null;this.bosses=new WeakSet();f.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXCacadora?.reset();this.deaths=[];this.time=0;this.ambience=0},
+   hazard,start(){w.arena=null;this.bosses=new WeakSet();f.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXDerrota?.limpa();this.deaths=[];this.time=0;this.ambience=0},
    enter(arena){
      if(w.arena===arena)return;
      w.configure(arena,CAMPAIGN_ARENA_BOUNDS[arena]||CAMPAIGN_ARENA_BOUNDS.castle);
-     d.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXCacadora?.reset();f.floors=[];f.rings=[];this.deaths=[];
+     d.reset();g.MXBestiario?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXDerrota?.limpa();f.floors=[];f.rings=[];this.deaths=[];
      if(bossRushMode){w.props=[];w.zones=[]}
      const players=campaignSharedPlayers();
      players.forEach((p,i)=>{

@@ -47,6 +47,24 @@ A regra do golpe fatal não muda: `damage-system.js` decide se o herói morre, g
 
 Para mudar uma cena, edite `scripts/lib/herois-cenas.cjs` e rode `node scripts/build-herois.cjs <classe>`. `scripts/verify-queda-e-volta.mjs` confere as regras.
 
+## Morte dos chefes
+
+Cada chefe, mini chefe e criatura do Modo Chefão tem uma morte só dele, com o mundo parado, a câmera perto e o fundo escuro. A onda, o troféu, a vitória ou o próximo duelo só acontecem quando a cena acaba.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/bosses/queda-dos-chefes.js` | `MXDerrota`: tempo, câmera, sons e desenho por cima do mundo |
+| `src/bosses/quedas-cenas.js` | As 17 cenas, uma por tipo de chefe |
+| `scripts/lib/quedas*.cjs` | O desenho quadro a quadro de quem usa folha, montado com a arte do próprio chefe |
+| `assets/bosses/quedas/` e `src/bosses/quedas-folhas.js` | Folhas e medidas, geradas por `node scripts/build-quedas.cjs [cena]` |
+
+- Verme, Hidra, Kraken, Quebra-Dunas e Borralho usam o corpo da própria luta, movido pela cena.
+- `MXDerrota.toca(b,fim,vale)` devolve `false` quando não há cena ou a folha não chegou; quem chamou segue direto.
+- `MXDerrota.limpa()` interrompe sem chamar o fim. Saída, partida nova e troca de mapa chamam.
+- A folha baixa durante a luta (`prepara`) e sai da memória quando a cena acaba.
+
+`scripts/verify-morte-dos-chefes.mjs` confere que ninguém ficou sem cena, que nenhuma se repete e que o fim vem uma vez só.
+
 ### Como mudar uma animação
 
 1. Ajuste a pose em `scripts/lib/herois-poses.cjs`. Um corpo novo começa pelos `idle_*.png` e pelos retângulos de `herois-cortes.cjs`.

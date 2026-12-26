@@ -24,7 +24,7 @@
  });
  const NOMES={bote:'BOTE!',corrida:'ELE VAI CRUZAR!',sacode:'GELO NO PELO!',matilha:'A MATILHA!',garras:'GARRAS!',cacada:'CAÇADA!',crava:'RASGO GLACIAL!',arremesso:'CUIDADO COM O BLOCO!',uivo:'UIVO DO INVERNO!'};
  const NEVE=['#ffffff','#e2eaf6','#b7c5de'],GELO=['#ffffff','#93dcfa','#4fa2e2','#dffaff'],SANGUE=['#ff2b38','#c2182a','#7c0a18'];
- const lascas=[],vultos=[],espinhos=[],blocos=[],ondas=[],marcas=[],flocos=[];let adeus=null;
+ const lascas=[],vultos=[],espinhos=[],blocos=[],ondas=[],marcas=[],flocos=[];
  const imagens={},tintas={};
  const img=n=>{if(typeof Image==='undefined')return null;const im=imagens[n]??=Object.assign(new Image(),{src:'assets/bosses/whitewolf/'+n+'.png'});return im.complete&&im.naturalWidth?im:null};
  for(const n of ['lobo','fera1','fera2','gelo'])img(n);
@@ -288,7 +288,7 @@
    return a;
   }
   _dropLoot(){
-   lascas.length=vultos.length=blocos.length=ondas.length=0;adeus={x:this.x,y:this.y+CFG.pe,ms:0,fera:this.fera,...this.lado_()};
+   lascas.length=vultos.length=blocos.length=ondas.length=0;
    espalha(this.x,this.y,40,120);g.MXKraken?.espolio(this,'white_wolf','Lobo Branco','#dff3ff',9);
   }
   /* ── Desenho ── */
@@ -386,7 +386,6 @@
   for(const o of ondas){const c=CFG.uivo,r=40+o.ms*.001*c.vel;for(const p of herois())if(!o.pegos.has(p)&&!p._dashActive&&S().noAnel(p,o.x,o.y,r,13)){o.pegos.add(p);fere(o.dono,p,c.dano);p.slowed=true;p.slowTimer=max(p.slowTimer||0,c.lento)}}
   tira(ondas,o=>40+o.ms*.001*CFG.uivo.vel>CFG.uivo.anel);
   tira(marcas,q=>q.ms>1700);tira(flocos,q=>q.ms>q.dur);if(flocos.length>280)flocos.splice(0,flocos.length-280);
-  if(adeus){adeus.ms+=ms;if(!adeus.caiu&&adeus.ms>1150){adeus.caiu=true;triggerScreenShake(9,320);som('hit');espalha(adeus.x,adeus.y,30,90)}if(adeus.ms>2300&&F(adeus.ms/70)!==F((adeus.ms-ms)/70))espalha(adeus.x+rnd(-50,50),adeus.y-rnd(0,24),5,36,NEVE,1.6);if(adeus.ms>3300)adeus=null}
  }
  const chefeVivo=()=>typeof bossMajor!=='undefined'&&bossMajor?.type==='boss_white_wolf'&&!bossMajor.dead?bossMajor:null;
  function under(c,t){
@@ -395,7 +394,6 @@
   for(const q of vultos)if(q.ms>0&&q.ms<CFG.matilha.aviso+60)K.faixa(c,q.x0,q.y+8,q.s>0?0:PI,A(q.x1-q.x0),CFG.matilha.larg,u01(q.ms/CFG.matilha.aviso));
   for(const q of blocos)if(q.ms>0){const r=CFG.arremesso.raio,k=q.ms/q.dur;K.elipse(c,q.x,q.y,r,r*.72,k);sombra(c,q.x,q.y,10+20*k,4+8*k,.2+.25*k)}
   for(const o of ondas){const r=40+o.ms*.001*CFG.uivo.vel,k=1-r/CFG.uivo.anel,n=R(r*.15)+8,l=Array.from({length:n},(_,i)=>i/n*PI*2-PI/2).sort((p,q)=>sin(p)-sin(q));c.globalAlpha=min(1,k*3);for(const w of l)peca(c,0,F(o.ms/70+w*3)&1,o.x+cos(w)*r,o.y+6+sin(w)*r*.72,1);c.globalAlpha=1}
-  if(adeus)sombra(c,adeus.x,adeus.y,46,12,.3*u01((3300-adeus.ms)/900));
   if(!b)return;const m=b.ms,y=b.y+CFG.pe;
   sombra(c,b.x,y,(b.fera?40:44)*(1-b.z/190),(b.fera?13:11)*(1-b.z/190),.36);
   switch(b.est){
@@ -414,7 +412,6 @@
   for(const q of espinhos)if(q.ms>=0)l.push({y:q.y,fn(){const i=q.ms<130?F(q.ms/44):q.ms<760?3+F(q.ms/160)%3:6+F((q.ms-760)/97);peca(c,0,min(8,i),q.x,q.y+4,1.5*q.k+.35)}});
   for(const q of vultos)if(q.ms>CFG.matilha.aviso)l.push({y:q.y+14,fn(){
    const u=(q.x-q.x0)*q.s,f=min(1,u/90,A(q.x1-q.x)/90),i=q.ms/62+q.i*3;for(let n=2;n>=0;n--)quadro(c,'lobo','corre',i-n,'side',q.s>0,q.x-q.s*n*26,q.y+14,{esc:1.5,alfa:max(0,f*(n?.22:.88)),cor:'rgba(84,176,255,.62)'})}});
-  if(adeus)l.push({y:adeus.y-CFG.pe,fn(){const o=adeus,m=o.ms,k=1-u01((m-2400)/850);if(o.fera)quadro(c,'fera','morte',min(11,m/118),o.dir,o.vira,o.x+(m<260?sin(m*.12)*4:0),o.y,{alfa:k});else quadro(c,'lobo','tonto',m/130,o.dir,o.vira,o.x,o.y,{alfa:k})}});
   return l;
  }
  function over(c,t){
@@ -425,7 +422,7 @@
   if(b?.sede&&b.est!=='agarra')for(const p of herois())if(p.hp<p.maxHp*CFG.saciado)for(let i=0;i<26;i++){const k=(t*.00045+i/26)%1,x=mist(p.x,b.x,k)+sin(k*9+t*.003)*9,y=mist(p.y-10,b.y-40,k)-sin(k*PI)*26+cos(k*7+t*.002)*5;c.globalAlpha=.8*sin(k*PI);box(c,x-3,y-2,i%3?6:8,i%4?4:2,i%2?'#ff2b38':'#a01226')}
   c.globalAlpha=1;
  }
- function reset(){for(const l of [lascas,vultos,espinhos,blocos,ondas,marcas,flocos])l.length=0;adeus=null}
+ function reset(){for(const l of [lascas,vultos,espinhos,blocos,ondas,marcas,flocos])l.length=0}
  /* Conversa de entrada: o lobo parado e, quando avança, a sombra da fera atrás dele. */
  function retrato(c,x,y,t,{golpe=0}={}){
   if(!img('lobo')||!D())return false;const k=sin(PI*u01(golpe));

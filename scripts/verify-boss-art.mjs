@@ -71,6 +71,6 @@ for(const marker of [
 
 const assetCount=fs.readdirSync(path.join(root,'assets/bosses'),{recursive:true,withFileTypes:true})
   .filter(entry=>entry.isFile()).length;
-assert(assetCount===505,`esperados 503 assets de chefes, encontrados ${assetCount}`);
+assert(assetCount===519,`esperados 519 assets de chefes, encontrados ${assetCount}`);
 
 console.log(`OK: 11 chefes usam 583 assets, controladores reais, ataques animados e retratos no modo Chefao/Codex (${checks} verificacoes).`);

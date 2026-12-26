@@ -571,9 +571,9 @@ class PetWildBoss {
         this.dead=true;
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         spawnParts(this.x,this.y,this.def.color,25,90);
-        spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`⚔ ${this.def.name} DERROTADO!`,0);
         enemies=[];
-        bossRushAgendarProximo(1200);
+        const fim=()=>{spawnLevelUpNotice(MXWorld.w/2,MXWorld.h/2-40,`⚔ ${this.def.name} DERROTADO!`,0);bossRushAgendarProximo(1200);};
+        if(!MXDerrota.toca(this,fim,()=>petBoss===this))fim();
         return;
       }
       this.tamed=true;
