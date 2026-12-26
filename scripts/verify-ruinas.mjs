@@ -37,8 +37,38 @@ for(let i=0;i<3000;i++){
  onde[p.onde]++;honesta[p.honesta]++;
 }
 ok(Math.min(...onde)>850&&Math.min(...honesta)>700,'a resposta é previsível: '+onde+' / '+honesta);
+/* ═══ Runas ═══ */
+for(let i=0;i<3000;i++){
+ const p=M.runas(r);if(p.seq.length<Math.max(...M.VOLTAS)||p.seq.some(v=>v<0||v>=M.PEDRAS))ok(false,'pedra que não existe');
+ let fim='';for(const v of M.VOLTAS)for(let k=0;k<v;k++)fim=M.tocaRuna(p,p.seq[k]);if(fim!=='fim')ok(false,'sequência certa não venceu');
+ const q=M.runas(r);if(M.tocaRuna(q,(q.seq[0]+1)%M.PEDRAS)!=='errou'||q.erros!==1||q.feito!==0)ok(false,'erro não contou');
+}
+/* ═══ Blocos ═══ Resolve de verdade, empurrando a partir do lado certo. */
+for(let i=0;i<60;i++){
+ const p=M.blocos(r),W=M.BC+2,chave=b=>[...b].sort((x,y)=>x-y).join();if(M.blocosProntos(p)||new Set([...p.blocos,...p.colunas]).size!==7)ok(false,'pedras prontas ou empilhadas');
+ let camada=[[p.blocos,M.FORA]],fim=false;const vistos=new Set();
+ for(let g=0;g<=p.passos&&!fim;g++){const prox=[];for(const [b,h] of camada){if(M.blocosProntos({...p,blocos:b})){fim=true;break}
+  const v=M.alcance(b,p.colunas,h),k=chave(b)+'|'+v.indexOf(1);if(vistos.has(k))continue;vistos.add(k);
+  for(let j=0;j<3;j++)for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){if(v[b[j]-x-y*W]!==1)continue;const q={...p,blocos:[...b]};if(M.empurra(q,j,x,y))prox.push([q.blocos,b[j]])}}camada=prox}
+ if(!fim)ok(false,'pedras sem solução em '+p.passos+' empurrões');
+}
+/* ═══ Sombras ═══ */
+for(let i=0;i<2000;i++){
+ const p=M.sombras(r);let l=[p.poses],g=0;const v=new Set();while(l.length&&!l.some(a=>a.every(x=>!x))){const n=[];for(const a of l){if(v.has(''+a))continue;v.add(''+a);for(let k=0;k<3;k++)n.push(M.giraSombra(a,p.liga,k))}l=n;g++}
+ if(!l.length||g!==p.giros||g<4)ok(false,'sombra sem solução ou fácil demais');
+}
+/* ═══ Canos ═══ */
+for(let i=0;i<2000;i++){
+ const p=M.canos(r);if(M.agua(p).chega)ok(false,'canos já ligados');
+ const cam=p.cam.map(e=>[e.c??e[0],e.l??e[1]]);let certo=false;
+ for(let k=0;k<cam.length;k++){const [c,l]=cam[k],n=cam[k+1];for(let t=0;t<4;t++){const a=M.agua(p),w=a.molhados.find(z=>z.c===c&&z.l===l),d=w&&[[0,-1],[1,0],[0,1],[-1,0]][w.para];if(a.chega||w&&n&&c+d[0]===n[0]&&l+d[1]===n[1])break;M.giraCano(p,c,l)}}
+ certo=M.agua(p).chega;if(!certo)ok(false,'a água não chega nem com o caminho certo');
+}
+/* ═══ Eco ═══ */
+for(let i=0;i<500;i++){const p=M.eco(r);if(p.placas.length!==M.RODADAS_ECO||!M.semBeco(p)||p.muros[0].includes(p.heroi)||p.muros[1].includes(p.eco)||p.placas.some(q=>q.passos<4))ok(false,'eco sem saída')}
+ok(true,'');
 /* ═══ Falas ═══ */
-const F=m.MXRuinasFalas,todas=[...F.porta,...F.entrar,...F.recusa,...F.certo,...F.errado,...F.insulto.flat(),...F.achou,...F.nada];
+const F=m.MXRuinasFalas,todas=[...F.porta,...F.entrar,...F.recusa,...F.certo,...F.errado,...F.insulto.flat(),...F.achou,...F.nada,...F.volta,...Object.values(F.meio).flat()];
 ok(new Set(todas).size===todas.length&&F.insulto.every(l=>l.length>=8)&&F.nomes.length===3,'fala repetida ou de menos');
 for(const t of ['eu','eunao','com','sem','mente','sincera'])ok(F.frase[t].length>1&&F.frase[t].every(v=>v.includes('{X}')===!t.startsWith('eu')),'frase '+t);
 /* ═══ Porta ═══ */
@@ -58,8 +88,9 @@ for(const t of ['eu','eunao','com','sem','mente','sincera'])ok(F.frase[t].length
 for(const [f,a] of [['assets/ruinas/sala.png','MXRuinasAtlas'],['assets/ruinas/amuletos.png','MXAmuletosAtlas']]){
  const b=fs.readFileSync(f),w=b.readUInt32BE(16),h=b.readUInt32BE(20);for(const [k,p] of Object.entries(m[a]))ok(p[0]+p[6]*(p[2]+1)<=w+1&&p[1]+p[3]<=h,k+' sai da folha');
 }
-for(const k of ['sala','abismo','fora','porta','espelho_ouro','espelho_violeta','espelho_rubro','farol','laje','marca','estilhaco','coruja','sapo','caveira','altar','vela','cripta','raios','clarao','braseiro'])ok(m.MXRuinasAtlas[k],'falta a peça '+k);
+for(const k of ['sala','abismo','fora','porta','espelho_ouro','espelho_violeta','espelho_rubro','farol','laje','marca','estilhaco','coruja','sapo','caveira','altar','vela','cripta','raios','clarao','braseiro','clareira','deposito','teatro','cisterna','espelhado','petala','po','runa','bloco','placa','coluna','sineta','pano','totem','cano','registro','fonte','mureta','figura0','figura1','figura2','contorno0','contorno1','contorno2'])ok(m.MXRuinasAtlas[k],'falta a peça '+k);
 ok(ler('src/campaign/campaign-system.js').includes('MXRuinas?.tenta(wave,continueBetweenWaves)')&&ler('src/core/game-session.js').includes('MXRuinas?.novaPartida()')&&ler('src/campaign/campaign-runtime.js').includes('MXRuinas?.limpa()')&&ler('src/core/game-loop.js').includes("state==='ruinas'")&&ler('src/core/scene-manager.js').includes("'ruinas-screen'"),'encaixe da porta');
-ok(m.MXAmuletosAtlas.joias?.[6]===8&&ler('src/ruinas/ruinas.css').includes('* '+fs.readFileSync('assets/ruinas/amuletos.png').readUInt32BE(16)+')'),'joias dos amuletos fora da medida da folha');
+for(const k of ['vaga','sino','trinca','coroa','coroa_cai','boneco','poeira','vidro','troco'])ok(m.MXAmuletosAtlas[k],'falta o efeito '+k);
+ok(['joias','joias2','joias3'].every(k=>m.MXAmuletosAtlas[k]?.[6]===8)&&ler('src/ruinas/ruinas.css').includes('* '+fs.readFileSync('assets/ruinas/amuletos.png').readUInt32BE(16)+')'),'joias dos amuletos fora da medida da folha');
 const html=ler('index.html');for(const id of ['ruinas-screen','rn-canvas','rn-falas','rn-titulo','rn-sub','rn-desistir','rn-relogio','rn-botoes'])ok(html.includes(`id="${id}"`),'falta #'+id);
-console.log(`Ruínas do Véu: ${n} conferências ok, 9 mil puzzles sorteados com solução.`);
+console.log(`Ruínas do Véu: ${n} conferências ok, mais de 16 mil puzzles sorteados com solução.`);

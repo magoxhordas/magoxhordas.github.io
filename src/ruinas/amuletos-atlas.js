@@ -1,5 +1,16 @@
 // Gerado por scripts/build-ruinas.cjs. Peça: [x, y, largura, altura, pé x, pé y, quadros] em assets/ruinas/amuletos.png.
-window.MXAmuletosAtlas=Object.freeze({"joias":[1,1,45,54,22,53,8],
- "estouro":[1,56,46,43,25,43,9],
- "casca":[1,100,72,33,36,32,7],
- "raiz":[1,134,35,16,17,8,6]});
+window.MXAmuletosAtlas=Object.freeze({"trinca":[1,1,129,87,64,48,7],
+ "joias":[1,89,45,54,22,53,8],
+ "joias3":[369,89,46,54,22,53,8],
+ "joias2":[1,144,47,53,23,53,8],
+ "troco":[1,198,72,53,36,50,10],
+ "estouro":[1,252,46,43,25,43,9],
+ "boneco":[424,252,54,39,26,35,9],
+ "coroa_cai":[1,296,42,38,20,36,9],
+ "casca":[388,296,72,33,36,32,7],
+ "raiz":[1,335,48,32,25,16,8],
+ "sino":[393,335,35,29,17,39,8],
+ "vidro":[681,335,34,26,16,12,6],
+ "poeira":[1,368,53,22,26,20,8],
+ "coroa":[433,368,21,14,10,12,4],
+ "vaga":[521,368,18,12,10,5,4]});
