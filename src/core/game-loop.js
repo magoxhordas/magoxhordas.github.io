@@ -29,6 +29,7 @@ function chefeCaiu(){
 }
 
 const projetilDaHorda=p=>!p.isFriendly&&(p instanceof EnemyProj||p instanceof HomingFireball||p instanceof WebShotProj||p instanceof AcidShotProj);
+globalThis.projetilDaHorda=projetilDaHorda;
 
 function loop(ts){
   raf=requestAnimationFrame(loop); // always requeue first

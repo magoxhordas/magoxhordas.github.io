@@ -17,6 +17,15 @@ g.MXRuinasFalas=Object.freeze({
  recusa:['"Sábia decisão. Covarde, mas sábia."','"Eu nem queria abrir mesmo."','"Volta aqui! Eu tinha uma charada ótima!"'],
  certo:['A porta engole o orgulho e abre.','"Foi sorte", resmunga a porta. Mas abre.','A porta finge que ia abrir de qualquer jeito.'],
  errado:['"Eu avisei que era na cabeça", diz a porta, já empurrando vocês para fora.','"Não fiquem tristes. Fiquem lá fora."','A porta anota mais um na lista. A lista é comprida.','"Quase! Mentira, nem perto."'],
+ volta:['Certo. As pedras estão surpresas.','"Bateram na certa sem querer", diz a porta.','Uma pedra assobiou. Agora vem mais comprido.'],
+ // No meio do tempo, a porta comenta o desempenho.
+ meio:{
+  runas:['"Isso foi música ou briga?" Escute de novo.','"Ouvido de pedra. E as pedras se ofenderam." De novo.','"Errou na parte fácil", canta a porta. De novo.'],
+  blocos:['"São três pedras. Uma delas é você?"','"O sino está ali. Sem vergonha nenhuma. Quer dizer, com."','"Já vi musgo empurrar melhor."'],
+  sombras:['"Virou arte moderna", diz a porta. "Continue. Ou não."','"A sombra é a única coisa grande em você."','"Bonito. Errado, mas bonito."'],
+  canos:['"Se inundar, você enxuga."','"Meu primo é ralo e entende mais que você."','"A água está com pena. Eu, não."'],
+  eco:['"Seu eco reclamou de você. Baixinho, mas reclamou."','"Os dois perdidos. Que sintonia."','"Ele copia você. Coitado."'],
+ },
  nomes:['Dona Pluma','Barão Papada','Frei Costela'],
  insulto:[[
   'Vou falar devagar, porque vi a sua cara.','Li dois mil livros. Você parece ter comido um.','Uma pergunta por vez. Pensar dói, eu sei.',

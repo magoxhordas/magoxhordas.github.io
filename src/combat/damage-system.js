@@ -58,7 +58,7 @@
       if(shouldCampaignShopBlock(player))return 0;
       if(!continuous&&amount>0&&globalThis.MXAmuletos?.bloqueia(player))return 0;
       if(amount>0&&globalThis.MXFamiliars?.block(player))return 0;
-      const reduced=calculatePlayerDamage(player,amount);
+      const golpe=calculatePlayerDamage(player,amount),reduced=globalThis.MXAmuletos?.sofre?.(player,golpe,continuous)??golpe;
       const damageDealt=Math.min(Math.max(0,player.hp),Math.max(0,reduced));
       player.hp-=reduced;
       if(global.RunStats?.active)global.RunStats.recordDamageTaken({playerIndex:player.idx||0,hpBefore,hpAfter:Math.max(0,player.hp),amount:reduced});
@@ -76,6 +76,7 @@
         if(globalThis.MXTreino?.salva(player))return damageDealt;
         if(shouldCampProgressionPreventDeath(player))return damageDealt;
         if(shouldBlessingPreventDeath(player))return damageDealt;
+        if(globalThis.MXAmuletos?.salva?.(player))return damageDealt;
         if((player._revivesLeft||0)>0){
           player._revivesLeft--;
           player.hp=Math.max(1,Math.round(player.maxHp*0.35));

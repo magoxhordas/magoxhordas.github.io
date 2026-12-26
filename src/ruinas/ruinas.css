@@ -40,7 +40,7 @@
 
 /* A joia do amuleto: um pedaço da folha, em pixels da interface. --m escolhe o tamanho. */
 .am-joia{--p:calc(var(--um) * var(--m,1));display:block;flex:none;width:calc(var(--p) * var(--w));height:calc(var(--p) * var(--h));image-rendering:pixelated;
- background:url(../../assets/ruinas/amuletos.png) calc(var(--p) * var(--x) * -1) calc(var(--p) * var(--y) * -1) / calc(var(--p) * 704) auto no-repeat}
+ background:url(../../assets/ruinas/amuletos.png) calc(var(--p) * var(--x) * -1) calc(var(--p) * var(--y) * -1) / calc(var(--p) * 1024) auto no-repeat}
 :root body #ruinas-screen .rn-cartas .rn-nicho:has(.am-joia){width:calc(var(--um) * 53);height:calc(var(--um) * 60)}
 :is(.rv-nicho,.rv-espacos) .am-joia{--m:.5}
 .rv-falta .am-joia{filter:brightness(0) invert(.24) sepia(1) hue-rotate(185deg) saturate(2.2)}

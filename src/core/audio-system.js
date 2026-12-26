@@ -879,8 +879,10 @@ const Audio = (function(){
     });
     if(kind==='bless'||kind==='reaction')noise(.065,sfxGain,t,.51,2100,1.4);
   }
+  /* Uma nota sozinha: as pedras que cantam, nas Ruínas. */
+  function nota(f){if(!enabled||!ctx||!sfxGain)return;cue(f,f,0,.42,.1,'triangle',sfxGain);cue(f*2,f*2,.01,.26,.035,'sine',sfxGain)}
   return {
-    reforged,
+    reforged, nota,
     init, stopMusic,
     playMenuMusic, playCryptMusic, playHauntedForestMusic, playFrozenMusic, playFossilDesertMusic, playAncientVolcanoMusic, playDrownedShipMusic, playCombatMusic, playBossMusic, playCampMusic,
     playDeathStinger, playBossDefeat, playBossSpawn, playDeityArrival, playChapterIntro,

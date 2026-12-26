@@ -261,7 +261,7 @@
    list.scrollTop=old;details(d);
    find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
    const filtro=find('.rv-filter');if(filtro)filtro.hidden=tab==='amuletos';
-   if(tab==='amuletos')notice('Usando · '+(rows.filter(v=>v.equipped).map(v=>v.nome).join('  ·  ')||'nenhum'));
+   if(tab==='amuletos')notice('Toque num amuleto para ver o que ele faz.');
    else if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / '+P.echoLimit());
    else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
    else if(tab==='maldicao')notice(MXMaldicao.escolhida?'Na próxima partida: '+MXMaldicao.escolhida.name:'Escolha uma, ou nenhuma. Merlin não insiste. Muito.');

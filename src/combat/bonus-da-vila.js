@@ -222,6 +222,6 @@ function tick(dt){
 }
 const chao=c=>cena()?.chao(c,fx),desenha=c=>{if(fx.length)cena()?.desenha(c,fx)},ents=c=>cena()?.ents(c,fx,herois(),agora())||[],aro=pl=>fx.length?cena()?.aro(pl,fx)||null:null;
 
-g.MXBonus={CFG,fere,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
+g.MXBonus={CFG,fere,empurra,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
  get leituras(){return leituras},get trofeus(){return trofeus},get efeitos(){return fx}};
 })(globalThis);

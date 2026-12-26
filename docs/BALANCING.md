@@ -178,6 +178,22 @@ Amuletos são prêmios de puzzle, valem para qualquer classe e têm três espaç
 | Pés de Raiz | +35% de dano parado | −12% andando |
 | Coração Emprestado | Cura em dobro | −25% de vida máxima na saída |
 | Sombra Atrasada | A sombra repete o caminho 1,5 s depois e causa 130% do dano | Não luta com o herói parado |
+| Bota Engolida | O dash fere (120% do dano) e derruba quem estiver no caminho | Dash 25% mais demorado |
+| Dente Guloso | Cada morte devolve 0,6% da vida, até 1,2% por segundo | Com inimigo vivo e 3 s sem matar, tira 0,8% por segundo até 20% da vida |
+| Relógio Parado | A cada 18 s de luta, a horda para por 1,5 s | No resto do tempo, anda 6% mais rápido |
+| Taça Cheia | +25% de dano com 90% da vida ou mais | −12% abaixo da metade |
+| Corda Bamba | Até +45% de dano conforme a vida cai | Cura 30% menor |
+| Olho Solitário | +28% de dano sem inimigo por perto | −6% com alguém colado |
+| Abraço de Urso | +4% de dano por inimigo em volta, até +28% | Sofre 12% mais |
+| Sino Rachado | A cada 10 mortes, uma badalada fere (300% do dano) e afasta | Horda 20% mais rápida por 2 s |
+| Dados Viciados | Cada onda sorteia de −10% a +35% de dano | O próprio sorteio |
+| Bolso Furado | Moedas pagam 20% de cada golpe | Uma moeda cobre só 2 de vida |
+| Boneco de Pano | Morre no lugar do herói uma vez por partida; volta com 30% da vida | −6% de dano enquanto inteiro |
+| Pote de Vaga-lumes | Três vaga-lumes picam os inimigos próximos (75% do dano) | −8% de dano |
+| Bigorna no Bolso | Sofre 25% menos | Anda 14% mais devagar |
+| Asa de Mariposa | Anda 18% mais rápido | Sofre 15% mais |
+| Coroa de Lata | Derrubar o coroado dá +30% de dano por 9 s | O coroado tem o triplo da vida |
+| Espelho de Bolso | O dash quebra projéteis em volta e cada um adianta a recarga | Dash 15% mais demorado |
 
 A porta aparece uma vez por partida depois da onda 2, 3 ou 4, e uma segunda, rara (8% por onda), a partir da 11. Nunca aparece depois de chefe, no Modo Chefão nem no treino, e toma o lugar do evento daquele intervalo. Falhar ou recusar custa só o prêmio. Com a coleção completa, o prêmio vira 25 moedas da partida.
 
@@ -194,11 +210,32 @@ Medido com o robô no Normal, com as mesmas sementes para todos (60 partidas por
 | Pés de Raiz | 12% | +0,1 |
 | Coração Emprestado | 15% | +0,3 |
 | Sombra Atrasada | 13% | +0,3 |
+| Bota Engolida* | 7% | +0,6 |
+| Dente Guloso | 12% | +1,0 |
+| Relógio Parado* | 10% | +0,1 |
+| Taça Cheia* | 10% | +1,2 |
+| Corda Bamba | 23% | +1,1 |
+| Olho Solitário | 12% | −0,3 |
+| Abraço de Urso* | 17% | 0,0 |
+| Sino Rachado | 10% | +0,3 |
+| Dados Viciados* | 20% | +0,3 |
+| Bolso Furado | 25% | +1,2 |
+| Boneco de Pano* | 10% | +0,6 |
+| Pote de Vaga-lumes | 18% | +0,9 |
+| Bigorna no Bolso | 27% | +1,1 |
+| Asa de Mariposa* | 13% | +0,5 |
+| Coroa de Lata* | 13% | +1,2 |
+| Espelho de Bolso* | 10% | −0,1 |
 | Moeda + Pavio + Raiz | 20% | +1,0 |
+| Taça + Corda + Coroa* | 20% | +0,6 |
+| Sino + Vaga-lumes + Bota* | 10% | 0,0 |
+| Dente + Bolso + Bigorna* | 41% | +2,3 |
 | Pavio + Casca + Sombra | 28% | +1,8 |
 | Nada (vila cheia) | 57% | — |
 | Moeda + Pavio + Raiz (vila cheia) | 75% | +0,6 |
 | Pavio + Casca + Sombra (vila cheia) | 63% | +0,1 |
+
+As linhas com * têm 30 partidas. Dente Guloso (1,2% por morte, 40% de vitórias) e Bolso Furado (40% do golpe, 37%) foram baixados; Vaga-lumes, Sino e Olho Solitário subiram. O robô não usa o dash para se defender, então Espelho e Bota devem render mais com uma pessoa.
 
 O Pavio começou em 30% da vida e o robô passava de 10% para 28% de vitórias só com ele; por isso caiu para 12%. O robô não corre atrás de moeda nem escolhe a hora de parar, então Moeda Faminta e Pés de Raiz devem render mais com uma pessoa.
 
