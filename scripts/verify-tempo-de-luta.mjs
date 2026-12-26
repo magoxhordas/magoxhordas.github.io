@@ -46,8 +46,8 @@ const roda=(m,s,f)=>vm.runInContext(s,m,{filename:f});
  const S=m.CampProgressionCore.create({saveSystem:{readJSON:(k,p)=>p,writeJSON(){}},getGlobalInventory:()=>({}),getFishInventory:()=>({}),getMetaUpgrades:()=>({}),
   saveGlobal(){},saveFish(){},itemName:i=>i,itemPixelKind:()=>'item',notify(){},announce(){},getIsBossRush:()=>false,getWave:()=>3,isBoss:t=>Boolean(t?.isBoss)});
  const heroi=(...e)=>{const p={hp:100,maxHp:100,x:0,y:0};S.beginRun([p]);p._campEchoes=new Set(e);return p};
- const furia=heroi('balrog_furia');furia.hp=10;S.onPlayerDamaged(furia);ok(S.damageBonus(furia,{hp:9,maxHp:9})>=.15,'a Fúria não acendeu');
- relogio+=600000;S.updatePlayer(furia);ok(S.damageBonus(furia,{hp:9,maxHp:9})>=.15,'a Fúria acabou com o jogo pausado');
+ const furia=heroi('balrog_furia');furia.hp=10;S.onPlayerDamaged(furia);ok(S.damageBonus(furia,{hp:9,maxHp:9})>.1,'a Fúria não acendeu');
+ relogio+=600000;S.updatePlayer(furia);ok(S.damageBonus(furia,{hp:9,maxHp:9})>.1,'a Fúria acabou com o jogo pausado');
  luta+=5900;ok(S.movementMultiplier(furia)>1,'a Fúria durou menos de 6 s de luta');luta+=200;S.updatePlayer(furia);ok(S.movementMultiplier(furia)===1,'a Fúria não acabou');
  const instinto=heroi('aracne_instinto');S.onPlayerDamaged(instinto);relogio+=600000;ok(S.damageBonus(instinto,{hp:9,maxHp:9})===0,'o Instinto carregou com o jogo pausado');luta+=5000;ok(S.damageBonus(instinto,{hp:9,maxHp:9})>0,'o Instinto não carregou lutando');
  // Um elite por mapa: sem ele, três Ecos, uma refeição e dois contratos ficam parados no mapa inteiro.

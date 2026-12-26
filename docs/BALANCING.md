@@ -8,8 +8,8 @@ O jogo é de partidas repetidas: a força vem da expedição (armas, loja, bên�
 | --- | --- | --- |
 | Normal, sem melhorias | cair entre as ondas 8 e 16, quase nunca vencer | mediana na onda 14, nenhuma vitória em 40 partidas |
 | Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 27, 2 vitórias em 25 |
-| Normal, vila completa | vencer perto de 4 em cada 10 | 12 vitórias em 25 |
-| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 20 vitórias em 25 |
+| Normal, vila completa | vencer de 4 a 5 em cada 10 | 13 vitórias em 25 |
+| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 17 vitórias em 25 |
 | Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 29, 5 vitórias em 25 |
 | Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 3 vitórias em 15 |
 | Vila completa | 30 a 50 expedições para quem coleta | 39 coletando tudo, 50 coletando pela metade, 71 sem coletar nada |
@@ -81,16 +81,15 @@ Conferidos em `scripts/verify-bonus-da-vila.mjs`. O código fica em `src/combat/
 | Bigorna de Viagem | a primeira fusão da partida anda duas raridades; na dupla, vale uma vez para os dois |
 | Solado de Ferro | o dash fere com 60%, 90% ou 130% do dano e empurra; chefe sente, mas não sai do lugar |
 | Machado e Picareta | +1 madeira ou pedra por ponto do vale, por nível |
-| Talismã de Espinhos | devolve 40%, 70% ou 100% do golpe somado ao dano do herói; no chefe, só o dano do herói, a cada 0,6 s |
-| Talismã do Trovão | a cada 12, 10 ou 8 acertos, um raio de 60% do dano pula em dois inimigos; espera de 0,9 s |
-| Mochila de talismãs | três por partida, entre os cinco |
+| Runa de Espinhos | devolve 40%, 70% ou 100% do golpe somado ao dano do herói; no chefe, só o dano do herói, a cada 0,6 s |
+| Runa do Trovão | a cada 12, 10 ou 8 acertos, um raio de 60% do dano pula em dois inimigos; espera de 0,9 s |
+| Mochila de runas (antigos talismãs) | três por partida, entre os cinco |
 | Desfazer na Oficina | devolve os materiais do último nível; taxa de 20 moedas da vila por nível |
 | Crédito do Mercador | começa a partida com 10, 20 ou 30 moedas |
 | Segunda Leitura | troca a divindade uma, duas ou três vezes por partida; Ascensão não se troca |
 | Padroeiro | a divindade escolhida pesa 3, 5 ou 8 vezes mais no sorteio |
 | Troféu Vivo | +2%, 3% ou 4% de dano por grande chefe vencido, só naquela partida |
 | Ecos da Hidra | a Pérola Afogada cai na onda 30 e abre Três Bocas, Maré Cheia e Cabeça Nova |
-| Quarto Eco | custa 233 materiais e uma Pérola Afogada |
 
 Modo Chefão e Casa de Treino não usam arma, crédito, Segunda Leitura, Padroeiro nem Troféu Vivo.
 
@@ -102,7 +101,17 @@ As mesmas 25 partidas, com e sem os bônus novos:
 | Normal, vila completa e mesa posta | 17 vitórias | 20 vitórias |
 | Difícil, vila completa e mesa posta | nenhuma vitória | 5 vitórias |
 
-Com o Quarto Eco e o Três Bocas, a vila completa com mesa venceu 19 em 25, dentro da mesma faixa.
+## Um Eco por chefe
+
+Cada um dos seis grandes chefes tem três Ecos e só um deles vale por vez, então até seis valem juntos. Antes cabiam três quaisquer, ou quatro com a melhoria Quarto Eco, que saiu; quem a tinha recebeu os materiais de volta. Para a soma não subir, cada Eco de número rende cerca de três quartos do que rendia. Os valores ficam em `FORCA_DO_ECO`, em `src/camp/meta-progression-system.js`.
+
+As mesmas 25 partidas, normal e vila completa:
+
+| Ecos ativos | Sem mesa | Com mesa |
+| --- | --- | --- |
+| três, força antiga | 11 vitórias | 16 vitórias |
+| quatro, força antiga | não medido | 19 vitórias |
+| seis, força nova | 13 vitórias | 17 vitórias |
 
 ## Amostras antigas
 
@@ -154,3 +163,43 @@ O Arqueiro atravessou as nove aberturas sem registrar dano. A rota horizontal pr
 ### Próxima rodada
 
 Fixar também o gerador de sorteios da campanha em modo de teste. Para cada dificuldade e classe, fazer ao menos 30 partidas com trajetórias distintas. Medir tempo de exposição, dano efetivo por origem, ouro antes de cada loja, opções acessíveis, nível e tempo até o chefe. Separar solo de dupla. Comparar com a mesma política de decisão no snapshot. Ajustar uma variável por execução e registrar sua influência nas escolhas de equipamento.
+
+## Amuletos e Ruínas do Véu
+
+Amuletos são prêmios de puzzle, valem para qualquer classe e têm três espaços próprios, fora das Runas e dos Ecos. A coleção é permanente. Trocam-se na aba Amuletos da Mochila, no acampamento; um recém-ganho já vale na partida se houver espaço livre.
+
+| Amuleto | Dá | Cobra |
+|---|---|---|
+| Passo Fantasma | O dash deixa por 2,6 s uma cópia que atrai a horda comum | Chefes ignoram |
+| Último Suspiro | Com 25% de vida, inimigos e projéteis a 35% do ritmo por 3 s | Uma vez por onda |
+| Moeda Faminta | +2% de dano por moeda, até +30%, por 4 s | Loja 20% mais cara |
+| Casca Vazia | Bloqueia o primeiro golpe de cada onda | Dano contínuo passa |
+| Pavio Curto | Quem morre explode: até 12% da vida que tinha | 4% da sua vida se estiver perto, sem matar |
+| Pés de Raiz | +35% de dano parado | −12% andando |
+| Coração Emprestado | Cura em dobro | −25% de vida máxima na saída |
+| Sombra Atrasada | A sombra repete o caminho 1,5 s depois e causa 130% do dano | Não luta com o herói parado |
+
+A porta aparece uma vez por partida depois da onda 2, 3 ou 4, e uma segunda, rara (8% por onda), a partir da 11. Nunca aparece depois de chefe, no Modo Chefão nem no treino, e toma o lugar do evento daquele intervalo. Falhar ou recusar custa só o prêmio. Com a coleção completa, o prêmio vira 25 moedas da partida.
+
+Medido com o robô no Normal, com as mesmas sementes para todos (60 partidas por linha na metade da vila, 40 na vila cheia). "Ondas a mais" compara com a mesma partida sem amuleto; a margem é de mais ou menos meia onda, então diferenças pequenas entre amuletos não dizem nada.
+
+| Equipado | Vence | Ondas a mais |
+|---|---|---|
+| Nada (metade da vila) | 10% | — |
+| Passo Fantasma | 10% | +0,7 |
+| Último Suspiro | 22% | +0,6 |
+| Moeda Faminta | 17% | +0,1 |
+| Casca Vazia | 22% | +0,3 |
+| Pavio Curto | 25% | +0,9 |
+| Pés de Raiz | 12% | +0,1 |
+| Coração Emprestado | 15% | +0,3 |
+| Sombra Atrasada | 13% | +0,3 |
+| Moeda + Pavio + Raiz | 20% | +1,0 |
+| Pavio + Casca + Sombra | 28% | +1,8 |
+| Nada (vila cheia) | 57% | — |
+| Moeda + Pavio + Raiz (vila cheia) | 75% | +0,6 |
+| Pavio + Casca + Sombra (vila cheia) | 63% | +0,1 |
+
+O Pavio começou em 30% da vida e o robô passava de 10% para 28% de vitórias só com ele; por isso caiu para 12%. O robô não corre atrás de moeda nem escolhe a hora de parar, então Moeda Faminta e Pés de Raiz devem render mais com uma pessoa.
+
+Os números ficam em `N`, em `src/ruinas/amuletos.js`; a porta, em `src/ruinas/ruinas.js`; os sorteios, em `src/ruinas/puzzles.js`. Conferência: `scripts/verify-amuletos.mjs` e `scripts/verify-ruinas.mjs`.

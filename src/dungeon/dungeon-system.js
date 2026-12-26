@@ -276,7 +276,7 @@ function dngGearStatLines(it){
 }
 
 const DNG_RELICS=[
-  {id:'vamp',  icon:'🩸',name:'Amuleto Vampírico',desc:'5% lifesteal',price:20,apply(d){d._vamp=(d._vamp||0)+0.05;}},
+  {id:'vamp',  icon:'🩸',name:'Anel Vampírico',desc:'5% lifesteal',price:20,apply(d){d._vamp=(d._vamp||0)+0.05;}},
   {id:'crit',  icon:'💥',name:'Pedra do Crítico', desc:'20% dano duplo',price:18,apply(d){d._crit=(d._crit||0)+0.20;}},
   {id:'shield',icon:'🛡️',name:'Escudo Espectral',desc:'Absorve 1 hit/10s',price:22,apply(d){d._shCd=0;}},
   {id:'speed', icon:'💨',name:'Botas Élficas',    desc:'+25% velocidade',price:15,apply(d){d.pSpeed*=1.25;}},

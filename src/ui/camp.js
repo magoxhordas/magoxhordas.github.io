@@ -5,9 +5,9 @@
  const P=CampProgressionSystem, $=id=>document.getElementById(id);
  const sections={
    bag:{root:'inventory-panel',grid:'inv-grid',icon:'chest',title:'Mochila',tag:'Inventário',tabs:{
-     all:'Tudo',raw:'Materiais',seed:'Sementes',crop:'Colheitas',fish:'Peixes',artifact:'Artefatos'}},
+     all:'Tudo',raw:'Materiais',seed:'Sementes',crop:'Colheitas',fish:'Peixes',artifact:'Artefatos',amuletos:'Amuletos'}},
    forge:{root:'workshop-panel',grid:'ws-grid',icon:'hammer',title:'Oficina',tag:'Forja permanente',tabs:{
-     tools:'Ferramentas',arsenal:'Arsenal',enchants:'Talismãs'}},
+     tools:'Ferramentas',arsenal:'Arsenal',enchants:'Runas'}},
    merlin:{root:'meta-shop',grid:'meta-grid',icon:'wizard',title:'Merlin',tag:'Progressão permanente',tabs:{
      alma:'Alma',fazenda:'Fazenda',expedicao:'Expedição',destino:'Destino',gastronomia:'Gastronomia',ecos:'Ecos',maldicao:'Maldições'}}
  };
@@ -29,12 +29,14 @@
      talisma,equipped:talisma&&P.levaTalisma(id)};
  }
  function echoes(){
-   const data=P.exportState();
+   // `rival`: o Eco do mesmo chefe que está valendo. Equipar este tira aquele.
+   const data=P.exportState(),ativos=P.ECHO_DEFS.filter(d=>data.equippedEchoes.includes(d.id));
    return P.ECHO_DEFS.map(d=>({...d,echo:true,kind:P.ARTIFACT_DEFS[d.artifact].pixelKind,
-     unlocked:!!data.echoesUnlocked[d.id],equipped:data.equippedEchoes.includes(d.id),
-     full:data.equippedEchoes.length>=P.echoLimit(),ready:P.canAfford(d.cost)}));
+     unlocked:!!data.echoesUnlocked[d.id],equipped:ativos.includes(d),
+     rival:ativos.find(v=>v.artifact===d.artifact&&v!==d),ready:P.canAfford(d.cost)}));
  }
  function entries(){
+   if(tab==='amuletos')return MXAmuletos.LISTA.map(a=>({...a,amuleto:true,name:a.nome,kind:a.icone,tem:MXAmuletos.tem(a.id),equipped:MXAmuletos.usa(a.id)}));
    if(mode==='bag')return items().filter(d=>(tab==='all'||d.group===tab)&&(!owned||d.qty)&&fold(d.name).includes(fold(query)));
    if(tab==='ecos')return echoes();
    if(tab==='maldicao')return MXMaldicao.LISTA.map(d=>({...d,praga:true,equipped:MXMaldicao.escolhida===d}));
@@ -79,21 +81,30 @@
    return Array.from({length:d.maxLevel},(_,i)=>'<i class="'+(i<d.level?'lit':'')+'"></i>').join('');
  }
  function summary(d){
+   if(d.amuleto)return d.equipped?'Vai com você':d.tem?'Na coleção':'Atrás de alguma porta';
    if(mode==='bag')return sections.bag.tabs[d.group];
    if(d.praga)return MXMaldicao.riscos(d)[0];
-   if(d.echo)return d.equipped?'Equipado':d.unlocked?'Desperto':d.origin;
+   if(d.echo)return d.equipped?'Equipado':d.unlocked?'Desperto':'Adormecido';
    return (d.max?'Máximo':'Nível '+d.level+' / '+d.maxLevel)+' <span class="rv-points">'+points(d)+'</span>';
  }
  function tile(d){
+   if(d.amuleto)return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'"'+(d.tem?'':' class="rv-falta"')+'><span class="rv-nicho">'+MXAmuletos.joia(d.id)+'</span>'+
+     '<span>'+(d.tem?d.name:'???')+'<small>'+summary(d)+'</small></span><b>'+(d.equipped?'Usando':'')+'</b></button>';
    const status=mode==='bag'?'×'+d.qty:d.praga?(d.equipped?'Aceita':''):d.equipped?(d.talisma?'Vai':'Ativo'):d.max||d.unlocked?'✓':d.ready?'Pronto':'';
    return '<button type="button" data-entry="'+d.id+'" aria-pressed="'+(d.id===selected)+'">'+niche(d.kind)+
      '<span>'+d.name+'<small>'+summary(d)+'</small></span><b class="'+(d.qty===0?'empty':d.max||d.unlocked?'ouro':'')+'">'+status+'</b></button>';
+ }
+ // Cabeçalho do chefe na aba Ecos: de quem são os três e qual deles vale.
+ function chief(d,rows){
+   const vale=rows.find(v=>v.artifact===d.artifact&&v.equipped);
+   return '<h4 class="rv-chefe'+(vale?' tem':'')+'">'+icon(d.kind,24)+'<span>'+d.origin+'</span><small>'+(vale?'Escolhido':'Escolha um')+'</small></h4>';
  }
  function details(d){
    const bag=mode==='bag',forge=mode==='forge',seed=d?.group==='seed';
    const detail=find('article');
    if(!d){detail.innerHTML='<p>Nenhum item encontrado. Altere a busca ou os filtros.</p>';return;}
    if(d.praga){praga(detail,d);return}
+   if(d.amuleto){amuleto(detail,d);return}
    const atCamp=state==='hub'&&g.CampV2;
    const title=bag?'Em estoque · '+d.qty:d.echo?d.origin:(d.max?'Nível máximo':'Nível '+d.level+' → '+(d.level+1));
    let description=bag?origin(d.id):forge?d.desc(Math.min(d.level,d.maxLevel-1)):d.desc;
@@ -110,12 +121,11 @@
      }[d.id];
      if(value)description+='<small>'+value(d.level)+(d.max?'':' → '+value(d.level+1))+'</small>';
    }
-   const full=d.echo&&d.unlocked&&!d.equipped&&d.full;
-   const action=bag?(atCamp&&seed&&d.qty?'Selecionar semente':''):d.echo&&d.unlocked?(d.equipped?'Desequipar':full?'Desequipe um Eco primeiro':'Equipar'):
+   const action=bag?(atCamp&&seed&&d.qty?'Selecionar semente':''):d.echo&&d.unlocked?(d.equipped?'Desequipar':d.rival?'Trocar '+d.rival.name+' por este':'Equipar'):
      d.max?'Nível máximo':!d.ready?'Faltam materiais':d.echo?'Despertar Eco':forge?'Forjar nível '+(d.level+1):'Adquirir nível '+(d.level+1);
    detail.innerHTML='<div class="rv-detail">'+(forge?'<div class="rv-forja"><canvas aria-hidden="true"></canvas></div>':'')+'<div class="rv-item-head"><div class="rv-seal">'+icon(d.kind,96)+'</div><div><small>'+title+'</small><h3>'+d.name+'</h3></div></div>'+
      '<p>'+description+'</p>'+(d.id==='destino_padroeiro'&&d.level?gods():'')+(bag?uses(d.id):ingredients(d))+'</div>'+
-     '<div class="rv-acoes">'+(action?'<button class="rv-spend" '+(!bag&&(d.max||full||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'')+(bag||d.echo?'':carryButton(d)+undoButton(d))+'</div>';
+     '<div class="rv-acoes">'+(action?'<button class="rv-spend" '+(!bag&&(d.max||(!d.unlocked&&!d.ready))?'disabled':'')+'>'+action+'</button>':'')+(bag||d.echo?'':carryButton(d)+undoButton(d))+'</div>';
    undoAction(detail,d);carryAction(detail,d);godAction(detail);
    if(forge)scene={kind:d.kind,state:d.max?'maximo':d.ready?'pronto':'falta'};
    const button=detail.querySelector('.rv-spend');
@@ -125,7 +135,7 @@
      let ok,verb;
      if(d.echo){
        ok=d.unlocked?P.toggleEcho(d.id).ok:P.unlockEcho(d.id);
-       verb=d.equipped?'Desequipado':d.unlocked?'Equipado':'Desperto';
+       verb=d.equipped?'Desequipado':!d.unlocked?'Desperto':d.rival?'Entrou no lugar de '+d.rival.name:'Equipado';
        refresh();
      }else{
        ok=forge?buyWorkshop(d.id,tab):buyMetaUpgrade(d.id);
@@ -133,11 +143,11 @@
        if(forge&&ok)strike();
        if(!ok)refresh();
      }
-     notice(ok?d.name+' · '+verb:'Confira o estoque e os espaços de Eco.');
+     notice(ok?d.name+' · '+verb:'Confira os materiais.');
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
  }
- /* Talismãs: a mochila leva três. Aqui se escolhe quais. */
+ /* Runas (`talismã_` nos salvamentos): a mochila leva três. Aqui se escolhe quais. */
  function carryButton(d){
    if(!d.talisma||!d.level)return '';
    const cheio=!d.equipped&&P.talismas().length>=TALISMAS_POR_PARTIDA;
@@ -190,6 +200,23 @@
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
  }
+ /* Amuletos: três espaços próprios. Os vazios aparecem no detalhe, e tocar num cheio esvazia. */
+ function amuleto(detail,d){
+   const A=MXAmuletos,usados=A.usados,cheio=!d.equipped&&usados.length>=A.ESPACOS,naLuta=state!=='hub'&&state!=='menu';
+   detail.innerHTML='<div class="rv-detail"><h4>Vão com você <small>'+usados.length+' de '+A.ESPACOS+'</small></h4><div class="rv-espacos">'+Array.from({length:A.ESPACOS},(_,i)=>{
+       const a=A.POR.get(usados[i]);return '<button data-tira="'+(a?.id||'')+'" '+(a&&!naLuta?'':'disabled')+' aria-label="'+(a?'Tirar '+a.nome:'Espaço vazio')+'">'+(a?A.joia(a.id):'')+'<span>'+(a?a.nome:'Vazio')+'</span></button>'}).join('')+'</div>'+
+     '<div class="rv-item-head"><div class="rv-seal'+(d.tem?'':' rv-falta')+'">'+A.joia(d.id)+'</div><div><small>'+summary(d)+'</small><h3>'+(d.tem?d.nome:'???')+'</h3></div></div>'+
+     (d.tem?'<p>'+d.fala+'</p><ul class="rv-usos rv-bom"><li><span>'+d.bom+'</span></li></ul><ul class="rv-usos rv-ruim"><li><span>'+d.ruim+'</span></li></ul>'
+       :'<p>Entre duas ondas, às vezes aparece uma porta antiga. Atrás dela há um puzzle. Quem resolve escolhe um amuleto.</p>')+'</div>'+
+     (d.tem?'<button class="rv-spend" '+(cheio||naLuta?'disabled':'')+'>'+(naLuta?'Troque no acampamento':d.equipped?'Tirar':cheio?'Os três espaços estão cheios':'Usar')+'</button>':'');
+   const muda=id=>{
+     const r=A.troca(id);if(!r.ok)return;Audio.reforged(r.usa?'hit':'paw');refresh();
+     notice(A.POR.get(id).nome+(r.usa?' vai na próxima partida.':' voltou para a coleção. Fez cara feia.'));
+     find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
+   };
+   const b=detail.querySelector('.rv-spend');if(b)b.onclick=e=>{if(e.detail<2&&d.id===selected)muda(d.id)};
+   detail.querySelector('.rv-espacos').onclick=e=>{const id=e.target.closest('[data-tira]')?.dataset.tira;if(id&&e.detail<2)muda(id)};
+ }
  // Maldição: o que piora, o que paga, e um botão que aceita ou devolve.
  function praga(detail,d){
    const itens=(rows,cls)=>'<ul class="rv-usos '+cls+'">'+rows.map(v=>'<li><span>'+v+'</span></li>').join('')+'</ul>';
@@ -224,19 +251,21 @@
  function refresh(reset=false){
    const list=find('.rv-list'),old=reset?0:list.scrollTop,rows=entries();
    const d=rows.find(v=>v.id===selected)||rows[0];selected=d?.id;
-   const count=mode==='bag'?items().filter(v=>v.qty).length+' / '+stock().length+' tipos':
-     tab==='ecos'?P.exportState().equippedEchoes.length+' / '+P.echoLimit()+' ativos':
+   const count=tab==='amuletos'?MXAmuletos.colecao.length+' / '+MXAmuletos.LISTA.length+' amuletos':mode==='bag'?items().filter(v=>v.qty).length+' / '+stock().length+' tipos':
+     tab==='ecos'?P.exportState().equippedEchoes.length+' / '+P.echoLimit()+' chefes':
      tab==='enchants'?P.talismas().length+' / '+TALISMAS_POR_PARTIDA+' na mochila':
      tab==='maldicao'?(MXMaldicao.escolhida?'1 aceita':'nenhuma aceita'):
      rows.reduce((n,v)=>n+v.level,0)+' / '+rows.reduce((n,v)=>n+v.maxLevel,0)+' níveis';
    find('.rv-count').textContent=count;
-   list.innerHTML=rows.map(tile).join('')||'<p>Lista vazia</p>';
+   list.innerHTML=rows.map((d,i)=>(d.echo&&d.artifact!==rows[i-1]?.artifact?chief(d,rows):'')+tile(d)).join('')||'<p>Lista vazia</p>';
    list.scrollTop=old;details(d);
    find('nav').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===tab));
-   if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / '+P.echoLimit());
+   const filtro=find('.rv-filter');if(filtro)filtro.hidden=tab==='amuletos';
+   if(tab==='amuletos')notice('Usando · '+(rows.filter(v=>v.equipped).map(v=>v.nome).join('  ·  ')||'nenhum'));
+   else if(mode==='bag')notice('Refeições '+activeCookingBuffs.length+' / '+P.mealLimit()+'   ·   Ecos '+P.exportState().equippedEchoes.length+' / '+P.echoLimit());
    else if(tab==='ecos')notice('Ecos ativos · '+(rows.filter(v=>v.equipped).map(v=>v.name).join('  ·  ')||'nenhum'));
    else if(tab==='maldicao')notice(MXMaldicao.escolhida?'Na próxima partida: '+MXMaldicao.escolhida.name:'Escolha uma, ou nenhuma. Merlin não insiste. Muito.');
-   else if(tab==='enchants')notice('Vão com você · '+(rows.filter(v=>v.equipped).map(v=>v.name.replace(/^Talismã \S+ /,'')).join('  ·  ')||'nenhum'));
+   else if(tab==='enchants')notice('Vão com você · '+(rows.filter(v=>v.equipped).map(v=>v.name.replace(/^Runa \S+ /,'')).join('  ·  ')||'nenhum'));
    else {const n=rows.filter(v=>v.ready).length;notice(!n?'Faltam materiais para as melhorias desta aba':n===1?'Uma melhoria pronta nesta aba':n+' melhorias prontas nesta aba');}
  }
  function show(key,group='all'){
@@ -310,7 +339,7 @@
      if(e.shiftKey?i<=0:i===links.length-1){e.preventDefault();links[e.shiftKey?links.length-1:0].focus()}
    }
    if(e.target.dataset.entry&&['ArrowUp','ArrowDown'].includes(e.key)){
-     e.preventDefault();const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;
+     e.preventDefault();const links=[...find('.rv-list').querySelectorAll('[data-entry]')],next=links[links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)];
      if(next){next.focus();next.click();}
    }
  },true);

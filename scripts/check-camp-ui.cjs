@@ -59,8 +59,8 @@ const {open,out}=require('./browser.cjs'),fs=require('node:fs'),assert=require('
      await select(id);await spend();await spend();
    }
    await select('aracne_instinto');await spend();
-   check(await ev("CampProgressionSystem.quantity('coroa_quebrada')===0&&CampProgressionSystem.exportState().equippedEchoes.length===3&&document.querySelector('.rv-spend').disabled"),'Despertar, equipar e respeitar o limite de três Ecos');
-   await select('rei_ossos');await spend();await select('aracne_instinto');await spend();await shot('ecos');
+   check(await ev("CampProgressionSystem.quantity('coroa_quebrada')===0&&CampProgressionSystem.exportState().equippedEchoes.join()==='rei_ossos'&&/Trocar|Equipar/.test(document.querySelector('.rv-spend').textContent)"),'Despertar, equipar e trocar o Eco do mesmo chefe');
+   await spend();await shot('ecos');
    await page.reload();check(await ev("CampProgressionSystem.exportState().equippedEchoes.at(-1)==='aracne_instinto'"),'Troca de Ecos sobrevive à recarga');
    await ev('CampV2.abrir();true');
    for(const [width,height] of [[390,844],[844,390],[1280,720]]){
@@ -113,7 +113,7 @@ const {open,out}=require('./browser.cjs'),fs=require('node:fs'),assert=require('
      const e=new Enemy(55,65,3,'runner_goblin'),immune=new Enemy(50,45,3,'demon_knight');
      applyClassHitEffect({owner:player,dmg:6},e);applyClassHitEffect({owner:player,dmg:6},immune);
      return player.frostCharmLevel===1&&e.frozen&&e.frozenTimer===500&&!immune.frozen;
-   }finally{Math.random=rng}})()`),'Talismã aplicado na expedição, com imunidade respeitada');
+   }finally{Math.random=rng}})()`),'Runa aplicada na expedição, com imunidade respeitada');
    await page.keyboard.press('i');const before=await ev('MXWorld.elapsed');await page.waitForTimeout(200);
    check(await ev("inventoryOpen&&state==='paused'&&MXWorld.elapsed==="+before),'Mochila pausa o combate');
    await escape();check(await ev("state==='playing'&&!inventoryOpen"),'Esc retoma o combate');

@@ -206,7 +206,7 @@ function echoHarness(equipped){
 }
 function player(){return {hp:100,maxHp:100,dmg:10,speed:100,x:0,y:0,inv:false,invT:0,_revivesLeft:1,dead:false};}
 
-// Desbloqueio, custos, persistência e loadout 3/3.
+// Desbloqueio, custos, persistência e um Eco por chefe.
 {
   const artifacts=Object.fromEntries(Object.keys(core.ARTIFACT_DEFS).map(id=>[id,20]));
   const globals={trigo:200,tomate:200,erva:200,madeira:200,pedra:200,cogumelo_lua:200,raiz_sangue:200};
@@ -214,28 +214,30 @@ function player(){return {hp:100,maxHp:100,dmg:10,speed:100,x:0,y:0,inv:false,in
   const h=harness({saved:{mvh_camp_progression_v1:{version:1,artifacts,echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{}}},globalInventory:globals,fishInventory:fish});
   for(const def of core.ECHO_DEFS)assert.equal(h.system.unlockEcho(def.id),true,`${def.id}: desbloqueio`);
   assert.equal(Object.keys(h.system.exportState().echoesUnlocked).length,18);
-  for(const id of core.ECHO_DEFS.slice(0,3).map(e=>e.id))assert.equal(h.system.toggleEcho(id).ok,true);
-  assert.deepEqual(clone(h.system.toggleEcho(core.ECHO_DEFS[3].id)),{ok:false,reason:'limit'},'quarto Eco é impedido');
-  const reload=harness({saved:Object.fromEntries(h.store)});assert.equal(reload.system.exportState().equippedEchoes.length,3,'loadout persiste');
+  for(const def of core.ECHO_DEFS)assert.equal(h.system.toggleEcho(def.id).ok,true);
+  const ativos=h.system.exportState().equippedEchoes.map(id=>core.ECHO_DEFS.find(d=>d.id===id));
+  assert.equal(ativos.length,6,'um Eco por chefe');assert.equal(new Set(ativos.map(d=>d.artifact)).size,6,'nenhum chefe com dois Ecos');
+  const reload=harness({saved:Object.fromEntries(h.store)});assert.equal(reload.system.exportState().equippedEchoes.length,6,'loadout persiste');
 }
 
 // Os 18 Ecos: condição falsa, verdadeira, cooldown, início/fim de run e coop.
 {
+  const F=core.FORCA_DO_ECO,perto=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' deveria ser '+b);
   let h=echoHarness(['rei_carrasco']);let p=player();h.system.beginRun([p]);
-  assert.equal(h.system.damageBonus(p,{hp:24,maxHp:100,type:'runner_goblin'}),.10);assert.equal(h.system.damageBonus(p,{hp:25,maxHp:100,type:'runner_goblin'}),0);
-  h=echoHarness(['rei_devorador']);p=player();p.hp=50;h.system.beginRun([p]);h.system.onEnemyKilled(p,{type:'shield_orc'});assert.equal(p.hp,54);h.system.onEnemyKilled(p,{type:'shield_orc'});assert.equal(p.hp,54);h.advance(8000);h.system.onEnemyKilled(p,{type:'shield_orc'});assert.equal(p.hp,58);
-  h=echoHarness(['rei_ossos']);p=player();h.system.beginRun([p]);assert.equal(p.maxHp,108);h.system.endRun([p]);assert.equal(p._campEchoes,undefined);
-  h=echoHarness(['aracne_instinto']);p=player();h.system.beginRun([p]);h.advance(4999);assert.equal(h.system.damageBonus(p,{}),0);h.advance(1);assert.equal(h.system.damageBonus(p,{}),.10);p.hp=90;h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),0);
-  h=echoHarness(['aracne_passos']);p=player();h.system.beginRun([p]);assert.equal(h.system.movementMultiplier(p),1.08);
-  h=echoHarness(['aracne_carapaca']);p=player();h.system.beginRun([p]);assert.equal(h.system.damageReduction(p),.06);
-  h=echoHarness(['gelo_ultimo']);p=player();h.system.beginRun([p]);p.hp=29;assert.equal(h.system.damageReduction(p),.15);p.hp=31;assert.equal(h.system.damageReduction(p),0);
-  h=echoHarness(['gelo_coracao']);p=player();p.hp=50;h.system.beginRun([p]);const boss={isBoss:true};h.system.onBossStarted([p],boss);assert.equal(p.hp,58);h.system.onBossStarted([p],boss);assert.equal(p.hp,58);
-  h=echoHarness(['gelo_constituicao']);p=player();h.system.beginRun([p]);assert.equal(p.maxHp,110);
-  h=echoHarness(['verme_predador']);p=player();h.system.beginRun([p]);assert.equal(h.system.damageBonus(p,{type:'shield_orc'}),.12);assert.equal(h.system.damageBonus(p,{type:'runner_goblin'}),0);
-  h=echoHarness(['verme_titas']);p=player();h.system.beginRun([p]);assert.equal(h.system.damageBonus(p,{isBoss:true}),.08);assert.equal(h.system.damageBonus(p,{type:'shield_orc'}),0);
-  h=echoHarness(['verme_fome']);p=player();h.system.beginRun([p]);h.system.onEnemyKilled(p,{type:'shield_orc'});assert.equal(h.system.movementMultiplier(p),1.10);h.advance(8001);assert.equal(h.system.movementMultiplier(p),1);
-  h=echoHarness(['balrog_furia']);p=player();h.system.beginRun([p]);p.hp=24;h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),.15);assert.equal(h.system.movementMultiplier(p),1.10);h.advance(6001);assert.equal(h.system.damageBonus(p,{}),0);p.hp=20;h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),0);h.advance(29000);h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),.15);
-  h=echoHarness(['balrog_sangue']);p=player();p.hp=30;h.system.beginRun([p]);h.system.onPlayerDamaged(p);assert.equal(p.hp,36);p.hp=30;h.system.onPlayerDamaged(p);assert.equal(p.hp,30);h.setWave(2);h.system.onWaveStarted([p],2);h.system.onPlayerDamaged(p);assert.equal(p.hp,36);
+  perto(h.system.damageBonus(p,{hp:24,maxHp:100,type:'runner_goblin'}),F.rei_carrasco);assert.equal(h.system.damageBonus(p,{hp:25,maxHp:100,type:'runner_goblin'}),0);
+  h=echoHarness(['rei_devorador']);p=player();p.hp=50;h.system.beginRun([p]);h.system.onEnemyKilled(p,{type:'shield_orc'});perto(p.hp,50+100*F.rei_devorador);h.system.onEnemyKilled(p,{type:'shield_orc'});perto(p.hp,50+100*F.rei_devorador);h.advance(8000);h.system.onEnemyKilled(p,{type:'shield_orc'});perto(p.hp,50+200*F.rei_devorador);
+  h=echoHarness(['rei_ossos']);p=player();h.system.beginRun([p]);assert.equal(p.maxHp,Math.round(100*(1+F.rei_ossos)));h.system.endRun([p]);assert.equal(p._campEchoes,undefined);
+  h=echoHarness(['aracne_instinto']);p=player();h.system.beginRun([p]);h.advance(4999);assert.equal(h.system.damageBonus(p,{}),0);h.advance(1);perto(h.system.damageBonus(p,{}),F.aracne_instinto);p.hp=90;h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),0);
+  h=echoHarness(['aracne_passos']);p=player();h.system.beginRun([p]);perto(h.system.movementMultiplier(p),1+F.aracne_passos);
+  h=echoHarness(['aracne_carapaca']);p=player();h.system.beginRun([p]);perto(h.system.damageReduction(p),F.aracne_carapaca);
+  h=echoHarness(['gelo_ultimo']);p=player();h.system.beginRun([p]);p.hp=29;perto(h.system.damageReduction(p),F.gelo_ultimo);p.hp=31;assert.equal(h.system.damageReduction(p),0);
+  h=echoHarness(['gelo_coracao']);p=player();p.hp=50;h.system.beginRun([p]);const boss={isBoss:true};h.system.onBossStarted([p],boss);perto(p.hp,50+100*F.gelo_coracao);h.system.onBossStarted([p],boss);perto(p.hp,50+100*F.gelo_coracao);
+  h=echoHarness(['gelo_constituicao']);p=player();h.system.beginRun([p]);assert.equal(p.maxHp,Math.round(100*(1+F.gelo_constituicao)));
+  h=echoHarness(['verme_predador']);p=player();h.system.beginRun([p]);perto(h.system.damageBonus(p,{type:'shield_orc'}),F.verme_predador);assert.equal(h.system.damageBonus(p,{type:'runner_goblin'}),0);
+  h=echoHarness(['verme_titas']);p=player();h.system.beginRun([p]);perto(h.system.damageBonus(p,{isBoss:true}),F.verme_titas);assert.equal(h.system.damageBonus(p,{type:'shield_orc'}),0);
+  h=echoHarness(['verme_fome']);p=player();h.system.beginRun([p]);h.system.onEnemyKilled(p,{type:'shield_orc'});perto(h.system.movementMultiplier(p),1+F.verme_fome);h.advance(8001);assert.equal(h.system.movementMultiplier(p),1);
+  h=echoHarness(['balrog_furia']);p=player();h.system.beginRun([p]);p.hp=24;h.system.onPlayerDamaged(p);perto(h.system.damageBonus(p,{}),F.balrog_furia);perto(h.system.movementMultiplier(p),1+F.balrog_pressa);h.advance(6001);assert.equal(h.system.damageBonus(p,{}),0);p.hp=20;h.system.onPlayerDamaged(p);assert.equal(h.system.damageBonus(p,{}),0);h.advance(29000);h.system.onPlayerDamaged(p);perto(h.system.damageBonus(p,{}),F.balrog_furia);
+  h=echoHarness(['balrog_sangue']);p=player();p.hp=30;h.system.beginRun([p]);h.system.onPlayerDamaged(p);perto(p.hp,30+100*F.balrog_sangue);p.hp=30;h.system.onPlayerDamaged(p);assert.equal(p.hp,30);h.setWave(2);h.system.onWaveStarted([p],2);h.system.onPlayerDamaged(p);perto(p.hp,30+100*F.balrog_sangue);
   h=echoHarness(['balrog_chama']);const p1=player(),p2=player();h.system.beginRun([p1,p2]);assert.equal(h.system.shouldPreventFatalDamage(p1),true);assert.equal(p1.hp,1);assert.equal(p1.invT,2000);assert.equal(h.system.shouldPreventFatalDamage(p1),false);assert.equal(h.system.shouldPreventFatalDamage(p2),true,'coop mantém cargas individuais');
 }
 

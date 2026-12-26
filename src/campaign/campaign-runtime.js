@@ -213,7 +213,7 @@ function campaignModifyOutgoingDamage(owner,target,amount){
 }
 function cleanupCampaignRuntime(reason='cleanup'){
   globalThis.MXEncounters?.reset(reason);
-  globalThis.MXQueda?.limpa();globalThis.MXDerrota?.limpa();
+  globalThis.MXQueda?.limpa();globalThis.MXDerrota?.limpa();globalThis.MXRuinas?.limpa();
   campaignEvents.cleanup(reason);
   campaignObjectives.cleanup(reason);
   // Na vitória os rombos ficam no convés enquanto a hidra afunda.

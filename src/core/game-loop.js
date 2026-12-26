@@ -28,6 +28,8 @@ function chefeCaiu(){
   return false;
 }
 
+const projetilDaHorda=p=>!p.isFriendly&&(p instanceof EnemyProj||p instanceof HomingFireball||p instanceof WebShotProj||p instanceof AcidShotProj);
+
 function loop(ts){
   raf=requestAnimationFrame(loop); // always requeue first
 
@@ -38,7 +40,7 @@ function loop(ts){
   if(!emCena&&state==='playing'&&maybeStartCampaignChapter(wave)) return;
   if(!emCena&&state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
 
-  if(state==='dead'||state==='shop'||state==='menu'||state==='endwave'||state==='paused'||state==='temple'||state==='hub'||state==='chapter'||state==='campaign-choice'){
+  if(state==='dead'||state==='shop'||state==='menu'||state==='endwave'||state==='paused'||state==='temple'||state==='hub'||state==='chapter'||state==='campaign-choice'||state==='ruinas'){
     campaignClock.reset(ts);
     return;
   }
@@ -70,29 +72,31 @@ function loop(ts){
     player.updateAbility(dt);
     if(gameMode===2&&player2&&!player2.dead){ player2.update(dt,enemies); clampCampaignEntity(player2); player2.updateAbility(dt); }
     NecromancerSystem.update(dt);
+    // Último Suspiro: o tempo da horda corre mais devagar que o do herói.
+    const dtHorda=dt*(globalThis.MXAmuletos?.ritmo()||1);
     const scenery=corposDeCenario();
     for(const e of enemies){
       if(e._emergeUntil>MXWorld.elapsed)continue;
       campaignObjectives.applyEnemySpeed(e);
-      const aggro=campaignObjectives.enemyAggroTarget(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||(player.dead&&player2&&!player2.dead?player2:player);
+      const aggro=campaignObjectives.enemyAggroTarget(e)||globalThis.MXAmuletos?.isca(e)||NecromancerSystem.getEnemyAggroTarget(e,[player,player2])||(player.dead&&player2&&!player2.dead?player2:player);
       const goal=MXDirector.steer(e,aggro,scenery);e._alvo=aggro;
-      e.update(dt,goal.x,goal.y); clampCampaignEntity(e);
+      e.update(dtHorda,goal.x,goal.y); clampCampaignEntity(e);
     }
     // Depois de TODOS andarem, pelo mesmo motivo do heroi: separar durante o
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
-    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXBonus?.tick(dt);
+    globalThis.MXNavio?.tick(dtHorda);globalThis.MXBestiario?.tick(dtHorda);globalThis.MXDevorador?.tick(dtHorda);globalThis.MXLobo?.tick(dtHorda);globalThis.MXRino?.tick(dtHorda);globalThis.MXBorralho?.tick(dtHorda);globalThis.MXBonus?.tick(dt);globalThis.MXAmuletos?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
-    if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
-    if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
-    if(bossSpider&&!bossSpider.dead){ bossSpider.update(dt,player.x,player.y); clampCampaignEntity(bossSpider,40); }
+    if(bossOrc&&!bossOrc.dead){ bossOrc.update(dtHorda,player.x,player.y); clampCampaignEntity(bossOrc,36); }
+    if(bossSkel&&!bossSkel.dead){ bossSkel.update(dtHorda,player.x,player.y); clampCampaignEntity(bossSkel,36); }
+    if(bossSpider&&!bossSpider.dead){ bossSpider.update(dtHorda,player.x,player.y); clampCampaignEntity(bossSpider,40); }
     for(const boss of [bossOrc,bossSkel,bossSpider,bossMajor,petBoss])if(boss&&!boss.dead)NecromancerSystem.updateTargetEffects(boss,dt);
-    for(const wb of webBlobs) wb.update(dt);
+    for(const wb of webBlobs) wb.update(dtHorda);
     for(const wp of webPuddles) wp.update(dt);
     for(const s of structures) s.update(dt, enemies);
     structures=structures.filter(s=>!s.dead);
-    for(const p of projs)   p.update(dt);
+    for(const p of projs)   p.update(projetilDaHorda(p)?dtHorda:dt);
     for(const p of parts)   p.update();
     for(const m of meleeAnims) m.update();
     for(const c of coins)   c.update();
@@ -156,7 +160,7 @@ function loop(ts){
     if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){
       const focus=player.dead&&player2&&!player2.dead?player2:player;
       MXDerrota.prepara(bossMajor);
-      bossMajor.update(dt,focus.x,focus.y);
+      bossMajor.update(dtHorda,focus.x,focus.y);
       if(bossMajor.diveState!=='diving')clampCampaignEntity(bossMajor,bossMajor.radius||40);
     }
     if(typeof BossModifierSystem!=='undefined')BossModifierSystem.update(dt);
@@ -188,7 +192,7 @@ function loop(ts){
       const alvo=gameMode===2&&player2&&!player2.dead&&
         (player.dead||Math.hypot(player2.x-petBoss.x,player2.y-petBoss.y)<Math.hypot(player.x-petBoss.x,player.y-petBoss.y))?player2:player;
       if(bossRushMode)MXDerrota.prepara(petBoss);
-      petBoss.update(dt,alvo.x,alvo.y);
+      petBoss.update(dtHorda,alvo.x,alvo.y);
       clampCampaignEntity(petBoss,petBoss.tamed?20:petBoss.radius);
     }
     // No Modo Chefão a derrota é tratada em PetWildBoss.update; durante a despedida ele ainda conta como presente.
@@ -219,7 +223,7 @@ function loop(ts){
   for(const wp of webPuddles) wp.draw();
   drawFirePatches(t);
   MXScene.under(ctx,t);
-  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);globalThis.MXBonus?.chao(ctx);
+  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);globalThis.MXBonus?.chao(ctx);globalThis.MXAmuletos?.chao(ctx);
   globalThis.MXTreino?.chao(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t,true);
@@ -233,7 +237,7 @@ function loop(ts){
     ...MXScene.objects(ctx,t),
     ...coins.filter(c=>MXCamera.visible(c)).map(c=>({y:c.y,fn:()=>c.draw(t)})),
     ...NecromancerSystem.corpos(ctx,t),
-    ...(globalThis.MXBaus?.ents(ctx,t)||[]),...(globalThis.MXBonus?.ents(ctx)||[]),...(globalThis.MXTreino?.ents(ctx,t)||[]),
+    ...(globalThis.MXBaus?.ents(ctx,t)||[]),...(globalThis.MXBonus?.ents(ctx)||[]),...(globalThis.MXAmuletos?.ents(ctx)||[]),...(globalThis.MXTreino?.ents(ctx,t)||[]),
     ...enemies.filter(e=>MXCamera.visible(e)).map(e=>({y:e.y,fn:()=>{MXScene.enemy(ctx,e,t);drawEnemyStatusFx(e,t);}})),
     {y:-1,fn:()=>{if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenharFantasmas(ctx);}},
     ...(bossOrc&&!bossOrc.dead?[{y:bossOrc.y,fn:()=>desenharChefe(bossOrc,t)}]:[]),
@@ -273,7 +277,7 @@ function loop(ts){
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
-  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
+  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXAmuletos?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   globalThis.MXTreino?.ar(ctx,t);
   MXScene.over(ctx,t);
   MXDerrota.sobre(ctx);
@@ -281,6 +285,7 @@ function loop(ts){
   drawLevelNotices();
   ctx.restore();
   ctx.save();
+  globalThis.MXAmuletos?.tela(ctx,W,H);
   campaignObjectives.drawOverlay(ctx,t,W,H);
   if(typeof ComboHUD!=='undefined'&&!globalThis.MXTreino?.ativo)ComboHUD.desenhar(ctx,[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),W,H);
   // Painel do chefe: um so', no alto. Vem depois do mundo para nada passar

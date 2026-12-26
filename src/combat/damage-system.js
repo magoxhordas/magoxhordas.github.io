@@ -56,6 +56,7 @@
       if(shouldBlessingDodge(player))return 0;
       if(shouldCampProgressionDodge(player))return 0;
       if(shouldCampaignShopBlock(player))return 0;
+      if(!continuous&&amount>0&&globalThis.MXAmuletos?.bloqueia(player))return 0;
       if(amount>0&&globalThis.MXFamiliars?.block(player))return 0;
       const reduced=calculatePlayerDamage(player,amount);
       const damageDealt=Math.min(Math.max(0,player.hp),Math.max(0,reduced));

@@ -144,7 +144,7 @@
       const offers=[
         {id:'ration',title:'Ração de Campo · 7🪙',detail:'Cura 35% da vida máxima de cada herói.',cost:7,apply:()=>{for(const pl of players())pl.hp=Math.min(pl.maxHp,pl.hp+pl.maxHp*.35);}},
         {id:'whetstone',title:'Pedra de Amolar · 11🪙',detail:'+8% de dano nas próximas 2 ondas.',cost:11,apply:()=>deps.addTimedModifier({id:`merchant_damage_${active.wave}`,type:'damage',value:.08,waves:2,source:'merchant'})},
-        {id:'wind_charm',title:'Talismã do Vento · 9🪙',detail:'+8% de velocidade nas próximas 2 ondas.',cost:9,apply:()=>deps.addTimedModifier({id:`merchant_move_${active.wave}`,type:'move',value:.08,waves:2,source:'merchant'})},
+        {id:'wind_charm',title:'Runa do Vento · 9🪙',detail:'+8% de velocidade nas próximas 2 ondas.',cost:9,apply:()=>deps.addTimedModifier({id:`merchant_move_${active.wave}`,type:'move',value:.08,waves:2,source:'merchant'})},
       ];
       deps.showChoice({kicker:'OFERTAS TEMPORÁRIAS · 25% DE DESCONTO',title:'Mercador Perdido',body:`Moedas disponíveis: ${deps.getCoins()} · escolha uma oferta ou siga viagem.`,options:[
         ...offers.map(offer=>({id:offer.id,title:offer.title,detail:offer.detail,onChoose:()=>buyMerchantOffer(offer)})),

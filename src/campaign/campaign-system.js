@@ -286,6 +286,8 @@ function endWave(){
       if(rollTemple()){ openTempleEvent(); return; }
       openShop();
     };
+    // A porta das Ruínas toma o lugar do evento desta vez: os dois juntos viram fila.
+    if(globalThis.MXRuinas?.tenta(wave,continueBetweenWaves))return;
     if(typeof campaignEvents!=='undefined'&&campaignEvents.tryStartAfterWave(wave,continueBetweenWaves))return;
     continueBetweenWaves();
   }, totalDelay);

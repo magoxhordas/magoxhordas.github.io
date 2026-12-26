@@ -376,7 +376,7 @@ class Player {
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
     const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');
-    this._aro=this.inv&&!this.frozen&&MXWorld.cfg.flash?'#ffffff':guarda?guarda.color:globalThis.MXBonus?.aro(this)||null;
+    this._aro=this.inv&&!this.frozen&&MXWorld.cfg.flash?'#ffffff':guarda?guarda.color:globalThis.MXBonus?.aro(this)||globalThis.MXAmuletos?.aro(this)||null;
     this._furia=Boolean(this.berserkActive);
     // Shadow
     ctx.fillStyle='rgba(0,0,0,0.25)';
