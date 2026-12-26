@@ -81,6 +81,7 @@ class Coin {
   collect(pl){
     if(this.dead) return;
     this.dead=true;
+    globalThis.MXAmuletos?.moeda();
     // In coop: give XP to ALL living players equally (shared progression)
     const activePlayers=[player,...(gameMode===2&&player2&&!player2.dead?[player2]:[])].filter(p=>!p.dead);
     for(const p of activePlayers){

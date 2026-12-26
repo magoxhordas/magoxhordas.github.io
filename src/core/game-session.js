@@ -72,12 +72,14 @@ function beginGame(){
   webBlobs=[]; webPuddles=[];
   campaignObjectives.resetRun();
   campaignEvents.resetRun();
+  globalThis.MXRuinas?.novaPartida();
   const initialArena=bossRushMode?(bossRushQueue[0]?.arena||'crypt'):'crypt';
   MXRun.start();
   buildBG(initialArena);
   weaponSlots=[null,null,null]; weaponSlots2=[null,null,null];
   updateWeaponUI();
   globalThis.MXBonus?.comeca([player,player2]);
+  globalThis.MXAmuletos?.comeca([player,player2]);
   state='playing';
   campaignObjectives.startWave(wave);
   if(bossRushMode&&typeof window.resumeCampaignMusic==='function') window.resumeCampaignMusic();

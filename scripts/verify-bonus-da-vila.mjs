@@ -1,6 +1,6 @@
 /* Os bônus novos do Ferreiro e do Merlin: Arma de Partida, Solado de Ferro, Bigorna de Viagem,
    Machado e Picareta, talismãs escolhidos (mais Espinhos e Trovão), desfazer na Oficina, Ecos da
-   Hidra, Quarto Eco, Segunda Leitura, Padroeiro, Troféu Vivo e Crédito. Roda o código de verdade. */
+   Hidra, um Eco por chefe, Segunda Leitura, Padroeiro, Troféu Vivo e Crédito. Roda o código de verdade. */
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
@@ -120,16 +120,20 @@ function jogo({salvo,classe='warrior',duplas=false}={}){
  ok(f.x>515&&Math.abs(f.y-502)>20,'quem estava no caminho sai da frente');ok(c.x===505&&c.y===498&&c.hp<1000,'chefe sente, mas não sai do lugar');
  p._rvDash=3;f.x=515;f.y=502;const antes=f.hp;B.passo(p);ok(f.hp<antes,'o dash seguinte bate de novo');
 }
-/* ═══ Hidra: pérola, três Ecos e o Quarto Eco ═══ */
+/* ═══ Hidra: pérola, três Ecos, um por chefe, e a devolução do Quarto Eco ═══ */
 {
- const g=jogo({salvo:{version:1,artifacts:{perola_afogada:9},echoesUnlocked:Object.fromEntries(['rei_ossos','rei_carrasco','hidra_bocas','hidra_mare','hidra_cabeca'].map(k=>[k,true])),equippedEchoes:['hidra_bocas','hidra_mare','hidra_cabeca'],preparedMeals:[]}}),P=g.CampProgressionSystem,B=g.MXBonus;
+ const g=jogo({salvo:{version:1,artifacts:{perola_afogada:9},echoesUnlocked:Object.fromEntries(['rei_ossos','rei_carrasco','hidra_bocas','hidra_mare','hidra_cabeca'].map(k=>[k,true])),equippedEchoes:['hidra_bocas','rei_carrasco'],preparedMeals:[]}}),P=g.CampProgressionSystem,B=g.MXBonus;
  ok(P.ARTIFACT_DEFS.perola_afogada.wave===30&&P.ECHO_DEFS.filter(e=>e.artifact==='perola_afogada').length===3,'a pérola abre três Ecos');
  g.wave=30;ok(P.awardCampaignArtifact('perola_afogada',{x:1,y:1})&&P.quantity('perola_afogada')===10,'a Hidra entrega a pérola na onda 30');
- ok(P.echoLimit()===3&&P.toggleEcho('rei_ossos').reason==='limit','três Ecos sem a melhoria');
- g.metaUpgrades.destino_eco=true;ok(P.echoLimit()===4&&P.toggleEcho('rei_ossos').ok&&P.toggleEcho('rei_carrasco').reason==='limit','a melhoria abre o quarto, e só ele');
- ok(g.CampProgressionCore.migrateState(P.exportState()).equippedEchoes.length===4,'o quarto Eco se perde ao salvar');
- const p=g.heroi();g.player=p;P.beginRun([p]);ok(p._campEchoes.size===4,'os quatro valem na partida');
- g.metaUpgrades.destino_eco=false;const q=g.heroi();P.beginRun([q]);ok(q._campEchoes.size===3,'sem a melhoria só três entram');
+ const ativos=()=>P.exportState().equippedEchoes.join();
+ ok(P.echoLimit()===6&&P.toggleEcho('rei_ossos').saiu==='rei_carrasco'&&ativos()==='hidra_bocas,rei_ossos','outro Eco do mesmo chefe entra no lugar do primeiro');
+ ok(g.CampProgressionCore.migrateState({...P.exportState(),equippedEchoes:['hidra_bocas','hidra_mare','rei_ossos','hidra_cabeca','rei_carrasco']}).equippedEchoes.join()==='hidra_bocas,rei_ossos','salvamento antigo fica com o primeiro de cada chefe');
+ // Quem comprou o Quarto Eco recebe tudo de volta, uma vez só.
+ {const antes=['perola_afogada','cogumelo_lua','raiz_sangue','pedra','erva'].map(P.quantity);g.metaUpgrades.destino_eco=true;
+  ok(P.devolveQuartoEco()&&!('destino_eco' in g.metaUpgrades)&&!P.devolveQuartoEco(),'a devolução acontece uma vez');
+  ok(['perola_afogada','cogumelo_lua','raiz_sangue','pedra','erva'].map((id,i)=>P.quantity(id)-antes[i]).join()==='1,28,24,110,70','o Quarto Eco devolve o que custou');
+  ok(!g.META_UPGRADE_DEFS.some(d=>d.id==='destino_eco'),'o Quarto Eco ainda está à venda')}
+ const p=g.heroi();g.player=p;P.beginRun([p]);ok([...p._campEchoes].join()==='hidra_bocas,rei_ossos','os Ecos escolhidos valem na partida');p._campEchoes.add('hidra_mare').add('hidra_cabeca');
  // Três Bocas
  B.comeca([p]);const e=g.bicho(700,500);g.enemies=[e];g.relogio=1e5;
  for(let i=0;i<B.CFG.bocas;i++)B.atacou(p,e);B.tick(.016);ok(!p.tiros.length,'a repetição espera um instante');
@@ -141,7 +145,7 @@ function jogo({salvo,classe='warrior',duplas=false}={}){
  m1.x=560;P.onPlayerDamaged(p);ok(m1.x===560,'maré repetida na mesma onda');P.onWaveStarted([p],4);g.wave=4;P.onPlayerDamaged(p);ok(m1.x>600,'na onda seguinte ela volta');
  // Cabeça Nova
  p.hp=50;P.onPlayerDamaged(p);let t=g.relogio;const anda=ms=>{for(let i=0;i<ms/20;i++){g.relogio+=20;P.updatePlayer(p,g.relogio)}};
- anda(5900);ok(p.hp===50,'cura antes de seis segundos');anda(1100);ok(p.hp>50.7&&p.hp<51.3,'cura fora da conta: '+p.hp);
+ anda(5900);ok(p.hp===50,'cura antes de seis segundos');anda(1100);ok(p.hp>50+p.maxHp*.005&&p.hp<50+p.maxHp*.01,'cura fora da conta: '+p.hp);
  g.relogio+=6e4;const h0=p.hp;P.updatePlayer(p,g.relogio);ok(p.hp-h0<.3,'um salto no relógio não cura de uma vez');
 }
 /* ═══ Segunda Leitura, Padroeiro e Troféu Vivo ═══ */
@@ -201,7 +205,7 @@ function jogo({salvo,classe='warrior',duplas=false}={}){
 /* ═══ Telas e ganchos ═══ */
 {
  const {VigilIcons:V}=(()=>{const w={};w.window=w.globalThis=w;vm.createContext(w);vm.runInContext(ler('src/ui/vigil-icons.js'),w);return w})();
- for(const i of ['lenhador','arsenal','solado','bigorna','espinhos','trovao','credito','leitura','padroeiro','trofeu','eco4','perola']){
+ for(const i of ['lenhador','arsenal','solado','bigorna','espinhos','trovao','credito','leitura','padroeiro','trofeu','perola']){
   ok(V.has(i),'falta o ícone '+i);const g=V.grid(i),px=g.px.filter(Boolean).length;ok(px>90&&px<460,`ícone ${i} vazio ou cheio demais (${px})`)}
  const tem=(f,t,m)=>ok(ler(f).includes(t),m);
  tem('src/combat/collision.js','if(pl.takeDmg(e.damage)>0)globalThis.MXBonus?.espinhos(pl,e,e.damage)','espinhos só quando o golpe entrou');

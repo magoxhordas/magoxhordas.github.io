@@ -223,6 +223,7 @@ class Enemy {
         applyCookingKillEffects(nearPl,this);
         CampProgressionSystem.onEnemyKilled(nearPl,this);
         window.notifyBlessingKill?.(nearPl,this);
+        globalThis.MXAmuletos?.morreu(this,nearPl);
       }
       const deathX=this.x,deathY=this.y;
       if(this.weaponPoisons?.length){

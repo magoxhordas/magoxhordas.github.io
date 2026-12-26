@@ -1,0 +1,64 @@
+/* Ruínas do Véu: a sala inteira sempre visível (16:9) e os textos por cima dela.
+   Medidas em --um (pixel da interface). ":root body" vence as regras gerais de vigil.css. */
+:root body #ruinas-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0!important;overflow:hidden!important;place-items:center;
+ align-items:center;justify-content:center;background:#050818!important;box-sizing:border-box;font-family:var(--vg-font)!important;color:#dbe5f0;-webkit-user-select:none;user-select:none}
+:root body #ruinas-screen>*{zoom:1!important}
+:root body #ruinas-screen .rn-palco{position:relative;flex:none;width:min(100vw,177.778vh);height:min(100vh,56.25vw);width:min(100dvw,177.778dvh);height:min(100dvh,56.25dvw);touch-action:none;cursor:pointer}
+:root body #rn-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+:root body #ruinas-screen .rn-topo{position:absolute;inset:0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;
+ padding:max(calc(var(--um) * 6),env(safe-area-inset-top)) calc(var(--um) * 60) calc(var(--um) * 14);background:linear-gradient(#050818e6,#050818b3 60%,#05081800)}
+:root body #rn-titulo{margin:0;font:normal var(--fs2)/1.2 var(--vg-font)!important;letter-spacing:.04em!important;color:#fbe7a6!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+:root body #rn-sub{margin:calc(var(--um) * 2) 0 0;max-width:calc(var(--um) * 400);font:normal var(--fs1)/1.4 var(--vg-font)!important;letter-spacing:0!important;color:#c3d3e6!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+:root body #ruinas-screen [hidden]{display:none!important}
+:root body #rn-desistir,:root body #rn-relogio{position:absolute;top:max(calc(var(--um) * 6),env(safe-area-inset-top));box-sizing:border-box;min-height:calc(var(--um) * 22);display:flex;align-items:center;
+ padding:0 calc(var(--um) * 6);font:normal var(--fs1)/1.2 var(--vg-font)!important;letter-spacing:0!important;text-transform:none!important;color:#dbe5f0!important;background:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-plate) 4 fill / calc(var(--um) * 4) stretch!important}
+:root body #rn-desistir{left:max(calc(var(--um) * 6),env(safe-area-inset-left));cursor:pointer}
+:root body #rn-desistir:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;outline:0}
+:root body #rn-relogio{right:max(calc(var(--um) * 6),env(safe-area-inset-right));color:#a9e2ff!important}
+:root body #rn-relogio.pouco{color:#ffa0b0!important;border-image-source:var(--vk-red)!important}
+
+:root body #ruinas-screen .rn-botoes{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:calc(var(--um) * 8);box-sizing:border-box;
+ padding:calc(var(--um) * 24) max(calc(var(--um) * 10),env(safe-area-inset-right)) max(calc(var(--um) * 10),env(safe-area-inset-bottom)) max(calc(var(--um) * 10),env(safe-area-inset-left));
+ background:linear-gradient(#05081800,#050818cc);pointer-events:none}
+:root body #ruinas-screen .rn-botao{pointer-events:auto;flex:0 1 calc(var(--um) * 210);min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:calc(var(--um) * 6);row-gap:calc(var(--um) * 2);
+ min-height:calc(var(--um) * 44);padding:calc(var(--um) * 3) calc(var(--um) * 5);box-sizing:border-box;cursor:pointer;text-align:left;text-transform:none!important;letter-spacing:0!important;background:none!important;box-shadow:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important;font:normal var(--fs1)/1.35 var(--vg-font)!important;-webkit-tap-highlight-color:transparent}
+:root body #ruinas-screen .rn-botao:is(:hover,:focus-visible){border-image-source:var(--vk-gold)!important;outline:0}
+:root body #ruinas-screen .rn-nicho{grid-row:1/3;align-self:center;display:grid;place-items:center;line-height:0;width:calc(var(--um) * 26);height:calc(var(--um) * 26);background:#060b16;box-shadow:inset 0 0 0 var(--um) #223351}
+:root body #ruinas-screen .rn-nome{align-self:end;color:#eaf6ff}
+:root body #ruinas-screen .rn-botao:is(:hover,:focus-visible) .rn-nome{color:#fbe7a6}
+:root body #ruinas-screen .rn-desc{align-self:start;color:#a9bdd3}
+/* Cartas de amuleto: o que faz e o que cobra. */
+:root body #ruinas-screen .rn-cartas .rn-botao{flex-basis:calc(var(--um) * 250);align-content:start;padding:calc(var(--um) * 4) calc(var(--um) * 6)}
+:root body #ruinas-screen .rn-cartas .rn-nicho{grid-row:1/3;align-self:start;width:calc(var(--um) * 32);height:calc(var(--um) * 32)}
+:root body #ruinas-screen .rn-cartas .rn-nome{font-size:var(--fs1)!important;color:#fbe7a6}
+:root body #ruinas-screen .rn-desc :is(em,b,i){display:block;font-style:normal;font-weight:normal}
+:root body #ruinas-screen .rn-desc em{color:#8fadcc}
+:root body #ruinas-screen .rn-desc b{margin-top:calc(var(--um) * 2);color:#dff3ff}
+:root body #ruinas-screen .rn-desc i{margin-top:calc(var(--um) * 1);color:#f0a9b4}
+
+/* A joia do amuleto: um pedaço da folha, em pixels da interface. --m escolhe o tamanho. */
+.am-joia{--p:calc(var(--um) * var(--m,1));display:block;flex:none;width:calc(var(--p) * var(--w));height:calc(var(--p) * var(--h));image-rendering:pixelated;
+ background:url(../../assets/ruinas/amuletos.png) calc(var(--p) * var(--x) * -1) calc(var(--p) * var(--y) * -1) / calc(var(--p) * 704) auto no-repeat}
+:root body #ruinas-screen .rn-cartas .rn-nicho:has(.am-joia){width:calc(var(--um) * 53);height:calc(var(--um) * 60)}
+:is(.rv-nicho,.rv-espacos) .am-joia{--m:.5}
+.rv-falta .am-joia{filter:brightness(0) invert(.24) sepia(1) hue-rotate(185deg) saturate(2.2)}
+@media (orientation:landscape) and (max-height:560px){.am-joia{--m:.5}:root body #ruinas-screen .rn-cartas .rn-nicho:has(.am-joia){width:calc(var(--um) * 28);height:calc(var(--um) * 32)}}
+
+/* Balões das estátuas: a base encosta na cabeça de cada uma. */
+:root body #rn-falas{position:absolute;inset:0;pointer-events:none}
+:root body #ruinas-screen .rn-fala{position:absolute;bottom:55.5%;width:29.5%;transform:translateX(-50%);margin:0;box-sizing:border-box;padding:calc(var(--um) * 2) calc(var(--um) * 4);
+ display:flex;flex-direction:column;gap:calc(var(--um) * 2);font:normal var(--fs1)/1.35 var(--vg-font);text-align:left;color:#eaf6ff;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-plate) 4 fill / calc(var(--um) * 4) stretch}
+:root body #ruinas-screen .rn-fala>b{font-weight:normal;color:#fbe7a6}
+:root body #ruinas-screen .rn-fala>em{font-style:normal;color:#8fadcc}
+:root body #ruinas-screen .rn-fala u{text-decoration:none;color:#fbe7a6}
+
+@media (orientation:landscape) and (max-height:560px){
+ :root body #ruinas-screen .rn-topo{padding-top:max(calc(var(--um) * 2),env(safe-area-inset-top));padding-bottom:calc(var(--um) * 6)}
+ :root body #ruinas-screen #rn-titulo{font:normal var(--fs1)/1.2 var(--vg-font)!important}
+ :root body #rn-sub{margin-top:var(--um)}
+ :root body #ruinas-screen .rn-botoes{padding-top:calc(var(--um) * 10);padding-bottom:max(calc(var(--um) * 4),env(safe-area-inset-bottom));gap:calc(var(--um) * 4)}
+ :root body #ruinas-screen .rn-fala{padding:0 calc(var(--um) * 2);gap:var(--um);width:31%}
+}

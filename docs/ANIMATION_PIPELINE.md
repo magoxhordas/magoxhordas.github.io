@@ -123,6 +123,10 @@ Com o ambiente descrito no README, defina `$env:MXH_EVIDENCE='0.1.2'` no PowerSh
 
 As miniaturas usam a fonte desenhada em código em `assets/source/props.js`. A folha `ruins.png` tem células de 32 × 32 com âncora em 16, 30, e `node scripts/export-atlas.cjs` a exporta para inspeção (precisa de Chrome e Playwright, conforme as [instruções](../README.md)). Para alterações de nomes ou séries de imagens, execute `node scripts/catalog.cjs`.
 
+## Ruínas do Véu
+
+Salas, porta, espelhos, lajes, estátuas e os efeitos dos amuletos na arena são esculpidos em `scripts/lib/ruinas.cjs`, com o material de `vila.cjs`. Um pixel da folha vale dois na sala de 960×540. Depois de mudar um desenho, rode `node scripts/build-ruinas.cjs`, `node scripts/marcar-versao.mjs` e `node scripts/verify-ruinas.mjs`. Cada material tem oito tons em quatro temperaturas, do luar ao fogo: a luz da sala escolhe o tom e o fogo troca a temperatura. As lajes do piso seguem as casas do puzzle dos espelhos (32×26). A arte grande de cada amuleto é a peça `joias`, um quadro por amuleto na ordem de `MXAmuletos.LISTA`; se a folha mudar de largura, ajuste `.am-joia` em `ruinas.css`. A cópia do Passo Fantasma e a sombra usam a silhueta do próprio herói, pintada uma vez por pose.
+
 ## Transições
 
 A prioridade do controlador é morte, esquiva, reação ao dano, ataque ou invocação, movimento e repouso. O som do passo toca a cada quatro quadros. Ataques dependem da lógica da arma para acionar dano. Os quadros soltos aparecem enquanto a folha carrega.

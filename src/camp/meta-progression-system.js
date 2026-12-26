@@ -124,29 +124,45 @@
   function echo(id,artifact,name,desc,cost){
     return Object.freeze({id,artifact,name,origin:ARTIFACT_DEFS[artifact].origin,desc,cost:Object.freeze(cost)});
   }
+  /* A força de cada Eco. Cabe um por chefe, então até seis valem juntos: cada um rende
+     cerca de três quartos do que rendia quando só três ou quatro cabiam (docs/BALANCING.md). */
+  const FORCA_DO_ECO=Object.freeze({
+    rei_carrasco:.075,rei_devorador:.03,rei_ossos:.06,
+    aracne_instinto:.075,aracne_passos:.06,aracne_carapaca:.045,
+    gelo_ultimo:.11,gelo_coracao:.06,gelo_constituicao:.075,
+    verme_predador:.09,verme_titas:.06,verme_fome:.075,
+    balrog_furia:.11,balrog_pressa:.075,balrog_sangue:.045,hidra_cabeca:.006,
+  });
+  const F=FORCA_DO_ECO,pct=n=>(Math.round(n*1000)/10).toLocaleString('pt-BR')+'%';
   const ECHO_DEFS=Object.freeze([
-    echo('rei_carrasco','coroa_quebrada','Carrasco','Inimigos abaixo de 25% de HP recebem +10% de dano.',{coroa_quebrada:1,trigo:8,pedra:6}),
-    echo('rei_devorador','coroa_quebrada','Devorador de Almas','Matar um Elite cura 4% da vida máxima; recarga de 8s.',{coroa_quebrada:2,tomate:11,erva:8}),
-    echo('rei_ossos','coroa_quebrada','Ossos do Rei','+8% de vida máxima durante a expedição.',{coroa_quebrada:3,cogumelo_lua:3,pedra:15}),
-    echo('aracne_instinto','olho_aracne','Instinto da Caçadora','Após 5s sem sofrer dano, causa +10% de dano.',{olho_aracne:1,erva:9,madeira:8}),
-    echo('aracne_passos','olho_aracne','Passos na Teia','+8% de velocidade de movimento.',{olho_aracne:2,trigo:11,madeira:11}),
-    echo('aracne_carapaca','olho_aracne','Carapaça de Seda','Reduz em 6% o dano recebido, respeitando o limite global.',{olho_aracne:3,cogumelo_lua:3,madeira:15}),
-    echo('gelo_ultimo','coracao_congelado','Último Fôlego','Abaixo de 30% de HP, recebe 15% de redução de dano.',{coracao_congelado:1,tomate:11,pedra:8}),
-    echo('gelo_coracao','coracao_congelado','Coração do Inverno','Ao iniciar cada luta de chefe, recupera 8% da vida máxima.',{coracao_congelado:2,carpa:1,erva:11,pedra:11}),
-    echo('gelo_constituicao','coracao_congelado','Constituição Glacial','+10% de vida máxima durante a expedição.',{coracao_congelado:3,cogumelo_lua:3,pedra:18}),
-    echo('verme_predador','presa_fossil','Predador Ancestral','+12% de dano contra Elites.',{presa_fossil:1,erva:9,pedra:8}),
-    echo('verme_titas','presa_fossil','Caçador de Titãs','+8% de dano contra Chefes.',{presa_fossil:2,perca:1,madeira:13,pedra:13}),
-    echo('verme_fome','presa_fossil','Fome do Deserto','Matar um Elite concede +10% de velocidade por 8s.',{presa_fossil:3,raiz_sangue:2,trigo:15}),
-    echo('balrog_furia','nucleo_infernal','Fúria das Profundezas','Abaixo de 25% de HP: +15% dano e +10% velocidade por 6s; recarga de 35s.',{nucleo_infernal:1,raiz_sangue:2,pedra:15}),
-    echo('balrog_sangue','nucleo_infernal','Sangue Infernal','Na primeira queda abaixo de 35% de HP por onda, recupera 6% da vida máxima.',{nucleo_infernal:2,raiz_sangue:3,cogumelo_lua:3}),
+    echo('rei_carrasco','coroa_quebrada','Carrasco',`Inimigos abaixo de 25% de HP recebem +${pct(F.rei_carrasco)} de dano.`,{coroa_quebrada:1,trigo:8,pedra:6}),
+    echo('rei_devorador','coroa_quebrada','Devorador de Almas',`Matar um Elite cura ${pct(F.rei_devorador)} da vida máxima; recarga de 8s.`,{coroa_quebrada:2,tomate:11,erva:8}),
+    echo('rei_ossos','coroa_quebrada','Ossos do Rei',`+${pct(F.rei_ossos)} de vida máxima durante a expedição.`,{coroa_quebrada:3,cogumelo_lua:3,pedra:15}),
+    echo('aracne_instinto','olho_aracne','Instinto da Caçadora',`Após 5s sem sofrer dano, causa +${pct(F.aracne_instinto)} de dano.`,{olho_aracne:1,erva:9,madeira:8}),
+    echo('aracne_passos','olho_aracne','Passos na Teia',`+${pct(F.aracne_passos)} de velocidade de movimento.`,{olho_aracne:2,trigo:11,madeira:11}),
+    echo('aracne_carapaca','olho_aracne','Carapaça de Seda',`Reduz em ${pct(F.aracne_carapaca)} o dano recebido, respeitando o limite global.`,{olho_aracne:3,cogumelo_lua:3,madeira:15}),
+    echo('gelo_ultimo','coracao_congelado','Último Fôlego',`Abaixo de 30% de HP, recebe ${pct(F.gelo_ultimo)} de redução de dano.`,{coracao_congelado:1,tomate:11,pedra:8}),
+    echo('gelo_coracao','coracao_congelado','Coração do Inverno',`Ao iniciar cada luta de chefe, recupera ${pct(F.gelo_coracao)} da vida máxima.`,{coracao_congelado:2,carpa:1,erva:11,pedra:11}),
+    echo('gelo_constituicao','coracao_congelado','Constituição Glacial',`+${pct(F.gelo_constituicao)} de vida máxima durante a expedição.`,{coracao_congelado:3,cogumelo_lua:3,pedra:18}),
+    echo('verme_predador','presa_fossil','Predador Ancestral',`+${pct(F.verme_predador)} de dano contra Elites.`,{presa_fossil:1,erva:9,pedra:8}),
+    echo('verme_titas','presa_fossil','Caçador de Titãs',`+${pct(F.verme_titas)} de dano contra Chefes.`,{presa_fossil:2,perca:1,madeira:13,pedra:13}),
+    echo('verme_fome','presa_fossil','Fome do Deserto',`Matar um Elite concede +${pct(F.verme_fome)} de velocidade por 8s.`,{presa_fossil:3,raiz_sangue:2,trigo:15}),
+    echo('balrog_furia','nucleo_infernal','Fúria das Profundezas',`Abaixo de 25% de HP: +${pct(F.balrog_furia)} de dano e +${pct(F.balrog_pressa)} de velocidade por 6s; recarga de 35s.`,{nucleo_infernal:1,raiz_sangue:2,pedra:15}),
+    echo('balrog_sangue','nucleo_infernal','Sangue Infernal',`Na primeira queda abaixo de 35% de HP por onda, recupera ${pct(F.balrog_sangue)} da vida máxima.`,{nucleo_infernal:2,raiz_sangue:3,cogumelo_lua:3}),
     echo('balrog_chama','nucleo_infernal','Chama Eterna','Uma vez por expedição, impede dano fatal: permanece com 1 HP e 2s de proteção.',{nucleo_infernal:3,raiz_sangue:4,cogumelo_lua:4,pedra:27}),
     echo('hidra_bocas','perola_afogada','Três Bocas','A cada 7 ataques básicos, o golpe sai mais duas vezes, com metade do dano.',{perola_afogada:1,raiz_sangue:3,madeira:18}),
     echo('hidra_mare','perola_afogada','Maré Cheia','Ao apanhar com menos de 40% de HP, uma onda empurra todos para longe e os deixa lentos. Uma vez por onda.',{perola_afogada:1,cogumelo_lua:4,pedra:22}),
-    echo('hidra_cabeca','perola_afogada','Cabeça Nova','Depois de 6s sem sofrer dano, recupera 0,8% da vida máxima por segundo.',{perola_afogada:2,raiz_sangue:4,cogumelo_lua:4,erva:30}),
+    echo('hidra_cabeca','perola_afogada','Cabeça Nova',`Depois de 6s sem sofrer dano, recupera ${pct(F.hidra_cabeca)} da vida máxima por segundo.`,{perola_afogada:2,raiz_sangue:4,cogumelo_lua:4,erva:30}),
   ]);
 
-  // Quantos cabem no máximo; a partida e a tela usam o limite do que já foi aberto (echoLimit).
-  const ECOS_ABERTOS=3,ECOS_NO_MAXIMO=4;
+  // Cabe um Eco de cada chefe. O primeiro da lista fica; outro do mesmo chefe sai.
+  const chefeDoEco=id=>ECHO_DEFS.find(def=>def.id===id)?.artifact;
+  function umPorChefe(ids){
+    const vistos=new Set();
+    return ids.filter(id=>{const chefe=chefeDoEco(id);return chefe&&!vistos.has(chefe)&&vistos.add(chefe)});
+  }
+  // O que a antiga melhoria Quarto Eco custava. Quem comprou recebe tudo de volta.
+  const QUARTO_ECO=Object.freeze({perola_afogada:1,cogumelo_lua:28,raiz_sangue:24,pedra:110,erva:70});
   const TALISMAS_ANTIGOS=['talismã_fogo','talismã_gelo','talismã_sombra'];
 
   function defaultState(){
@@ -166,8 +182,7 @@
     for(const id of Object.keys(base.artifacts)) base.artifacts[id]=nonNegativeInt(raw.artifacts?.[id]);
     for(const def of ECHO_DEFS) if(raw.echoesUnlocked?.[def.id]) base.echoesUnlocked[def.id]=true;
     const valid=new Set(ECHO_DEFS.map(item=>item.id));
-    base.equippedEchoes=Array.from(new Set(Array.isArray(raw.equippedEchoes)?raw.equippedEchoes:[]))
-      .filter(id=>valid.has(id)&&base.echoesUnlocked[id]).slice(0,ECOS_NO_MAXIMO);
+    base.equippedEchoes=umPorChefe((Array.isArray(raw.equippedEchoes)?raw.equippedEchoes:[]).filter(id=>valid.has(id)&&base.echoesUnlocked[id]));
     base.preparedMeals=Array.isArray(raw.preparedMeals)?raw.preparedMeals.filter(meal=>meal&&typeof meal.id==='string').slice(0,4):[];
     for(const id of Object.keys(base.artifacts)) if(raw.seenArtifacts?.[id]) base.seenArtifacts[id]=true;
     // A lista de maldições mora com o Merlin (meta-shop.js); aqui só fica a escolhida.
@@ -280,7 +295,14 @@
       if(i>=0)lista.splice(i,1);else lista.push(id);
       state.talismans=lista;save();return {ok:true,equipped:i<0};
     }
-    function echoLimit(){ return getMeta().destino_eco?ECOS_NO_MAXIMO:ECOS_ABERTOS; }
+    function echoLimit(){ return Object.keys(ARTIFACT_DEFS).length; }
+    // Uma vez só: a marca da compra sai do salvamento junto com a devolução.
+    function devolveQuartoEco(){
+      const melhorias=getMeta(),comprou=Boolean(melhorias.destino_eco);
+      delete melhorias.destino_eco;
+      if(comprou)giveBack(QUARTO_ECO);
+      return comprou;
+    }
 
     function recipeCost(recipe){
       const cost={...(recipe?.cost||{})};
@@ -406,19 +428,20 @@
       if(!state.echoesUnlocked[id]) return {ok:false,reason:'locked'};
       const index=state.equippedEchoes.indexOf(id);
       if(index>=0){state.equippedEchoes.splice(index,1);save();return {ok:true,equipped:false};}
-      if(state.equippedEchoes.length>=echoLimit()) return {ok:false,reason:'limit'};
-      state.equippedEchoes.push(id);save();return {ok:true,equipped:true};
+      const saiu=state.equippedEchoes.find(outro=>chefeDoEco(outro)===chefeDoEco(id))||null;
+      state.equippedEchoes=state.equippedEchoes.filter(outro=>outro!==saiu).concat(id);
+      save();return {ok:true,equipped:true,saiu};
     }
     function isEchoEquipped(player,id){ return Boolean(player?._campEchoes?.has(id)); }
     function beginRun(players){
       for(const player of players.filter(Boolean)){
-        player._campEchoes=new Set(state.equippedEchoes.filter(id=>state.echoesUnlocked[id]).slice(0,echoLimit()));
+        player._campEchoes=new Set(umPorChefe(state.equippedEchoes.filter(id=>state.echoesUnlocked[id])));
         player._campEchoState={lastDamageAt:agoraNaLuta(),eliteHealReadyAt:0,hungerUntil:0,
           furyUntil:0,furyReadyAt:0,bloodWaveUsed:null,eternalFlameReady:true,bossHealed:new WeakSet(),
           tideWaveUsed:null,regenAt:0};
         let hpMult=1;
-        if(isEchoEquipped(player,'rei_ossos')) hpMult*=1.08;
-        if(isEchoEquipped(player,'gelo_constituicao')) hpMult*=1.10;
+        if(isEchoEquipped(player,'rei_ossos')) hpMult*=1+F.rei_ossos;
+        if(isEchoEquipped(player,'gelo_constituicao')) hpMult*=1+F.gelo_constituicao;
         if(hpMult!==1){player.maxHp=Math.round(player.maxHp*hpMult);player.hp=player.maxHp;}
       }
     }
@@ -433,7 +456,7 @@
       if(isEchoEquipped(player,'hidra_cabeca')){
         const passo=Math.min(250,Math.max(0,time-(s.regenAt||time)));s.regenAt=time;
         s.regrowing=time-s.lastDamageAt>=6000&&player.hp>0&&player.hp<player.maxHp;
-        if(s.regrowing)player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.008*passo/1000);
+        if(s.regrowing)player.hp=Math.min(player.maxHp,player.hp+player.maxHp*F.hidra_cabeca*passo/1000);
       }
     }
     function onPlayerDamaged(player){
@@ -442,7 +465,7 @@
       if(player.hp<=0)return;
       const ratio=player.maxHp>0?player.hp/player.maxHp:0;
       if(isEchoEquipped(player,'balrog_sangue')&&ratio<.35&&s.bloodWaveUsed!==getWave()){
-        s.bloodWaveUsed=getWave();player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.06);
+        s.bloodWaveUsed=getWave();player.hp=Math.min(player.maxHp,player.hp+player.maxHp*F.balrog_sangue);
         announce(player.x,player.y-28,'SANGUE INFERNAL');
       }
       if(isEchoEquipped(player,'hidra_mare')&&ratio<.40&&s.tideWaveUsed!==getWave()){
@@ -460,7 +483,7 @@
       for(const player of players.filter(Boolean)){
         const s=player._campEchoState;
         if(!s||!isEchoEquipped(player,'gelo_coracao')||s.bossHealed.has(boss))continue;
-        s.bossHealed.add(boss);player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.08);
+        s.bossHealed.add(boss);player.hp=Math.min(player.maxHp,player.hp+player.maxHp*F.gelo_coracao);
         announce(player.x,player.y-26,'CORAÇÃO DO INVERNO');
       }
     }
@@ -468,33 +491,33 @@
       const s=player?._campEchoState;if(!s||!isElite(target))return;
       const now=agoraNaLuta();
       if(isEchoEquipped(player,'rei_devorador')&&now>=s.eliteHealReadyAt){
-        s.eliteHealReadyAt=now+8000;player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.04);
+        s.eliteHealReadyAt=now+8000;player.hp=Math.min(player.maxHp,player.hp+player.maxHp*F.rei_devorador);
       }
       if(isEchoEquipped(player,'verme_fome'))s.hungerUntil=now+8000;
     }
     function damageBonus(player,target){
       if(!player?._campEchoState)return 0;
-      const s=player._campEchoState,now=agoraNaLuta();let bonus=Math.max(0,Number(player._trofeuVivo)||0);
-      if(isEchoEquipped(player,'rei_carrasco')&&target?.maxHp>0&&target.hp/target.maxHp<.25)bonus+=.10;
-      if(isEchoEquipped(player,'aracne_instinto')&&now-s.lastDamageAt>=5000)bonus+=.10;
-      if(isEchoEquipped(player,'verme_predador')&&isElite(target))bonus+=.12;
-      if(isEchoEquipped(player,'verme_titas')&&isBoss(target))bonus+=.08;
-      if(isEchoEquipped(player,'balrog_furia')&&now<s.furyUntil)bonus+=.15;
+      const s=player._campEchoState,now=agoraNaLuta();let bonus=Math.max(0,Number(player._trofeuVivo)||0)+(globalThis.MXAmuletos?.dano(player)||0);
+      if(isEchoEquipped(player,'rei_carrasco')&&target?.maxHp>0&&target.hp/target.maxHp<.25)bonus+=F.rei_carrasco;
+      if(isEchoEquipped(player,'aracne_instinto')&&now-s.lastDamageAt>=5000)bonus+=F.aracne_instinto;
+      if(isEchoEquipped(player,'verme_predador')&&isElite(target))bonus+=F.verme_predador;
+      if(isEchoEquipped(player,'verme_titas')&&isBoss(target))bonus+=F.verme_titas;
+      if(isEchoEquipped(player,'balrog_furia')&&now<s.furyUntil)bonus+=F.balrog_furia;
       return bonus;
     }
     function movementMultiplier(player){
       if(!player?._campEchoState)return 1;
       const s=player._campEchoState,now=agoraNaLuta();let mult=1;
-      if(isEchoEquipped(player,'aracne_passos'))mult+=.08;
-      if(isEchoEquipped(player,'verme_fome')&&now<s.hungerUntil)mult+=.10;
-      if(isEchoEquipped(player,'balrog_furia')&&now<s.furyUntil)mult+=.10;
+      if(isEchoEquipped(player,'aracne_passos'))mult+=F.aracne_passos;
+      if(isEchoEquipped(player,'verme_fome')&&now<s.hungerUntil)mult+=F.verme_fome;
+      if(isEchoEquipped(player,'balrog_furia')&&now<s.furyUntil)mult+=F.balrog_pressa;
       const foodMult=Math.max(1,Number(player._campFoodSpeedMultiplier)||1);
       return Math.max(1,Math.min(1.30,mult,1.65/foodMult));
     }
     function damageReduction(player){
       if(!player)return 0;let reduction=Math.max(0,Number(player._campFoodDamageReduction)||0);
-      if(isEchoEquipped(player,'aracne_carapaca'))reduction+=.06;
-      if(isEchoEquipped(player,'gelo_ultimo')&&player.maxHp>0&&player.hp/player.maxHp<.30)reduction+=.15;
+      if(isEchoEquipped(player,'aracne_carapaca'))reduction+=F.aracne_carapaca;
+      if(isEchoEquipped(player,'gelo_ultimo')&&player.maxHp>0&&player.hp/player.maxHp<.30)reduction+=F.gelo_ultimo;
       return Math.min(LIMITES_DA_MESA.reducao,reduction);
     }
     function shouldPreventFatalDamage(player){
@@ -541,7 +564,7 @@
     return Object.freeze({
       SAVE_KEY,ARTIFACT_DEFS,ECHO_DEFS,FISH_RECIPES,GASTRONOMY_UPGRADES,EXCELLENT_BONUSES,
       exportState,save,quantity,ingredientSource,ingredientName,ingredientPixelKind,canAfford,consume,giveBack,curse,setCurse,
-      patron,setPatron,talismas,levaTalisma,talismaNivel,toggleTalisma,echoLimit,isEchoEquipped,
+      patron,setPatron,talismas,levaTalisma,talismaNivel,toggleTalisma,echoLimit,devolveQuartoEco,isEchoEquipped,
       recipeCost,recipeUnlocked,mealLimit,excellentThreshold,qualityBands,buildMealEffect,setPreparedMeals,preparedMeals,
       fishWeight,recordFishCatch,applyMealsToPlayer,applyMealWaveRegen,applyMealKillEffects,
       awardCampaignArtifact,hasNewDiscoveries,markDiscoveriesSeen,unlockEcho,toggleEcho,
@@ -551,7 +574,7 @@
   }
 
   global.CampProgressionCore=Object.freeze({
-    create,ARTIFACT_DEFS,ECHO_DEFS,FISH_RECIPES,GASTRONOMY_UPGRADES,EXCELLENT_BONUSES,
+    create,ARTIFACT_DEFS,ECHO_DEFS,FORCA_DO_ECO,FISH_RECIPES,GASTRONOMY_UPGRADES,EXCELLENT_BONUSES,
     scaleBonusValue,migrateState,defaultState,
   });
 })(window);

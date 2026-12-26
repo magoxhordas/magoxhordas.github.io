@@ -30,7 +30,7 @@ let metaUpgrades = {
   // Árvore de Expedição
   exp_resistencia:0, exp_eventos:0, exp_recuperacao:0,
   // Árvore do Destino
-  destino_reviver:0, destino_credito:0, destino_leitura:0, destino_padroeiro:0, destino_trofeu:0, destino_eco:false,
+  destino_reviver:0, destino_credito:0, destino_leitura:0, destino_padroeiro:0, destino_trofeu:0,
   // Gastronomia Arcana
   gastro_maestria:0, gastro_precisao:0, gastro_mesa:false,
   gastro_mares:0, gastro_profundezas:false, gastro_conservacao:0,
@@ -56,9 +56,9 @@ const META_BONUS=Object.freeze({
   espinhos:Object.freeze([.4,.7,1]), trovao_acertos:Object.freeze([12,10,8]), trovao_dano:.6,
   solado:Object.freeze([.6,.9,1.3]), padroeiro:Object.freeze([3,5,8]), trofeu:Object.freeze([.02,.03,.04]),
 });
-// Talismãs que cabem na mochila: comprar todos abre escolhas, não soma tudo.
+// Runas (`talismã_` nos salvamentos) que cabem na mochila: comprar todos abre escolhas, não soma tudo.
 const TALISMAS_POR_PARTIDA=3;
-const REDUCAO_DA_VILA=.30;           // teto somado de Pele Grossa, treino e Talismã das Sombras
+const REDUCAO_DA_VILA=.30;           // teto somado de Pele Grossa, treino e Runa das Sombras
 // A defesa da classe fica por fora do teto da vila.
 function reforcaDefesa(pl,quanto){
   const nata=(typeof CLASS_DEFS!=='undefined'&&CLASS_DEFS[pl.classId]?.baseArmor)||0;
@@ -113,9 +113,6 @@ const META_UPGRADE_DEFS = [
   { id:'destino_trofeu', tree:'destino', icon:'🏆', name:'Troféu Vivo',
     desc:'Cada senhor de capítulo vencido na campanha aumenta o seu dano até o fim da partida.',
     maxLevel:3, cost:emDegraus({pedra:12,erva:9},{id:'raiz_sangue',de:0,n:4}) },
-  { id:'destino_eco', tree:'destino', icon:'💠', name:'Quarto Eco',
-    desc:'Abre mais um espaço de Eco. Pede uma Pérola Afogada, que só a Hidra guarda.',
-    maxLevel:1, cost:()=>({perola_afogada:1, cogumelo_lua:28, raiz_sangue:24, pedra:110, erva:70}) },
 ];
 
 function loadPersistentData(){

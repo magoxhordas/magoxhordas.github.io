@@ -28,15 +28,15 @@ const WORKSHOP_DEFS = {
       maxLevel:1, cost:()=>({pedra:62,madeira:40,raiz_sangue:7,cogumelo_lua:4}) },
   ],
   enchants:[
-    { id:'talismã_fogo',   pixelIcon:'fire', name:'Talismã de Fogo',   desc:lv=>'Dano base do herói aumenta '+porCento((lv+1)*META_BONUS.talisma_fogo)+' nas expedições.',
+    { id:'talismã_fogo',   pixelIcon:'fire', name:'Runa de Fogo',   desc:lv=>'Dano base do herói aumenta '+porCento((lv+1)*META_BONUS.talisma_fogo)+' nas expedições.',
       maxLevel:3, cost:emDegraus({pedra:10,erva:7},{id:'raiz_sangue',de:1,n:3}) },
-    { id:'talismã_gelo',   pixelIcon:'ice', name:'Talismã de Gelo',   desc:lv=>'Cada acerto tem '+porCento(META_BONUS.talisma_gelo)+' de chance de congelar inimigos comuns por '+((lv+2)*0.25).toLocaleString('pt-BR')+' s. Respeita imunidades.',
+    { id:'talismã_gelo',   pixelIcon:'ice', name:'Runa de Gelo',   desc:lv=>'Cada acerto tem '+porCento(META_BONUS.talisma_gelo)+' de chance de congelar inimigos comuns por '+((lv+2)*0.25).toLocaleString('pt-BR')+' s. Respeita imunidades.',
       maxLevel:3, cost:emDegraus({pedra:10,trigo:9},{id:'cogumelo_lua',de:1,n:3}) },
-    { id:'talismã_sombra', pixelIcon:'shadow', name:'Talismã das Sombras',desc:lv=>'Reduz o dano recebido em '+porCento((lv+1)*META_BONUS.talisma_sombra)+'. O limite combinado com Pele Grossa e treino é '+porCento(REDUCAO_DA_VILA)+'.',
+    { id:'talismã_sombra', pixelIcon:'shadow', name:'Runa das Sombras',desc:lv=>'Reduz o dano recebido em '+porCento((lv+1)*META_BONUS.talisma_sombra)+'. O limite combinado com Pele Grossa e treino é '+porCento(REDUCAO_DA_VILA)+'.',
       maxLevel:3, cost:emDegraus({erva:9,madeira:9},{id:'raiz_sangue',de:1,n:3}) },
-    { id:'talismã_espinhos', pixelIcon:'espinhos', name:'Talismã de Espinhos',desc:lv=>'Quem encosta e machuca você leva de volta '+porCento(META_BONUS.espinhos[lv])+' do golpe, mais '+porCento(META_BONUS.espinhos[lv])+' do seu dano.',
+    { id:'talismã_espinhos', pixelIcon:'espinhos', name:'Runa de Espinhos',desc:lv=>'Quem encosta e machuca você leva de volta '+porCento(META_BONUS.espinhos[lv])+' do golpe, mais '+porCento(META_BONUS.espinhos[lv])+' do seu dano.',
       maxLevel:3, cost:emDegraus({erva:9,pedra:8},{id:'raiz_sangue',de:1,n:3}) },
-    { id:'talismã_trovao', pixelIcon:'trovao', name:'Talismã do Trovão',desc:lv=>'A cada '+META_BONUS.trovao_acertos[lv]+' acertos, um raio pula para dois inimigos com '+porCento(META_BONUS.trovao_dano)+' do seu dano. Sem ninguém por perto, cai no próprio alvo.',
+    { id:'talismã_trovao', pixelIcon:'trovao', name:'Runa do Trovão',desc:lv=>'A cada '+META_BONUS.trovao_acertos[lv]+' acertos, um raio pula para dois inimigos com '+porCento(META_BONUS.trovao_dano)+' do seu dano. Sem ninguém por perto, cai no próprio alvo.',
       maxLevel:3, cost:emDegraus({pedra:10,trigo:9},{id:'cogumelo_lua',de:1,n:4}) },
   ],
 };
@@ -52,7 +52,7 @@ function buyWorkshop(id, tab){
   const cost=def.cost(curLv);
   if(!CampProgressionSystem.consume(cost)) return;
   workshopUpgrades[id]=curLv+1;
-  // Talismã novo já entra na mochila enquanto houver espaço.
+  // Runa nova já entra na mochila enquanto houver espaço.
   if(tab==='enchants'&&!curLv)CampProgressionSystem.toggleTalisma(id,true);
   savePersistentData(true);
   renderWorkshopPanel();

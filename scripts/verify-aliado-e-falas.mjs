@@ -201,7 +201,7 @@ exigir(/Math\.random\(\)<\.12/.test(objetivos),'o aliado voltou a falar a cada g
   for(const [texto,nome,preco] of [
       ['Ração de Campo · 7🪙','Ração de Campo','7'],
       ['Pedra de Amolar · 11🪙','Pedra de Amolar','11'],
-      ['Talismã do Vento · 9🪙','Talismã do Vento','9']]){
+      ['Runa do Vento · 9🪙','Runa do Vento','9']]){
     const c=texto.match(re);
     exigir(!!c,'o preco de "'+texto+'" nao foi separado — os cartoes viram uma pilha');
     exigir(c[1]===nome,'nome errado: '+c[1]);

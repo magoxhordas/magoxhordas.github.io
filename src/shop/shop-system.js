@@ -313,7 +313,7 @@ function updateCampaignShopEffects(pl,dt){
 
 function getCampaignShopGoldMult(){return 1+campaignShopMaxEffect('goldBonus');}
 function getCampaignShopPickupRadius(pl){return getCampaignShopEffect(pl).pickupRadius||0;}
-// Quanto o saque da vila cresce por causa da loja: Trevo até +42%, Amuleto até +22%.
+// Quanto o saque da vila cresce por causa da loja: Trevo até +42%, Anel até +22%.
 function getCampaignShopLootBonus(){return campaignShopMaxEffect('dropBonus')*3+campaignShopMaxEffect('shopLuck');}
 function getCampaignShopKnockbackMultiplier(pl){return 1-Math.min(.85,getCampaignShopEffect(pl).knockbackResist||0);}
 
@@ -344,7 +344,7 @@ function shopPrice(it){
   const waveIndex=Math.max(0,Math.max(1,wave)-1);
   const biomeIndex=Math.floor(waveIndex/5);
   const priceScale=Math.min(d.shopCap,d.shopBase+waveIndex*d.shopWave+biomeIndex*d.shopBiome);
-  return Math.max(1,Math.round(it.price*priceScale));
+  return Math.max(1,Math.round(it.price*priceScale*(globalThis.MXAmuletos?.loja()||1)));
 }
 
 let shopRerollCost=2;

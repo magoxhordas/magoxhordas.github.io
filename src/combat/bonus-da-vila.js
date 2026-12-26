@@ -1,5 +1,5 @@
 /* Bônus da vila que agem dentro da partida: Arma de Partida, Solado de Ferro, Bigorna de Viagem,
-   talismãs de Espinhos e do Trovão (Oficina), Segunda Leitura, Padroeiro, Troféu Vivo e Crédito
+   runas de Espinhos e do Trovão (Oficina), Segunda Leitura, Padroeiro, Troféu Vivo e Crédito
    (Merlin) e os golpes dos Ecos da Hidra.
 
    Os preços moram em src/camp/workshop.js e src/progression/persistent-data.js; os números, em
@@ -94,7 +94,7 @@ function fusao(raridade,gasta=false,quem){
  return duas;
 }
 
-/* ── Talismã de Espinhos ── */
+/* ── Runa de Espinhos ── */
 function espinhos(pl,e,golpe){
  const nv=CampProgressionSystem.talismaNivel('talismã_espinhos');if(!nv||!e||e.dead)return;
  const noChefe=chefe(e),t=agora();
@@ -106,10 +106,10 @@ function espinhos(pl,e,golpe){
  const raizes=fx.filter(o=>o.t==='raizes'&&o.alvo===e);
  if(raizes.length){for(const o of raizes)if(o.ms>o.dura*.6)o.ms=100}
  else for(const [dx,dy,atraso] of noChefe?[[-(e.radius||30)*.8,0,0],[(e.radius||30)*.8,3,60],[0,9,110]]:[[0,2,0]])poe({t:'raizes',alvo:e,x:e.x+dx,y:e.y,z:e.y,dx,dy,lado:dx<0?-1:1,atraso,dura:615});
- fere(pl,e,k*((noChefe?0:max(0,golpe))+pl.dmg),'talismã_espinhos','Talismã de Espinhos');
+ fere(pl,e,k*((noChefe?0:max(0,golpe))+pl.dmg),'talismã_espinhos','Runa de Espinhos');
 }
 
-/* ── Talismã do Trovão: conta os acertos de qualquer arma. ── */
+/* ── Runa do Trovão: conta os acertos de qualquer arma. ── */
 function acertou(pl,alvo){
  const nv=pl&&CampProgressionSystem.talismaNivel('talismã_trovao');if(!nv||!alvo)return;
  pl._trovao=(pl._trovao||0)+1;
@@ -118,9 +118,9 @@ function acertou(pl,alvo){
  const pegos=new Set([alvo]);let de=alvo,n=0;
  for(;n<2;n++){
   const e=perto(de.x,de.y,CFG.trovao.alcance,pegos)[0];if(!e)break;
-  pegos.add(e);raio(de.x,de.y-14,e,n);fere(pl,e,pl.dmg*META_BONUS.trovao_dano,'talismã_trovao','Talismã do Trovão');de=e;
+  pegos.add(e);raio(de.x,de.y-14,e,n);fere(pl,e,pl.dmg*META_BONUS.trovao_dano,'talismã_trovao','Runa do Trovão');de=e;
  }
- if(!n){raio(alvo.x-26,alvo.y-230,alvo,0,true);fere(pl,alvo,pl.dmg*META_BONUS.trovao_dano,'talismã_trovao','Talismã do Trovão')}
+ if(!n){raio(alvo.x-26,alvo.y-230,alvo,0,true);fere(pl,alvo,pl.dmg*META_BONUS.trovao_dano,'talismã_trovao','Runa do Trovão')}
  Audio.reforged('pulse',MXWorld.arena);
 }
 /* Do primeiro alvo ao segundo há um instante: dá para ver o raio pular. */
@@ -222,6 +222,6 @@ function tick(dt){
 }
 const chao=c=>cena()?.chao(c,fx),desenha=c=>{if(fx.length)cena()?.desenha(c,fx)},ents=c=>cena()?.ents(c,fx,herois(),agora())||[],aro=pl=>fx.length?cena()?.aro(pl,fx)||null:null;
 
-g.MXBonus={CFG,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
+g.MXBonus={CFG,fere,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
  get leituras(){return leituras},get trofeus(){return trofeus},get efeitos(){return fx}};
 })(globalThis);

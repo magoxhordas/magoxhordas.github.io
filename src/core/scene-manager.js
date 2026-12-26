@@ -6,7 +6,7 @@
     // 'mode-menu' e' a entrada da campanha: escolher solo ou cooperativo
     // antes da dificuldade. Sem estar nesta lista a tela nunca aparece.
     'main-menu','mode-menu','play-menu','pause-menu','shop','gameover','char-select',
-    'temple-screen','hub-screen','collection-screen','bossrush-screen',
+    'temple-screen','ruinas-screen','hub-screen','collection-screen','bossrush-screen',
     'dungeon-screen','settings-screen'
   ];
   let current=null;

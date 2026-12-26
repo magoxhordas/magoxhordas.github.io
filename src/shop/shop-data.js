@@ -56,7 +56,7 @@ const CAMPAIGN_UNIVERSAL_ITEMS=[
   {id:'universal_red_heart',name:'Coração Rubro',pixelIcon:'heart',effect:'maxHpFlat',values:[6,9,12,20,30]},
   {id:'universal_combat_ration',name:'Ração de Combate',pixelIcon:'stew',effect:'universalRegenInterval',values:[10000,8500,7000,5000,4000]},
   {id:'universal_agile_gloves',name:'Luvas Ágeis',pixelIcon:'training',effect:'attackSpeed',values:[.04,.055,.07,.11,.15]},
-  {id:'universal_luck_amulet',name:'Amuleto da Sorte',pixelIcon:'ring',effect:'shopLuck',values:[.05,.075,.10,.15,.22]},
+  {id:'universal_luck_amulet',name:'Anel da Sorte',pixelIcon:'ring',effect:'shopLuck',values:[.05,.075,.10,.15,.22]},
   {id:'universal_merchant_bag',name:'Bolsa do Mercador',pixelIcon:'backpack',effect:'goldBonus',values:[.03,.045,.06,.10,.15]},
   {id:'universal_runic_magnet',name:'Ímã Rúnico',pixelIcon:'vortex',effect:'pickupRadius',values:[15,22,30,50,75]},
   {id:'universal_golden_clover',name:'Trevo Dourado',pixelIcon:'leaf',effect:'dropBonus',values:[.04,.055,.07,.10,.14]},

@@ -18,7 +18,7 @@ function lasca(t,x,y,a,comp,larg,cor){
  t.poli([x-c*comp/2,y-s*comp/2,x-s*larg,y+c*larg,x+c*comp/2,y+s*comp/2,x+s*larg,y-c*larg],cor);
 }
 
-/* ═══ Talismã de Espinhos ═══ */
+/* ═══ Runa de Espinhos ═══ */
 const GALHO=['#0c1a14','#16321f','#28572b','#4b8538','#8dba52','#d8eea0'],SECO=['#17120f','#33241a','#573c26','#7d5c38','#a98a56','#d6bf8a'],ROSA=['#3a0a18','#7a1428','#c42a3c','#f0605a','#ffc4a4'];
 function galho(t,c,r,ponta,n,rampa,longo=1){
  if(c.length<3)return;const raio=i=>mist(r,ponta,i/(c.length-1));
@@ -74,7 +74,7 @@ function sarca(frente){
  })};
 }
 
-/* ═══ Talismã do Trovão ═══ */
+/* ═══ Runa do Trovão ═══ */
 const FIO=['#ffffff','#cfeeff','#6fbcff','#3a66d8','#1c2a78'];
 function arco(t,x,y,u,v,s,w=1,desvio=.24,forte=1){
  const d=hypot(u-x,v-y)||1,n=max(3,R(d/6)),nx=-(v-y)/d,ny=(u-x)/d,p=[x,y];

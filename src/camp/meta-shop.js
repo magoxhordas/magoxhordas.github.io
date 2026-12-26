@@ -1,6 +1,7 @@
 // ══════════════════════════════════════════════
 // META-SHOP (Mago Merlin)
 // ══════════════════════════════════════════════
+let avisoDoMerlin='';   // dito uma vez, na primeira visita
 function openMetaShop(){
   const discovery=CampProgressionSystem.hasNewDiscoveries();
   if(discovery) metaCurrentTree='ecos';
@@ -9,6 +10,7 @@ function openMetaShop(){
     MXCampUI.notice('Novo artefato encontrado. Veja os Ecos disponíveis.');
     CampProgressionSystem.markDiscoveriesSeen();
   }
+  if(avisoDoMerlin){MXCampUI.notice(avisoDoMerlin);avisoDoMerlin=''}
 }
 function closeMetaShop(){ MXCampUI.close('merlin'); }
 
@@ -39,7 +41,6 @@ function metaUpgradePixelKind(id){
     destino_leitura:'leitura',
     destino_padroeiro:'padroeiro',
     destino_trofeu:'trofeu',
-    destino_eco:'eco4',
     gastro_maestria:'bowl',
     gastro_precisao:'target',
     gastro_mesa:'feast',
@@ -73,9 +74,9 @@ const TAXA_DE_DESFAZER=20;
 function metaUndoInfo(id){
   const def=META_UPGRADE_DEFS.find(d=>d.id===id),level=def?Number(metaUpgrades[id])||0:0;
   if(!level) return null;
-  const mesaCheia=id==='gastro_mesa'&&activeCookingBuffs.length>3,ecosCheios=id==='destino_eco'&&CampProgressionSystem.exportState().equippedEchoes.length>3;
+  const mesaCheia=id==='gastro_mesa'&&activeCookingBuffs.length>3;
   return {level,taxa:TAXA_DE_DESFAZER*level,volta:def.cost(level-1),
-    impede:mesaCheia?'Há 4 refeições na mesa. Use uma antes de desfazer.':ecosCheios?'Há 4 Ecos ativos. Desequipe um antes de desfazer.':''};
+    impede:mesaCheia?'Há 4 refeições na mesa. Use uma antes de desfazer.':''};
 }
 function undoMetaUpgrade(id){
   const info=metaUndoInfo(id);
