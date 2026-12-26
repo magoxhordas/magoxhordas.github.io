@@ -27,7 +27,7 @@
  const herois=()=>[player,...(gameMode===2&&player2?[player2]:[])].filter(p=>p&&!p.dead);
  const dentro=(x,y,m=26)=>{const b=mundo();return {x:max(b.l+m,min(b.r-m,x)),y:max(b.t+m*.7,min(b.b-m*.6,y))}};
  const som=(n)=>g.Audio?.reforged?.(n,'hydra');
- const cuspes=[],pocas=[],restos=[],aneis=[],quedas=[],marcas=[],gotas=[];let onda=null,ultima=null;
+ const cuspes=[],pocas=[],aneis=[],quedas=[],marcas=[],gotas=[];let onda=null,ultima=null;
  const espirra=(x,y,n,forca,cores=['#bdf5e2','#5fc7ae','#eafff8'])=>{for(let i=0;i<n;i++)gotas.push({x,y,dx:rnd(-1,1)*forca,dy:rnd(-.5,.6)*forca,h:rnd(.4,1.2)*forca,ms:-rnd(0,60),dur:rnd(300,560),s:2+F(rnd(0,4)),q:cores[i%cores.length]})};
  const lascas=(x,y,n,forca)=>espirra(x,y,n,forca,['#a37248','#5d4030','#e2b070']);
 
@@ -411,7 +411,7 @@
    this.hp-=a;this.flashTimer=110;c.sente(a);spawnParts(this.x,this.y-20,'#36a0a0',4,42);return a;
   }
   _dropLoot(){
-   const c=this.cab;restos.push({c,ms:0,t:this._t||0});onda=null;cuspes.length=pocas.length=aneis.length=quedas.length=0;g.MXNavio?.jato(c.bx,c.by,{alto:220,dur:1200});
+   onda=null;cuspes.length=pocas.length=aneis.length=quedas.length=0;
    if(typeof BossModifierSystem!=='undefined')BossModifierSystem.pagarBonus(this.xpVal,this.x,this.y);
    g.MXKraken.espolio(this,'hydra','Hidra dos Afogados','#3aa898',30,'perola_afogada','derrotada');
   }
@@ -462,7 +462,6 @@
     if(onda.de>0?onda.x>b.r+60:onda.x<b.l-60)onda=null;
    }
   }
-  for(const r of restos){r.ms+=ms;r.c.passo(dt,r.t+r.ms)}while(restos.length&&restos[0].ms>1900)restos.shift();
  }
  /* Tábuas quebradas onde a hidra bateu. */
  function pintaMarca(c,m){
@@ -512,7 +511,6 @@
  function ents(c,t){
   const l=[],b=atual();
   if(b)for(const o of b.lat)l.push({y:o.corpo().y,fn(){o.desenhar(c,b._t||t);if(o.acessivel&&o.hp<o.maxHp)drawHPBar(o.hx,o.topo,o.hp/o.maxHp,74)}});
-  for(const r of restos)l.push({y:r.c.by+10,fn(){r.c.desenhar(c,r.t+r.ms)}});
   for(const a of aneis){l.push({y:a.y-raioDoAnel(a)*.5,fn(){pintaAnel(c,a,false)}},{y:a.y+raioDoAnel(a)*.6,fn(){pintaAnel(c,a,true)}})}
   if(onda&&onda.ms>CFG.onda.arma){
    const m=mundo(),o=CFG.onda,d=onda.de;
@@ -539,7 +537,7 @@
   return {detail:mortas<2?`Derrube as menores · ${mortas}/2 · e acabe com elas no canhão`:'A maior está sem defesa. Bata até ela cair!',progress:pct};
  }
  function alvos(){const b=atual();return b?b.lat.filter(c=>c.acessivel).map(c=>c.alvo):[]}
- function limpa(){for(const l of [cuspes,pocas,restos,aneis,quedas,marcas,gotas])l.length=0;onda=null}
+ function limpa(){for(const l of [cuspes,pocas,aneis,quedas,marcas,gotas])l.length=0;onda=null}
  function reset(){limpa();ultima=null}
  g.BossHydra=BossHydra;
  g.MXHidra={CFG,Cabeca,tick,chao,ents,sobre,hud,alvos,alvoDoCanhao,acertoDoCanhao,reset,atual,img:n=>arte().img(n),retrato:(...a)=>arte().retrato(...a),efeitos:{cuspes,pocas,aneis,quedas,marcas,gotas}};

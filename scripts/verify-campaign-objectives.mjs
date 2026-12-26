@@ -243,7 +243,7 @@ for(const asset of ['altar_demoniaco','bau_antigo','fissura_infernal','obelisco_
 }
 ok(source.includes("kind:'infernal_fissure',planoNoChao:true"),'fissura infernal precisa ser um decalque de chão');
 ok(source.includes("{decalque:true,brilho:.34"),'fissura infernal perdeu desenho centralizado e brilho');
-for(const contract of ['global.MXCacadora?.morre(target)','bodyEnts(ctx,time)','global.MXTremorFx?.chao(ctx,tremor,time)','enemy._campaignNpcObjectiveId!==target.id','target.flashTimer=180'])ok(source.includes(contract),`polimento de objetivo ausente: ${contract}`);
+for(const contract of ['global.MXDerrota?.toca(target,fim,()=>true)','bodyEnts(ctx,time)','global.MXTremorFx?.chao(ctx,tremor,time)','enemy._campaignNpcObjectiveId!==target.id','target.flashTimer=180'])ok(source.includes(contract),`polimento de objetivo ausente: ${contract}`);
 ok(html.indexOf('src/campaign/campaign-objectives.js')<html.indexOf('src/campaign/campaign-runtime.js'),'runtime carrega antes dos objetivos');
 for(const contract of [
   "...(typeof campaignObjectiveTargets==='function'?campaignObjectiveTargets():[])",

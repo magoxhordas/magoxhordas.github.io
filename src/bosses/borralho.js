@@ -25,7 +25,7 @@
  const NOMES={gosma:'VIROU SLIME!',chicote:'BRAÇO ELÁSTICO!',sopro:'BAFO DE FORNALHA!',chuva:'ARRANCOU O CABELO!',cospe:'VÃO, MENINOS!',palma:'PAREDES DE FOGO · ACHE O VÃO!',tapa:'TAPÃO!',rola:'RICOCHETE!',abraco:'ABRAÇO QUENTINHO! FUJA!'};
  const LAVA=['#fd9322','#ffce45','#d0211c','#fff5b8','#97131f'],AZUL=['#3d9df2','#79d6fb','#2364d6','#ffffff','#1a3a9c'],FUMO=['#6d6470','#958a94','#4a4350'];
  const RAMPA=['#2b0616','#5e0b1d','#97131f','#d0211c','#f2541a','#fd9322','#ffce45','#fff5b8'],RAMPA_AZUL=['#0a0c34','#131f63','#1a3a9c','#2364d6','#3d9df2','#79d6fb','#bdf4ff','#ffffff'];
- const pocas=[],chamas=[],brasas=[],gotas=[],crias=[],paredes=[],colunas=[],marcas=[],graos=[];let adeus=null,calor=0;const queimado=new WeakMap();
+ const pocas=[],chamas=[],brasas=[],gotas=[],crias=[],paredes=[],colunas=[],marcas=[],graos=[];let calor=0;const queimado=new WeakMap();
  const imagens={};
  const img=n=>{if(typeof Image==='undefined')return null;const im=imagens[n]??=Object.assign(new Image(),{src:'assets/bosses/borralho/'+n+'.png'});return im.complete&&im.naturalWidth?im:null};
  for(const n of ['corpo','pecas'])img(n);
@@ -347,7 +347,7 @@
    return a;
   }
   _dropLoot(){
-   this.preso=null;for(const l of [pocas,chamas,brasas,gotas,crias,paredes])l.length=0;adeus={x:this.x,y:this.y+CFG.pe,ms:0,azul:this.azul,...this.lado_()};
+   this.preso=null;for(const l of [pocas,chamas,brasas,gotas,crias,paredes])l.length=0;
    espalha(this.x,this.y,40,120,cores(this));g.MXKraken?.espolio(this,'borralho','Borralho','#ffd051',10);
   }
   /* ── Desenho ── */
@@ -424,7 +424,6 @@
   }
   tira(paredes,q=>q.fim||q.dono.dead);
   tira(colunas,q=>q.ms>q.dura);tira(marcas,q=>q.ms>2400);tira(graos,q=>q.ms>q.dur);if(graos.length>300)graos.splice(0,graos.length-300);
-  if(adeus){adeus.ms+=ms;if(!adeus.caiu&&adeus.ms>1250){adeus.caiu=true;triggerScreenShake(10,340);som('rupture');espalha(adeus.x,adeus.y-40,30,100,FUMO)}if(adeus.ms>700&&F(adeus.ms/110)!==F((adeus.ms-ms)/110))graos.push({x:adeus.x+rnd(-30,30),y:adeus.y-rnd(20,60),dx:rnd(-10,10),dy:-40,ms:0,dur:700,s:6,h:6,c:FUMO[F(rnd(0,3))]});if(adeus.ms>4000)adeus=null}
  }
  /* Cria: agacha, marca onde vai cair e pula. No último pulo, incha e estoura. A esquiva atravessa e estoura antes. */
  function pula(q){
@@ -453,7 +452,6 @@
   for(const q of gotas){const m=CFG.gosma;K.elipse(c,q.x,q.y,m.raioGota,m.raioGota*.72,q.ms/q.dur)}
   for(const q of crias){sombra(c,q.x,q.y+4,16,5,.3);if(q.pulo){const m=CFG.cospe,u=q.pulo>=m.pulos;K.elipse(c,q.ate.x,q.ate.y,u?m.estouro:m.pega-6,(u?m.estouro:m.pega-6)*.72,u01(q.ms/m.pulo))}}
   for(const q of paredes)if(q.ms<0)avisoParedes(c,q,1+q.ms/q.arma,t);
-  if(adeus)sombra(c,adeus.x,adeus.y+4,38,9,.3*u01((4000-adeus.ms)/900));
   if(!b)return;const m=b.ms,s=b.subMs,y=b.y+CFG.pe;
   sombra(c,b.x,y+4,b.gosmento?40-b.z*.13:36,b.gosmento?12:10,.36);
   switch(b.est){
@@ -490,7 +488,6 @@
   for(const q of paredes)if(q.ms>=0){const m=CFG.palma,{d}=vaoDe(q);for(const s of [-1,1])for(let o=-m.alto;o<=m.alto;o+=26){if(A(o-q.vao)<m.vao)continue;const x=q.eixo?q.x+o:q.x+s*d,y=q.eixo?q.y+s*d:q.y+o;l.push({y,fn(){const k=min(1,q.ms/140);peca(c,0,t/62+o*.31+s*3,x+sin(o+t*.01)*3,y+8,{esc:(1.5+.3*sin(o*1.7))*k,pe:40,azul:q.azul,vira:s>0})}})}}
   if(b?.est==='chicote'&&['vai','entre','preso','volta'].includes(b.sub))l.push({y:sin(b.ang)>.15?b.y+max(4,sin(b.ang)*b.comp*.5):b.y+(sin(b.ang)<-.3?-6:4),fn(){estica(c,b,t)}});
   if(b?.est==='sopro'&&b.ms>=CFG.sopro.arma){const q=CFG.sopro,m=b.ms-q.arma,f=q.dura*(b.phase2?1.7:1);if(m<f+140)l.push({y:b.y+(sin(b.boca)<-.3?-6:34),fn(){const o=b.ponto('sopro'),ex=b.x+cos(b.boca)*q.alc,ey=b.y+10+sin(b.boca)*q.alc*.78;labareda(c,o.x,o.y,atan2(ey-o.y,ex-o.x),q.meio,hypot(ex-o.x,ey-o.y),b.t,b.azul,u01(m/240)*(m>f?1-(m-f)/160:1))}})}
-  if(adeus)l.push({y:adeus.y-CFG.pe,fn(){const o=adeus,m=o.ms;quadro(c,'morte',min(13,m/150),o.dir,o.vira,o.x+(m>700&&m<1250?sin(m*.12)*2:0),o.y,{azul:o.azul,alfa:1-u01((m-3200)/760)})}});
   return l;
  }
  /* O braço sai da mão que ele jogou, faz uma barriga no ar e termina na mão aberta. */
@@ -511,7 +508,7 @@
   for(let i=0;i<n;i++){const v=.05+(i%5)*.018,k=((i*97+t*v)%760)/760,X=player.x-640+(i*173)%1280+sin(t*.002+i*1.7)*16,Y=player.y+380-k*760,h=i%4?4:8;c.globalAlpha=calor*sin(k*PI)*(i%3?.5:.85);box(c,x0(X,0),R(Y/2)*2,2+i%2*2,h,AZUL[i%4])}
   c.globalAlpha=1;
  }
- function reset(){for(const l of [pocas,chamas,brasas,gotas,crias,paredes,colunas,marcas,graos])l.length=0;adeus=null;calor=0}
+ function reset(){for(const l of [pocas,chamas,brasas,gotas,crias,paredes,colunas,marcas,graos])l.length=0;calor=0}
  /* Menus e conversa de entrada. `chega` (0 a 1) faz ele brotar do slime; `golpe` bate palma. */
  function retrato(c,x,y,t,{golpe=0,chega=1}={}){
   if(!img('corpo')||!D())return false;

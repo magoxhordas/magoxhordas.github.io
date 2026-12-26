@@ -6,7 +6,7 @@
  const {round:R,floor:F,sin,min,max,sqrt}=Math;
  // esc: unidades do mapa por pixel da arte · pe: do centro da colisão até o chão.
  const ESC=1.5,PE=16,CAIXA=Object.freeze({lado:124,cima:150,baixo:64,pe:PE});
- const D=()=>g.MXCacadoraFolhas,mortas=[];let folha=null;
+ const D=()=>g.MXCacadoraFolhas;let folha=null;
  function img(){if(typeof Image==='undefined')return null;folha??=Object.assign(new Image(),{src:'assets/bosses/huntress/corpo.png'});return folha.complete&&folha.naturalWidth?folha:null}
  img();
  function quadro(c,est,i,dir,vira,x,y,{esc=ESC,alfa=1}={}){
@@ -50,11 +50,6 @@
   const f=q=>quadro(q,e,i,dir,vira,t.x+treme,t.y+PE-lift,{alfa:t.combatState==='phase_wind'?.45+.25*(F(time/60)%2):1});
   return g.MXBodyFx&&!lift?g.MXBodyFx.paint(t,c,performance.now(),f,CAIXA):f(c);
  }
- /* Caiu: as pernas se fecham sobre o corpo e a carcaça some aos poucos. */
- function morre(t){mortas.push({x:t.x,y:t.y,ms:0,...lado(t)});if(mortas.length>2)mortas.shift()}
- function tick(dt){for(const q of mortas)q.ms+=dt*1000;while(mortas.length&&mortas[0].ms>3600)mortas.shift()}
- function ents(c){return mortas.map(q=>({y:q.y,fn(){const k=min(1,max(0,(3600-q.ms)/800));sombra(c,q.x,q.y+PE,50,13,.34*k);quadro(c,'morte',min(11,q.ms/115),q.dir,q.vira,q.x,q.y+PE,{alfa:k})}}))}
- function reset(){mortas.length=0}
  function retrato(c,x,y,t,{golpe=0}={}){return quadro(c,golpe>0?'furia':'idle',golpe>0?golpe*7.9:t*7,'side',false,x,y)}
- g.MXCacadora={ESC,PE,quadro,pose,ponto,pinta,sombra,morre,tick,ents,reset,retrato,mortas};
+ g.MXCacadora={ESC,PE,quadro,pose,ponto,pinta,sombra,retrato};
 })(globalThis);

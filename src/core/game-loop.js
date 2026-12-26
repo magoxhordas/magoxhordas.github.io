@@ -1,12 +1,40 @@
 // ═══════════════════════════════════════════════
 // GAME LOOP — atualiza e desenha cada quadro da partida
 // ═══════════════════════════════════════════════
+/* O chefe saiu de cena: música, troféu e o fim da onda, da campanha ou do duelo.
+   Devolve true quando a partida mudou de tela. */
+function chefeCaiu(){
+  // A onda pode terminar aqui, antes da atualização final das falas.
+  MXEncounters.tick();
+  const defeatedBossWave=wave;
+  bossMajor=null;
+  if(!bossRushMode&&defeatedBossWave!==30)globalThis.MXBonus?.trofeu(defeatedBossWave);
+  if(typeof Audio!=='undefined'){
+    Audio.playBossDefeat();
+    if(!bossRushMode&&defeatedBossWave!==30)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
+  }
+  // In boss rush: trigger next boss after brief pause
+  if(bossRushMode){
+    spawnParts(W/2,H/2,'#ffcc44',20,120);
+    spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
+    bossRushAgendarProximo(2000);
+  }else if(defeatedBossWave===30){
+    completeCampaign();
+    return true;
+  }else if(wave>=5&&wave%5===0){
+    // Boss waves have no timer: defeating the boss is the only victory condition.
+    if(endWave()) return true;
+  }
+  return false;
+}
+
 function loop(ts){
   raf=requestAnimationFrame(loop); // always requeue first
 
   if(state==='boss-talk'){campaignClock.reset(ts);return}
   // Enquanto o herói morre ou volta, o mundo espera (src/player/queda-e-volta.js).
-  const emCena=state==='playing'&&MXQueda.ativa();
+  // O mesmo vale para a queda de um chefe (src/bosses/queda-dos-chefes.js).
+  const emCena=state==='playing'&&(MXQueda.ativa()||MXDerrota.ativa());
   if(!emCena&&state==='playing'&&maybeStartCampaignChapter(wave)) return;
   if(!emCena&&state==='playing'&&(bossMajor||petBoss||bossOrc||bossSkel||bossSpider)&&MXEncounters.check())return;
 
@@ -18,10 +46,10 @@ function loop(ts){
   const dt=campaignClock.step(ts).seconds;
   if(typeof RunStats!=='undefined')RunStats.tick(dt*1000,{inCombat:true,transition:emCena,players:[player,player2].filter(Boolean).map(pl=>({hp:pl.hp,maxHp:pl.maxHp}))});
   lastTs=ts;
-  const t=MXQueda.relogio(Date.now());
+  const t=MXDerrota.relogio(MXQueda.relogio(Date.now()));
 
   if(emCena){
-    MXQueda.passo(dt);
+    (MXQueda.ativa()?MXQueda:MXDerrota).passo(dt);
     if(state!=='playing'){campaignClock.reset(ts);return;}
   }else if(state==='playing'){
     MXTempo.passa(dt*1000);
@@ -54,7 +82,7 @@ function loop(ts){
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
-    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXBonus?.tick(dt);globalThis.MXCacadora?.tick(dt);
+    globalThis.MXNavio?.tick(dt);globalThis.MXBestiario?.tick(dt);globalThis.MXDevorador?.tick(dt);globalThis.MXLobo?.tick(dt);globalThis.MXRino?.tick(dt);globalThis.MXBorralho?.tick(dt);globalThis.MXBonus?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dt,player.x,player.y); clampCampaignEntity(bossOrc,36); }
     if(bossSkel&&!bossSkel.dead){ bossSkel.update(dt,player.x,player.y); clampCampaignEntity(bossSkel,36); }
@@ -127,6 +155,7 @@ function loop(ts){
     const bossThreatHidden=bossMajor&&typeof BossModifierSystem!=='undefined'&&BossModifierSystem.chefeOculto(bossMajor);
     if(bossMajor&&!bossMajor.dead&&!bossThreatHidden){
       const focus=player.dead&&player2&&!player2.dead?player2:player;
+      MXDerrota.prepara(bossMajor);
       bossMajor.update(dt,focus.x,focus.y);
       if(bossMajor.diveState!=='diving')clampCampaignEntity(bossMajor,bossMajor.radius||40);
     }
@@ -137,27 +166,12 @@ function loop(ts){
     separarDosCorpos();
     if(MXQueda.ativa())return;
     if(bossMajor&&bossMajor.dead){
-      // A onda pode terminar aqui, antes da atualização final das falas.
-      MXEncounters.tick();
-      const defeatedBossWave=wave;
-      bossMajor=null;
-      if(!bossRushMode&&defeatedBossWave!==30)globalThis.MXBonus?.trofeu(defeatedBossWave);
-      if(typeof Audio!=='undefined'){
-        Audio.playBossDefeat();
-        if(!bossRushMode&&defeatedBossWave!==30)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
+      // Primeiro a queda dele, com o mundo parado; a onda só termina depois.
+      if(!bossMajor._caiu){
+        bossMajor._caiu=true;
+        if(MXDerrota.toca(bossMajor,chefeCaiu)){if(typeof Audio!=='undefined')Audio.stopMusic?.(.5);return;}
       }
-      // In boss rush: trigger next boss after brief pause
-      if(bossRushMode){
-        spawnParts(W/2,H/2,'#ffcc44',20,120);
-        spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
-        bossRushAgendarProximo(2000);
-      }else if(defeatedBossWave===30){
-        completeCampaign();
-        return;
-      }else if(wave>=5&&wave%5===0){
-        // Boss waves have no timer: defeating the boss is the only victory condition.
-        if(endWave()) return;
-      }
+      if(chefeCaiu())return;
     }else if(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==30){
       // O chefe já caiu, mas a partida voltou para esta onda: o pet selvagem aparece depois dela.
       // Onda de chefe não tem relógio, então ninguém a encerrava de novo e o jogo ficava preso.
@@ -173,13 +187,12 @@ function loop(ts){
     if(petBoss&&!petBoss.dead){
       const alvo=gameMode===2&&player2&&!player2.dead&&
         (player.dead||Math.hypot(player2.x-petBoss.x,player2.y-petBoss.y)<Math.hypot(player.x-petBoss.x,player.y-petBoss.y))?player2:player;
+      if(bossRushMode)MXDerrota.prepara(petBoss);
       petBoss.update(dt,alvo.x,alvo.y);
       clampCampaignEntity(petBoss,petBoss.tamed?20:petBoss.radius);
     }
-    if(petBoss&&petBoss.dead){
-      // In boss rush, petBoss death is handled inside PetWildBoss.update
-      petBoss=null;
-    }
+    // No Modo Chefão a derrota é tratada em PetWildBoss.update; durante a despedida ele ainda conta como presente.
+    if(petBoss?.dead&&!MXDerrota.ativa())petBoss=null;
     // Pet projectile collisions
     checkPetProjCollisions();
     MXEncounters.tick();
@@ -235,7 +248,7 @@ function loop(ts){
       if(!MXFeras.oculta(petBoss))drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
-    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),...campaignObjectives.bodyEnts(ctx,t),...(globalThis.MXCacadora?.ents(ctx)||[]),...(bossMajor&&!bossMajor.dead&&globalThis.MXColossos?.ents(ctx,bossMajor,t)||[]),...MXFeras.ents(ctx,t),
+    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),...campaignObjectives.bodyEnts(ctx,t),...(bossMajor&&!bossMajor.dead&&globalThis.MXColossos?.ents(ctx,bossMajor,t)||[]),...MXFeras.ents(ctx,t),
     ...(verme?[{y:verme.y+24,fn:()=>MXTremorFx.verme(ctx,verme,t)}]:[]),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
@@ -263,6 +276,7 @@ function loop(ts){
   globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   globalThis.MXTreino?.ar(ctx,t);
   MXScene.over(ctx,t);
+  MXDerrota.sobre(ctx);
   MXQueda.sobre(ctx);
   drawLevelNotices();
   ctx.restore();

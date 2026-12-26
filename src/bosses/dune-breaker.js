@@ -22,7 +22,7 @@
  });
  const NOMES={sumico:'ELE VIROU AREIA!',investida:'INVESTIDA!',chifrada:'CHIFRADA!',muralha:'MURALHA DE AREIA!',giro:'MARTELO GIRATÓRIO!',arremesso:'O MARTELO VAI E VOLTA!',pisa:'AREIA MOVEDIÇA!',miragem:'MIRAGEM! QUAL É O VERDADEIRO?'};
  const AREIA=['#dba940','#f3d068','#b27c2c','#fff0ac','#7d4f1c'],AZUL=['#7ff0dc','#22b3b0','#e2fff4'];
- const cristas=[],muros=[],martelos=[],pocos=[],copias=[],aneis=[],marcas=[],graos=[];let adeus=null,vento=0;
+ const cristas=[],muros=[],martelos=[],pocos=[],copias=[],aneis=[],marcas=[],graos=[];let vento=0;
  const imagens={};
  const img=n=>{if(typeof Image==='undefined')return null;const im=imagens[n]??=Object.assign(new Image(),{src:'assets/bosses/dunebreaker/'+n+'.png'});return im.complete&&im.naturalWidth?im:null};
  for(const n of ['corpo','areia'])img(n);
@@ -223,7 +223,7 @@
    return a;
   }
   _dropLoot(){
-   for(const l of [muros,martelos,pocos,copias,aneis])l.length=0;adeus={x:this.x,y:this.y+CFG.pe,ms:0,...this.lado_()};
+   for(const l of [muros,martelos,pocos,copias,aneis])l.length=0;
    espalha(this.x,this.y,40,120);g.MXKraken?.espolio(this,'dune_breaker','Quebra-Dunas','#f3d068',10);
   }
   /* ── Desenho ── */
@@ -320,7 +320,6 @@
   for(const o of aneis){const c=CFG.sumico,r=60+o.ms*.001*c.velAnel;for(const p of herois())if(!o.pegos.has(p)&&!p._dashActive&&S().noAnel(p,o.x,o.y,r,13)){o.pegos.add(p);fere(o.dono,p,c.danoAnel);const a=atan2(p.y-o.y,p.x-o.x);empurra(p,cos(a),sin(a),30)}}
   tira(aneis,o=>60+o.ms*.001*CFG.sumico.velAnel>CFG.sumico.anel);
   tira(marcas,q=>q.ms>2200);tira(graos,q=>q.ms>q.dur);if(graos.length>300)graos.splice(0,graos.length-300);
-  if(adeus){adeus.ms+=ms;if(!adeus.caiu&&adeus.ms>700){adeus.caiu=true;triggerScreenShake(9,320);som('hit');espalha(adeus.x,adeus.y,26,90)}if(adeus.ms>1000&&F(adeus.ms/70)!==F((adeus.ms-ms)/70))espalha(adeus.x+rnd(-54,54),adeus.y-rnd(0,30),4,38,AREIA,1.4);if(adeus.ms>3600)adeus=null}
  }
  const chefeVivo=()=>typeof bossMajor!=='undefined'&&bossMajor?.type==='boss_dune_breaker'&&!bossMajor.dead?bossMajor:null;
  /* Quadro da crista conforme o tempo: sobe, fica e desaba. */
@@ -335,7 +334,6 @@
   for(const q of pocos)if(q.ms>0){const c2=CFG.poco,f=q.ms-c2.abre-c2.dura,k=q.ms<c2.abre?q.ms/c2.abre:f>0?1-u01(f/420):1;if(q.ms<c2.abre)K.elipse(c,q.x,q.y,c2.rx,c2.ry,k);c.globalAlpha=min(1,k*1.4)*.94;peca(c,2,t/110,q.x,q.y,1.5*(.35+.65*k));c.globalAlpha=1}
   for(const q of martelos){const a=CFG.arremesso;sombra(c,q.x,q.y+22,20,7,.3);if(q.fase===1){const k=q.ms/a.para;c.globalAlpha=.5+.5*k;for(let i=1;i<30;i++){const p=curva(q,i/30);box(c,p.x-4,p.y+8,8,4,k>.6&&F(t/70)%2?'#fff0c8':'#ff6f58')}c.globalAlpha=1}}
   for(const q of copias)if(!q.bateu){const n=CFG.miragem;K.elipse(c,q.ax,q.ay,n.raio,n.raio*.72,u01(q.ms/q.bate))}
-  if(adeus)sombra(c,adeus.x,adeus.y+8,60,14,.3*u01((3600-adeus.ms)/900));
   if(!b)return;const m=b.ms,s=b.subMs,y=b.y+CFG.pe;
   if(!b.embaixo)sombra(c,b.x,y+4,50,15,.36);
   switch(b.est){
@@ -366,7 +364,6 @@
    // Olhos vazios: a cópia não tem ninguém dentro.
    const o=f>0?null:D()?.olhos.side?.[e]?.[F(n)];if(o)box(c,R(X/2)*2+(q.l>0?-1:1)*o[0]*2-4,R((q.y+CFG.pe)/2)*2+o[1]*2-2,10,6,'#43260e');
    if(f<=0&&q.ms>CFG.miragem.sobe)for(let j=0;j<5;j++){const k=(t*.0011+j*.21+q.x)%1;box(c,q.x-44+j*22,q.y-96+k*108,2,4+j%3*2,AREIA[j%3])}}}); // a cópia escorre areia
-  if(adeus)l.push({y:adeus.y-CFG.pe,fn(){const o=adeus,m=o.ms;quadro(c,'morte',min(13,m/125),o.dir,o.vira,o.x+(m<260?sin(m*.12)*4:0),o.y,{alfa:1-u01((m-2700)/800)})}});
   return l;
  }
  function over(c,t){
@@ -383,7 +380,7 @@
   }
   c.globalAlpha=1;
  }
- function reset(){for(const l of [cristas,muros,martelos,pocos,copias,aneis,marcas,graos])l.length=0;adeus=null;vento=0}
+ function reset(){for(const l of [cristas,muros,martelos,pocos,copias,aneis,marcas,graos])l.length=0;vento=0}
  /* Menus e conversa de entrada. `chega` (0 a 1) faz ele se erguer da areia; `golpe` desce o martelo. */
  function retrato(c,x,y,t,{golpe=0,chega=1}={}){
   if(!img('corpo')||!D())return false;
@@ -391,5 +388,5 @@
   return quadro(c,golpe>0?'martelo':'idle',golpe>0?mist(0,13.9,golpe):t*6,'side',false,x,y);
  }
  g.BossDuneBreaker=BossDuneBreaker;
- g.MXRino={CFG,tick,under,ents,over,reset,retrato,quadro,cristas,muros,martelos,pocos,copias,aneis,marcas};
+ g.MXRino={CFG,tick,under,ents,over,reset,retrato,quadro,peca,cristas,muros,martelos,pocos,copias,aneis,marcas};
 })(globalThis);

@@ -342,8 +342,8 @@
           // Enroscada no próprio fio depois de errar a queda, ela sofre 25% a mais.
           adjustDamage:(amount,owner,target)=>target.drop?.stuck?amount*HUNTER_SKILLS.dropStuckBonus:amount,
           cleanup(){cleanupHunterSpider(this);},
-          onDestroyed:target=>{cleanupHunterSpider(target);global.MXCacadora?.morre(target);aoVencer(target);}});
-      hunter.isElite=true;
+          onDestroyed:target=>{cleanupHunterSpider(target);const fim=()=>aoVencer(target);if(!global.MXDerrota?.toca(target,fim,()=>true))fim();}});
+      hunter.isElite=true;global.MXDerrota?.prepara(hunter);
       return hunter;
     }
 
