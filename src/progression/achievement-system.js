@@ -30,6 +30,7 @@
   let session={unlocked:[],run:null};
   let toastQueue=[];
   let toastBusy=false;
+  let toastWait=0;
   let toastGeneration=0;
   let persistTimer=null;
 
@@ -100,7 +101,7 @@
   }
   function onDamage(){setProgress('damage_100k',totalDaPartida('damageDealt'));}
   function onCritical(){const total=totalDaPartida('criticals');setProgress('25_crits_run',total);setProgress('100_crits_run',total);}
-  const bossAchievement={skeleton_king:'defeat_skeleton_king',skeletonking:'defeat_skeleton_king',rei_cadaver:'defeat_skeleton_king',aracne:'defeat_arachne',arachne:'defeat_arachne',ice_giant:'defeat_ice_giant',frost:'defeat_ice_giant',frost_giant:'defeat_ice_giant',worm:'defeat_worm',sandworm:'defeat_worm',balrog:'defeat_balrog',white_wolf:'defeat_white_wolf',dune_breaker:'defeat_dune_breaker',borralho:'defeat_borralho',kraken:'defeat_kraken',hydra:'defeat_hydra',brute:'defeat_brutamontes',brutamontes:'defeat_brutamontes'};
+  const bossAchievement={skeleton_king:'defeat_skeleton_king',skeletonking:'defeat_skeleton_king',rei_cadaver:'defeat_skeleton_king',aracne:'defeat_arachne',arachne:'defeat_arachne',ice_giant:'defeat_ice_giant',frost:'defeat_ice_giant',frost_giant:'defeat_ice_giant',worm:'defeat_worm',sandworm:'defeat_worm',balrog:'defeat_balrog',white_wolf:'defeat_white_wolf',dune_breaker:'defeat_dune_breaker',borralho:'defeat_borralho',kraken:'defeat_kraken',hydra:'defeat_hydra',chimera:'defeat_chimera',medusa:'defeat_medusa',brute:'defeat_brutamontes',brutamontes:'defeat_brutamontes'};
   function onBossKilled(event){
     const id=String(event.id||event.bossId||'').toLowerCase();if(bossAchievement[id])unlock(bossAchievement[id]);
     const total=counter('bossKills',1);setProgress('50_boss_kills',total);
@@ -151,10 +152,15 @@
     if(number(progress.dungeonBossKills)>0){state.counters.dungeonBossKills=Math.max(number(state.counters.dungeonBossKills),number(progress.dungeonBossKills));unlock('first_dungeon_boss',{silent:true});setProgress('20_dungeon_bosses',state.counters.dungeonBossKills,{silent:true});}
     if(progress.hyperBossDefeated)unlock('hyper_boss',{silent:true});persist(true);
   }
-  function queueToast(item){toastQueue.push(item);pumpToast();}
+  // Conquista de chefe dá um instante para a cena da queda começar e só aparece depois dela.
+  function esperaCena(ms){if(!toastWait)toastWait=setTimeout(()=>{toastWait=0;pumpToast()},ms);}
+  function queueToast(item){toastQueue.push(item);if(item.category==='bosses'&&global.MXDerrota)esperaCena(420);else pumpToast();}
   function clearToasts(){toastGeneration++;toastQueue=[];toastBusy=false;if(typeof document!=='undefined')document.getElementById('achievement-toast-host')?.replaceChildren();}
   function pumpToast(){
-    if(toastBusy||!toastQueue.length||typeof document==='undefined')return;toastBusy=true;const item=toastQueue.shift(),generation=toastGeneration;
+    if(toastBusy||!toastQueue.length||typeof document==='undefined')return;
+    // A cena da queda de um chefe não divide a tela com o aviso: ele espera ela acabar.
+    if(toastWait)return;if(global.MXDerrota?.ativa?.()){esperaCena(260);return;}
+    toastBusy=true;const item=toastQueue.shift(),generation=toastGeneration;
     let host=document.getElementById('achievement-toast-host');if(!host){host=document.createElement('div');host.id='achievement-toast-host';host.setAttribute('aria-live','polite');document.body.appendChild(host);}
     const toast=document.createElement('div');toast.className='achievement-toast';toast.innerHTML=`<span class="achievement-toast-icon">${global.LunarArt?.award(item)||item.icon}</span><span><small>CONQUISTA DESBLOQUEADA</small><strong>${item.name}</strong></span>`;host.appendChild(toast);
     requestAnimationFrame(()=>{if(generation===toastGeneration)toast.classList.add('show');});setTimeout(()=>{if(generation!==toastGeneration)return;toast.classList.remove('show');setTimeout(()=>{if(generation!==toastGeneration)return;toast.remove();toastBusy=false;pumpToast();},350);},4000);

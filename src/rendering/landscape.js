@@ -68,11 +68,30 @@
    }
    c.restore();
  }
+ // Pétalas atiradas pela plateia e brasas do entardecer na arena grega.
+ function petalas(c,t,w,cam,whole){
+   const n=92*w.quality[2]*w.area/4,W=w.w+40,H=w.h+60,cs=['#d9405c','#f0788a','#a82444','#ffd0c8'];
+   c.save();
+   for(let i=0;i<n;i++){
+     const v=.024+(i%5)*.006,f=t*.0013+i*2.31,x=(i*217.3+t*.006)%W-20+sin(f)*13,y=(i*91.7+t*v)%H-20;
+     if(!whole&&!cam.visible({x,y},12))continue;
+     // A pétala vira de lado enquanto cai.
+     const k=sin(f*1.7),a=k>.35?4:k>-.35?2:4,b=k>.35?2:k>-.35?4:2;
+     c.globalAlpha=.85;c.fillStyle=cs[i&3];c.fillRect(R(x),R(y),a,b);c.fillStyle='#5a142c';c.fillRect(R(x),R(y)+b,a,1);
+   }
+   for(let i=0;i<n*.5;i++){
+     const x=(i*173.9+t*.011)%W-20+sin(t*.001+i)*6,y=H-(i*67.3+t*.028)%H-20;
+     if(!whole&&!cam.visible({x,y},12))continue;
+     c.globalAlpha=.3+.4*sin(t*.004+i*1.7);c.fillStyle=i%3?'#ffb060':'#e6a6ff';c.fillRect(R(x),R(y),2,2);
+   }
+   c.restore();
+ }
  function weather(c,t,whole=false){
    const w=g.MXWorld,cam=g.MXCamera,arena=w.arena,theme=g.MXGround.themes[arena];
    if(!theme||!w.cfg.particles)return;
    if(w.cfg.motion)t=0;
    if(arena==='ship')return chuva(c,t,w,cam,whole);
+   if(arena==='greece')return petalas(c,t,w,cam,whole);
   const ice=arena==='snow',forest=arena==='forest',sand=arena==='desert',lava=arena==='volcano';
    const width=w.w+20,height=w.h+60;
    const amount=(ice?175:forest?98:sand?83:lava?135:68)*w.quality[2]*w.area/4;

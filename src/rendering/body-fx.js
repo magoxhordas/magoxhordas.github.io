@@ -102,7 +102,7 @@ function estado(e){
  const preso=Boolean(e.frozen),teia=preso?0:nivelTeia(e);
  const ativos=preso?[]:ORDEM.filter(k=>on(k)
   ||(k==='fire'&&(e.weaponBurn?.timer>0||e._lavaAte>n))
-  ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2&&!(e._lavaAte>n)))  // teia e lava também deixam lento, mas não são gelo
+  ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2&&!(e._lavaAte>n)&&!(e._atordoado>n)))  // teia, lava e grito também deixam lento, mas não são gelo
   ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
  // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
  return {preso,teia,ativos:ativos.slice(0,leve?1:2)};
@@ -336,7 +336,9 @@ function paint(e,c,t,desenhar,caixa){
   else if(q==='wind')contorno(c,base,w,alt,x0+R(sin(t*.02)*u),y0,'#a8f2ff',u,.7);
   else if(q==='blood')contorno(c,base,w,alt,x0,y0,'#7d1424',u,.75);
  }
- if(st.preso){
+ const pedra=st.preso&&e._pedra;
+ if(pedra)contorno(c,base,w,alt,x0,y0,'#c78aee',2*u,.55+.35*sin(t*.012));
+ else if(st.preso){
   contorno(c,base,w,alt,x0,y0,'#1f5f9c',3*u,1);
   contorno(c,base,w,alt,x0,y0,'#8fdcff',2*u,1);
   contorno(c,base,w,alt,x0,y0,'#e9fbff',u,1);
@@ -359,7 +361,16 @@ function paint(e,c,t,desenhar,caixa){
   else if(q==='blood')banho(L,w,alt,'#d8283a','#6e0c1c',.1,.46);
   else if(q==='electric'){L.globalAlpha=(op.flash!==false&&F(t/70)%5===0)?.6:.16;L.fillStyle='#fff3a0';L.fillRect(0,0,w,alt);L.globalAlpha=1}
  }
- if(st.preso){
+ if(pedra){
+  // Virou mármore: a cor some, a luz fica, e uma trinca roxa atravessa o corpo.
+  L.globalCompositeOperation='saturation';L.fillStyle='#808080';L.globalAlpha=1;L.fillRect(0,0,w,alt);L.globalCompositeOperation='destination-in';L.drawImage(base.el,0,0,w,alt,0,0,w,alt);L.globalCompositeOperation='source-atop';
+  banho(L,w,alt,'#fff6e2','#a79cab',.6,.46);
+  const seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283;
+  for(const [px,py,l] of [[.42,.3,9],[.6,.46,7],[.47,.62,6]]){
+   let x=w*px,y=alt*py;
+   for(let i=0;i<l;i++){L.fillStyle='#3a2f45';L.fillRect(R(x)-u,R(y),2*u,2*u);L.fillStyle='#d79bff';L.fillRect(R(x),R(y),u,2*u);x+=(P.sorte(seed,i+l)*2-1)*2.4*u;y+=2*u}
+  }
+ }else if(st.preso){
   banho(L,w,alt,'#a9e6ff','#2f86cc',.56,.74);
   // Faixas de reflexo presas ao gelo, na diagonal.
   L.fillStyle='#ffffff';
@@ -403,8 +414,9 @@ function front(e,c,t){
  if(e._fxPreso&&!e.frozen){
   e._fxPreso=false;
   if(op.particles!==false&&typeof spawnParts==='function'){
-   spawnParts(e.x,e.y-(e.radius||14)*.4,'#eafaff',7,52);spawnParts(e.x,e.y,'#58b6f2',7,44);
+   const q=e._pedra;spawnParts(e.x,e.y-(e.radius||14)*.4,q?'#efe6d6':'#eafaff',q?11:7,q?66:52);spawnParts(e.x,e.y,q?'#8a7f8e':'#58b6f2',7,44);
   }
+  e._pedra=false;
  }
  const nivel=e.frozen?0:nivelTeia(e);
  if(e._fxTeia&&!nivel){
@@ -431,9 +443,11 @@ function front(e,c,t){
  c.save();
  if(st.preso){
   e._fxPreso=true;
+  // Pedra não solta cristal: só um pó caindo.
+  if(e._pedra)for(let i=0;i<4;i++){const q=(t*.0009+i*.29+seed)%1;c.globalAlpha=1-q;box(c,x+sin(seed+i*2.1)*r*.8,y-r*.5+q*r*1.6,2,3,i%2?'#efe6d6':'#8a7f8e');c.globalAlpha=1}
   // Cristais nascem colados no corpo, os altos por fora e os baixos na frente.
   const h=r*(g2?.74:1),larg=r*(g2?.8:1);
-  for(const [dx,f,l] of [[-.98,1,-.3],[.96,.84,.3],[-.72,.62,-.16],[.7,.7,.18],[-.34,.4,-.06],[.3,.46,.08]])
+  if(!e._pedra)for(const [dx,f,l] of [[-.98,1,-.3],[.96,.84,.3],[-.72,.62,-.16],[.7,.7,.18],[-.34,.4,-.06],[.3,.46,.08]])
    P.crystal(c,x+dx*larg,chao+(abs(dx)<.5?5:abs(dx)<.9?3:0),h*f,max(2,h*f*.26),h*f*l);
   for(let i=0;i<3;i++){
    const q=(t*.0011+i*.37+seed)%1;

@@ -3,6 +3,15 @@
 // Enemy type weights per wave
 function pickType(wave){
   const pool=[];
+  // Bioma 7: Arena das Górgonas (31+)
+  if(wave>=31){
+    pool.push(...Array(5).fill('hoplita'));
+    pool.push(...Array(3).fill('carpideira'));
+    // Na onda dos ídolos já sobra raio: menos Crias de Argos.
+    pool.push(...Array(wave===34?1:2).fill('argos'));
+    if(wave>=32||Math.random()<.5) pool.push(...Array(2).fill('minotauro'));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
   // Bioma 6: Navio dos Afogados (26+)
   if(wave>=26){
     pool.push(...Array(6).fill('grumete'));

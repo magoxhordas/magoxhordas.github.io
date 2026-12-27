@@ -47,8 +47,8 @@ const first=harness();
 const core=first.context.CampProgressionCore;
 assert.equal(core.FISH_RECIPES.length,10,'todos os 10 peixes precisam de receita');
 assert.equal(core.GASTRONOMY_UPGRADES.length,6,'Gastronomia deve ter 6 melhorias');
-assert.equal(core.ECHO_DEFS.length,18,'devem existir 18 Ecos');
-assert.equal(Object.keys(core.ARTIFACT_DEFS).length,6,'devem existir 6 artefatos');
+assert.equal(core.ECHO_DEFS.length,21,'devem existir 21 Ecos');
+assert.equal(Object.keys(core.ARTIFACT_DEFS).length,7,'devem existir 7 artefatos');
 const petRecipes=parseLiteral('PET_RECIPES');
 assert.equal(petRecipes.length,3,'receitas de expedições dos pets');
 const allRecipes=[...parseLiteral('COOKING_RECIPES'),...core.FISH_RECIPES,...petRecipes];
@@ -178,7 +178,7 @@ for(const recipe of allRecipes){
   assert.match(index,/SUBSTITUIR COMIDA/);assert.match(index,/CANCELAR/);
 }
 
-// Drops garantidos e exclusivos dos seis bosses de Campanha.
+// Drops garantidos e exclusivos dos sete bosses de Campanha.
 {
   const ids=Object.keys(core.ARTIFACT_DEFS);const h=harness();
   ids.forEach((id,index)=>{
@@ -195,6 +195,7 @@ for(const recipe of allRecipes){
   // O Verme Devorador entrega a presa pelo mesmo caminho do Kraken.
   assert.equal((fs.readFileSync(path.join(root,'src/bosses/devorador.js'),'utf8').match(/MXKraken\.espolio\(this,'worm','Verme Devorador',[^)]*'presa_fossil'\)/g)||[]).length,1,'o Verme Devorador entrega a presa fóssil');
   assert.match(fs.readFileSync(path.join(root,'src/bosses/hydra.js'),'utf8'),/MXKraken\.espolio\(this,'hydra',[^)]*'perola_afogada','derrotada'\)/,'a Hidra entrega a Pérola Afogada');
+  assert.match(fs.readFileSync(path.join(root,'src/bosses/medusa.js'),'utf8'),/espolio\(this,'medusa',[^)]*'escama_gorgona','derrotada'\)/,'a Medusa entrega a Escama da Górgona');
   assert.match(fs.readFileSync(path.join(root,'src/bosses/kraken.js'),'utf8'),/if\(artefato\)CampProgressionSystem\.awardCampaignArtifact\(artefato,b\)/);
 }
 
@@ -213,11 +214,11 @@ function player(){return {hp:100,maxHp:100,dmg:10,speed:100,x:0,y:0,inv:false,in
   const fish=Object.fromEntries(fishDefs.map(f=>[f.id,100]));
   const h=harness({saved:{mvh_camp_progression_v1:{version:1,artifacts,echoesUnlocked:{},equippedEchoes:[],preparedMeals:[],seenArtifacts:{}}},globalInventory:globals,fishInventory:fish});
   for(const def of core.ECHO_DEFS)assert.equal(h.system.unlockEcho(def.id),true,`${def.id}: desbloqueio`);
-  assert.equal(Object.keys(h.system.exportState().echoesUnlocked).length,18);
+  assert.equal(Object.keys(h.system.exportState().echoesUnlocked).length,21);
   for(const def of core.ECHO_DEFS)assert.equal(h.system.toggleEcho(def.id).ok,true);
   const ativos=h.system.exportState().equippedEchoes.map(id=>core.ECHO_DEFS.find(d=>d.id===id));
-  assert.equal(ativos.length,6,'um Eco por chefe');assert.equal(new Set(ativos.map(d=>d.artifact)).size,6,'nenhum chefe com dois Ecos');
-  const reload=harness({saved:Object.fromEntries(h.store)});assert.equal(reload.system.exportState().equippedEchoes.length,6,'loadout persiste');
+  assert.equal(ativos.length,7,'um Eco por chefe');assert.equal(new Set(ativos.map(d=>d.artifact)).size,7,'nenhum chefe com dois Ecos');
+  const reload=harness({saved:Object.fromEntries(h.store)});assert.equal(reload.system.exportState().equippedEchoes.length,7,'loadout persiste');
 }
 
 // Os 18 Ecos: condição falsa, verdadeira, cooldown, início/fim de run e coop.

@@ -100,8 +100,9 @@ function poseArqueiro(est,i){
  return {...chave([[0,guardaEa],[1.6,{...guardaEa,b:1,inc:-.24,maoD:[-2,-9,1],maoE:[-1,9,2],cab:[-1.4,0,1.6],pano:1}],[3.4,{...guardaEa,b:-6,inc:.2,peD:[-3,-4,0,.6],peE:[3,4,0,-.4],maoD:[1,-8,-6],maoE:[1,8,-6],cab:[1,-2,2.4],pano:2}],[5,{...guardaEa,b:-10.4,inc:.6,peD:[-5,-5,0,.8],peE:[6,5,0,-.6],maoD:[2,-8,-8],maoE:[3,8,-8],cab:[4,-4,-1],pano:3}],[7,{...guardaEa,b:-11.6,inc:1,peD:[-6,-6,0,.9],peE:[7,6,0,-.7],maoD:[2,-9,-5],maoE:[3,9,-5],cab:[5,-6,-4.6],pano:3}]],i),monte:i/7,queixo:1,fim:i>=3};
 }
 function ossoLongo(q,a,b,r,cs){q.tubo([L2(a,r+.5),L2([mist(a[0],b[0],.25),mist(a[1],b[1],.25)],r-.1),L2([mist(a[0],b[0],.75),mist(a[1],b[1],.75)],r-.1),L2(b,r+.4)],cs)}
-function arqueiro(dir,est,i){
- const t=new Tela(N,N),v=vista(dir,CX,PE),o=poseArqueiro(est,i);
+function arqueiro(dir,est,i,so=null){
+ if(est==='morte'&&i>1&&!so)return desmonta(dir,i);
+ const t=new Tela(N,N),v=vista(dir,CX,PE),o=poseArqueiro(est,i);if(so)o.fim=0;
  if(!v.lado&&est==='hit'){const k=u01(i<6?i/2:(11-i)/3);o.maoE=soma(o.maoE,[0,(v.costas?6:4.4)*k,(v.costas?2:-1.4)*k]);o.maoD=soma(o.maoD,[0,-1.4*k,(v.costas?1.4:-1)*k])}
  const J=esqueleto(EA,o),fila=new Fila(t,v),{dir:D,esq:E}=J.lados,S=v.p,os=volume(C.osso),osE=volume(C.osso,{claro:v.lado?-.18:0});
  for(const l of [D,E])fila.poe(v.z(l.joelho)*.5-3,q=>{
@@ -152,7 +153,16 @@ function arqueiro(dir,est,i){
  },null);
  // Capuz caído nos ombros e subindo pela nuca.
  fila.poe(zc-.5+(v.costas?.7:0),q=>q.tubo(v.lado?[[x-3,y+7.6,1.8],[x+2,y+6.6,2.6],[x+6,y+4.4,2.2]]:[[x-6.4,y+(v.costas?5.4:6.4),2.1],[x,y+(v.costas?7:8),2.6],[x+6.4,y+(v.costas?5.4:6.4),2.1]],(X,Y,nx,ny)=>C.sombra[grampo(3-ny*1.3-nx*.8+tr(X,Y)*.8,4)]));
+ // Na queda, a caveira e o resto do corpo são desenhados à parte.
+ if(so)fila.l=fila.l.filter(q=>so==='caveira'?q.z===zc||q.z===zc+.2:q.z!==zc&&q.z!==zc+.2);
  return fila.pinta();
+}
+function desmonta(dir,i){
+ const k=(i-1)/6,corpo=B.desaba(arqueiro(dir,'morte',1,'corpo'),min(1,.12+k*1.05),{cx:CX,pe:PE,lado:5.4,abre:1.7,salto:9,menor:4}),c=arqueiro(dir,'morte',1,'caveira'),l=c.limites(),w=l.r-l.l+1,h=l.b-l.t+1,m=c.recorte(l.l,l.t,w,h);
+ // A caveira quica uma vez e rola: cada passo é um quarto de volta exato, sem borrar os pixels.
+ const [dx,alto,volta]=[[0,0,0],[0,0,0],[1,30,0],[4,20,0],[8,6,3],[11,3,2],[14,0,0],[15,0,0]][i],g=new Tela(volta&1?h:w,volta&1?w:h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(!m.d[o+3])continue;const cor=[m.d[o],m.d[o+1],m.d[o+2],255],[X,Y]=volta===3?[y,w-1-x]:volta===2?[w-1-x,h-1-y]:[x,y];g.ponto(X,Y,i>5&&cor[0]>cor[1]*1.7&&cor[0]>90?C.sombra[0]:cor)}
+ return corpo.colar(g,R(CX-dx-g.w/2-2),R(PE+2-alto-g.h));
 }
 
 /* ═══ Orc escudeiro ═══ Pesado, armadura de placas, escudo redondo na mão de cá e lança comprida na de lá. */
@@ -228,4 +238,4 @@ function orc(dir,est,i){
  return fila.pinta();
 }
 const Q={idle:6,walk:8,hit:12,morte:8};
-module.exports={N,CX,PE,C,seres:{goblin:{desenha:goblin,quadros:Q},skelarcher:{desenha:arqueiro,quadros:{idle:6,walk:8,hit:12,surge:8,morte:8}},shieldorc:{desenha:orc,quadros:Q}},ossoLongo};
+module.exports={N,CX,PE,C,seres:{goblin:{desenha:B.caiDeLado(goblin),quadros:Q},skelarcher:{desenha:B.caiDeLado(arqueiro),quadros:{idle:6,walk:8,hit:12,surge:8,morte:8}},shieldorc:{desenha:B.caiDeLado(orc),quadros:Q}},ossoLongo};

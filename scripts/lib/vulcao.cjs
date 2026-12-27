@@ -131,4 +131,4 @@ function morcego(dir,est,i){
  if(o.sopro)fila.poe(v.costas?-9:10,q=>{const [a,b]=S(soma(cb,[7,0,-3]));const k=o.sopro;q.bola(a,b,k===1?3.4:2,k===1?3:2,(X,Y,nx,ny)=>C.brasa[grampo(5-(nx*nx+ny*ny)*3,5)]);for(let j=0;j<6;j++){const c=S(soma(cb,[9+k*4+j%3*2,(j-2.5)*2.4*k*.7,-3+(j&1)]));q.caixa(R(c[0]),R(c[1]),2,1,C.brasa[3])}},null);
  return fila.pinta();
 }
-module.exports={N,CX,PE,seres:{fireimp:{desenha:diabrete,quadros:{idle:6,walk:8,hit:10,morte:8},zoom:[16,22,64,64]},demonknight:{desenha:cabe(cavaleiro),quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,12,80,76]},lavabat:{desenha:morcego,quadros:{idle:6,walk:8,hit:10,surge:8,morte:8},zoom:[10,16,76,70]}}};
+module.exports={N,CX,PE,seres:{fireimp:{desenha:B.caiDeLado(diabrete),quadros:{idle:6,walk:8,hit:10,morte:8},zoom:[16,22,64,64]},demonknight:{desenha:B.caiDeLado(cabe(cavaleiro)),quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,12,80,76]},lavabat:{desenha:morcego,quadros:{idle:6,walk:8,hit:10,surge:8,morte:8},zoom:[10,16,76,70]}}};

@@ -96,7 +96,7 @@
    }
  }
  /* Quem tem folha própria (scripts/build-bonecos.cjs) já respira, pisa, arma o
-    golpe e cai no desenho. O balanço daqui é só do caranguejo e dos antigos. */
+    golpe e cai no desenho. O balanço daqui é só dos antigos, sem folha. */
  function monster(c,e,t,fi,fl,sc){
    const w=g.MXWorld,draw=()=>e._drawSprite(t,fi,fl,sc);
    if(w.cfg.motion||e.frozen||g.InimigosNormais?.DEFS[e.type]?.nIdle)return draw();

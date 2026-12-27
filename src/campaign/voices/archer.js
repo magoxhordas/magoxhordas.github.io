@@ -463,6 +463,90 @@ MXBossVoices.hero('archer',{
    C: Temos um só. Ele trabalha em turnos.
    H: Hoje ele vai pedir folga.`
  },
+ boss_chimera:{
+  any:`
+   C: Contemple a juba mais famosa de toda a Grécia, arqueiro!
+   H: Bonita, Fofão. Quem escova a do bode?
+   C: Que bode? Não vejo bode. Bééé. É o vento!
+   H: O vento está comendo a sua capa, meu bem.
+
+   C: Esta arena só tem espaço para UMA estrela!
+   H: Concordo. Chega um pouco para o lado?
+   C: Eu estou no cartaz! Com letras douradas!
+   H: Botaram "e grande elenco" embaixo. Fala do bode, né?
+
+   C: Cuidado com a minha cauda. Ela é traiçoeira!
+   H: Ela já me piscou duas vezes, bonitão.
+   C: Ela faz isso com todo mundo!
+   H: Poxa. E eu achando que era especial.
+
+   C: O meu rugido faz a plateia inteira se arrepiar!
+   H: É o bafo, juba de ouro. Come um matinho.
+   C: Quem come mato é o bode! Que NÃO existe!
+   H: Pergunta para ele onde compra. O hálito dele é ótimo.`,
+  won:`
+   C: Você acertou a flecha no meu lado bom! De propósito!
+   H: Você tem três lados, juba. Achei que nenhum era o bom.
+   C: Tive que me apresentar de costas por um mês!
+   H: E como foi a carreira do bode? Fiquei sabendo que decolou.
+
+   C: Aquela luta acabou com a minha reputação!
+   H: Que nada, gatão. Ainda falam do seu gritinho.
+   C: Foi um rugido em tom agudo!
+   H: Quebrou duas taças. Uma era minha.`,
+  lost:`
+   C: Da última vez, você tropeçou na própria capa. A plateia pediu bis!
+   H: Foi charme, juba. Charme com queda.
+   C: Caiu de cara! O bode chorou de rir!
+   H: Hoje eu trouxe flecha com o nome dele. Só o dele.
+
+   C: Guardei a sua franja de lembrança. Ela chamuscou bem.
+   H: Você queimou a FRANJA. Isso não se faz nem na guerra.
+   C: Ficou melhor assim, mais curtinha.
+   H: Agora eu vou aparar a sua. Por baixo do queixo.`
+ },
+ boss_medusa:{
+  any:`
+   C: Olhe nos meus olhos, arqueiro. São a última coisa que se vê.
+   H: Eu bem que queria, moça. Mas o seu cabelo está me encarando.
+   C: Elas gostaram de você.
+   H: Diz para a do meio parar de lamber os beiços.
+
+   C: Que perfil! Fique parado. Fique parado para sempre.
+   H: Até que enfim alguém com bom gosto por aqui.
+   C: Vou pôr você bem na entrada da galeria.
+   H: Com luz do lado esquerdo, por favor. E sem pombo.
+
+   C: Todos os belos acabam ficando aqui comigo.
+   H: É por isso que está tudo tão quieto, serpentina?
+   C: Eles não reclamam da minha companhia.
+   H: Moça, eles estão de pedra. Isso É a reclamação.
+
+   C: As minhas cobras fazem um penteado novo a cada manhã.
+   H: Que produto elas usam? Pergunto por um amigo.
+   C: Veneno. E sangue de herói.
+   H: Vou continuar com o meu óleo de amêndoa.`,
+  won:`
+   C: Você me cortou a cabeça e depois se arrumou no reflexo da faca!
+   H: Era o único espelho da arena, serpentina.
+   C: Eu ainda estava olhando!
+   H: Então viu como a franja ficou boa.
+
+   C: Você piscou para a plateia com a minha cabeça na mão!
+   H: A gente saiu lindo naquela pose. Admite.
+   C: O meu cabelo saiu com os olhos fechados!
+   H: Todos os quarenta? Que azar, moça.`,
+  lost:`
+   C: A sua estátua é a mais visitada da galeria.
+   H: Claro que é. Quanto estão cobrando?
+   C: Eles riem. Você ficou com um olho fechado.
+   H: Quero refazer. AGORA. Com outra expressão.
+
+   C: Você virou pedra bem no meio de uma piscadinha.
+   H: É a minha marca, cabeleira. Ficou eterna.
+   C: Um pombo fez ninho no seu olho aberto.
+   H: Isso explica por que eu acordei coçando.`
+ },
  ignis:{
   any:`
    C: — Ele é bonito! — Ele é magro! — Ele é de comer ou de beber?

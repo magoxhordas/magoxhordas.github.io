@@ -462,6 +462,90 @@ MXBossVoices.hero('warrior',{
    C: Só isso? "Doeu"?
    H: Doeu bastante.`
  },
+ boss_chimera:{
+  any:`
+   C: Prepare-se para enfrentar o rei de todas as feras!
+   H: Qual dos três?
+   C: Só tem UM aqui! Bééé! Ignore isso!
+   H: O bode parece perigoso.
+
+   C: Diga alguma coisa! O público quer emoção!
+   H: Oi.
+   C: Isso não é emoção, é um cumprimento!
+   H: Foi emocionante para mim.
+
+   C: Trema diante das minhas garras, dos meus dentes e do meu fogo!
+   H: E do bode.
+   C: NÃO HÁ BODE!
+   H: Ele está acenando.
+
+   C: Já devorei mil guerreiros iguais a você!
+   H: Iguais?
+   C: Bom... eram mais altos.
+   H: Eu sou denso.`,
+  won:`
+   C: Você me venceu sem dizer uma palavra! Que falta de respeito com a cena!
+   H: Eu disse uma.
+   C: Você disse "próximo"!
+   H: Ainda vale.
+
+   C: Os críticos chamaram a minha queda de comovente.
+   H: Fez barulho.
+   C: Barulho?! Eu ensaiei aquele tombo por anos!
+   H: Percebi. Caiu bem.`,
+  lost:`
+   C: Da última vez, você bloqueou tudo. Menos a cobra.
+   H: Eu não vi a cobra.
+   C: Ninguém vê. Ela é muito discreta.
+   H: Hoje eu olho para baixo.
+
+   C: O seu escudo está ótimo como prato, aliás.
+   H: Devolve.
+   C: Está com o bode. Ele lambeu tudo.
+   H: Pode ficar com esse.`
+ },
+ boss_medusa:{
+  any:`
+   C: Olhe nos meus olhos, guerreiro.
+   H: Não.
+   C: Nem um pouquinho?
+   H: Tenho um escudo. Ele olha por mim.
+
+   C: Você já é quase uma estátua. Nem vai precisar de muito trabalho.
+   H: Obrigado.
+   C: Isso era para ofender você!
+   H: Pareceu.
+
+   C: As minhas serpentes sentem o cheiro do seu medo!
+   H: É do almoço.
+   C: ...Elas confirmaram. Era sopa?
+   H: De ervilha.
+
+   C: Fale de você. Eu gosto de conhecer bem as minhas peças.
+   H: Não.
+   C: Que homem frio!
+   H: Pedra também é.`,
+  won:`
+   C: Você cortou o meu pescoço com um golpe só. Nem respirou fundo.
+   H: Estava com pressa.
+   C: Pressa?! Foi o momento mais importante da minha vida!
+   H: Jantar às oito.
+
+   C: Você carregou a minha cabeça pelo cabelo! PELO CABELO!
+   H: Era a alça.
+   C: Elas ficaram ofendidas. As quarenta.
+   H: Uma me mordeu. Empatou.`,
+  lost:`
+   C: Você ficou lindo de pedra. Um pouco inexpressivo.
+   H: Como sempre.
+   C: Exato! Ninguém percebeu a diferença!
+   H: Eu percebi.
+
+   C: Usei a sua estátua para escorar a parede do fundo.
+   H: Aguentou?
+   C: Aguentou. Foi a melhor coluna que já tive.
+   H: Bom trabalho o meu.`
+ },
  ignis:{
   any:`
    C: — Esse faz barulho de lata! — É comida enlatada! — ABRE! ABRE!

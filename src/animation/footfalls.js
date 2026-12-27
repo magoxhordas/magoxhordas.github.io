@@ -81,7 +81,7 @@
   arc(r,z.hot?'#fff4b2':'#ff8857',z.hot?2:1.5,z.hot?'#b62f31a1':'#8024374a');
   if(!z.hot)arc((r-2)*scale,'#ffda9f',1.6);
   c.strokeStyle=z.hot?theme.flame[2]:theme.sigil;c.lineWidth=1.7;
-  const n=kind==='ship'?10:kind==='snow'?6:kind==='forest'?8:kind==='volcano'?9:5;
+  const n=kind==='ship'?10:kind==='greece'?7:kind==='snow'?6:kind==='forest'?8:kind==='volcano'?9:5;
   for(let j=0;j<n;j++){
    c.save();c.rotate(j*PI*2/n+(kind==='desert'?f*1.9:0));
    c.fillStyle=z.hot?'#fff9aa':'#ff7840';c.fillRect(-2,-r+1,4,4);
@@ -96,6 +96,9 @@
    }else if(kind==='ship'){
     // Volta de corda que se fecha.
     c.moveTo(-9,-26);c.quadraticCurveTo(0,-34+8*scale,9,-26);c.moveTo(-6,-15);c.quadraticCurveTo(0,-21+6*scale,6,-15);
+   }else if(kind==='greece'){
+    // Serpente que se enrosca para dar o bote.
+    c.moveTo(-3,-31);c.quadraticCurveTo(15,-27+6*scale,1,-19);c.quadraticCurveTo(-13,-11,2,-4);
    }else if(kind==='crypt'){
     c.moveTo(0,-28);c.lineTo(-17,23);c.lineTo(27,-9);
    }else{

@@ -463,6 +463,90 @@ MXBossVoices.hero('necromancer',{
    C: Um deles pediu o seu cargo!
    H: Já foi demitido. E desmontado.`
  },
+ boss_chimera:{
+  any:`
+   C: Mais um figurante para morrer no meu grande espetáculo!
+   H: Boa noite. Seriam três cerimônias ou uma conjunta?
+   C: Uma! Eu sou um só! Bééé. Não anote o bode!
+   H: O bode já assinou, senhor. Com muito capricho.
+
+   C: Eu não tenho medo da morte, coveiro! Eu ENSAIO a morte!
+   H: Que cliente raro. Posso usar o senhor no catálogo?
+   C: Com a juba escovada e sem o bode na foto!
+   H: O bode é o seu melhor ângulo, se me permite.
+
+   C: O meu fogo vai reduzir você a cinzas!
+   H: Agradeço. Cremação costuma ser cobrada à parte.
+   C: Eu estou AMEAÇANDO você!
+   H: E eu estou economizando lenha.
+
+   C: Quantos mortos cabem nessa sua maleta?
+   H: Com leão, bode e cobra? Preciso dobrar bem a cobra.
+   C: A cobra ficou nervosa com isso.
+   H: Diga a ela que o forro é de veludo.`,
+  won:`
+   C: O meu velório foi um fracasso! Só apareceram cinco pessoas!
+   H: Seis. O bode se levantou para agradecer.
+   C: Ele fez um DISCURSO!
+   H: Foi tocante. Os meus esqueletos ainda citam trechos.
+
+   C: Você me enterrou com o bode por cima!
+   H: Foi escolha da família, senhor.
+   C: Que família?
+   H: A cobra. Ela assinou tudo e pediu nota.`,
+  lost:`
+   C: Da última vez, os seus próprios mortos aplaudiram a minha vitória!
+   H: Eles têm bom gosto e péssima lealdade.
+   C: Um deles pediu a minha assinatura!
+   H: O Osvaldo. Já conversei com ele. Sem ossos por um mês.
+
+   C: Você caiu com tanta elegância que eu copiei a sua queda.
+   H: Anos de prática, senhor. Convivo com o assunto.
+   C: Agora é MINHA! Está no meu número final!
+   H: Então vamos estrear hoje mesmo.`
+ },
+ boss_medusa:{
+  any:`
+   C: Olhe para mim, coveiro, e descanse para sempre.
+   H: A senhora entrega o cliente já com a lápide pronta. Admirável.
+   C: É arte, não é um serviço!
+   H: Pense numa parceria. Eu cuido das flores.
+
+   C: Os seus esqueletos não viram pedra. Que grosseria!
+   H: Eles não têm olhos, senhora. É uma falha de fábrica.
+   C: Então com o que eles me encaram?
+   H: Com saudade. Um deles era seu vizinho.
+
+   C: O meu cabelo está com medo da sua maleta.
+   H: É só o cheiro de lírio. Elas se acostumam.
+   C: Uma delas desmaiou.
+   H: Tenho um caixão bem comprido e bem fininho. Sob medida.
+
+   C: Ninguém me visita. Todos viram estátua no caminho.
+   H: Conheço a solidão, senhora. Trabalho à noite e cheiro a formol.
+   C: ...Você é quase gentil.
+   H: É técnica de venda. Assine aqui, sem compromisso.`,
+  won:`
+   C: Você separou a minha cabeça e cobrou por DOIS enterros!
+   H: Volumes diferentes, senhora. É a tabela.
+   C: O corpo ficou num lugar e a cabeça no outro!
+   H: Com vista para o lago. As duas partes elogiaram.
+
+   C: Você penteou o meu cabelo no caixão. Cobra por cobra.
+   H: Toda cliente merece sair bem na despedida.
+   C: Fez TRANCINHAS!
+   H: Elas adoraram. Três pediram para ficar comigo.`,
+  lost:`
+   C: Você virou pedra e sorriu. Isso não me sai da cabeça.
+   H: Era a lápide que eu sempre quis, senhora.
+   C: Ninguém nunca me AGRADECEU por isso!
+   H: Deixei cinco estrelas. E uma coroa de flores.
+
+   C: Usei a sua estátua no jardim. As plantas morreram todas.
+   H: Peço perdão. É um dom de família.
+   C: As rosas eram de PEDRA!
+   H: Isso, confesso, até a mim surpreendeu.`
+ },
  ignis:{
   any:`
    C: — Ele tem OSSOS! — Ele tem um MONTE de ossos! — EU AMO ESSE HOMEM!

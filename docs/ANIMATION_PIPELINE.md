@@ -54,16 +54,73 @@ Cada chefe, mini chefe e criatura do Modo Chefão tem uma morte só dele, com o 
 | Arquivo | Papel |
 | --- | --- |
 | `src/bosses/queda-dos-chefes.js` | `MXDerrota`: tempo, câmera, sons e desenho por cima do mundo |
-| `src/bosses/quedas-cenas.js` | As 17 cenas, uma por tipo de chefe |
+| `src/bosses/quedas-cenas.js` | As cenas, uma por tipo de chefe |
+| `src/bosses/golpe-final.js` | A morte da Medusa, a única com a participação do herói |
 | `scripts/lib/quedas*.cjs` | O desenho quadro a quadro de quem usa folha, montado com a arte do próprio chefe |
 | `assets/bosses/quedas/` e `src/bosses/quedas-folhas.js` | Folhas e medidas, geradas por `node scripts/build-quedas.cjs [cena]` |
 
-- Verme, Hidra, Kraken, Quebra-Dunas e Borralho usam o corpo da própria luta, movido pela cena.
+- Verme, Hidra, Kraken, Quebra-Dunas, Borralho, Quimera e Medusa usam o corpo da própria luta, movido pela cena.
 - `MXDerrota.toca(b,fim,vale)` devolve `false` quando não há cena ou a folha não chegou; quem chamou segue direto.
 - `MXDerrota.limpa()` interrompe sem chamar o fim. Saída, partida nova e troca de mapa chamam.
 - A folha baixa durante a luta (`prepara`) e sai da memória quando a cena acaba.
 
 `scripts/verify-morte-dos-chefes.mjs` confere que ninguém ficou sem cena, que nenhuma se repete e que o fim vem uma vez só.
+
+### O golpe final na Medusa
+
+Quem deu o último golpe salta nas costas dela, segura as cobras, ergue a arma da própria classe e corta o pescoço num risco de luz, sem sangue. O corpo vira pedra e desaba, e a plateia joga rosas. A cena se espelha conforme o lado de onde o herói vem.
+
+- Os quadros do herói são o grupo `final` de cada atlas, desenhados em `scripts/lib/herois-final.cjs`.
+- Os da Medusa são `tonto2`, `presa2` e `queda2`, na folha da segunda fase.
+- Os tempos ficam em `T`, no topo de `golpe-final.js`. Os avisos de conquista esperam a cena acabar.
+
+## Morte da horda
+
+Todo inimigo comum tem a linha `morte` na própria folha, com 8 ou 10 quadros em três vistas. `game-loop.js` guarda quem caiu em `MXRun.deaths`, e `scene.js` toca os quadros enquanto o corpo some.
+
+| Quem | Como cai |
+| --- | --- |
+| Caranguejo de Casco | A popa racha, arrebenta em tábuas, o mastro tomba e o bicho se esparrama no meio (`scripts/lib/caranguejo.cjs`) |
+| Aranha Cuspidora | Rola de costas, esperneia e fecha as patas, com a ampulheta à mostra |
+| Cogumelo Esporo | Incha, estoura em esporos, tomba e murcha |
+| Escorpião de Obsidiana | A cauda desaba atrás dele, as placas racham e a brasa apaga |
+| Verme de Areia | Empina, bate a cabeça no chão e a duna engole o corpo |
+| Esqueleto Arqueiro | Os ossos se soltam e a caveira quica para fora do monte |
+
+- `desaba()`, em `scripts/lib/boneco.cjs`, quebra qualquer figura em cacos inteiros. Hoplita, Cria de Argos, caranguejo e esqueleto usam.
+- `caiDeLado()` vira de perfil quem tomba duro: de frente ou de costas, cair para longe parecia só um agachar.
+- `node scripts/build-bonecos.cjs <pasta>` refaz a folha. `verify-normal-enemy-art.mjs` recusa inimigo sem queda e queda que termina parecendo o bicho em pé.
+
+## A horda da arena
+
+Hoplita, Carpideira, Cria de Argos e Minotauro têm um arquivo cada em `scripts/lib/gregos/`, com quadros de 120 px e o pé na linha 97. O corpo é esculpido em `talhe.cjs`; rosto, elmo de perfil e emblema são carimbos de letras (`carimbo`, em `gregos/base.cjs`), fáceis de editar pixel a pixel. `desaba` quebra a figura em cacos e `rui` a desfaz em pixels. Depois de mexer: `node scripts/build-bonecos.cjs hoplita` (ou o nome do bicho). Rachadura, poeira, queimado e os rostos do grito são desenhados em `src/enemies/greeks.js`.
+
+## Tela de abertura
+
+`src/core/abertura.js` e `src/ui/abertura.css` cobrem a página enquanto os scripts são lidos, e saem quando o menu está pronto. O desenho fica dentro do próprio estilo: para mudar, edite e rode `node scripts/build-abertura.cjs`, depois `node scripts/marcar-versao.mjs`, que também conta os scripts da barra.
+
+## Arena das Górgonas
+
+| Arquivo | Papel |
+| --- | --- |
+| `scripts/lib/medusa.cjs`, `quimera.cjs` e `serpe.cjs` | Escultura quadro a quadro dos dois chefes e das cobras do cabelo |
+| `scripts/lib/medusa-pecas.cjs` | O que os golpes dela deixam na arena: bloco, lasca, cinzel, espelho e cobra que fura o chão |
+| `scripts/build-gorgonas.cjs [quimera] [medusa] [serpes]` | Grava as folhas em `assets/bosses/` e os mapas de quadros |
+| `scripts/lib/grecia.cjs` | Os quatro inimigos: Hoplita de Pedra, Carpideira, Cria de Argos e Minotauro |
+| `scripts/build-grecia.cjs` | Grava o cenário em `assets/grecia/` e o horizonte: muros, plateia, trono, estátuas, o círculo do piso (`mosaico.png`) e só a luz dos sulcos dele (`selo.png`) |
+| `assets/source/greece-ground.js` | Monta o piso em anéis, pulsa o círculo, move a plateia e acende os muros |
+| `src/rendering/serpents.js` | `MXSerpe`: cobras vivas, usadas no cabelo da Medusa, no laço da Quimera e no Eco Cabelo Vivo |
+| `scripts/build-travessia-arena.cjs` e `src/campaign/arena-crossing.js` | A abertura do Capítulo VII: a górgona de pedra que é a fachada do coliseu acorda e a boca vira portão |
+
+A arena e a abertura usam a mesma pedra fria, o mesmo eclipse e os mesmos estandartes. O fogo fica só nos muros: não há braseiro no piso, e o círculo do centro não recebe objeto nem armadilha nos tamanhos de mapa 4, 6 e 9.
+
+Das ondas 31 a 34 ela assiste sentada no trono (`vulto.png`, 8 quadros de 64×44). O desenho acaba na linha 43, atrás da sacada.
+
+A Quimera anda em quatro patas e tem três zonas de pele: leão, bode e escama. `pose()` diz onde ficam as patas, o peito e cada cabeça, e as pernas dobram sozinhas. Juba, barba e lã param no chão. Os estados `sopro`, `chifre`, `berro`, `laco`, `bola` e `final` mostram qual cabeça está trabalhando, e `briga` é a brecha: o bode dá uma cabeçada no leão. As peças dos golpes (argola, chifre, letra, poça e jorro) ficam em `scripts/lib/grecia-pecas.cjs`. A poça tem duas camadas, beira e miolo, para o rastro parecer um só.
+
+A Medusa tem dois corpos em `medusa.cjs`. Na primeira fase, a Escultora: máscara de porcelana com lágrima de ouro, quíton de marfim, martelo e cinzel. Na segunda, a caveira com um caco da máscara, capelo de naja, garras e língua partida. `pose(est,i)` devolve a pose de cada quadro (os estados com `2` no fim são da fúria), e `ponto` diz onde ficam boca, mãos e nuca, para a língua, o martelo e o herói do golpe final. A cauda do anel, da varrida e da trança é desenhada ao vivo por `MXSerpe`, com as peles `cauda`, `alva` e `verde`; `emenda` tira o contorno da ponta que continua em outro pedaço, e `px` deixa o pixel do mesmo tamanho do corpo dela (`CFG.esc`). O chocalho, o ferrão e a ponta da língua são as quatro últimas linhas de `serpes.png`, coladas no fim da curva por `MXSerpe.ponta`. Nos quadros em que a cauda é ao vivo (`gira` 1 a 8 e `aperta2`), o corpo esculpido para no chão (`curto`) ou entra num buraco da laje (`toca`). As cópias de mármore usam o próprio quadro do herói, clareado na hora.
+
+Cada fase da Medusa tem a própria folha (`corpo.png` e `corpo_furia.png`), e a Quimera tem a dela com a juba acesa. A segunda começa a baixar quando a vida cai abaixo de 75%, para a transformação não esperar. Depois de mudar um desenho, rode `node scripts/marcar-versao.mjs` e `node scripts/verify-grecia.mjs`.
 
 ### Como mudar uma animação
 
@@ -88,12 +145,13 @@ Nada disso altera dano, alcance ou posição. Com os clarões reduzidos, o estal
 
 ## Os bônus da vila em ação
 
-A sarça dos Espinhos, o raio do Trovão, o rastro do Solado, a bigorna, o saco de moedas, o troféu em chamas e os três Ecos da Hidra são esculpidos quadro a quadro, com 1 pixel de arte por pixel do mundo. As cabeças das Três Bocas, da Maré e da Cabeça Nova usam a mesma escultura do chefe (`scripts/lib/hidra.cjs`), em outro tamanho e outra pele.
+A sarça dos Espinhos, o raio do Trovão, o rastro do Solado, a bigorna, o saco de moedas, o troféu em chamas e os Ecos da Hidra e da Medusa são esculpidos quadro a quadro, com 1 pixel de arte por pixel do mundo. As cabeças das Três Bocas, da Maré e da Cabeça Nova usam a mesma escultura do chefe (`scripts/lib/hidra.cjs`), em outro tamanho e outra pele.
 
 | Arquivo | Papel |
 | --- | --- |
 | `scripts/lib/bonus-oficina.cjs` | Espinhos, Trovão e Solado de Ferro |
 | `scripts/lib/bonus-hidra.cjs` | Três Bocas, Maré Cheia e Cabeça Nova |
+| `scripts/lib/bonus-medusa.cjs` | Olhar de Pedra, Cabelo Vivo e Troca de Pele |
 | `scripts/lib/bonus-forja.cjs` | Bigorna, saco, troféu, ferramentas e itens da coleta |
 | `scripts/build-bonus.cjs` | Grava `assets/effects/bonus.png` e `coleta.png`, com os atlas |
 | `src/combat/bonus-da-vila.js` | Regras e a lista de efeitos, no tempo de luta |
@@ -131,7 +189,7 @@ Salas, porta, espelhos, lajes, estátuas e os efeitos dos amuletos na arena são
 
 A prioridade do controlador é morte, esquiva, reação ao dano, ataque ou invocação, movimento e repouso. O som do passo toca a cada quatro quadros. Ataques dependem da lógica da arma para acionar dano. Os quadros soltos aparecem enquanto a folha carrega.
 
-A entrada de inimigos visíveis usa até 430 ms. A queda ou dissolução tem duração de 340 ms e limite de 22 rastros na tela. Nem toda mudança lógica de estado possui desenho independente. A primeira entrega não inclui esqueletos 3D, rig, arquivos Blender ou uma coleção redesenhada de chefes e pets.
+A entrada de inimigos visíveis usa até 430 ms. A queda da horda dura 750 ms e some no último quinto de segundo, com até 40 na tela. Nem toda mudança lógica de estado possui desenho independente. A primeira entrega não inclui esqueletos 3D, rig, arquivos Blender ou uma coleção redesenhada de chefes e pets.
 
 ## Itens da loja no corpo do herói
 

@@ -77,9 +77,9 @@ for(const t of ['eu','eunao','com','sem','mente','sincera'])ok(F.frase[t].length
  const fonte=ler('src/ruinas/ruinas.js');ok(/abertas\+\+;abrir\(seguir\);return true/.test(fonte),'contagem da porta');
  // Troca só a tela: a regra de quando ela aparece é a de verdade.
  vm.runInContext(fonte.replace('function abrir(seguir,tipo){','function abrir(seguir,tipo){globalThis.abriu.push(1);return;')
-  .replaceAll('Math.random()','globalThis.sorte()'),Object.assign(m,{abriu:abre,sorte:r}));
+  .replaceAll('Math.random()','globalThis.sorte()'),Object.assign(m,{abriu:abre,sorte:r,MagoCampaignChapterData:{CAMPAIGN_LAST_WAVE:35}}));
  const Q=m.MXRuinas;let segundas=0;
- for(let i=0;i<4000;i++){Q.novaPartida();const ondas=[];for(let w=1;w<=30;w++){abre.length=0;if(Q.tenta(w,()=>{}))ondas.push(w);if((abre.length>0)!==(ondas.at(-1)===w))ok(false,'abriu sem avisar')}
+ for(let i=0;i<4000;i++){Q.novaPartida();const ondas=[];for(let w=1;w<=35;w++){abre.length=0;if(Q.tenta(w,()=>{}))ondas.push(w);if((abre.length>0)!==(ondas.at(-1)===w))ok(false,'abriu sem avisar')}
   if(!(ondas[0]>=2&&ondas[0]<=4)||ondas.length>2||ondas.some(w=>w%5===0))ok(false,'portas em ondas erradas: '+ondas);if(ondas[1]){segundas++;if(ondas[1]<11)ok(false,'segunda porta cedo')}}
  ok(segundas>2200&&segundas<3400,'segunda porta fora da conta: '+segundas);
  m.bossRushMode=true;Q.novaPartida();ok(!Q.cabe(3),'porta no Modo Chefão');m.bossRushMode=false;m.MXTreino={ativo:true};ok(!Q.cabe(3),'porta no treino');

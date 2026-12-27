@@ -141,6 +141,6 @@ objetivos.cleanup('chapter');MXNavio.reset();ctx.bossMajor=null;ctx.bossRushMode
 equal(MXNavio.estado().canhoes.length,0,'Modo Chefão começa sem canhões');
 lutaDaHidra();
 MXNavio.reset();equal(MXNavio.estado().buracos.length,0,'Zerar o navio conserta o convés');
-ok(/globalThis\.MXNavio\?\.reset\(\);\n  buildBG\(arena\)/.test(read('src/campaign/boss-rush-system.js')),'Cada duelo do Modo Chefão começa com o convés inteiro');
+ok(/globalThis\.MXNavio\?\.reset\(\);[^\n]*\n  buildBG\(arena\)/.test(read('src/campaign/boss-rush-system.js')),'Cada duelo do Modo Chefão começa com o convés inteiro');
 
 console.log(`OK: navio validou convés, canhões, tentáculos, kraken e as três cabeças na campanha e no Modo Chefão (${checks} verificações).`);

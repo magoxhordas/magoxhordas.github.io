@@ -18,6 +18,8 @@ No Normal, com uma pessoa e raridade comum. Os chefes principais multiplicam a v
 | Balrog | 25 | 21.750 |
 | Kraken do Porão | 28 | 12.500 |
 | Hidra dos Afogados | 30 | 9.407 |
+| Quimera | 33 | 24.000 |
+| Medusa | 35 | 41.209 |
 
 Raridade: raro 1,35×, épico 1,7× e lendário 2,2× de vida, pagando 1,6×, 2,4× e 4× de prêmio.
 

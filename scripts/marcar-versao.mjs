@@ -21,6 +21,8 @@ export function marcar(html,ler){
  // Fim de linha igual em qualquer computador, para a marca não mudar à toa.
  html=html.replace(TAG,(tudo,antes,arquivo)=>`${antes}${arquivo}?v=${resumo(ler(arquivo).replace(/\r\n/g,'\n'))}`);
  if(!VERSAO.test(html))throw new Error('index.html perdeu <meta name="mx-build">');
+ // A barra da tela de abertura anda por este número: quantos scripts a página lê.
+ html=html.replace(/(id="mx-abertura"[^>]*data-total=")\d*/,'$1'+(html.match(/<script\b/g)||[]).length);
  // A versão da página resume tudo, menos ela mesma.
  html=html.replace(VERSAO,'$1');
  return html.replace(VERSAO,'$1'+resumo(html));

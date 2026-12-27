@@ -4,7 +4,7 @@
    da escolha de herói e do acampamento (walk_* e atk_*). O desenho parado nunca é alterado.
    Uso: node scripts/build-herois.cjs [classe...] */
 const fs=require('node:fs'),path=require('node:path'),{Tela}=require('./lib/escultor.cjs');
-const {CX,PE,CORTES}=require('./lib/herois-boneco.cjs'),{NQ,monta,noInstante,PESCA,pescando}=require('./lib/herois-poses.cjs'),{VISTA,QUADROS,cena}=require('./lib/herois-cenas.cjs');
+const {CX,PE,CORTES}=require('./lib/herois-boneco.cjs'),{NQ,monta,noInstante,PESCA,pescando}=require('./lib/herois-poses.cjs'),{VISTA,QUADROS,cena}=require('./lib/herois-cenas.cjs'),FINAL=require('./lib/herois-final.cjs');
 const {ordem,vestindo}=require('./lib/herois-itens.cjs'),{execFile}=require('node:child_process'),os=require('node:os'),crypto=require('node:crypto');
 const raiz=path.join(__dirname,'..'),nomes={down:'south',up:'north',side:'side'};
 // Célula e pé dos quadros soltos: os mesmos de HERO_IMG_SETS (src/classes/hero-visuals.js).
@@ -25,6 +25,8 @@ function folha(cls){
  // Morte e volta: uma cena só por classe, de lado ou de frente.
  for(const nome in QUADROS){const l=clips[nome]=Array(QUADROS[nome]);for(let i=0;i<l.length;i++)guarda(()=>cena(cls,nome,i),VISTA[cls],k=>{l[i]=k})}
  const [vx,vy]=pivo(cls,'side'),pesca=PESCA.map((_,i)=>{const {q,mao}=pescando(cls,i),l=[-1,Math.round(mao[0]-vx),Math.round(mao[1]-vy)];guarda(()=>q,'side',k=>{l[0]=k},true);return l});
+ // O golpe final na Medusa: quadro, mão que segura as cobras e mão da arma.
+ const final=Array.from({length:FINAL.N},(_,i)=>{const m=FINAL.final(cls,i).maos,l=[-1,...[m.E,m.D].flatMap(p=>[Math.round(p[0]-vx),Math.round(p[1]-vy)])];guarda(()=>FINAL.final(cls,i).q,'side',k=>{l[0]=k});return l});
  // Primeiro o herói como ele é; depois, item por item, só os pixels que mudam.
  const nus=tarefas.map(t=>t.f()),ids=ordem(cls),somas=ids.map(id=>vestindo(cls,id,()=>tarefas.map((t,i)=>t.nua?null:diferenca(t.f(),nus[i]))));
  const recorta=(q,dir)=>{const m=q.limites(),[px,py]=pivo(cls,dir);if(m.r<0)return null;const t=q.recorte(m.l,m.t,m.r-m.l+1,m.b-m.t+1);return {t,ox:m.l-px,oy:m.t-py,k:[t.w,m.l-px,m.t-py,Buffer.from(t.d).toString('base64')].join()}};
@@ -45,7 +47,7 @@ function folha(cls){
  fs.writeFileSync(ji,`// Gerado por scripts/build-herois.cjs: os itens da loja no corpo. retalhos: [x, y, largura, altura, dx, dy, ponto mais claro x, y]. de: para cada quadro do herói, o retalho do item (-1 = nada).\n(window.MXItens=window.MXItens||{}).${cls}={\n"retalhos":${JSON.stringify(retalhos.map(p=>[...reta(p),...claro(p.t)]))},\n"de":{\n${ids.map((id,n)=>` "${id}":${JSON.stringify(de[n])}`).join(',\n')}\n}};\n`);
  const pb=grava(monta2(pecas,640),cls,quadros.length);
  // v e itens: a versão de cada folha, para o navegador não juntar folha velha com tabela nova.
- return {v:resumo(pb),itens:resumo(pi,fs.readFileSync(ji)),quadros:quadros.map(reta),clips,pesca,vista:VISTA[cls]};
+ return {v:resumo(pb),itens:resumo(pi,fs.readFileSync(ji)),quadros:quadros.map(reta),clips,pesca,final,vista:VISTA[cls]};
 }
 /* Onde a peça cintila: o pixel mais claro, de preferência no meio dela. */
 function claro(t){
@@ -72,11 +74,11 @@ function soltos(cls){
 const js=path.join(raiz,'assets/atlases/heroes.js'),pede=process.argv.slice(2),todos=Object.keys(SOLTOS);
 if(pede[0]==='--parte'){const d=folha(pede[1]);soltos(pede[1]);fs.writeFileSync(pede[2],JSON.stringify(d))}
 else (async()=>{
- // Uma classe por processo, três de cada vez.
+ // Uma classe por processo, sem ocupar a máquina toda.
  const dados={},fila=pede.length?[...pede]:[...todos],tmp=fs.mkdtempSync(path.join(os.tmpdir(),'herois-'));
  if(pede.length&&fs.existsSync(js)){const w={};new Function('window',fs.readFileSync(js,'utf8'))(w);Object.assign(dados,w.MXAtlas)}
  const um=async()=>{for(let c;c=fila.shift();){const arq=path.join(tmp,c+'.json');await new Promise((ok,nao)=>execFile(process.execPath,[__filename,'--parte',c,arq],(e,o,r)=>{process.stdout.write(o);e?nao(new Error(r||e.message)):ok()}));dados[c]=JSON.parse(fs.readFileSync(arq,'utf8'))}};
- try{await Promise.all([um(),um(),um()])}finally{fs.rmSync(tmp,{recursive:true,force:true})}
- fs.writeFileSync(js,'// Gerado por scripts/build-herois.cjs. quadros: [x, y, largura, altura, dx, dy] a partir do pé. pesca: [quadro, mão x, mão y].\nwindow.MXAtlas={\n'+todos.map(c=>` ${c}:${JSON.stringify(dados[c])}`).join(',\n')+'\n};\n');
+ try{await Promise.all(Array.from({length:Math.max(1,Math.min(5,os.cpus().length>>1))},um))}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+ fs.writeFileSync(js,'// Gerado por scripts/build-herois.cjs. quadros: [x, y, largura, altura, dx, dy] a partir do pé. pesca: [quadro, mão x, mão y]. final: [quadro, mão nas cobras x, y, mão da arma x, y].\nwindow.MXAtlas={\n'+todos.map(c=>` ${c}:${JSON.stringify(dados[c])}`).join(',\n')+'\n};\n');
  console.log('heroes.js',fs.statSync(js).size,'bytes');
 })().catch(e=>{console.error(e);process.exitCode=1});

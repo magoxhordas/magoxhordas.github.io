@@ -4,11 +4,12 @@ Esta pasta contém a extração incremental da progressão da campanha e do Modo
 
 ## Módulos
 
-- `chapter-data.js`: duração, imagens, partículas e arena dos capítulos nas ondas 1, 6, 11, 16 e 21.
+- `chapter-data.js`: duração, imagens, partículas e arena dos capítulos nas ondas 1, 6, 11, 16, 21, 26 e 31, e `CAMPAIGN_LAST_WAVE`, a última onda da campanha.
 - `campaign-system.js`: avanço e encerramento de ondas, troca de bioma, abertura dos capítulos, limpeza de objetos, bônus e criação escalonada dos chefes.
 - `boss-voices.js`: elenco dos chefes, falas de base e o sorteio das conversas (ver *Falas dos chefes*).
 - `voices/<herói>.js`: o que cada chefe diz àquele herói e as respostas dele. `voices/bosses.js`: as demais falas dos chefes.
 - `boss-talk.js`: cena da conversa, galeria de encontros e provocações durante a luta.
+- `greece-campaign.js`: Arena das Górgonas. Vontade do público (onda 32), Olhos da Górgona (34), estátuas de abrigo e o olhar que petrifica. Quimera e Medusa ficam em `src/bosses/`.
 - `boss-data.js`: registros declarativos dos chefes e criaturas disponíveis no Modo Chefão.
 - `boss-modifier-data.js`: catálogo, compatibilidade e balanceamento do Nível de Ameaça.
 - `boss-modifiers.js`: sorteio, combate, efeitos, limpeza e recompensas do Nível de Ameaça. Ver `docs/nivel-de-ameaca.md`.

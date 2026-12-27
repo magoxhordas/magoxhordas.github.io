@@ -10,7 +10,7 @@
  const LUGARES=[{x:642,y:500,banco:0,lado:-18},{x:891,y:500,banco:1,lado:18},{x:845,y:500,banco:1,lado:-18}];
  const ARQUEIRO={x:654,y:609},CHAO=-12;            // os pés ficam logo à frente do tronco
  const CHEFES={skeleton_king:['Rei Cadáver','o Rei Cadáver',5],aracne:['Aracne','a Aracne',10],ice_giant:['Gigante de Gelo','o Gigante de Gelo',15],
-   worm:['Verme Devorador','o Verme Devorador',20],balrog:['Balrog','o Balrog',25],hydra:['Hidra dos Afogados','a Hidra',30]};
+   worm:['Verme Devorador','o Verme Devorador',20],balrog:['Balrog','o Balrog',25],hydra:['Hidra dos Afogados','a Hidra',30],medusa:['Medusa','a Medusa',35]};
  const FERAS={ignis:'o Ignis',zefiro:'o Zéfiro',aurora:'a Aurora',umbra:'a Umbra',aegis:'o Aegis'};
  const MESMO={frost:'ice_giant',sandworm:'worm'},num=v=>Number(v)||0;
  const lerTudo=(k,p)=>g.SaveSystem?.readJSON?.(k,p)??p;

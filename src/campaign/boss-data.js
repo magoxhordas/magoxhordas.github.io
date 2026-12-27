@@ -7,6 +7,7 @@ const BOSS_RUSH_LIST=[
   {id:'sandworm',      wave:20,icon:'🪱',name:'Verme Devorador',  cls:'BossSandworm',     unlockWave:20,arena:'desert'},
   {id:'balrog',        wave:25,icon:'🔥',name:'Balrog',           cls:'BossBalrog',       unlockWave:25,arena:'volcano'},
   {id:'hydra',         wave:30,icon:'🐉',name:'Hidra dos Afogados',cls:'BossHydra',       unlockWave:30,arena:'ship'},
+  {id:'medusa',        wave:35,icon:'🐍',name:'Medusa',           cls:'BossMedusa',       unlockWave:35,arena:'greece'},
   // Guardiões: chefes do meio do capítulo, com a própria aba na tela de escolha.
   {id:'brute',         wave:12,icon:'🗿',name:'Brutamontes',      cls:'BossBrute',        unlockWave:8,arena:'snow',guardiao:true},
   // A Caçadora não é uma classe de chefe: é o objetivo da onda 9, trazido como duelo
@@ -16,6 +17,7 @@ const BOSS_RUSH_LIST=[
   {id:'dune_breaker',  wave:18,icon:'🦏',name:'Quebra-Dunas',     cls:'BossDuneBreaker',  unlockWave:18,arena:'desert',lema:'Vira areia, volta martelo',guardiao:true},
   {id:'borralho',      wave:23,icon:'🌋',name:'Borralho',         cls:'BossBorralho',     unlockWave:23,arena:'volcano',lema:'Só queria um abraço',guardiao:true},
   {id:'kraken',        wave:28,icon:'🐙',name:'Kraken do Porão',  cls:'BossKraken',       unlockWave:28,arena:'ship',guardiao:true},
+  {id:'chimera',       wave:33,icon:'🦁',name:'Quimera',          cls:'BossChimera',      unlockWave:33,arena:'greece',lema:'O bode é o cérebro',guardiao:true},
 ];
 
 const PET_BOSS_RUSH_LIST=[
@@ -32,7 +34,8 @@ const BOSS_RUSH_ARENA_NAMES={
   snow:'FORTALEZA GLACIAL',
   desert:'DESERTO DEVORADOR',
   volcano:'FORJA INFERNAL',
-  ship:'NAVIO DOS AFOGADOS'
+  ship:'NAVIO DOS AFOGADOS',
+  greece:'ARENA DAS GÓRGONAS'
 };
 
 global.MagoCampaignBossData=Object.freeze({

@@ -56,7 +56,11 @@ const expected = {
   grumete:             ['grumete',      88, 8, 12, 0],
   pistoleiro:          ['pistoleiro',   88, 8, 14, 0],
   bucaneiro:           ['bucaneiro',    88, 8, 14, 8],
-  caranguejo:          ['caranguejo',   72, 6, 6, 0],
+  caranguejo:          ['caranguejo',  104, 6, 6, 0],
+  hoplita:             ['hoplita',     120, 8, 12, 10],
+  carpideira:          ['carpideira',  120, 8, 12, 8],
+  argos:               ['argos',       120, 8, 14, 0],
+  minotauro:           ['minotauro',   120, 8, 14, 12],
 };
 
 // Tipos legados ainda criados pelos objetivos de onda. Eles reutilizam a
@@ -72,18 +76,31 @@ assert(Object.keys(api.DEFS).length === Object.keys(expected).length + Object.ke
 
 let checkedPngs = 0;
 // Desenha a folha de novo e confere quadro a quadro: nenhum vazio, nenhum cortado na borda, nenhum repetido em sequencia.
-const puppets = { ...require('./lib/piratas.cjs').seres, ...require('./lib/floresta.cjs').seres,
+const puppets = { ...require('./lib/piratas.cjs').seres, ...require('./lib/caranguejo.cjs').seres, ...require('./lib/floresta.cjs').seres,
   ...require('./lib/castelo.cjs').seres, ...require('./lib/mata.cjs').seres, ...require('./lib/neve.cjs').seres,
-  ...require('./lib/deserto.cjs').seres, ...require('./lib/vulcao.cjs').seres };
+  ...require('./lib/deserto.cjs').seres, ...require('./lib/vulcao.cjs').seres, ...require('./lib/grecia.cjs').seres };
+// Quanto duas silhuetas se cobrem: 1 é a mesma figura, 0 é nada em comum.
+function overlap(a, b) {
+  let both = 0, any = 0;
+  for (let k = 3; k < a.d.length; k += 4) { const p = a.d[k] > 20, q = b.d[k] > 20; both += p && q; any += p || q; }
+  return any ? both / any : 0;
+}
 function checkSheet(type, folder, sheet) {
   const puppet = puppets[folder];
   assert(JSON.stringify(puppet.quadros) === JSON.stringify(sheet.quadros), `Desenho e jogo divergem nos quadros de ${type}`);
+  // Ninguém fica sem queda, e quem cai não pode terminar parecendo que ainda está de pé.
+  assert(sheet.quadros.morte >= 8, `Sem animação de morte: ${type}`);
+  for (const dir of ['south', 'side', 'north']) {
+    const k = overlap(puppet.desenha(dir, 'idle', 0), puppet.desenha(dir, 'morte', sheet.quadros.morte - 1));
+    assert(k < 0.62, `A queda de ${type} quase não se nota em ${dir}: ${k.toFixed(2)}`);
+  }
   for (const [state, count] of Object.entries(sheet.quadros)) for (const dir of ['south', 'side', 'north']) {
     let last = '';
     for (let i = 0; i < count; i++) {
       const frame = puppet.desenha(dir, state, i), box = frame.limites(), where = `${type} ${state} ${dir} ${i}`;
       const fim = state === 'morte' && i === count - 1;  // o espectro se desfaz por inteiro no último quadro
-      assert(fim && folder === 'windspecter' || box.r > box.l + 12 && box.b > box.t + 10, `Quadro vazio: ${where}`);
+      // o hoplita vira cascalho rente ao chão: largo e baixo
+      assert(fim && (folder === 'windspecter' || folder === 'hoplita' && box.r > box.l + 30 && box.b > box.t + 4) || box.r > box.l + 12 && box.b > box.t + 10, `Quadro vazio: ${where}`);
       if (box.r >= 0) assert(box.l > 0 && box.t > 0 && box.r < frame.w - 1 && box.b < frame.h - 1, `Quadro cortado: ${where}`);
       const now = Buffer.from(frame.d).toString('latin1');
       assert(now !== last || (state === 'morte' && i > count - 3), `Quadro parado: ${where}`);
@@ -102,7 +119,8 @@ for (const [type, [folder, frameSize, walkCount, hitCount, surgeCount]] of Objec
   const base = path.join(root, 'assets', 'enemies', folder);
   // Bicho articulado: tudo numa folha só, uma linha por animação e vista.
   const sheet = api.FOLHAS[folder];
-  if (sheet) {
+  assert(sheet, `Folha ausente: ${type}`);
+  {
     const rows = Object.values(sheet.quadros), dims = pngDimensions(path.join(base, 'folha.png')), strip = pngDimensions(path.join(base, 'vivo.png'));
     assert(sheet.lado === frameSize && dims.width === Math.max(...rows) * frameSize && dims.height === rows.length * 3 * frameSize, `Folha fora do formato: ${type}`);
     assert(sheet.quadros.idle === def.nIdle && sheet.quadros.walk === walkCount && sheet.quadros.hit === hitCount && sheet.quadros.morte === def.nMorte && (sheet.quadros.surge || 0) === surgeCount, `Folha e definicao divergem: ${type}`);
@@ -111,24 +129,13 @@ for (const [type, [folder, frameSize, walkCount, hitCount, surgeCount]] of Objec
     checkedPngs += 2;
   }
   const files = ['codex.png'];
-  if (!sheet) for (const dir of ['south', 'north', 'side']) {
-    files.push(`idle_${dir}.png`);
-    for (let i = 0; i < walkCount; i++) files.push(`walk_${dir}_${i}.png`);
-    for (let i = 0; i < hitCount; i++) files.push(`hit_${dir}_${i}.png`);
-    for (let i = 0; i < surgeCount; i++) files.push(`surge_${dir}_${i}.png`);
-  }
 
   for (const name of files) {
     const file = path.join(base, name);
     assert(fs.existsSync(file), `Asset ausente: ${path.relative(root, file)}`);
     const dims = pngDimensions(file);
-    if (name !== 'codex.png') {
-      assert(dims.width === frameSize && dims.height === frameSize,
-        `Dimensao inesperada em ${path.relative(root, file)}: ${dims.width}x${dims.height}`);
-    } else {
-      assert(dims.width > 0 && dims.height > 0, `Retrato invalido: ${path.relative(root, file)}`);
-      assert(codexSource.includes(`assets/enemies/${folder}/codex.png`), `Retrato nao ligado ao Codex: ${type}`);
-    }
+    assert(dims.width > 0 && dims.height > 0, `Retrato invalido: ${path.relative(root, file)}`);
+    assert(codexSource.includes(`assets/enemies/${folder}/codex.png`), `Retrato nao ligado ao Codex: ${type}`);
     checkedPngs++;
   }
 
@@ -140,6 +147,7 @@ for (const [type, [folder, frameSize, walkCount, hitCount]] of Object.entries(ob
   assert(def, `Alias de objetivo ausente: ${type}`);
   assert(def.pasta === folder, `Pasta incorreta para o alias ${type}: ${def.pasta}`);
   assert(def.quadro === frameSize, `Tamanho de quadro incorreto para o alias ${type}: ${def.quadro}`);
+  assert(def.nMorte >= 8, `Alias sem animação de morte: ${type}`);
   assert(def.nWalk === walkCount && def.nHit === hitCount,
     `Contagem de quadros incorreta para o alias ${type}`);
   assert(api.suporta(type), `API nao reconhece o alias de objetivo ${type}`);

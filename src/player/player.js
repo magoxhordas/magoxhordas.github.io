@@ -56,7 +56,7 @@ class Player {
       this.isMoving=false; this.isCasting=false; this._dashActive=false;
       if(this.frozenTimer<=0){
         this.frozen=false;
-        spawnParts(this.x,this.y,'#bdefff',7,34);
+        spawnParts(this.x,this.y,this._pedra?'#d9d4c8':'#bdefff',7,34);
       }else{
         if(this.idx===0) _updateDashBar(this);
         return;
@@ -372,7 +372,7 @@ class Player {
   }
 
   draw(t){
-    if(MXQueda.de(this))return;                 // a cena da morte e da volta desenha por cima do mundo
+    if(MXQueda.de(this)||MXDerrota.esconde(this))return; // a cena desenha por cima do mundo
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
     const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');

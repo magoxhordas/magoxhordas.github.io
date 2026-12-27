@@ -179,7 +179,7 @@ const foto=(x={})=>({result:'defeat',mode:'campaign',difficulty:'medium',threatL
  for(const t of F.visiveis)ok(F.solido(t.x,t.y-4)&&!F.solido(t.x,t.y+20),'o pedestal não segura o herói');
  S.d.set('mvh_max_wave','21');f3.enter();ok(F.visiveis.length===4&&F.visiveis.every(t=>m.CampValley.trofeus.some(v=>v[0]===t.id)),'o jogo salvo antigo perdeu os troféus');
  S.d.set('mvh_max_wave','20');S.d.delete('rec');f3.enter();ok(F.visiveis.length===3,'chegar no chefe não é vencer o chefe');
- ok(m.CampValley.trofeus.length===6&&Object.keys(F.CHEFES).every(k=>m.CampValley.trofeus.some(t=>t[0]===k)),'falta lugar para um troféu');
+ ok(m.CampValley.trofeus.length===7&&Object.keys(F.CHEFES).every(k=>m.CampValley.trofeus.some(t=>t[0]===k)),'falta lugar para um troféu');
  ok(F.relogio(41000)==='41 s'&&F.relogio(120000)==='2 min'&&F.relogio(151000)==='2 min 31 s','o relógio da placa está errado');
  const atlas=ler('src/camp/objetos-atlas.js');for(const k of Object.keys(F.CHEFES))ok(atlas.includes('"trofeu_'+k+'"'),'falta o desenho do troféu '+k);
  console.log(`OK: novidades das seis casas do acampamento, ${cenas} conversas da fogueira (${n} verificações).`);

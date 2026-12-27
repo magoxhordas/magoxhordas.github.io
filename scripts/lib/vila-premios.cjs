@@ -65,6 +65,23 @@ function base(t,cor){
 }
 const trofeu=(cor,fn)=>()=>uma(34,46,17,42,t=>{base(t,cor);fn(t)});
 const OSSO=['#2a1f33','#574a5c','#94867f','#cabca0','#efe6c6','#fffdf0'];
+/* O rosto da Medusa em miniatura, de centro em (17,19). `olho`: 0 fechado, 1 aceso, 2 disparando.
+   `fase` balança as cobras. O Eco Olhar de Pedra (bonus-medusa.cjs) usa a mesma cabeça. */
+const MARMORE=['#3a2f45','#6b5b6b','#a08f92','#cdbbae','#efe2c8','#fffaf0'];
+const FIOS=[[-1,[17,12],[8,9],[4,3]],[1,[17,12],[26,9],[30,3]],[-1,[15,11],[12,5],[14,1]],[1,[19,11],[22,5],[21,1]],[-1,[13,16],[4,16],[2,11]],[1,[21,16],[30,16],[32,11]],[-1,[12,21],[5,24],[3,29]],[1,[22,21],[29,24],[31,29]]];
+function cabecaMedusa(t,{olho=1,fase=null,x=0,y=0}={}){
+ const m=(p,r,n,k)=>[p[0]+x+(fase===null?0:sin(fase+n*1.9)*k),p[1]+y+(fase===null?0:cos(fase*1.3+n)*k*.5),r];
+ FIOS.forEach(([s,a,b,c],n)=>{const f=m(c,1.4,n,1.8);t.peca(TINTA,q=>q.tubo([m(a,2.5,n,0),m(b,2,n,1),f],P.jade));t.peca(TINTA,q=>q.bola(f[0]+s*.4,f[1],2.3,1.8,P.jade));t.ponto(f[0]+s,f[1]-1,olho>1?'#ffffff':'#ffe08a')});
+ t.peca(TINTA,q=>{q.bola(17+x,19+y,7,7.6,MARMORE);q.poli([12+x,23+y,22+x,23+y,19+x,29+y,15+x,29+y],(u,v)=>MARMORE[T(3.4-(u-x-17)*.25-(v-y-23)*.12)])});
+ for(const s of [-1,1])t.peca(TINTA,q=>q.tubo([[17+s*6+x,16+y,2],[17+s*3+x,12.4+y,2.3],[17+x,13.6+y,2]],P.jade));
+ for(const s of [-1,1]){
+  const u=17+s*3+x;if(!olho){t.linha(u-1,19+y,u+1,19+y,MARMORE[1],1);continue}
+  if(olho>1){t.caixa(u-1,17+y,3,3,'#a94df0');t.caixa(u-1,18+y,3,1,'#ffffff');t.ponto(u,17+y,'#f0ccff')}else{t.caixa(u-1,18+y,3,2,'#8a3fd6');t.caixa(17+s*3-(s<0?1:0)+x,18+y,2,1,'#f0ccff')}
+ }
+ // Diadema e lágrima de ouro da máscara.
+ t.caixa(13+x,13+y,9,2,P.ouro[2]);t.caixa(13+x,13+y,9,1,P.ouro[4]);t.caixa(16+x,11+y,3,3,P.ouro[4]);t.ponto(17+x,12+y,'#d79bff');t.caixa(21+x,21+y,1,3,P.ouro[3]);
+ t.linha(17+x,20+y,17+x,22+y,MARMORE[2],1);t.linha(15+x,25+y,19+x,25+y,'#7d2436',1);t.ponto(24+x,21+y,MARMORE[1]);t.ponto(23+x,22+y,MARMORE[1]);
+}
 const trofeus={
  // Caveira com a coroa torta
  trofeu_skeleton_king:trofeu('#7fd6ff',t=>{
@@ -110,6 +127,8 @@ const trofeus={
   t.peca(TINTA,q=>{q.bola(15,14,7,6,P.jade);q.poli([14,9,30,14,31,18,14,19],(u,v)=>P.jade[T(4.3-(v-10)*.35-(u-14)*.02)])});
   for(const x of [20,24,28])t.linha(x,19,x,21,OSSO[5],1);for(const x of [19,23,26])t.linha(x,23,x,22,OSSO[4],1);
   t.caixa(17,12,4,3,'#ffe08a');t.caixa(19,12,1,3,TINTA);t.ponto(29,15,TINTA);
- })
+ }),
+ // Cabeça da Medusa: rosto de mármore, olhos ainda acesos e as cobras mais ofendidas do que nunca
+ trofeu_medusa:trofeu('#d79bff',t=>cabecaMedusa(t))
 };
-module.exports={pecas:{sino,laje0:laje(0),laje1:laje(1),laje2:laje(2),laje3:laje(3),fardo,almofada,...trofeus}};
+module.exports={cabecaMedusa,pecas:{sino,laje0:laje(0),laje1:laje(1),laje2:laje(2),laje3:laje(3),fardo,almofada,...trofeus}};

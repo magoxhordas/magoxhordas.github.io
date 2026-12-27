@@ -131,7 +131,7 @@ const progressRenderer=menu.slice(menu.indexOf('function _updateCollProgress(){'
 let maxWave=0;
 const detail={className:'',innerHTML:''},fill={style:{}},label={textContent:''};
 const grid={cards:[],appendChild(card){this.cards.push(card);},querySelectorAll(selector){return selector==='.coll-card'?this.cards:this.cards.filter(card=>!card.locked);}};
-const codexContext={
+const codexContext={CAMPAIGN_LAST_WAVE:35,
   SaveSystem:{readNumber(key,fallback){assert(key==='mvh_max_wave','Senhores deve reutilizar o progresso salvo');return maxWave??fallback;}},
   document:{getElementById:id=>({'coll-detail':detail,'coll-grid':grid,'coll-prog-fill':fill,'coll-prog-label':label}[id])},
   collCard:(icon,name,hint,locked,onClick)=>({icon,name,hint,locked,onClick}),
@@ -140,18 +140,18 @@ const codexContext={
 };
 vm.createContext(codexContext);
 vm.runInContext(`${bossRenderer}\n${progressRenderer}`,codexContext);
-const waves=[4,5,9,10,14,15,18,20,23,25,28,30];
-for(const reached of [0,3,4,5,8,9,10,13,14,15,17,18,20,22,23,25,28,30]){
+const waves=[4,5,9,10,14,15,18,20,23,25,28,30,33,35];
+for(const reached of [0,3,4,5,8,9,10,13,14,15,17,18,20,22,23,25,28,30,32,33,35]){
   maxWave=reached;grid.cards=[];codexContext.renderCollBosses(grid);codexContext._updateCollProgress();
-  assert(grid.cards.length===12,'Senhores precisa conter seis chefes e seis mini-chefes');
-  assert(new Set(grid.cards.map(card=>card.name)).size===12,'Senhores contém entradas duplicadas');
+  assert(grid.cards.length===14,'Senhores precisa conter sete chefes e sete mini-chefes');
+  assert(new Set(grid.cards.map(card=>card.name)).size===14,'Senhores contém entradas duplicadas');
   grid.cards.forEach((card,index)=>{
     assert(card.hint===`Onda ${waves[index]}`,'chefes fora da ordem ou onda incorreta');
     assert(card.locked===(reached<waves[index]),`desbloqueio incorreto: ${card.name} com progresso ${reached}`);
     assert(card.locked?card.onClick===null:typeof card.onClick==='function','carta revelada precisa abrir detalhes, bloqueada não');
     assert(fs.existsSync(path.join(root,card.icon.artPath)),`retrato ausente: ${card.name}`);
   });
-  assert(label.textContent===`${waves.filter(wave=>reached>=wave).length} / 12`,'contador de Senhores não acompanha os mini-chefes');
+  assert(label.textContent===`${waves.filter(wave=>reached>=wave).length} / 14`,'contador de Senhores não acompanha os mini-chefes');
 }
 
 // Os números mostrados para os mini-chefes precisam corresponder ao combate.

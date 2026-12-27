@@ -14,7 +14,7 @@ const codex=read('src/ui/menu-codex-system.js');
 const settings=read('src/ui/settings-system.js');
 
 const assets=[
-  'assets/menu/logo.png','assets/menu/bg-principal.jpg','assets/menu/bg-modo-jogo.jpg',
+  'assets/menu/bg-modo-jogo.jpg',
   'assets/menu/bg-dif-easy.jpg','assets/menu/bg-dif-medium.jpg','assets/menu/bg-dif-hard.jpg',
   'assets/menu/bg-chefao.jpg','assets/heroes/bg-mage.jpg','assets/heroes/bg-warrior.jpg',
   'assets/heroes/bg-archer.jpg','assets/heroes/bg-viking.jpg','assets/heroes/bg-necromancer.jpg'
@@ -30,7 +30,14 @@ assert(/window\.RECURSOS\s*=\s*\{[^}]*dungeon:false/.test(html),'flag central da
 assert(html.includes("{rotulo:'Dungeon',        icone:'portal',     acao:()=>startDungeonMode(), recurso:'dungeon'}"),'menu nao vincula Dungeon a flag');
 assert(html.includes("MP_TODOS.filter(it=>!it.recurso||window.recursoLigado(it.recurso))"),'menu nao filtra recursos desligados');
 assert(html.includes('id="mode-menu"')&&html.includes('id="play-menu"'),'fluxo modo/dificuldade nao foi separado');
-assert(html.includes("background:url('assets/menu/bg-principal.jpg')"),'fundo principal nao foi integrado');
+// A arte antiga do menu piscava antes de os estilos novos chegarem. Nem no HTML ela pode voltar.
+for(const velho of ['assets/menu/logo.png','assets/menu/bg-principal.jpg','TERRA-MÉDIA</div>','Crônicas da Terra-Média','class="mp-logo"'])assert(!html.includes(velho),`o menu antigo voltou para a pagina: ${velho}`);
+{const cru=read('index.html'),corpo=cru.slice(cru.indexOf('<body>')+6).trim();
+ assert(corpo.startsWith('<div id="mx-abertura"'),'a tela de abertura precisa ser a primeira coisa da pagina');
+ assert(/^<div id="mx-abertura"[^\n]*<\/div>\r?\n<script src="src\/core\/abertura\.js/.test(corpo),'abertura.js precisa vir logo depois da tela');
+ assert(cru.indexOf('src/ui/abertura.css')<cru.indexOf('<body>'),'o estilo da abertura precisa vir antes do corpo');
+ assert(Number(/data-total="(\d+)"/.exec(cru)?.[1])===(cru.match(/<script\b/g)||[]).length,'a barra da abertura conta errado');
+ assert(/data:image\/png;base64,[\w+/]{800}/.test(read('src/ui/abertura.css')),'o desenho da abertura precisa estar dentro do estilo');}
 assert(html.includes('const url=`assets/heroes/bg-${classe}.jpg`;'),'selecao de herois nao usa os fundos por classe');
 assert(html.includes('src/ui/menu-particles.js'),'particulas fora do index.html');
 

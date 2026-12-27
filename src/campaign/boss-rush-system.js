@@ -39,6 +39,8 @@ const BOSS_RUSH_ART={
   borralho:{path:'assets/bosses/borralho/icon.png',color:'#ff9a3d'},
   kraken:{path:'assets/bosses/kraken/icon.png',color:'#e2557f'},
   hydra:{path:'assets/bosses/hydra/icon.png',color:'#3aa898'},
+  chimera:{path:'assets/bosses/chimera/icon.png',color:'#ff9a3a'},
+  medusa:{path:'assets/bosses/medusa/icon.png',color:'#c78aee'},
 };
 
 function bossRushPixelIcon(b,size=46){
@@ -66,9 +68,9 @@ const BR_POR_PAGINA=8;
 const BR_GRUPOS=[['senhor','SENHORES'],['guardiao','GUARDIÕES'],['criatura','CRIATURAS']];
 // Apelido do chefe nas falas (boss-voices.js); a Caçadora traz o dela em boss-data.
 // Nome curto embaixo do retrato (o inteiro fica na ficha): uma linha só, sem quebrar no meio.
-const BR_CURTO={skeleton_king:'Rei',aracne:'Aracne',frost:'Gigante',sandworm:'Verme',brute:'Bruto',hunter_spider:'Caçadora',white_wolf:'Lobo',dune_breaker:'Dunas',borralho:'Borralho',kraken:'Kraken',hydra:'Hidra'};
+const BR_CURTO={skeleton_king:'Rei',aracne:'Aracne',frost:'Gigante',sandworm:'Verme',brute:'Bruto',hunter_spider:'Caçadora',white_wolf:'Lobo',dune_breaker:'Dunas',borralho:'Borralho',kraken:'Kraken',hydra:'Hidra',chimera:'Quimera',medusa:'Medusa'};
 const brCurto=b=>(b.petId&&typeof PET_DEFS!=='undefined'?PET_DEFS[b.petId]?.name:BR_CURTO[b.id])||b.name;
-const BR_VOZES={skeleton_king:'boss_skel_king',aracne:'boss_aracne',frost:'boss_frost',sandworm:'boss_sandworm',balrog:'boss_balrog',brute:'boss_brute',white_wolf:'boss_white_wolf',dune_breaker:'boss_dune_breaker',borralho:'boss_borralho',kraken:'boss_kraken',hydra:'boss_hydra'};
+const BR_VOZES={skeleton_king:'boss_skel_king',aracne:'boss_aracne',frost:'boss_frost',sandworm:'boss_sandworm',balrog:'boss_balrog',brute:'boss_brute',white_wolf:'boss_white_wolf',dune_breaker:'boss_dune_breaker',borralho:'boss_borralho',kraken:'boss_kraken',hydra:'boss_hydra',chimera:'boss_chimera',medusa:'boss_medusa'};
 let brPagina=0,brFoco=null,brArrasto=null,brEngolir=0;
 
 const brEsc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -128,7 +130,7 @@ function brPintarFicha(entradas=brEntradas()){
       <small class="br-ficha-tipo">${brEsc(f.tipo)}</small>
       <h2 class="br-ficha-nome">${brEsc(b.name)}</h2>
       ${f.lema?`<p class="br-ficha-lema">${brEsc(f.lema)}</p>`:''}
-      ${f.arena?`<p class="br-ficha-arena"><b>ARENA</b> ${brEsc(f.arena)}</p>`:''}
+      ${f.arena?`<p class="br-ficha-arena"><b>ARENA</b> ${brEsc(f.arena.replace(/^ARENA /,''))}</p>`:''}
       ${f.golpes.length?`<ul class="br-ficha-golpes" aria-label="Golpes">${f.golpes.map(g=>`<li>${brEsc(g)}</li>`).join('')}</ul>`:''}
       <p class="br-ficha-estado">${brEsc(f.estado)}</p>
     </div>
@@ -310,8 +312,8 @@ function prepareBossRushArena(b){
     bossOrc=null;bossSkel=null;bossSpider=null;bossMajor=null;
     if(typeof petBoss!=='undefined')petBoss=null;
   }
-  // O convés que a hidra quebrou volta inteiro para o próximo da fila.
-  globalThis.MXNavio?.reset();
+  // O convés que a hidra quebrou e as estátuas da Medusa voltam inteiros para o próximo da fila.
+  globalThis.MXNavio?.reset();globalThis.MXGrecia?.reset();
   buildBG(arena);
   const arrivals=[];
   if(player&&!player.dead)arrivals.push(player);
@@ -367,7 +369,7 @@ function spawnNextBossRush(){
     // Regular boss
     const petHpWrap=document.getElementById('pet-enc-hpbar-wrap');
     if(petHpWrap)petHpWrap.classList.remove('visible');
-    const ctors={BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossOrc,BossBrute,BossWhiteWolf,BossDuneBreaker,BossBorralho,BossKraken,BossHydra};
+    const ctors={BossSkeletonKing,BossAracne,BossFrostBehemoth,BossSandworm,BossBalrog,BossOrc,BossBrute,BossWhiteWolf,BossDuneBreaker,BossBorralho,BossKraken,BossHydra,BossChimera,BossMedusa};
     const ctor=ctors[b.cls]||BossOrc;
     bossMajor=new ctor(b.wave||5);
     bossMajor.x=W/2; bossMajor.y=240; globalThis.MXRun?.boss(bossMajor);
@@ -436,7 +438,7 @@ function showVictoryScreen(mode='bossrush'){
   if(raf){cancelAnimationFrame(raf);raf=null;}
   if(typeof PostRunScreen!=='undefined'){
     savePersistentData(true);
-    PostRunScreen.finishAndOpen('victory',{wave:mode==='campaign'?30:Math.max(1,bossRushCurrent),level:Math.max(player?.level||1,player2?.level||1)});
+    PostRunScreen.finishAndOpen('victory',{wave:mode==='campaign'?CAMPAIGN_LAST_WAVE:Math.max(1,bossRushCurrent),level:Math.max(player?.level||1,player2?.level||1)});
     return;
   }
   const campaignClear=mode==='campaign';
@@ -445,7 +447,7 @@ function showVictoryScreen(mode='bossrush'){
   document.getElementById('vic-emblem').textContent=campaignClear?'👑':'🏆';
   document.getElementById('vic-title').textContent=campaignClear?'JOGO CONCLUÍDO!':'VITÓRIA!';
   document.getElementById('vic-sub').textContent=campaignClear
-    ?'— A HIDRA AFUNDOU · A CAMPANHA FOI ZERADA —'
+    ?'— A MEDUSA PERDEU A CABEÇA · A CAMPANHA FOI ZERADA —'
     :'— Todas as criaturas foram derrotadas —';
   const hubBtn=document.getElementById('vic-hub-btn');
   hubBtn.style.display=campaignClear?'none':'';
@@ -453,7 +455,7 @@ function showVictoryScreen(mode='bossrush'){
   // Stats
   const p2line=gameMode===2&&player2?`<br>Nível P2: <b>${player2.level}</b>`:'';
   document.getElementById('vic-stats').innerHTML=
-    (campaignClear?`Campanha concluída: <b>Onda 30</b><br>`:`Ondas sobrevividas: <b>${totalWavesSurvived}</b><br>`)+
+    (campaignClear?`Campanha concluída: <b>Onda ${CAMPAIGN_LAST_WAVE}</b><br>`:`Ondas sobrevividas: <b>${totalWavesSurvived}</b><br>`)+
     `Monstros eliminados: <b>${kills}</b><br>`+
     `Nível P1: <b>${player?player.level:1}</b>${p2line}`;
   // Boss chips
@@ -465,7 +467,8 @@ function showVictoryScreen(mode='bossrush'){
     {icon:'❄',name:'Behemoth Glacial'},
     {icon:'🐍',name:'Verme da Areia'},
     {icon:'🔥',name:'Balrog'},
-    {icon:'🐉',name:'Hidra dos Afogados'}
+    {icon:'🐉',name:'Hidra dos Afogados'},
+    {icon:'🐍',name:'Medusa'}
   ]:(bossRushQueue||[]);
   clearedBosses.forEach((b,i)=>{
     const chip=document.createElement('div');
@@ -534,16 +537,16 @@ function completeCampaign(){
   state='victory';
   document.body.classList.remove('campaign-coop-active');
   totalWavesSurvived++;
-  MXMaldicao.paga(30);
+  MXMaldicao.paga(CAMPAIGN_LAST_WAVE);
   growFarm(1);
   const d=DIFF[difficulty]||DIFF.medium;
-  totalCoins+=Math.max(1,Math.round(d.waveBonusBase+30*d.waveBonusRate));
-  if(SaveSystem.readNumber('mvh_max_wave',0)<30) SaveSystem.writeText('mvh_max_wave',30);
+  totalCoins+=Math.max(1,Math.round(d.waveBonusBase+CAMPAIGN_LAST_WAVE*d.waveBonusRate));
+  if(SaveSystem.readNumber('mvh_max_wave',0)<CAMPAIGN_LAST_WAVE) SaveSystem.writeText('mvh_max_wave',CAMPAIGN_LAST_WAVE);
   SaveSystem.writeText('mvh_campaign_complete','1');
   savePersistentData(true);
   spawnParts(W/2,H/2,'#ffcc44',36,145);
-  spawnParts(W/2,H/2,'#6fe6dd',30,125);
-  spawnLevelUpNotice(W/2,H/2-44,'👑 A HIDRA AFUNDOU!',0);
+  spawnParts(W/2,H/2,'#e0a6ff',30,125);
+  spawnLevelUpNotice(W/2,H/2-44,'👑 A MEDUSA PERDEU A CABEÇA!',0);
   if(typeof Audio!=='undefined') Audio.stopMusic(.9);
   scheduleVictoryScreen('campaign',1900);
 }

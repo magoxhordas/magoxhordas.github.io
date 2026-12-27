@@ -8,7 +8,8 @@
   snow:{ground:['#10193a','#162651','#1b3564','#224675','#295784','#3a6c98','#578cb3'],edge:['#0c1635','#1b2b5b','#466797','#a9edff'],sigil:'#99eaff',dust:'#e4fcff',flame:['#3277ee','#47e9ff','#f0fff9']},
   desert:{ground:['#4c2236','#693039','#813f40','#994d42','#ae6044','#c17147','#df9050'],edge:['#27142b','#592239','#9b483d','#f3a552'],sigil:'#ffe59e',dust:'#ffde97',flame:['#ee661c','#ffc345','#fffbcb']},
   volcano:{ground:['#100d22','#1b1128','#26162f','#311e37','#402439','#522d40','#763244'],edge:['#0e0a1b','#26112c','#5f2037','#ca4a34'],sigil:'#ff9856',dust:'#ff9c43',flame:['#f52815','#ff7824','#ffeb78']},
-  ship:{ground:['#120c17','#241720','#3b2529','#543630','#6d4a38','#8a6245','#ae8257'],edge:['#0b0913','#241720','#543630','#cf9d63'],sigil:'#84e6e4',dust:'#cdf4f2',flame:['#e8641c','#ffb43c','#fff4bb']}
+  ship:{ground:['#120c17','#241720','#3b2529','#543630','#6d4a38','#8a6245','#ae8257'],edge:['#0b0913','#241720','#543630','#cf9d63'],sigil:'#84e6e4',dust:'#cdf4f2',flame:['#e8641c','#ffb43c','#fff4bb']},
+  greece:{ground:['#0c0918','#171329','#231e3b','#322b50','#443c67','#5c5381','#7f75a4'],edge:['#0b0817','#1a1530','#4c4366','#d2c6cb'],sigil:'#b86cff',dust:'#c9b6e8',flame:['#e0561c','#ffa83c','#fff0b8']}
  };
  const skies={};
  function skyFor(id){
@@ -20,6 +21,7 @@
  Object.keys(themes).forEach(skyFor);
  function ground(p){
   if(p.arena==='ship')return g.MXShipGround.ground(p);
+  if(p.arena==='greece')return g.MXGreciaChao.ground(p);
   const {world,c,W,H,T,B,L,X,seed,arena,rand,int,pick,box,poly,line,oval,stroke,ring,grad,halo,gem,block,crystal}=p;
   const {ground:pal,edge,sigil}=themes[arena];
   const forest=arena==='forest',sand=arena==='desert',ice=arena==='snow',lava=arena==='volcano',crypt=arena==='crypt';

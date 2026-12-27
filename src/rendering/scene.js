@@ -1,6 +1,6 @@
 (function(g){
  const w=g.MXWorld,cam=g.MXCamera,d=g.MXDirector,fx=g.MXCombat,cfg=w.cfg;
- const colors={crypt:'#bf95ff',forest:'#90df88',snow:'#6bcfff',desert:'#fac16c',volcano:'#ff7856',ship:'#63d8d0'};
+ const colors={crypt:'#bf95ff',forest:'#90df88',snow:'#6bcfff',desert:'#fac16c',volcano:'#ff7856',ship:'#63d8d0',greece:'#d79bff'};
  const atlas=g.MXProps(),lights=new Map();
  function pool(c,x,y,r,col,alpha=1){
    if(!lights.has(col)){
@@ -111,7 +111,7 @@
      }
      for(const f of fx.floors)oval(c,f.x,f.y,47,47,'#ef69314a','#ff9c53');
      for(const p of MXRun.deaths){
-       const e=p.e,k=p.ttl/(p.dura||.34),cai=g.InimigosNormais?.DEFS[e.type]?.nMorte;c.save();c.globalAlpha=cai?Math.min(1,k*3):k;
+       const e=p.e,k=p.ttl/(p.dura||.34),cai=g.InimigosNormais?.DEFS[e.type]?.nMorte;c.save();c.globalAlpha=cai?Math.min(1,p.ttl*5):k; // com folha, só some no último quinto de segundo
        g.MXActors.death(c,e,k);
        if(cai){e._queda=1-k;e._drawSprite(t,e.frameIdx,e.dir==='right',e.scale)}
        else{c.translate(e.x,e.y+e.radius);if(!cfg.motion)c.rotate((1-k)*(e.hasShield?.65:1.3));c.translate(-e.x,-e.y-e.radius);e._drawSprite(t,e.frameIdx,e.dir==='right',e.scale)}

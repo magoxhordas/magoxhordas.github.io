@@ -34,6 +34,8 @@
     BossBorralho:      { nome: 'BORRALHO',              icone: 'borralho', marcos: [{ pct: 0.50, texto: 'FOGO AZUL' }] },
     BossKraken:        { nome: 'KRAKEN DO PORÃO',       icone: 'kraken',   marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
     BossHydra:         { nome: 'HIDRA DOS AFOGADOS',    icone: 'hydra',    marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
+    BossChimera:       { nome: 'QUIMERA',               icone: 'chimera',  marcos: [{ pct: 0.50, texto: 'FÚRIA' }] },
+    BossMedusa:        { nome: 'MEDUSA',                icone: 'medusa',   marcos: [{ pct: 0.50, texto: 'SEM MÁSCARA' }] },
     BossBrute:         { nome: 'BRUTAMONTES DA GUERRA', icone: 'orc',      marcos: [{ pct: 0.40, texto: 'FÚRIA' }] },
   };
 

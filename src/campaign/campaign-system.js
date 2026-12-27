@@ -1,5 +1,6 @@
-const {CAMPAIGN_CHAPTER_DURATION,CAMPAIGN_CHAPTERS}=window.MagoCampaignChapterData;
+const {CAMPAIGN_CHAPTER_DURATION,CAMPAIGN_CHAPTERS,CAMPAIGN_LAST_WAVE}=window.MagoCampaignChapterData;
 function campaignArenaForWave(nextWave){
+  if(nextWave>=31) return 'greece';
   if(nextWave>=26) return 'ship';
   if(nextWave>=21) return 'volcano';
   if(nextWave>=16) return 'desert';
@@ -47,7 +48,7 @@ function spawnWaveObstacles(){
 
 // ═══════════════════════════════════════════════════════
 // ABERTURAS CINEMATOGRÁFICAS DOS BIOMAS DA CAMPANHA
-// Ondas 1, 6, 11, 16, 21 e 26: 6 segundos, jogo pausado e HUD oculta.
+// Ondas 1, 6, 11, 16, 21, 26 e 31: 6 segundos, jogo pausado e HUD oculta.
 // ═══════════════════════════════════════════════════════
 
 
@@ -97,7 +98,7 @@ function maybeStartCampaignChapter(currentWave){
    herói sobe em degraus e cada chefe tem o próprio jeito de ganhar tempo (escudo, cura, três
    cabeças): com um multiplicador só, uns caíam em segundos e outros passavam de três minutos.
    O Modo Chefão não usa esta tabela. */
-const BOSS_HP_ONDA={5:.92,10:2.1,15:.95,20:2.1,25:1.5,30:.75};
+const BOSS_HP_ONDA={5:.92,10:2.1,15:.95,20:2.1,25:1.5,30:.75,35:2.8};
 function updateCampaignBiomeAndBoss(wildPetFight){
   // ── Biome transitions ──
   if(wave===6&&currentArena!=='forest'){ buildBG('forest'); if(typeof Audio!=='undefined')Audio.playCombatMusic('forest'); spawnLevelUpNotice(W/2,H/2-30,'TEIA ANCESTRAL',0); }
@@ -105,7 +106,8 @@ function updateCampaignBiomeAndBoss(wildPetFight){
   if(wave===16&&currentArena!=='desert'){ buildBG('desert'); if(typeof Audio!=='undefined')Audio.playCombatMusic('desert'); spawnLevelUpNotice(W/2,H/2-30,'CEMITÉRIO DOS DRAGÕES',0); }
   if(wave===21&&currentArena!=='volcano'){ buildBG('volcano'); if(typeof Audio!=='undefined')Audio.playCombatMusic('volcano'); spawnLevelUpNotice(W/2,H/2-30,'CORAÇÃO DA MONTANHA',0); }
   if(wave===26&&currentArena!=='ship'){ buildBG('ship'); if(typeof Audio!=='undefined')Audio.playCombatMusic('ship'); spawnLevelUpNotice(W/2,H/2-30,'NAVIO DOS AFOGADOS',0); }
-  // ── Boss spawns at wave 5,10,15,20,25,30 ──
+  if(wave===31&&currentArena!=='greece'){ buildBG('greece'); if(typeof Audio!=='undefined')Audio.playCombatMusic('greece'); spawnLevelUpNotice(W/2,H/2-30,'ARENA DAS GÓRGONAS',0); }
+  // ── Boss spawns at wave 5,10,15,20,25,30,35 ──
   if(!wildPetFight&&wave%5===0&&wave>=5&&!bossSpawnedThisWave&&!bossMajor){
     bossSpawnedThisWave=true; bossWarning=1800;
     if(wave===5) bossMajor=new BossSkeletonKing(wave);
@@ -114,6 +116,7 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     else if(wave===20) bossMajor=new BossSandworm(wave);
     else if(wave===25) bossMajor=new BossBalrog(wave);
     else if(wave===30) bossMajor=new BossHydra(wave);
+    else if(wave===35) bossMajor=new BossMedusa(wave);
     else bossMajor=(wave>30&&wave%10===0)?new BossBrute(wave):new BossOrc(wave);
     globalThis.MXRun?.boss(bossMajor);
     // FIX v10: raridade de boss (Solo Leveling) existia mas nunca era aplicada
@@ -132,15 +135,15 @@ function updateCampaignBiomeAndBoss(wildPetFight){
     }
     if(typeof campaignObjectives!=='undefined')campaignObjectives.onBossSpawn(bossMajor,wave);
     if(typeof RunStats!=='undefined'){
-      const runBossId={5:'skeleton_king',10:'aracne',15:'ice_giant',20:'worm',25:'balrog',30:'hydra'}[wave]||bossMajor.type||'boss';
-      const runBossName={5:'Rei Cadáver',10:'Aracne',15:'Gigante de Gelo',20:'Verme Devorador',25:'Balrog',30:'Hidra dos Afogados'}[wave]||bossMajor.name||bossMajor.constructor?.name||'Chefão';
+      const runBossId={5:'skeleton_king',10:'aracne',15:'ice_giant',20:'worm',25:'balrog',30:'hydra',35:'medusa'}[wave]||bossMajor.type||'boss';
+      const runBossName={5:'Rei Cadáver',10:'Aracne',15:'Gigante de Gelo',20:'Verme Devorador',25:'Balrog',30:'Hidra dos Afogados',35:'Medusa'}[wave]||bossMajor.name||bossMajor.constructor?.name||'Chefão';
       RunStats.recordBossStart({id:runBossId,name:runBossName});
     }
     // O sorteio ocorre uma única vez por encontro e somente na campanha.
     if(typeof BossModifierSystem!=='undefined')BossModifierSystem.aoNascerChefe(bossMajor);
     CampProgressionSystem.onBossStarted([player,player2],bossMajor);
     if(typeof Audio!=='undefined'){
-      const bossTheme={5:'skeleton_king',10:'aracne',15:'frost',20:'sandworm',25:'balrog',30:'hydra'}[wave]||bossMajor.type||'default';
+      const bossTheme={5:'skeleton_king',10:'aracne',15:'frost',20:'sandworm',25:'balrog',30:'hydra',35:'medusa'}[wave]||bossMajor.type||'default';
       Audio.playBossMusic(bossTheme);
       Audio.playBossSpawn();
     }

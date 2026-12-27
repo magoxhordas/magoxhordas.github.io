@@ -36,20 +36,20 @@ vm.runInContext(source.bossData,sandbox,{filename:files.bossData});
 vm.runInContext(source.chapterData,sandbox,{filename:files.chapterData});
 const bossData=sandbox.MagoCampaignBossData;
 const chapterData=sandbox.MagoCampaignChapterData;
-ok(bossData.BOSS_RUSH_LIST.length===12,'catálogo do Boss Rush deve ter doze chefes (onze classes e o duelo da Caçadora)');
+ok(bossData.BOSS_RUSH_LIST.length===14,'catálogo do Boss Rush deve ter quatorze chefes (treze classes e o duelo da Caçadora)');
 ok(bossData.BOSS_RUSH_LIST.filter(item=>item.duel).map(item=>item.id).join(',')==='hunter_spider','só a Caçadora entra como duelo');
-ok(bossData.BOSS_RUSH_LIST.filter(item=>item.guardiao).map(item=>item.id).join(',')==='brute,hunter_spider,white_wolf,dune_breaker,borralho,kraken','a aba dos guardiões mudou');
+ok(bossData.BOSS_RUSH_LIST.filter(item=>item.guardiao).map(item=>item.id).join(',')==='brute,hunter_spider,white_wolf,dune_breaker,borralho,kraken,chimera','a aba dos guardiões mudou');
 ok(bossData.PET_BOSS_RUSH_LIST.length===5,'catálogo do Boss Rush deve manter cinco criaturas');
 for(const [id,wave,arena] of [
   ['skeleton_king',5,'crypt'],['aracne',10,'forest'],['frost',15,'snow'],
-  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hydra',30,'ship'],['kraken',28,'ship'],['white_wolf',14,'snow'],['dune_breaker',18,'desert'],['borralho',23,'volcano'],['hunter_spider',9,'forest']
+  ['sandworm',20,'desert'],['balrog',25,'volcano'],['hydra',30,'ship'],['medusa',35,'greece'],['chimera',33,'greece'],['kraken',28,'ship'],['white_wolf',14,'snow'],['dune_breaker',18,'desert'],['borralho',23,'volcano'],['hunter_spider',9,'forest']
 ]){
   const boss=bossData.BOSS_RUSH_LIST.find(item=>item.id===id);
   ok(boss?.wave===wave&&boss?.arena===arena,`${id} perdeu onda ou arena canônica`);
 }
 ok(chapterData.CAMPAIGN_CHAPTER_DURATION===6000,'capítulos devem durar seis segundos');
-ok(Object.keys(chapterData.CAMPAIGN_CHAPTERS).join(',')==='1,6,11,16,21,26','marcos dos seis capítulos foram alterados');
-for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano'],[26,'ship']]){
+ok(Object.keys(chapterData.CAMPAIGN_CHAPTERS).join(',')==='1,6,11,16,21,26,31','marcos dos sete capítulos foram alterados');
+for(const [wave,arena] of [[1,'crypt'],[6,'forest'],[11,'snow'],[16,'desert'],[21,'volcano'],[26,'ship'],[31,'greece']]){
   ok(chapterData.CAMPAIGN_CHAPTERS[wave]?.arena===arena,`capítulo da onda ${wave} perdeu a arena ${arena}`);
 }
 
@@ -77,7 +77,7 @@ has(source.bossRush,"if(campaignCompletionPending||state==='victory'||state==='d
 for(const contract of [
   'function prepareBossRushArena(b)','resetCampaignMapObjects();','buildBG(arena);',
   'function spawnNextBossRush()','function endBossRush(victory)','function completeCampaign()',
-  "SaveSystem.writeText('mvh_campaign_complete','1')","SaveSystem.writeText('mvh_max_wave',30)",
+  "SaveSystem.writeText('mvh_campaign_complete','1')","SaveSystem.writeText('mvh_max_wave',CAMPAIGN_LAST_WAVE)",
   'let campaignVictoryRevealTimer=null;','function cancelPendingVictoryReveal()',
   "scheduleVictoryScreen('bossrush',2600)","scheduleVictoryScreen('campaign',1900)"
 ]) has(source.bossRush,contract);

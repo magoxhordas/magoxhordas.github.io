@@ -82,4 +82,17 @@ Medido no mesmo computador, Chrome sem janela, 1.920 × 1.056, versão publicada
 | Processador quatro vezes mais lento | 7 / 14 |
 | Hidra, processador quatro vezes mais lento | 28 / 44 |
 
-As três últimas linhas foram medidas com as duas versões rodando ao mesmo tempo. Quarenta segundos de luta e a passagem pelos seis mapas não acumularam memória. [verify-leveza.mjs](../scripts/verify-leveza.mjs) conta as chamadas e impede que esses custos voltem.
+As três últimas linhas foram medidas com as duas versões rodando ao mesmo tempo. Quarenta segundos de luta e a passagem pelos seis primeiros mapas não acumularam memória. [verify-leveza.mjs](../scripts/verify-leveza.mjs) conta as chamadas e impede que esses custos voltem.
+
+A Arena das Górgonas foi medida do mesmo jeito, com o processador quatro vezes mais lento, em 1.280 × 720 e com 14 inimigos na tela:
+
+| Situação | Quadros por segundo |
+| --- | --- |
+| Hidra, para comparar | 45 |
+| Onda 32, com a plateia | 68 |
+| Medusa, primeira fase | 69 a 70, conforme o golpe |
+| Medusa, segunda fase | 60 a 70, conforme o golpe |
+
+As duas linhas da Medusa são das lutas sem inimigos comuns, repetindo um golpe por vez; a mais pesada é a obra-prima. A maior parada na troca de fase foi de 38 ms: a folha da segunda fase é aberta na memória quando a vida da Medusa cai abaixo de 75%, e não na hora de aparecer.
+
+As quedas da horda foram medidas no navio, também com o processador quatro vezes mais lento, com 13 inimigos morrendo a cada 240 ms. Com todas as quedas na tela foram 63 quadros por segundo; sem desenhar nenhuma, 67.

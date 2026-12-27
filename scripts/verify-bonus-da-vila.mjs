@@ -126,7 +126,7 @@ function jogo({salvo,classe='warrior',duplas=false}={}){
  ok(P.ARTIFACT_DEFS.perola_afogada.wave===30&&P.ECHO_DEFS.filter(e=>e.artifact==='perola_afogada').length===3,'a pérola abre três Ecos');
  g.wave=30;ok(P.awardCampaignArtifact('perola_afogada',{x:1,y:1})&&P.quantity('perola_afogada')===10,'a Hidra entrega a pérola na onda 30');
  const ativos=()=>P.exportState().equippedEchoes.join();
- ok(P.echoLimit()===6&&P.toggleEcho('rei_ossos').saiu==='rei_carrasco'&&ativos()==='hidra_bocas,rei_ossos','outro Eco do mesmo chefe entra no lugar do primeiro');
+ ok(P.echoLimit()===7&&P.toggleEcho('rei_ossos').saiu==='rei_carrasco'&&ativos()==='hidra_bocas,rei_ossos','outro Eco do mesmo chefe entra no lugar do primeiro');
  ok(g.CampProgressionCore.migrateState({...P.exportState(),equippedEchoes:['hidra_bocas','hidra_mare','rei_ossos','hidra_cabeca','rei_carrasco']}).equippedEchoes.join()==='hidra_bocas,rei_ossos','salvamento antigo fica com o primeiro de cada chefe');
  // Quem comprou o Quarto Eco recebe tudo de volta, uma vez só.
  {const antes=['perola_afogada','cogumelo_lua','raiz_sangue','pedra','erva'].map(P.quantity);g.metaUpgrades.destino_eco=true;

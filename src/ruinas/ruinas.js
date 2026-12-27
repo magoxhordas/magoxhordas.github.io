@@ -24,7 +24,7 @@ const folha=()=>{if(!img){img=new Image();img.src='assets/ruinas/sala.png'}retur
 /* ── Quando a porta aparece ── */
 function novaPartida(){garantida=2+F(Math.random()*3);abertas=0;limpa()}
 /* Uma porta certa por partida, cedo; depois dela, uma segunda é rara. Nunca antes de chefe ou capítulo. */
-function cabe(onda){return !bossRushMode&&!g.MXTreino?.ativo&&onda>0&&onda%5!==0&&onda<30}
+function cabe(onda){return !bossRushMode&&!g.MXTreino?.ativo&&onda>0&&onda%5!==0&&onda<g.MagoCampaignChapterData.CAMPAIGN_LAST_WAVE}
 function tenta(onda,seguir){
  if(!cabe(onda))return false;
  const certa=!abertas&&onda>=garantida,extra=abertas===1&&onda>=11&&Math.random()<CHANCE_EXTRA;

@@ -6,6 +6,7 @@ function buildBG(arenaType){
   currentArena=arenaType||'castle';
   if(currentArena!=='castle'){
     if(player)MXRun.enter(currentArena);
+    if(typeof bossRushMode==='undefined'||!bossRushMode)globalThis.InimigosNormais?.aquecer?.(currentArena);
     return;
   }
   // Bootstrap only. This canvas is never stretched or tiled into a chapter.

@@ -52,7 +52,7 @@ const roda=(m,s,f)=>vm.runInContext(s,m,{filename:f});
  const instinto=heroi('aracne_instinto');S.onPlayerDamaged(instinto);relogio+=600000;ok(S.damageBonus(instinto,{hp:9,maxHp:9})===0,'o Instinto carregou com o jogo pausado');luta+=5000;ok(S.damageBonus(instinto,{hp:9,maxHp:9})>0,'o Instinto não carregou lutando');
  // Um elite por mapa: sem ele, três Ecos, uma refeição e dois contratos ficam parados no mapa inteiro.
  const e=mundo();roda(e,trecho(ler('src/enemies/spawn.js'),'function pickType','\n}\n')+'\n}\nglobalThis.pickType=pickType;','spawn.js');
- for(const [de,ate,mapa] of [[2,5,'castelo'],[6,10,'floresta'],[11,15,'neve'],[16,20,'deserto'],[21,25,'vulcão'],[26,30,'navio']]){
+ for(const [de,ate,mapa] of [[2,5,'castelo'],[6,10,'floresta'],[11,15,'neve'],[16,20,'deserto'],[21,25,'vulcão'],[26,30,'navio'],[31,35,'arena']]){
   const tipos=new Set();for(let o=de;o<=ate;o++)for(let i=0;i<300;i++)tipos.add(e.pickType(o));
   const elites=[...tipos].filter(type=>S.isElite({type}));ok(elites.length>=1&&elites.length<tipos.size,`${mapa}: elites = ${elites.join(', ')||'nenhum'}`);
   const fome=heroi('verme_fome','verme_predador');S.onEnemyKilled(fome,{type:elites[0]});ok(S.movementMultiplier(fome)>1&&S.damageBonus(fome,{type:elites[0],hp:9,maxHp:9})>0,mapa+': os Ecos de elite não reagiram');

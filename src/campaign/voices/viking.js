@@ -463,6 +463,90 @@ MXBossVoices.hero('viking',{
    C: Era isso que estava coçando?
    H: ABRE A BOCA! Todas! Não lembro qual foi!`
  },
+ boss_chimera:{
+  any:`
+   C: Eu sou o terror da arena! Metade fogo, metade fúria!
+   H: METADE BODE!
+   C: Não tem nenhum bode aqui!
+   H: OI, BODE! BONITOS CHIFRES! OS MEUS SÃO DE VACA!
+
+   C: Trema, homem do norte! Eu sou três feras em uma!
+   H: TRÊS JANTARES EM UM! É MEU ANIVERSÁRIO!
+   C: Você não pode me COMER!
+   H: O rabo é acompanhamento, né? Minha avó faz com batata!
+
+   C: Este rugido já derrubou muralhas! ROOOAR!
+   H: BOA! Agora eu! AAAAAAAH!
+   C: ...A plateia rachou.
+   H: ERA DE PEDRA! JÁ VEIO COM DEFEITO!
+
+   C: Curve-se diante da nobreza da minha juba!
+   H: PARECE A BARBA DO MEU TIO! SÓ QUE LIMPA!
+   C: Isso foi um elogio?
+   H: FOI! DEPOIS TIRA UM RATO DE DENTRO, IGUAL A ELE!`,
+  won:`
+   C: Você me venceu e tentou sair montado em mim!
+   H: E QUASE CONSEGUI! O BODE DEIXOU!
+   C: Ele não manda em nada!
+   H: MANDA SIM! ELE ME DISSE QUE É SÓCIO!
+
+   C: Fiquei com a marca do seu machado bem na juba!
+   H: FIZ UMA RISCA NO MEIO! COMBINOU!
+   C: Agora todo mundo vê o bode!
+   H: E ELE FICOU TÃO FELIZ! OLHA A CARINHA DELE!`,
+  lost:`
+   C: Da última vez, você tentou ordenhar o bode no meio da luta!
+   H: EU ESTAVA COM SEDE!
+   C: Ele é MACHO!
+   H: AGORA EU SEI! APRENDI COM O COICE!
+
+   C: Você perdeu porque parou para dar comida à minha cauda!
+   H: ELA ESTAVA MAGRINHA!
+   C: Ela mordeu você!
+   H: CRIANÇA MORDE! HOJE EU TROUXE UM QUEIJO MAIOR!`
+ },
+ boss_medusa:{
+  any:`
+   C: Olhe para mim, bárbaro, e vire pedra para sempre!
+   H: JÁ OLHEI! VOCÊ TEM UMA COBRA NO CABELO!
+   C: Eu tenho QUARENTA!
+   H: ENTÃO NÃO É PIOLHO! QUE ALÍVIO!
+
+   C: Os meus olhos já pararam exércitos inteiros!
+   H: OS DA MINHA AVÓ TAMBÉM! E ELA SÓ TEM UM!
+   C: Só um olho?
+   H: O OUTRO ELA PERDEU NO CARTEADO! QUER DE VOLTA!
+
+   C: Você vai ser a maior estátua desta galeria.
+   H: DE BRAÇO PARA CIMA! ASSIM! OLHA O MUQUE!
+   C: Eu ainda nem comecei!
+   H: E EU JÁ CANSEI! ANDA LOGO, MOÇA!
+
+   C: Todos fogem do meu olhar. Todos!
+   H: FIZ XIXI NA CAMA ATÉ OS VINTE! TAMBÉM ME EVITAVAM!
+   C: ...Isso não é a mesma coisa.
+   H: VAMOS SER AMIGOS! DEPOIS A GENTE BRIGA!`,
+  won:`
+   C: Você gritou "GOL" quando cortou o meu pescoço!
+   H: EU JOGUEI A CABEÇA PARA CIMA! E PEGUEI!
+   C: Deixou cair DUAS vezes!
+   H: A TERCEIRA FOI LINDA! A PLATEIA LEVANTOU!
+
+   C: Você pôs a minha cabeça na mesa do jantar!
+   H: PARA VOCÊ NÃO FICAR SOZINHA!
+   C: As cobras comeram todo o pão!
+   H: A MINHA AVÓ ACHOU EDUCADAS! PERGUNTOU DE VOCÊS!`,
+  lost:`
+   C: Precisei de doze ajudantes para tirar a sua estátua do caminho.
+   H: É TUDO MÚSCULO! E UM POUCO DE LINGUIÇA!
+   C: Ela tombou em cima da minha cozinha!
+   H: ATÉ DE PEDRA EU VOU ATRÁS DE COMIDA!
+
+   C: Você passou uma semana de pedra e ainda ouvi você roncar.
+   H: DORMI TÃO BEM! QUE COLCHÃO É AQUELE?
+   C: Era o CHÃO!
+   H: VOU PÔR UM DESSES LÁ EM CASA!`
+ },
  ignis:{
   any:`
    C: — Ele cheira a carne! — Ele cheira a peixe! — Ele cheira a BODE!
