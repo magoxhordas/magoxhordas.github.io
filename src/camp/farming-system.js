@@ -40,10 +40,10 @@
 
     function usarCanteiro(k){
       const cell=celula(k); if(!cell) return;
-      if(cell.state==='watered'){ aviso('Ja regado. Volte da expedicao.'); return; }
+      if(cell.state==='watered'){ aviso('Já regado. Volte da expedição.'); return; }
       if(cell.state==='plowed'){
         const sem=sementeAtual();
-        if(!sem){ aviso('Sem sementes. Ache-as nas expedicoes.'); return; }
+        if(!sem){ aviso('Sem sementes. Ache-as nas expedições.'); return; }
         if(typeof selectedSeed!=='undefined') selectedSeed=sem;
         if(typeof activeTool!=='undefined') activeTool='plant';
       } else if(typeof activeTool!=='undefined'){
@@ -61,7 +61,7 @@
     function trocarSemente(){
       if(typeof globalInventory==='undefined') return;
       const tem=SEMENTES.filter(x=>(globalInventory[x]||0)>0);
-      if(!tem.length){ aviso('Voce nao tem sementes.'); return; }
+      if(!tem.length){ aviso('Você não tem sementes.'); return; }
       const i=tem.indexOf(sementeAtual());
       S.semente=tem[(i+1)%tem.length];
       aviso('Semente: '+NOME_SEM[S.semente]+' ('+globalInventory[S.semente]+')');

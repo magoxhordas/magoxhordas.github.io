@@ -8,7 +8,7 @@
 (function(g){
  'use strict';
  const {round:R,floor:F,abs:A,min,max,sin,cos,hypot,atan2,PI}=Math;
- const {u01,mist,rnd,suave,box,dentro,limites,mundo,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,atlas}=g.MXArena;
+ const {u01,mist,rnd,suave,box,dentro,limites,mundo,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,fala,atlas}=g.MXArena;
  const CFG=Object.freeze({
   esc:1.5,pe:24,metade:.5,perto:128,
   martelo:{arma:640,raio:134,abre:1.6,dano:.4,joga:46,entre:640,longe:96,rx:78,ry:56,danoB:.54,jogaB:80,volta:620},
@@ -31,7 +31,7 @@
  // Estado que termina em 2 mora na folha da segunda fase.
  const quadro=(c,est,i,dir,vira,x,y,o={})=>Z.quadro(c,est,i,dir,vira,x,y,{...o,folha:est.endsWith('2')?'corpo_furia':'corpo'}),ponto=Z.ponto;
  const blocos=[],cacos=[],cinzeis=[],copias=[],trancas=[],espelhos=[],dentes=[],pedras=[],faiscas=lascas(),LISTAS=[blocos,cacos,cinzeis,copias,trancas,espelhos,dentes,pedras];
- const S=()=>g.MXSinais,V=()=>g.MXGrecia,som=n=>g.Audio?.reforged?.(n,'boss_medusa'),voz=n=>g.Audio?.reforged?.('grecia',n),grita=(b,txt)=>spawnLevelUpNotice(b.x,b.y-235,txt,0);
+ const S=()=>g.MXSinais,V=()=>g.MXGrecia,som=n=>g.Audio?.reforged?.(n,'boss_medusa'),voz=n=>g.Audio?.reforged?.('grecia',n),grita=(b,txt)=>fala(b,txt,235);
  const espalha=faiscas.solta,torcida=n=>g.MXGreciaChao?.vibra?.(n),livre=p=>!p._dashActive,raio=p=>p.radius||16;
  const vira_=(b,p,a,k,n)=>{fere(b,p,k);empurra(p,cos(a),sin(a),n)};
  /* Distância de um ponto a um segmento e onde ele cai. */
@@ -65,7 +65,10 @@
     else{pagarAmeacaDoChefe(this);this.dead=true;this._dropLoot();return}
    }
    if(this.est==='vira'){this.frozen=this.slowed=false;this.flashTimer=max(0,this.flashTimer-ms)}
-   else if(g.MXKraken?.efeitos(this,dt))return;
+   else if(g.MXKraken?.efeitos(this,dt)){
+    // Congelada ela não vê quem anda e a língua solta quem estava preso.
+    this.andou?.clear();if(this.sub==='puxa'){this.preso=null;this.parte('volta')}return;
+   }
    if(!V()?.abrigos.length&&g.MXWorld?.arena==='greece')V()?.erguerAbrigos(true);
    // Fora da campanha (Modo Chefão) é ela mesma quem chama as dicas da luta.
    if(!this.apoio){this.apoio=true;if(g.MXWorld?.arena==='greece'&&V()?.estado().modo!=='medusa'&&typeof campaignObjectives!=='undefined')campaignObjectives.startSupport?.('medusa')}
@@ -79,8 +82,9 @@
   get ritmo(){return this.speed*(this.slowed?.62:1)*(this.phase2?1.28:1)}
   chega(dt,px,py,dx,dy){this.olha(dx,dy);if(!this.feito&&this.ms>420){this.feito=1;voz('sibilo');torcida(1)}if(this.ms>1150)this.troca_('anda')}
   anda(dt,px,py,dx,dy,d){
+   // Contorna as estátuas em vez de andar por dentro delas.
    this.olha(dx,dy);const v=this.ritmo,onda=sin(this.t*.005)*.5;this.parado=d<=86;
-   if(!this.parado){const a=atan2(dy,dx)+onda*.6;this.x+=cos(a)*v*dt;this.y+=sin(a)*v*dt;this.anda_+=v*dt;const p=F(this.anda_/30);if(p!==this.pisada){this.pisada=p;espalha(this.x-cos(a)*30,this.y+CFG.pe,2,18,POEIRA)}}
+   if(!this.parado){const q=g.MXDirector?.steer?.(this,{x:px,y:py},V()?.solidos()||[])||{x:px,y:py},a=atan2(q.y-this.y,q.x-this.x)+onda*(q.x===px?.6:0);this.x+=cos(a)*v*dt;this.y+=sin(a)*v*dt;this.anda_+=v*dt;const p=F(this.anda_/30);if(p!==this.pisada){this.pisada=p;espalha(this.x-cos(a)*30,this.y+CFG.pe,2,18,POEIRA)}}
    if(this.golpeTimer>0)return;
    // Cada volta do rodízio usa os cinco golpes uma vez. Quem gruda nela na fúria só adianta o abraço.
    const perto=d<CFG.perto&&this.mordeCd<=0;if(perto&&!this.phase2)return this.comeca('martelo',dx,dy,d);
@@ -151,7 +155,7 @@
    }
    const o=this.encara(1,true);
    for(const p of herois()){
-    const u=this.andou.get(p);if(!u){this.andou.set(p,{x:p.x,y:p.y,d:0});continue}if(m>c.graca)u.d+=hypot(p.x-u.x,p.y-u.y);u.x=p.x;u.y=p.y;
+    const u=this.andou.get(p);if(!u){this.andou.set(p,{x:p.x,y:p.y,d:0});continue}if(m>c.graca&&(p.isMoving||p._dashActive))u.d+=hypot(p.x-u.x,p.y-u.y);u.x=p.x;u.y=p.y; // empurrão não conta: só quem quis andar
     if(u.d>c.folga&&!this.pegos.has(p)&&V()?.vePessoa(o,p)){this.pegos.add(p);V().petrifica(p,c.pedra,V().parteDe(p,c.vida,c.dano))}
    }
    if(m<c.olha)return;this.apaga();
@@ -583,7 +587,7 @@
  function hud(){
   const b=viva();if(!b)return null;
   const txt=b.aberto?'Agora! Ela não reage!':b.est==='conta'&&b.sub==='olha'?'NÃO SE MEXA com ela olhando!':b.est==='obra'&&['encolhe','clarao'].includes(b.sub)?'Para trás de uma pedra, já!':DICA[b.est]||(b.phase2?'Sem máscara, ela é mais rápida.':'Fique perto das estátuas.');
-  return {detail:txt,progress:b.hp/b.maxHp};
+  return {detail:txt,progress:1-b.hp/b.maxHp};
  }
  /* Menus e conversa de entrada. `fase` escolhe o rosto e `esc`, o tamanho. */
  function retrato(c,x,y,t,{golpe=0,chega=1,fase=1,esc=CFG.esc}={}){

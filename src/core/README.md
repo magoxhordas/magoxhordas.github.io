@@ -8,7 +8,7 @@ Os arquivos continuam sendo scripts classicos, carregados na mesma ordem dos blo
 
 `save-system.js` e responsavel apenas pelo mecanismo de persistencia:
 
-- ler e escrever texto, numeros e JSON no `localStorage`;
+- ler e escrever texto, numeros e JSON no `localStorage`, com selo contra edicao (docs/SEGURANCA.md);
 - aplicar os mesmos fallbacks;
 - registrar o manifesto ja existente;
 - preservar todas as chaves e formatos atuais;

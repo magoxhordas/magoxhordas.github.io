@@ -45,7 +45,7 @@ assert(data.CONFIG.soulDirectChance===.22&&data.CONFIG.soulSummonChance===.14&&d
 assert(data.CONFIG.corpseDirectChance===.35&&data.CONFIG.corpseSummonChance===.22,'probabilidades de cadaveres foram alteradas');
 assert(data.CONFIG.soulBaseCap===12&&data.CONFIG.soulHardCap===20&&data.CONFIG.corpseBaseCap===3&&data.CONFIG.corpseBuffCap===4,'limites de recursos foram alterados');
 assert(data.CONFIG.permanentBaseCap===2&&data.CONFIG.permanentHardCap===5&&data.CONFIG.temporaryCap===3&&data.CONFIG.globalCoopCap===12,'limites de invocacao foram alterados');
-assert(data.CONFIG.summonProcCoefficient===.35&&data.CONFIG.summonBossDamage===1&&data.CONFIG.bossDamageToSummons===1.15,'coeficientes de combate das invocacoes foram alterados');
+assert(data.CONFIG.summonProcCoefficient===.35&&data.CONFIG.summonBossDamage===1.2&&data.CONFIG.bossDamageToSummons===1.15,'coeficientes de combate das invocacoes foram alterados');
 
 for(const spec of data.WEAPON_SPECS){
   const icon=path.join(root,'assets','weapons',`${spec[2]}.png`);

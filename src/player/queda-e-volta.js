@@ -99,10 +99,12 @@
  }
  /* O herói da cena, com sombra e com o que veio buscá-lo. A Masmorra usa isto com a própria tela. */
  function pinta(c,s,p,x,y,topo){
-   const [nome,k]=quadro(s),emPe=nome==='morte'?1-faixa(k,.3,.6):faixa(k,.4,.7);
-   if(emPe>0){c.globalAlpha=.3*emPe;c.fillStyle='#000000';c.beginPath();c.ellipse(x,y,16,5,0,0,PI*2);c.fill();c.globalAlpha=1}
+   const [nome,k]=quadro(s),emPe=nome==='morte'?1-faixa(k,.3,.6):faixa(k,.4,.7),porte=g.MXUlt?.escala(p)||1;
+   if(emPe>0){c.globalAlpha=.3*emPe;c.fillStyle='#000000';c.beginPath();c.ellipse(x,y,16*porte,5*porte,0,0,PI*2);c.fill();c.globalAlpha=1}
    if(s.tipo==='volta')(s.fio?fio:chuva)(c,s,x,y,topo);
-   return g.MXAnimation.cena(c,p,nome,k,x,y);
+   if(porte===1)return g.MXAnimation.cena(c,p,nome,k,x,y);
+   // O Viking gigante cai e levanta do tamanho que estava.
+   c.save();c.translate(x,y);c.scale(porte,porte);const ok=g.MXAnimation.cena(c,p,nome,k,0,0);c.restore();return ok;
  }
  /* Cena avulsa, para quem tem o próprio laço: soma o tempo em s.t até s.dura. */
  const avulsa=(tipo,cor='#77ffbb')=>({tipo,t:0,cor,claro:claro(cor,.6),fio:true,dura:tipo==='morte'?T.morte+T.luto:VOLTA+T.volta});

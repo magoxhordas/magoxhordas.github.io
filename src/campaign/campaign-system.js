@@ -230,6 +230,7 @@ function endWave(){
   if(typeof campaignObjectives!=='undefined')campaignObjectives.onWaveEnd(wave);
   if(typeof RunStats!=='undefined')RunStats.recordWaveCompleted({wave});
   state='endwave';
+  globalThis.MXUlt?.encerra();
   totalWavesSurvived++;
   growFarm(1);
   // Completion bonus grows slower than shop prices to keep late-game choices relevant.

@@ -201,13 +201,15 @@
   function setProgressDelta(meta={}){if(!run)return;run.progress={pets:Math.max(0,num(meta.pets)),codex:Math.max(0,num(meta.codex))};}
   // Um total da partida sem copiar nada. É o que serve para quem pergunta a cada golpe.
   const total=nome=>num(run?.team?.[nome]);
+  // A partida em andamento, sem cópia: só para ler, por quem confere metas no meio da luta.
+  const olhar=()=>run&&!run.result?run:null;
   function debugSnapshot(){return publicSnapshot()||finishedSnapshot&&clone(finishedSnapshot);}
   function reset(){run=null;finishedSnapshot=null;}
 
   global.RunStats=Object.freeze({
     RECORDS_KEY,HISTORY_KEY,start,tick,finish,reset,on,recordDamage,recordDamageTaken,recordHeal,recordCritical,
     recordKill,recordBossStart,recordBossEnd,recordWaveCompleted,recordWeapon,recordBlessing,recordPet,recordDash,
-    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,discard,setProgressDelta,getSnapshot:()=>publicSnapshot(),debugSnapshot,total,
+    recordCombo,recordCoins,recordXP,createAttackEvent,attachAchievements,discard,setProgressDelta,getSnapshot:()=>publicSnapshot(),olhar,debugSnapshot,total,
     get active(){return !!run&&!run.result;}
   });
 })(typeof window!=='undefined'?window:globalThis);

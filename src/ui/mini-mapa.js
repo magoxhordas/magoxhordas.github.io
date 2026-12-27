@@ -107,7 +107,7 @@ function espaco(agora){
   const pausa=document.querySelector('#mobile-controls [data-mobile-action="pause"]')?.getBoundingClientRect();
   const tem=pausa&&pausa.width>0;
   let apoio=R(V.h/hk)-MARGEM;
-  for(const el of document.querySelectorAll('#mobile-controls [data-mobile-action="dash"],#mobile-context-btn.ativo,#campaign-action-button.visible,#blessings-hud')){
+  for(const el of document.querySelectorAll('#mobile-controls :is([data-mobile-action="dash"],[data-mobile-action="ult"]),#mobile-context-btn.ativo,#campaign-action-button.visible,#blessings-hud')){
    const r=el.getBoundingClientRect();if(r.width&&r.height)apoio=min(apoio,R((r.top-tela.top)*sy)-3);
   }
   banda={dir:tem?R((tela.right-pausa.left)*sx)+3:MARGEM,topo:tem?max(MARGEM,R((pausa.top-tela.top)*sy)):MARGEM,apoio};
@@ -199,8 +199,8 @@ function desenhar(c,t){
  for(const o of w.props){
   if(o.dead)continue;
   if(o.type==='vault')icone(c,'bau',px(o.x),py(o.y));
-  else if(o.type==='shrine')icone(c,'santuario',px(o.x),py(o.y),.65+.35*pulso);
-  else if(o.type==='rune')icone(c,'runa',px(o.x),py(o.y),.65+.35*pulso);
+  else if(o.type==='shrine'&&!o.gasto)icone(c,'santuario',px(o.x),py(o.y),.65+.35*pulso);
+  else if(o.type==='rune'&&!o.gasto)icone(c,'runa',px(o.x),py(o.y),.65+.35*pulso);
  }
  for(const m of coins)if(!m.dead&&visto(m)){c.fillStyle='#ffd866';c.fillRect(R(px(m.x)),R(py(m.y)),1,1)}
 

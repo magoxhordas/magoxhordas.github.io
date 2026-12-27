@@ -35,7 +35,7 @@ async function run(){
   await page.goto(new URL('Treinar-Veu.html',url).href);
   await page.waitForSelector('#deity-intro-screen.open');await wait(1100);
   assert.equal(await ev('activeDeityPresentation'),'nival');
-  const normal=()=>ev('Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("mxh_reforged_v1_")&&!k.includes("_lab_")))');
+  const normal=()=>ev('Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("mxh_reforged_v2_")&&!k.includes("_lab_")))');
   const original=await normal();
   const frames=[];
   for(let i=0;i<14;i++){
@@ -100,7 +100,7 @@ async function run(){
   }
   assert.ok(seen);assert.equal(await ev('getBlessingCritChance(player)'),0);
   await ev("savePersistentData(true);true");
-  assert.ok(await ev("!!localStorage.mxh_reforged_v1_lab_mago_hordas_v4"));
+  assert.ok(await ev("!!localStorage.mxh_reforged_v2_lab_mago_hordas_v4"));
   assert.deepEqual(await normal(),original);
   await page.setViewportSize({width:390,height:844});
   await page.goto(url+'?lab=1&veu=1');

@@ -136,6 +136,8 @@
    c.save();if(ui('grid').checked){c.strokeStyle='#69efbe55';for(let x=0;x<w.w;x+=128)for(let y=0;y<w.h;y+=128)c.strokeRect(x,y,128,128)}
    if(ui('collision').checked){
      c.strokeStyle='#e8876e';for(const o of [...campaignSharedPlayers(),...enemies,...corposDeCenario(),bossMajor].filter(Boolean)){c.beginPath();c.arc(o.x,o.y,o.radius||16,0,Math.PI*2);c.stroke()}
+     // Em verde, até onde o centro do herói chega em volta de cada objeto (o pé achatado de arena-collision.js).
+     c.strokeStyle='#8ef0a8';for(const o of corposDeCenario())if(!o.dead&&o!==bossMajor){const {x,y,ax,ay,n}=espacoDoCorpo(player,o,true);c.beginPath();for(let a=0;a<=48;a++){const u=Math.cos(a*Math.PI/24),v=Math.sin(a*Math.PI/24),k=1/ladoDoEspaco(u,v,n);c[a?'lineTo':'moveTo'](x+u*k*ax,y+v*k*ay)}c.stroke()}
    }
    c.restore();
  }

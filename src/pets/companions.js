@@ -554,6 +554,7 @@ class PetWildBoss {
         });
         this.dead = true;
         state = 'endwave';
+        globalThis.MXUlt?.caiu(this.petId);globalThis.MXUlt?.encerra();
         // Hide HP bar
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         showInvNotif(`🐾 ${this.def.name} capturado!`);
@@ -568,7 +569,7 @@ class PetWildBoss {
       // In boss rush mode — defeat instead of taming
       if(this._bossRushMode){
         if(typeof RunStats!=='undefined')RunStats.recordBossEnd({id:`pet:${this.petId}`,name:this.def.bossName||this.def.name,victory:true,playerIndex:this._lastDamageOwner?.idx||0});
-        this.dead=true;
+        this.dead=true;globalThis.MXUlt?.caiu(this.petId);
         document.getElementById('pet-enc-hpbar-wrap').classList.remove('visible');
         spawnParts(this.x,this.y,this.def.color,25,90);
         enemies=[];

@@ -77,7 +77,7 @@ async function suite(){
    check(ok,'Posição do evento '+id);await wait(115);
  }
  await ev("campaignEvents.cleanup('test');savePersistentData(true);true");
- check(await ev("Object.keys(localStorage).every(k=>k.startsWith('mxh_reforged_v1_')||localStorage[k]==='intacto')&&localStorage.mago_hordas_v4==='intacto'&&localStorage.mvh_arq_falou==='intacto'&&!!localStorage.mxh_reforged_v1_mago_hordas_v4"),'Saves e sentinelas isolados');
+ check(await ev("Object.keys(localStorage).every(k=>k.startsWith('mxh_reforged_v2_')||localStorage[k]==='intacto')&&localStorage.mago_hordas_v4==='intacto'&&localStorage.mvh_arq_falou==='intacto'&&!!localStorage.mxh_reforged_v2_mago_hordas_v4"),'Saves e sentinelas isolados');
  await start();await ev('player.inv=false;player.hp=1;player.takeDmg(1000);true');await wait(980);await shot('post');
  check(await ev("state==='dead'&&!!RunStats.getSnapshot().reforged"),'Derrota e estatísticas Reforged');
  }finally{report.errors.push(...errors.slice(0,6));persist();await browser.close()}

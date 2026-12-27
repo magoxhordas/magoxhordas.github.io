@@ -55,7 +55,7 @@ function beginGame(){
     CampProgressionSystem.setPreparedMeals([]);
   }
   enemies=[]; projs=[]; coins=[]; parts=[]; meleeAnims=[]; firePatches=[]; structures=[];
-  kills=0; wave=1; waveTimer=DIFF[difficulty].waveLen;
+  kills=0; wave=1; waveTimer=DIFF[difficulty].waveLen; MXSobra.zera();
   if(typeof ComboSystem!=='undefined')ComboSystem.limpar();
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.limpar();
   CampProgressionSystem.onWaveStarted([player,player2],wave);
@@ -80,7 +80,9 @@ function beginGame(){
   updateWeaponUI();
   globalThis.MXBonus?.comeca([player,player2]);
   globalThis.MXAmuletos?.comeca([player,player2]);
+  globalThis.MXUlt?.comeca([player,player2]);
   state='playing';
+  globalThis.MXGuarda?.comeca();
   campaignObjectives.startWave(wave);
   if(bossRushMode&&typeof window.resumeCampaignMusic==='function') window.resumeCampaignMusic();
   else if(typeof Audio!=='undefined') Audio.init();

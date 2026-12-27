@@ -8,6 +8,17 @@ function box(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(R(x),R(y),max(1,R(w)),max
 function line(c,x,y,u,v,w,col){
  const n=max(1,C(max(abs(u-x),abs(v-y))/max(1,w*.75)));
  c.fillStyle=col;
+ if(w===1){
+  // Pontos vizinhos na mesma fileira viram uma pincelada só: mesmo traço, bem menos chamadas.
+  let a=R(x-.5),b=R(y-.5),l=1,h=1;
+  for(let i=1;i<=n;i++){
+   const p=R(x+(u-x)*i/n-.5),q=R(y+(v-y)*i/n-.5);
+   if(q===b&&h===1&&p>=a-1&&p<=a+l){if(p<a){a=p;l++}else if(p===a+l)l++}
+   else if(p===a&&l===1&&q>=b-1&&q<=b+h){if(q<b){b=q;h++}else if(q===b+h)h++}
+   else{c.fillRect(a,b,l,h);a=p;b=q;l=h=1}
+  }
+  c.fillRect(a,b,l,h);return;
+ }
  for(let i=0;i<=n;i++)c.fillRect(R(x+(u-x)*i/n-w/2),R(y+(v-y)*i/n-w/2),w,w);
 }
 /* Estrela de impacto em quatro tempos: ponto, estouro, anel de lascas e poeira. */

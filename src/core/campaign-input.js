@@ -22,6 +22,11 @@ function campaignKeyDown(e){
     else if(state==='paused'){ resumeGame(); }
   }
   if(state==='playing'&&!e.repeat&&actionPressed('inventory',e.key==='i'||e.key==='I')) toggleInventory();
+  // Ult — R no Jogador 1, Shift da direita no Jogador 2. De novo durante a cena, pula.
+  if(state==='playing'&&!e.repeat){
+    if(actionPressed('ult',e.key==='r'||e.key==='R')){e.preventDefault();globalThis.MXUlt?.aperta(player);}
+    else if(gameMode===2&&player2&&actionPressed('ult2',e.code==='ShiftRight')){e.preventDefault();globalThis.MXUlt?.aperta(player2);}
+  }
   // Dash — Shift
   if(actionPressed('dash',e.key==='Shift')&&state==='playing'){
     e.preventDefault();

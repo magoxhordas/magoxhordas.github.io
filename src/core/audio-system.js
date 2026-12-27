@@ -933,3 +933,6 @@ const Audio = (function(){
     get activeMusicTheme(){ return activeMusicTheme; }
   };
 })();
+// Um `const` do topo não vira `window.Audio`: sem esta linha, quem pede som por `g.Audio` (chefes, ults,
+// piratas, gregos, cenas de queda) cai no `Audio` do navegador, que não tem os sons do jogo, e fica mudo.
+globalThis.Audio=Audio;

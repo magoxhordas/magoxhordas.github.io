@@ -1412,7 +1412,7 @@
       }
       if(current.id==='chimera'){
         const fera=deps.getMiniboss?.(),vivo=fera&&!fera.dead&&fera===current.data.quimera;
-        return {...base,detail:fera?.phase2?'Furiosa, as três cabeças atacam em sequência. Bata quando ela parar para respirar.':'Olhe qual cabeça acorda: leão cospe fogo, bode salta, serpente envenena.',progress:vivo?1-fera.hp/fera.maxHp:1};
+        return {...base,detail:fera?.phase2?'Furiosa, as três cabeças atacam em sequência. Bata quando ela parar para respirar.':'Olhe qual cabeça acorda: o leão salta no fogo, o bode crava os chifres, a serpente enche um laço de veneno.',progress:vivo?1-fera.hp/fera.maxHp:1};
       }
       if(doCenario(current.id))return {...base,...doCenario(current.id).hud()};
       if(current.id==='bone_altars')return {...base,detail:`Destrua os altares · ${living.length}/3 restantes`,progress:(3-living.length)/3};
@@ -1489,13 +1489,13 @@
     /* As frases sao curtas de proposito: o balao fica sobre a cabeca, no meio
        da briga, e qualquer coisa mais longa vira parede de texto ilegivel. */
     const FALAS=Object.freeze({
-      preso:   ['Me tira daqui!','Socorro!','Tem alguem ai?','Nao consigo me soltar!'],
+      preso:   ['Me tira daqui!','Socorro!','Tem alguém aí?','Não consigo me soltar!'],
       solto:   ['Obrigado!','Você me salvou!','Eu devia estar morto...'],
-      defesa:  ['Cuidado atras!','Nao me deixa!','Eles vem de novo!'],
-      chegada: ['Vim ajudar!','Nao te devo mais nada depois dessa!','Deixa comigo!'],
+      defesa:  ['Cuidado atrás!','Não me deixa!','Eles vêm de novo!'],
+      chegada: ['Vim ajudar!','Não te devo mais nada depois dessa!','Deixa comigo!'],
       briga:   ['Toma!','Vem!','Peguei um!'],
       apanha:  ['Ai!','Preciso de ajuda!','Me cobre!'],
-      caindo:  ['Nao aguento mais...','Desculpa...'],
+      caindo:  ['Não aguento mais...','Desculpa...'],
     });
     function falarDe(target,grupo,duracaoMs){
       const linhas=FALAS[grupo];
@@ -2013,11 +2013,15 @@
     }
 
     let naFila=false;
-    /* `fila`: o corpo da Caçadora fica de fora e vem depois por bodyEnts, na ordem de profundidade. */
-    function draw(ctx,time,fila=false){if(!current.active||!validCampaign())return;naFila=fila;for(const target of current.targets)target.draw(ctx,time);naFila=false;drawObjectiveTelegraphs(ctx,time);}
+    /* `fila`: o corpo da Caçadora e os objetos em pé ficam de fora e vêm depois por bodyEnts, na ordem
+       de profundidade. Antes, quem passava atrás de um altar era desenhado por cima dele. */
+    const emPe=target=>!target.dead&&!target.foraDaFila&&SOLIDOS.indexOf(target.kind)>=0;
+    function draw(ctx,time,fila=false){if(!current.active||!validCampaign())return;naFila=fila;for(const target of current.targets)if(!fila||!emPe(target))target.draw(ctx,time);naFila=false;drawObjectiveTelegraphs(ctx,time);}
     function bodyEnts(ctx,time){
-      const target=current.active&&validCampaign()&&global.MXCacadora?getBossTarget():null;if(!target)return [];
-      return [{y:target.y,fn(){target._soCorpo=true;try{target.draw(ctx,time);}finally{target._soCorpo=false;}}}];
+      if(!current.active||!validCampaign())return [];
+      const objetos=current.targets.filter(emPe).map(target=>({y:target.y,fn:()=>target.draw(ctx,time)}));
+      const target=global.MXCacadora?getBossTarget():null;if(!target)return objetos;
+      return [...objetos,{y:target.y,fn(){target._soCorpo=true;try{target.draw(ctx,time);}finally{target._soCorpo=false;}}}];
     }
     function drawObjectiveTelegraphs(ctx,time){
       // Só o chão; o verme entra na fila de profundidade em game-loop.js.

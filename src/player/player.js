@@ -137,7 +137,7 @@ class Player {
     const objectiveMove=typeof campaignObjectives!=='undefined'?campaignObjectives.movementMultiplier(this):1;
     const threatSlow=1-consumirLentidaoDeAmeaca(this);
     const comboMove=typeof ComboSystem!=='undefined'?ComboSystem.bonusMovimento(this):0;
-    const moveMult=(this._rvSnare>MXWorld.elapsed ? .62 : 1)*(this.webbed?0.32:(this.slowed?0.55:1))*CampProgressionSystem.movementMultiplier(this)*objectiveMove*threatSlow*(1+comboMove)*(1+(window.getBlessingMoveBonus?.(this)||0));
+    const moveMult=(this._rvSnare>MXWorld.elapsed?MXArmadilhas.LENTO:1)*(this.webbed?0.32:(this.slowed?0.55:1))*CampProgressionSystem.movementMultiplier(this)*objectiveMove*threatSlow*(1+comboMove)*(1+(window.getBlessingMoveBonus?.(this)||0));
     this.x+=dx*this.speed*moveMult*dt; this.y+=dy*this.speed*moveMult*dt;
     this.x=Math.max(38,Math.min(MXWorld.w-38,this.x));
     this.y=Math.max(205,Math.min(MXWorld.h-24,this.y));
@@ -372,7 +372,7 @@ class Player {
   }
 
   draw(t){
-    if(MXQueda.de(this)||MXDerrota.esconde(this))return; // a cena desenha por cima do mundo
+    if(MXQueda.de(this)||MXDerrota.esconde(this)||MXUltCena.de(this))return; // a cena desenha por cima do mundo
     if(this.dead){if(gameMode===2)MXActors.fallen(ctx,this,MXAnimation.pose(this));return;}
     // Invencível pisca no contorno; bloqueio acende o contorno na cor do patrono.
     const guarda=this.cardEffects?.veil?.buffs?.find(b=>b.key==='ward');
@@ -380,7 +380,8 @@ class Player {
     this._furia=Boolean(this.berserkActive);
     // Shadow
     ctx.fillStyle='rgba(0,0,0,0.25)';
-    ctx.beginPath(); ctx.ellipse(this.x,this.y+14,16,5,0,0,Math.PI*2); ctx.fill();
+    const porte=MXUlt.escala(this); // o Viking cresce na ult
+    ctx.beginPath(); ctx.ellipse(this.x,this.y+14,16*porte,5*porte,0,0,Math.PI*2); ctx.fill();
     // Direction + sprite set — IDENTICAL to original
     let direction='down', flipX=false;
     if(this.dir==='up') direction='up';
@@ -410,7 +411,8 @@ class Player {
     const feetY=this.y+14;
     MXAnimation.aura(ctx,this,t,pose);
     ctx.save();
-    const heroRendered=MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,feetY,pose,t,flipX,direction,heroArg)
+    if(porte!==1){ctx.translate(this.x,feetY);ctx.scale(porte,porte);ctx.translate(-this.x,-feetY);}
+    const heroRendered=MXUltCena.resto(ctx,this,feetY)||MXBodyFx.paint(this,ctx,t,c=>MXAnimation.draw(c,this,feetY,pose,t,flipX,direction,heroArg)
       ||drawHeroVisual(heroVisual,this.x,feetY,flipX),{lado:84,cima:98,baixo:40,pe:14});
     if(!heroRendered)drawSpriteAt(sprites[fi],heroVisual.pal,this.x,feetY,flipX,1);
     ctx.restore();

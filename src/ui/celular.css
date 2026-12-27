@@ -31,20 +31,30 @@
  :root body #char-select .cs-heroi-badge{display:none!important}
  :root body #char-select .cs-heroi-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  :root body #char-select .cs-aba{align-self:stretch;min-height:0}
- :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important;
+ :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.75fr)!important;align-items:start!important;
   margin-top:0!important;padding:calc(var(--um) * 4) calc(var(--um) * 6)!important;gap:calc(var(--um) * 8)!important}
  :root body #char-select .cs-ficha-id{gap:calc(var(--um) * 2)!important}
  :root body #char-select .cs-ficha-desc{margin:0!important}
+ :root body #char-select .cs-ficha-poderes{gap:calc(var(--um) * 2)!important}
+ :root body #char-select .cs-ficha-poder{padding:calc(var(--um) * 1.5) calc(var(--um) * 3)!important;gap:calc(var(--um) * 3)!important}
+ :root body #char-select .cs-poder-nome{margin:0!important}
+ :root body #char-select .cs-poder-desc{line-height:1.2!important}
  :root body #char-select .cs-ficha-atributos{gap:calc(var(--um) * 3)!important}
  :root body #char-select .cs-atributo{grid-template-columns:calc(var(--um) * 64) minmax(0,1fr)!important;gap:calc(var(--um) * 3)!important}
 
  /* ── Fim da jornada: cabeçalho numa linha, os seis números à vista ── */
+ /* O painel já tem a altura da tela: margem em volta empurrava os botões para fora dela. */
+ :root body #post-run-screen{padding:0!important}
  :root body #post-run-screen .pr-head{gap:calc(var(--um) * 6)!important;padding-block:calc(var(--um) * 2)!important}
  :root body #post-run-screen .pr-head p,:root body #post-run-screen .pr-skin-line{display:none!important}
  :root body #post-run-screen .pr-head h1{font-size:var(--fs2)!important;line-height:1.25!important}
  :root body #post-run-screen .pr-head strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs1)!important}
- :root body #post-run-screen .pr-hero-visuals{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important}
- :root body #post-run-screen .pr-hero-visuals canvas{width:100%!important;height:100%!important}
+ /* O herói inteiro dentro do quadro; a caveira fica no canto de baixo, sem tapar o rosto. */
+ :root body #post-run-screen .pr-hero-visuals{width:auto!important;height:calc(var(--um) * 28)!important;gap:calc(var(--um) * 3)!important}
+ :root body #post-run-screen .pr-portrait{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;box-sizing:border-box;overflow:hidden}
+ :root body #post-run-screen .pr-hero-visuals canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+ :root body #post-run-screen .pr-result-mark{left:auto!important;top:auto!important;right:calc(var(--um) * -4)!important;bottom:calc(var(--um) * -2)!important;width:calc(var(--um) * 11)!important;height:calc(var(--um) * 11)!important;padding:0!important}
+ :root body #post-run-screen .pr-result-mark :is(svg,img,canvas){position:static;width:calc(var(--um) * 9)!important;height:calc(var(--um) * 9)!important}
  :root body #post-run-screen .pr-portrait small{display:none!important}
  :root body #post-run-screen .pr-tabs button{min-height:calc(var(--um) * 20)!important}
  /* Cada número numa placa deitada: nome à esquerda, valor à direita. Nove placas cabem em três linhas. */
@@ -127,4 +137,14 @@
 /* ── Só no toque: sem dica de tecla que o jogador não tem ── */
 @media (pointer:coarse){
  :root body #camp2-screen #camp2-hint{display:none!important}
+}
+
+/* ── Celular pequeno (menos de 740 px de largura deitado) ── */
+@media (orientation:landscape) and (max-height:560px) and (max-width:740px){
+ /* Modo Chefão: cada ponto é uma aba, então os pontos saem e os três nomes cabem. */
+ :root body #bossrush-screen .br-paginas{display:none!important}
+ :root body #bossrush-screen .br-abas{grid-column:1 / -1}
+ :root body #bossrush-screen .br-ficha-retrato{max-width:calc(var(--um) * 38);max-height:calc(var(--um) * 38)}
+ /* Loja: o botão de atualizar fica só com o nome e o preço. */
+ :root body #shop .reroll-btn .pixel-btn-content>:first-child{display:none!important}
 }

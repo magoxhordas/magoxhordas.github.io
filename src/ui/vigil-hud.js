@@ -5,7 +5,7 @@
    PC e tablet (body.vg-frame), dentro da moldura da arena:
      - alto à esquerda: onda/duelo, relógio, trilha das 5 fases, zona;
      - alto à direita: ouro e abates;
-     - embaixo à esquerda: retrato, vida, XP, as 3 armas e a esquiva.
+     - embaixo à esquerda: retrato, vida, XP, as 3 armas e a esquiva; ao lado, os amuletos.
    Celular deitado (body.vg-band): as mesmas peças empilhadas na faixa
    esquerda, fora da área de jogo.
 
@@ -17,7 +17,7 @@ const d=document,$=s=>d.querySelector(s);
 const icon=(n,cls='')=>g.VigilIcons?g.VigilIcons.svg(n,24,cls):'';
 // Habilidade de cada classe (CLASS_DEFS[...].abilityKey) -> ícone de vigil-icons.js.
 const ELEMENT={frost:'snow',fire:'chama',plasma:'bolt',berserk:'horn',necromancy:'skulls',lightning:'bolt',poison:'drop',arcane:'orb',shadow:'moon',holy:'star',wind:'wind',blood:'drop',soul:'ghost'};
-let root,parts={},cards=[],stamp='',dashBtn=null;
+let root,parts={},cards=[],stamp='',dashBtn=null,ultBtn=null,amuletos=null;
 
 function build(){
  root=d.createElement('div');root.id='vg-hud';root.setAttribute('aria-hidden','true');
@@ -52,20 +52,21 @@ function card(p,i,coop){
  const el=d.createElement('article');
  el.className='vh-card vk-panel';
  el.style.setProperty('--class',def.color||'#77c4ea');
- const ab=ELEMENT[def.abilityKey]||'star';
+ const ab=ELEMENT[def.abilityKey]||'star',ult=g.MXUlt?.DADOS[p.classId];
  el.innerHTML=
-  '<div class="vh-portrait vk-slot"><img src="assets/heroes/'+p.classId+'/icon.png" alt="">'+(coop?'<em class="vh-tag">P'+(i+1)+'</em>':'')+'</div>'+
+  '<div class="vh-portrait vk-slot"><img alt="">'+(coop?'<em class="vh-tag">P'+(i+1)+'</em>':'')+'</div>'+
   '<div class="vh-body">'+
    '<div class="vh-head"><b class="vh-name"></b><span class="vh-lv"></span></div>'+
    '<div class="vh-hp"><i class="vh-hp-lag"></i><i class="vh-hp-fill"></i><span class="vh-hp-text"></span></div>'+
    '<div class="vh-xp"><i></i></div>'+
    '<div class="vh-slots">'+
     [0,1,2].map(k=>'<div class="vh-slot vh-weapon vk-slot" data-k="'+k+'"></div>').join('')+
-    '<div class="vh-slot vh-ability vk-slot" title="'+(def.ability||'')+'">'+icon(ab)+'</div>'+
+    '<div class="vh-slot vh-ability vk-slot" title="'+(ult?'Ult: '+ult.nome:def.ability||'')+'">'+(ult?'<i class="vh-ult"></i>':'')+icon(ult?ult.icone:ab)+'<em class="vh-key"></em></div>'+
     '<div class="vh-slot vh-dash vk-slot">'+icon('feather')+'<i class="vh-cd"></i><em class="vh-key">'+(i===1?'0':'SHIFT')+'</em></div>'+
    '</div>'+
   '</div>';
  el.querySelector('.vh-name').textContent=(def.name||'').toUpperCase();
+ if(ult)el.style.setProperty('--ultc',ult.cor);
  el._w=['','',''];el._hp=-1;
  return el;
 }
@@ -84,6 +85,56 @@ function weapons(el,slots){
   s.title=def?(def.name||w.type)+(typeof RARITY_NAMES!=='undefined'&&RARITY_NAMES[w.rarity]?' · '+RARITY_NAMES[w.rarity]:''):'Espaço vazio';
   s.innerHTML=def?(g.VigilIcons?.has(w.type)?icon(w.type):'<img src="assets/weapons/'+w.type+'.png" alt="">'):'';
  });
+}
+
+/* Cada herói tem um tamanho, e a roupa da loja muda o contorno. O retrato é recortado para o vão da
+   moldura (48 por 48, no pixel da arte): pés no chão do quadro e corpo no meio. Nada passa da borda. */
+const VAO=48,recortes=new Map();
+function retrato(img,src){
+ img._quer=src;if(recortes.has(src)){img.src=recortes.get(src);return}
+ const im=new Image();
+ im.onload=()=>{
+  let feito=src;
+  try{
+   const n=im.naturalWidth,h=im.naturalHeight,t=d.createElement('canvas');t.width=n;t.height=h;
+   const c=t.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);
+   const a=c.getImageData(0,0,n,h).data;let x0=n,x1=-1,y1=-1;
+   for(let y=0,i=3;y<h;y++)for(let x=0;x<n;x++,i+=4)if(a[i]>20){if(x<x0)x0=x;if(x>x1)x1=x;y1=y}
+   if(x1>=x0){
+    const q=d.createElement('canvas');q.width=q.height=VAO;
+    const x=Math.max(-x0,Math.min(VAO-1-x1,(VAO-n)>>1));q.getContext('2d').drawImage(im,x,VAO-2-y1);feito=q.toDataURL();
+   }
+  }catch(_){}                                        // sem leitura da imagem, vai o ícone inteiro
+  recortes.set(src,feito);if(img._quer===src)img.src=feito;
+ };
+ im.src=src;
+}
+/* Os amuletos valem para os dois heróis, então há uma prateleira só. Sem amuleto, ela não ocupa espaço. */
+function prateleira(){
+ const A=g.MXAmuletos,uso=A?A.ativos:[],quais=uso.join();
+ if(!amuletos){amuletos=d.createElement('section');amuletos.className='vh-amuletos vk-panel';amuletos.hidden=true;amuletos._quais='';parts.party.append(amuletos)}
+ if(amuletos._quais===quais)return;
+ amuletos._quais=quais;amuletos.hidden=!uso.length;
+ amuletos.innerHTML='<b>AMULETOS</b><div>'+uso.map(id=>'<span class="vh-slot vk-slot">'+A.joia(id,true)+'</span>').join('')+'</div>';
+}
+
+/* A ult enche de baixo para cima no próprio espaço dela; pronta, acende e mostra a tecla.
+   Enquanto está em uso, o mesmo espaço conta quanto falta. No celular o medidor é o botão. */
+function medidor(el,p,i,flash){
+ const u=g.MXUlt?.estado(p);if(!u)return;
+ const vao=el.querySelector('.vh-ability'),v=u.usando&&u.resta?u.resta:u.carga,cheio=(Math.floor(v*20)/20).toFixed(2),negou=Date.now()-u.negou<420;
+ const pinta=q=>{
+  if(!q)return;
+  if(q.style.getPropertyValue('--ult')!==cheio)q.style.setProperty('--ult',cheio);
+  for(const [c,on] of [['pronta',u.pronta],['usando',u.usando],['negou',negou],['pulsa',u.pronta&&flash]])q.classList.toggle(c,!!on);
+ };
+ pinta(vao);
+ text(vao.querySelector('.vh-key'),u.pronta?(g.GameSettings?.teclaDe?.(i?'ult2':'ult')||'R').replace(' DIREITO',''):'');
+ if(i===0){
+  const b=ultBtn||(ultBtn=$('#mobile-controls [data-mobile-action="ult"]'));if(!b)return;
+  if(b._classe!==p.classId){b._classe=p.classId;const D=g.MXUlt.DADOS[p.classId];b.style.setProperty('--ultc',D.cor);b.setAttribute('aria-label','Ult: '+D.nome);b.querySelector('i').innerHTML=icon(D.icone)}
+  pinta(b);
+ }
 }
 
 function update(){
@@ -118,18 +169,19 @@ function update(){
  const group=[player,coop?player2:null].filter(Boolean);
  const id=group.map(p=>p.classId).join();
  if(stamp!==id){
-  stamp=id;parts.party.textContent='';
+  stamp=id;parts.party.textContent='';amuletos=null;
   cards=group.map((p,i)=>{const c=card(p,i,group.length>1);parts.party.append(c);return c});
   root.classList.toggle('coop',group.length>1);
  }
+ prateleira();
  const flash=!(w&&w.cfg&&w.cfg.flash===false);
  group.forEach((p,i)=>{
   const el=cards[i];if(!el)return;
   const hp=p.dead?0:Math.max(0,p.hp/p.maxHp);
   // O retrato veste o que foi comprado na loja.
-  const rosto=g.MXRoupa?.icone(p);if(rosto&&el._rosto!==rosto){el._rosto=rosto;el.querySelector('.vh-portrait img').src=rosto}
+  const rosto=g.MXRoupa?.icone(p)||'assets/heroes/'+p.classId+'/icon.png';if(el._rosto!==rosto){el._rosto=rosto;retrato(el.querySelector('.vh-portrait img'),rosto)}
   text(el.querySelector('.vh-lv'),'NV '+p.level);
-  text(el.querySelector('.vh-hp-text'),p.dead?'CAÍDO':Math.ceil(Math.max(0,p.hp))+' / '+Math.ceil(p.maxHp));
+  text(el.querySelector('.vh-hp-text'),p.dead?'CAÍDO':Math.ceil(Math.max(0,p.hp))+(p.maxHp<1000?' / ':'/')+Math.ceil(p.maxHp));
   const fill=el.querySelector('.vh-hp-fill'),lag=el.querySelector('.vh-hp-lag');
   if(el._hp!==hp){lag.style.transitionDuration=hp<el._hp?'.55s':'0s';width(fill,hp);width(lag,hp);el._hp=hp}
   width(el.querySelector('.vh-xp i'),p.xpToNext?p.xp/p.xpToNext:0);
@@ -138,34 +190,52 @@ function update(){
   el.querySelector('.vh-dash').classList.toggle('ready',cd<=0);
   // No celular os espaços somem; a recarga aparece no próprio botão de esquiva.
   if(i===0){const b=dashBtn||(dashBtn=$('#mobile-controls [data-mobile-action="dash"]')),v=cd>0?cd.toFixed(2):'0';if(b&&b.style.getPropertyValue('--cd')!==v)b.style.setProperty('--cd',v)}
+  medidor(el,p,i,flash);
   el.classList.toggle('low',hp<.25&&!p.dead&&flash);
   el.classList.toggle('fallen',!!p.dead);
   weapons(el,i===0?(typeof weaponSlots!=='undefined'?weaponSlots:null):(typeof weaponSlots2!=='undefined'?weaponSlots2:null));
  });
 }
 
-/* Pausa: as armas de cada herói, com a cor da raridade. No celular a HUD não mostra os
-   espaços de arma; é aqui que o jogador confere o que leva. */
+/* Pausa: tudo o que o herói leva nesta partida. No celular a HUD não mostra armas nem amuletos;
+   é aqui que o jogador confere. */
 function pausa(){
  const box=$('#pause-armas');if(!box)return;
- box.textContent='';
- const coop=typeof gameMode!=='undefined'&&gameMode===2&&typeof player2!=='undefined'&&player2;
- const grupos=[typeof weaponSlots!=='undefined'?weaponSlots:null,coop&&typeof weaponSlots2!=='undefined'?weaponSlots2:null];
- grupos.forEach((slots,i)=>{
-  for(const w of slots||[]){
-   const def=w&&typeof WEAPON_DEFS!=='undefined'&&WEAPON_DEFS[w.type];if(!def)continue;
-   const it=d.createElement('span');it.className='pause-arma';
-   it.style.setProperty('--rc',typeof RARITY_COLORS!=='undefined'?RARITY_COLORS[w.rarity]||'#9fb0c6':'#9fb0c6');
-   it.innerHTML=(coop?'<em>P'+(i+1)+'</em>':'')+(g.VigilIcons?.has(w.type)?icon(w.type):'<img src="assets/weapons/'+w.type+'.png" alt="">')+'<b></b>';
-   it.querySelector('b').textContent=def.name||w.type;
-   box.append(it);
-  }
- });
- for(const m of g.MXMaldicao?.ativas||[]){
-  const it=d.createElement('span');it.className='pause-arma pause-praga';it.style.setProperty('--rc','#cf4a62');
-  it.innerHTML=icon(m.kind)+'<b></b>';it.querySelector('b').textContent=m.name+': '+g.MXMaldicao.riscos(m).join(', ');box.append(it);
+ const coop=typeof gameMode!=='undefined'&&gameMode===2&&typeof player2!=='undefined'&&player2,A=g.MXAmuletos;
+ const linha=(cls,desenho,nome,sub,cor)=>'<div class="pause-linha '+cls+'"'+(cor?' style="--rc:'+cor+'"':'')+'><span class="pause-nicho">'+desenho+'</span><span><b>'+nome+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></div>';
+ const grupo=(nome,conta,corpo)=>'<div class="pause-grupo"><h3>'+nome+(conta?'<small>'+conta+'</small>':'')+'</h3>'+corpo+'</div>';
+ const arma=w=>{
+  const def=w&&typeof WEAPON_DEFS!=='undefined'&&WEAPON_DEFS[w.type];if(!def)return '';
+  return linha('pause-arma',g.VigilIcons?.has(w.type)?icon(w.type):'<img src="assets/weapons/'+w.type+'.png" alt="">',def.name||w.type,
+   typeof RARITY_NAMES!=='undefined'&&RARITY_NAMES[w.rarity]||'',typeof RARITY_COLORS!=='undefined'?RARITY_COLORS[w.rarity]||'#9fb0c6':'#9fb0c6');
+ };
+ const lista=slots=>(slots||[]).map(arma).join('');
+ const um=lista(typeof weaponSlots!=='undefined'?weaponSlots:null),dois=coop?lista(typeof weaponSlots2!=='undefined'?weaponSlots2:null):'';
+ let html='';
+ const U=g.MXUlt,ult=p=>{
+  const D=p&&U?.DADOS[p.classId];if(!D)return '';
+  const guardado=p.classId==='necromancer'?' Alma guardada: '+U.CHEFES[U.ultimoChefe()].nome+'.':'';
+  return linha('pause-arma pause-ult',icon(D.icone),D.nome+(coop?' · P'+(p.idx+1):''),D.resumo+guardado+' Carga: '+Math.floor(U.estado(p).carga*100)+'%.',D.cor);
+ };
+ if(U&&!g.MXTreino?.ativo)html+=grupo('Ult','','<div class="pause-lista">'+ult(player)+(coop?ult(player2):'')+'</div>');
+ if(um||dois)html+=grupo('Armas','',coop?'<div class="pause-lista dupla"><div class="pause-lista"><em>P1</em>'+um+'</div><div class="pause-lista"><em>P2</em>'+dois+'</div></div>':'<div class="pause-lista">'+um+'</div>');
+ if(A&&!g.MXTreino?.ativo){
+  const uso=A.ativos.map(id=>A.POR.get(id));
+  html+=grupo('Amuletos',uso.length+' de '+A.ESPACOS,uso.length?'<div class="pause-lista">'+uso.map(a=>linha('pause-amuleto',A.joia(a.id,true),a.nome,a.bom)).join('')+'</div>'
+   :'<p>Nenhum nesta partida. Eles ficam atrás das portas antigas, entre uma onda e outra.</p>');
  }
- box.hidden=!box.children.length;
+ const pragas=g.MXMaldicao?.ativas||[];
+ if(pragas.length)html+=grupo('Maldição','','<div class="pause-lista">'+pragas.map(m=>linha('pause-arma pause-praga',icon(m.kind),m.name,g.MXMaldicao.riscos(m).join(', '),'#ff9aa9')).join('')+'</div>');
+ box.innerHTML=html;box.hidden=!html;
+ placar();
+}
+/* Como vai a partida, no mesmo lugar em que se decide continuar ou largar. */
+function placar(){
+ const p=$('#pause-placar');if(!p)return;
+ p.hidden=!!g.MXTreino?.ativo;if(p.hidden)return;
+ const s=g.RunStats?.olhar?.(),t=s?Math.max(0,Math.floor((s.elapsedMs||0)/1000)):0,ouro=num($('#coin-display')?.textContent)||'0';
+ const linha=(a,b)=>'<p><span>'+a+'</span><b>'+b+'</b></p>';
+ p.innerHTML=linha('Onda',wave)+(t?linha('Tempo',Math.floor(t/60)+':'+String(t%60).padStart(2,'0')):'')+linha('Inimigos',kills||0)+linha('Moedas',ouro);
 }
 
 function start(){

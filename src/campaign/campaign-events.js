@@ -314,8 +314,12 @@
       if(!vivo){const glow=ctx.createRadialGradient(x,y,0,x,y,48);glow.addColorStop(0,`${color}44`);glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(x-50,y-50,100,100);}
       ctx.restore();
     }
-    function draw(ctx,time){
-      if(!active||!ctx)return;drawNode(ctx,time,active.node);
+    /* `fila`: na partida o objeto do evento entra na ordem de profundidade (ents), para quem passa
+       atrás dele ficar atrás. Os baús já têm a própria fila e são avisados aqui. */
+    const naFila=node=>NOS_SOLIDOS.indexOf(node.kind)>=0&&!BAUS[node.kind];
+    function ents(ctx,time){const node=active?.node;return node&&!node.dead&&naFila(node)?[{y:node.y,fn:()=>drawNode(ctx,time,node)}]:[];}
+    function draw(ctx,time,fila=false){
+      if(!active||!ctx)return;if(!fila||!naFila(active.node))drawNode(ctx,time,active.node);
       for(const reward of active.rewards){
         // A moeda desenha a si mesma, com o giro e o brilho que ela ja' tem.
         if(reward.moeda){ reward.moeda.draw(time); continue; }
@@ -341,7 +345,7 @@
     function debugSnapshot(){return active?{id:active.id,phase:active.phase,wave:active.wave,enemies:livingEventEnemies().length,rewards:active.rewards.length,history:[...history],completedCount}:{id:null,history:[...history],completedCount};}
     function debugWeights(){return Object.fromEntries(EVENT_DEFS.map(definition=>[definition.id,eventWeight(definition)]));}
 
-    return Object.freeze({resetRun,tryStartAfterWave,forceStart,update,draw,cleanup,getNode:()=>active?.node,isActive,blocksNormalWave,getSolidBodies,handleActionDown,handleActionUp,debugSnapshot,debugWeights});
+    return Object.freeze({resetRun,tryStartAfterWave,forceStart,update,draw,ents,cleanup,getNode:()=>active?.node,isActive,blocksNormalWave,getSolidBodies,handleActionDown,handleActionUp,debugSnapshot,debugWeights});
   }
 
   global.CampaignEvents=Object.freeze({create,EVENT_DEFS,EVENT_CHANCE,MAX_EVENTS_PER_RUN});

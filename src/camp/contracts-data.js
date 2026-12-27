@@ -48,12 +48,12 @@
 
   const CONTRATOS=Object.freeze([
     /* ── COMBATE ── */
-    C('exterminador','Exterminador Local','Derrote 80 inimigos em uma run.','combate','comum','kills',80,{moedas:60,itens:{madeira:2}}),
+    C('exterminador','Exterminador Local','Derrote 200 inimigos em uma run.','combate','comum','kills',200,{moedas:60,itens:{madeira:2}}),
     C('maos_firmes','Mãos Firmes','Complete 2 ondas seguidas sem receber dano.','combate','veterano','ondasSemDano',2,{moedas:110,itens:{pedra:2}}),
-    C('pressao','Pressão Constante','Alcance combo 40 em uma run.','combate','veterano','combo',40,{moedas:100,itens:{madeira:3}}),
+    C('pressao','Pressão Constante','Alcance combo 100 em uma run.','combate','veterano','combo',100,{moedas:100,itens:{madeira:3}}),
     C('golpe_preciso','Golpe Preciso','Acerte 25 golpes críticos em uma run.','combate','comum','criticos',25,{moedas:65,itens:{erva:2}}),
-    C('predador_elite','Predador de Elite','Derrote 3 elites na mesma run.','combate','veterano','elites',3,{moedas:120,itens:{pedra:3}}),
-    C('marca_ferro','Marca de Ferro','Cause 40.000 de dano efetivo em uma run.','combate','epico','dano',40000,{moedas:190,itens:{madeira:4,pedra:2}}),
+    C('predador_elite','Predador de Elite','Derrote 40 elites na mesma run.','combate','veterano','elites',40,{moedas:120,itens:{pedra:3}}),
+    C('marca_ferro','Marca de Ferro','Cause 150.000 de dano efetivo em uma run.','combate','epico','dano',150000,{moedas:190,itens:{madeira:4,pedra:2}}),
 
     /* ── PROGRESSÃO ── */
     C('quinta_onda','Além da Quinta Onda','Chegue à onda 5.','progressao','comum','onda',5,{moedas:45,itens:{semente_trigo:1}}),
@@ -72,10 +72,10 @@
 
     /* ── CLASSE ── */
     C('juramento_guerreiro','Juramento do Guerreiro','Vença uma run com o Guerreiro.','classe','epico','chefes',1,{moedas:220,itens:{pedra:4}},{exige:{classe:'warrior',vitoria:true}}),
-    C('trilha_arqueiro','Trilha do Arqueiro','Alcance combo 50 com o Arqueiro.','classe','veterano','combo',50,{moedas:150,itens:{madeira:3}},{exige:{classe:'archer'}}),
-    C('furia_nordica','Fúria Nórdica','Cause 30.000 de dano com o Viking.','classe','veterano','dano',30000,{moedas:150,itens:{pedra:3}},{exige:{classe:'viking'}}),
-    C('sabedoria_arcana','Sabedoria Arcana','Derrote 120 inimigos com o Mago.','classe','veterano','kills',120,{moedas:150,itens:{erva:3}},{exige:{classe:'mage'}}),
-    C('senhor_sombras','Senhor das Sombras','Derrote 100 inimigos com o Necromante.','classe','veterano','kills',100,{moedas:150,itens:{cogumelo_lua:1}},{exige:{classe:'necromancer'}}),
+    C('trilha_arqueiro','Trilha do Arqueiro','Alcance combo 130 com o Arqueiro.','classe','veterano','combo',130,{moedas:150,itens:{madeira:3}},{exige:{classe:'archer'}}),
+    C('furia_nordica','Fúria Nórdica','Cause 150.000 de dano com o Viking, somando as partidas.','classe','veterano','dano',150000,{moedas:150,itens:{pedra:3}},{soma:true,exige:{classe:'viking'}}),
+    C('sabedoria_arcana','Sabedoria Arcana','Derrote 600 inimigos com o Mago, somando as partidas.','classe','veterano','kills',600,{moedas:150,itens:{erva:3}},{soma:true,exige:{classe:'mage'}}),
+    C('senhor_sombras','Senhor das Sombras','Derrote 600 inimigos com o Necromante, somando as partidas.','classe','veterano','kills',600,{moedas:150,itens:{cogumelo_lua:1}},{soma:true,exige:{classe:'necromancer'}}),
 
     /* ── RISCO ── */
     C('sob_pressao','Sob Pressão','Vença uma run com Ameaça 2 ou mais.','risco','epico','chefes',1,{moedas:260,itens:{raiz_sangue:1,pedra:3}},{exige:{ameacaMin:2,vitoria:true}}),
@@ -89,21 +89,21 @@
      servidor. Vale sem aceitar e não ocupa vaga. `soma` junta todas as partidas da semana. */
   const W=(id,nome,desc,metrica,alvo,moedas,itens,extra)=>C('sem_'+id,nome,desc,'semana','lendario',metrica,alvo,{moedas,itens},extra);
   const SEMANAIS=Object.freeze([
-    W('faxina','Faxina Geral','Derrote 600 inimigos, somando todas as partidas da semana. O balde é por sua conta.','kills',600,320,{madeira:5,pedra:3},{soma:true}),
+    W('faxina','Faxina Geral','Derrote 2.500 inimigos, somando todas as partidas da semana. O balde é por sua conta.','kills',2500,320,{madeira:5,pedra:3},{soma:true}),
     W('diploma','Semana do Diploma','Chegue à onda 15 com o Mago. Ele vai falar disso até o ano que vem.','onda',15,340,{cogumelo_lua:2},{exige:{classe:'mage'}}),
-    W('cabecas','Cabeças a Prêmio','Derrote 7 chefes, somando todas as partidas da semana. Traga só as cabeças. O resto suja o tapete.','chefes',7,380,{raiz_sangue:1,pedra:4},{soma:true}),
+    W('cabecas','Cabeças a Prêmio','Derrote 12 chefes, somando todas as partidas da semana. Traga só as cabeças. O resto suja o tapete.','chefes',12,380,{raiz_sangue:1,pedra:4},{soma:true}),
     W('intocavel','Nem um Arranhão','Complete 4 ondas seguidas sem receber dano. Quem encostar, perdeu.','ondasSemDano',4,360,{raiz_sangue:1,erva:3}),
-    W('avo','Orgulho da Avó','Derrote 2 chefes na mesma partida com o Viking. A avó dele fazia isso antes do café.','chefes',2,340,{pedra:5},{exige:{classe:'viking'}}),
-    W('coleira','Coleira de Elite','Derrote 12 elites, somando todas as partidas da semana.','elites',12,340,{pedra:4,madeira:3},{soma:true}),
-    W('franja','Franja Impecável','Alcance combo 70 com o Arqueiro, sem desmanchar o penteado.','combo',70,340,{madeira:5},{exige:{classe:'archer'}}),
-    W('braba','Semana Braba','Derrote 2 chefes na mesma partida, no Difícil. Leve lenço.','chefes',2,420,{raiz_sangue:2,cogumelo_lua:1},{exige:{dificuldade:'hard'}}),
-    W('martelada','Conta de Marteladas','Cause 180.000 de dano, somando todas as partidas da semana. O Bento vai conferir no caderno.','dano',180000,340,{pedra:6},{soma:true}),
+    W('avo','Orgulho da Avó','Derrote 5 chefes na mesma partida com o Viking. A avó dele fazia isso antes do café.','chefes',5,340,{pedra:5},{exige:{classe:'viking'}}),
+    W('coleira','Coleira de Elite','Derrote 300 elites, somando todas as partidas da semana.','elites',300,340,{pedra:4,madeira:3},{soma:true}),
+    W('franja','Franja Impecável','Alcance combo 180 com o Arqueiro, sem desmanchar o penteado.','combo',180,340,{madeira:5},{exige:{classe:'archer'}}),
+    W('braba','Semana Braba','Derrote 4 chefes na mesma partida, no Difícil. Leve lenço.','chefes',4,420,{raiz_sangue:2,cogumelo_lua:1},{exige:{dificuldade:'hard'}}),
+    W('martelada','Conta de Marteladas','Cause 600.000 de dano, somando todas as partidas da semana. O Bento vai conferir no caderno.','dano',600000,340,{pedra:6},{soma:true}),
     W('literal','Ordem é Ordem','Chegue à onda 15 com o Guerreiro. Disseram para ele ir em frente e ele foi.','onda',15,340,{pedra:5},{exige:{classe:'warrior'}}),
-    W('pontaria','Dedo Nervoso','Acerte 250 golpes críticos, somando todas as partidas da semana.','criticos',250,320,{erva:5},{soma:true}),
-    W('funeral','Semana dos Finados','Derrote 200 inimigos na mesma partida com o Necromante. Ele já mandou fazer as coroas.','kills',200,340,{cogumelo_lua:2},{exige:{classe:'necromancer'}}),
+    W('pontaria','Dedo Nervoso','Acerte 900 golpes críticos, somando todas as partidas da semana.','criticos',900,320,{erva:5},{soma:true}),
+    W('funeral','Semana dos Finados','Derrote 600 inimigos na mesma partida com o Necromante. Ele já mandou fazer as coroas.','kills',600,340,{cogumelo_lua:2},{exige:{classe:'necromancer'}}),
     W('mao_vaca','Mão de Vaca','Termine uma partida com 250 moedas sobrando. Nem olhe para a loja.','moedasSobrando',250,320,{semente_tomate:2,semente_trigo:2}),
-    W('devoto','Beato da Semana','Junte 25 bênçãos, somando todas as partidas da semana. Os patronos já estão cansados da sua voz.','bencaos',25,330,{erva:4,cogumelo_lua:1},{soma:true}),
-    W('foguete','Combo de Boteco','Alcance combo 90 em uma partida, com qualquer herói.','combo',90,340,{madeira:4,erva:2}),
+    W('devoto','Beato da Semana','Junte 40 bênçãos, somando todas as partidas da semana. Os patronos já estão cansados da sua voz.','bencaos',40,330,{erva:4,cogumelo_lua:1},{soma:true}),
+    W('foguete','Combo de Boteco','Alcance combo 200 em uma partida, com qualquer herói.','combo',200,340,{madeira:4,erva:2}),
     W('dois_goles','Só Dois Goles','Termine uma partida em que você chegou à onda 10 com no máximo 2 patronos diferentes.','deusesDistintos',2,330,{erva:4},{comparar:'menor',exigeProgresso:{onda:10,bencaos:3}}),
   ]);
   const DIA=864e5;

@@ -33,28 +33,36 @@
       const {l,r,t,b}=this.bounds;
       return {x:clamp(p.x,l+m,r-m),y:clamp(p.y,t+m,b-m)};
     },
+    /* Quem é alto esconde o que está logo atrás: missão, evento e chefe não nascem ali. */
+    tapado(p,bodies,m=0){return bodies.some(o=>o.alto&&!o.dead&&p.y<o.y&&o.y-p.y<o.alto&&Math.abs(o.x-p.x)<o.meia+m)},
+    /* Perto o bastante para usar o baú, o templo ou a pedra: no que é largo, vale a frente inteira. */
+    alcanca(o,p){return o.meia?Math.abs(o.x-p.x)<o.meia+26&&Math.abs(o.y-12-p.y)<52:dist(o,p)<44},
     free(p,bodies=[],m=36){
       for(let i=0;i<96;i++){
         const angle=i*2.399963,range=15*Math.sqrt(i);
         const q=this.confine({x:p.x+Math.sin(angle)*range,y:p.y+Math.cos(angle)*range},Math.max(16,m*.55));
-        if(!bodies.some(o=>!o.dead&&dist(o,q)<(o.radius||16)+m))return q;
+        if(!bodies.some(o=>!o.dead&&dist(o,q)<(o.meia||o.radius||16)+m)&&!this.tapado(q,bodies,Math.min(m,34)))return q;
       }
       return this.confine(p,m);
     },
     generate(){
       const {l,r,t,b}=this.bounds, rand=this.rng;
       const reserve=[[132,274],[320,226],[508,274],[116,270],[242,388],[398,388],[524,270],[145,286],[320,390],[495,286],[320,270],[320,330],[320,238],[138,300],[502,300]].map(a=>this.project(...a));
+      const scatter=(u,v)=>({x:Math.round(l+(r-l)*u),y:Math.round(t+(b-t)*v)});
+      const add=(type,p,radius,meia,alto)=>this.props.push({...p,type,radius,phase:rand()*6.28,hp:2,...(meia&&{meia,alto})});
+      // O templo e a pedra em pé das cinco primeiras regiões são bem mais largos que fundos (santuarios.js).
+      const templo=['crypt','forest','snow','desert','volcano'].includes(this.arena);
+      add('vault',scatter(.12,.76),17);add('shrine',scatter(.88,.76),templo?28:18,templo?60:0,124);
+      add('rune',this.confine(scatter(.5,.89),48),templo?19:16,templo?27:0,92);
       // No navio, nada nasce em cima das escotilhas nem dos canhões.
       const nave=this.arena==='ship'&&g.MXShipGround?[...g.MXShipGround.escotilhas(this).map(o=>({...o,m:104})),...g.MXShipGround.postos(this).map(o=>({...o,m:82}))]:
-        // Na arena grega ficam livres os lugares onde as estátuas de abrigo se erguem.
-        this.arena==='greece'&&g.MXGreciaChao?g.MXGreciaChao.abrigos(this).map(o=>({...o,m:96})):[];
+        // Na arena grega ficam livres os lugares das estátuas de abrigo, já desviadas da runa, e dos ídolos.
+        this.arena==='greece'&&g.MXGreciaChao?[...g.MXGreciaChao.abrigos(this).map(o=>({...o,m:96})),...g.MXGreciaChao.idolos(this).map(o=>({...o,m:88}))]:[];
       // O círculo do centro da arena grega fica inteiro à vista, menos na arena pequena, onde não sobraria chão.
       const circulo=p=>this.arena!=='greece'||this.area<4||Math.hypot(p.x-this.origin.x,(p.y-this.origin.y-12)/.6)>252;
-      const scatter=(u,v)=>({x:Math.round(l+(r-l)*u),y:Math.round(t+(b-t)*v)});
-      const add=(type,p,radius)=>this.props.push({...p,type,radius,phase:rand()*6.28,hp:2});
-      add('vault',scatter(.12,.76),17);add('shrine',scatter(.88,.76),18);
-      add('rune',this.confine(scatter(.5,.89),48),16);
-      const ok=(p,sep)=>Math.min(p.x-l,r-p.x,p.y-t,b-p.y)>=48&&dist(p,this.origin)>134&&this.props.every(o=>dist(o,p)>sep)&&reserve.every(o=>dist(o,p)>62)&&nave.every(o=>dist(o,p)>o.m)&&circulo(p);
+      // Em volta do que é largo sobra passagem para o herói dos dois lados.
+      const folga=o=>o.meia?o.meia*.6-6:0;
+      const ok=(p,sep)=>Math.min(p.x-l,r-p.x,p.y-t,b-p.y)>=48&&dist(p,this.origin)>134&&!this.tapado(p,this.props,24)&&this.props.every(o=>dist(o,p)>sep+folga(o))&&reserve.every(o=>dist(o,p)>62)&&nave.every(o=>dist(o,p)>o.m)&&circulo(p);
       const columns=Math.ceil((r-l)/198),rows=Math.ceil((b-t)/174);
       for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
         for(let n=0;n<18;n++){

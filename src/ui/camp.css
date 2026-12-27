@@ -72,3 +72,9 @@ body #farm-panel.open .farm-tools .farm-tool-btn.active,body #farm-panel.open #s
 body #cooking-panel.open #cook-grid{flex-shrink:1!important;min-height:125px}
 body #farm-panel.open #farm-grid{max-height:none!important}
 body #farm-panel.open #farm-expand{display:block!important}
+
+/* Atalho dos amuletos: o número diz quantos dos três espaços estão em uso. */
+#camp-amuletos{position:relative}
+#camp-amuletos[data-conta]:not([data-conta=""])::after{content:attr(data-conta);font:normal var(--fs1)/1 var(--vg-font);color:#fbe7a6}
+#camp-amuletos.falta-usar::after{color:#8ff0c0!important}
+@media(max-width:1050px){#camp-amuletos[data-conta]::after{position:absolute;right:-2px;top:calc(var(--fs1)*-.8);padding:2px 3px 1px;background:#0b152a;box-shadow:0 0 0 1px #3f5f92;line-height:.8}}

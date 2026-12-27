@@ -185,13 +185,17 @@ const inlineScripts=scriptTags
 const saveSource=inlineScripts.find(source=>source.includes("const MANIFEST_KEY='mago_x_hordas_save_manifest';")) ||
   read('src/core/save-system.js');
 assert(saveSource,'SaveSystem atual nao foi localizado');
-const storage=new Map();
+const legacyPayload={inventory:{trigo:4},totalWaves:9,metaUpgrades:{vida:2},farmCells:[{state:'watered'}],workshopUpgrades:{forja:1}};
+// O salvamento antigo, sem selo, tem de chegar inteiro; o do jogo clássico não é lido.
+const storage=new Map([['mago_hordas_v4','classic'],['mxh_reforged_v1_mago_hordas_v4',JSON.stringify(legacyPayload)],['mxh_reforged_v1_smoke_corrompido','{json-invalido']]);
 const localStorage={
   getItem(key){return storage.has(String(key))?storage.get(String(key)):null;},
   setItem(key,value){storage.set(String(key),String(value));},
   removeItem(key){storage.delete(String(key));},
+  key(i){return [...storage.keys()][i]??null;},
+  get length(){return storage.size;},
 };
-const saveSandbox={console,localStorage,Date,JSON};
+const saveSandbox={console,localStorage,Date,JSON,unescape,encodeURIComponent};
 saveSandbox.window=saveSandbox;
 vm.createContext(saveSandbox);
 vm.runInContext(saveSource,saveSandbox,{filename:'inline-save-system.js'});
@@ -199,17 +203,12 @@ assert(saveSandbox.SaveSystem&&saveSandbox.SaveSystem.version===2,'SaveSystem/ve
 includesAll(Object.keys(saveSandbox.SaveSystem).join(','),[
   'readText','writeText','readJSON','writeJSON','readNumber','remove','getManifest'
 ],'API do SaveSystem');
-const legacyPayload={inventory:{trigo:4},totalWaves:9,metaUpgrades:{vida:2},farmCells:[{state:'watered'}],workshopUpgrades:{forja:1}};
-storage.set('mago_hordas_v4','classic');
-assert(saveSandbox.SaveSystem.readJSON('mago_hordas_v4',null)===null,'leu save classico');
-storage.set('mxh_reforged_v1_mago_hordas_v4',JSON.stringify(legacyPayload));
 assert(JSON.stringify(saveSandbox.SaveSystem.readJSON('mago_hordas_v4',null))===JSON.stringify(legacyPayload),'save antigo nao e aceito sem alteracao');
 assert(saveSandbox.SaveSystem.readJSON('chave_ausente',{fallback:true}).fallback===true,'fallback de chave ausente foi alterado');
 assert(saveSandbox.SaveSystem.writeJSON('smoke_roundtrip',legacyPayload),'save de round-trip falhou');
 assert(JSON.stringify(saveSandbox.SaveSystem.readJSON('smoke_roundtrip',null))===JSON.stringify(legacyPayload),'save -> load nao preserva dados');
-storage.set('mxh_reforged_v1_smoke_corrompido','{json-invalido');
 assert(saveSandbox.SaveSystem.readJSON('smoke_corrompido','fallback')==='fallback','JSON invalido nao usa fallback');
-assert(storage.has('mxh_reforged_v1_mago_x_hordas_corrupt_backup')&&storage.get('mago_hordas_v4')==='classic','JSON invalido nao cria o backup de seguranca atual');
+assert(storage.has('mxh_reforged_v2_mago_x_hordas_corrupt_backup')&&storage.get('mago_hordas_v4')==='classic','JSON invalido nao cria o backup de seguranca atual');
 includesAll(html,[
   "SaveSystem.readJSON('mago_hordas_v4'",
   "SaveSystem.writeJSON('mago_hordas_v4',payload)",

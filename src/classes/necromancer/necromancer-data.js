@@ -91,7 +91,7 @@
     soulSummonChance:.14,soulPity:6,corpseBaseCap:3,corpseBuffCap:4,
     corpseDirectChance:.35,corpseSummonChance:.22,
     permanentBaseCap:2,permanentHardCap:5,temporaryCap:3,globalCoopCap:12,
-    summonProcCoefficient:.35,summonBossDamage:1,bossDamageToSummons:1.15,
+    summonProcCoefficient:.35,summonBossDamage:1.2,bossDamageToSummons:1.15,
   });
 
   global.NecromancerData=Object.freeze({CLASS_DEF,WEAPON_SPECS,SHOP_BUFFS,CONFIG});

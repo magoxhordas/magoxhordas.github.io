@@ -5,7 +5,7 @@
    da morte. k corre de 0 a 1 em todas. */
 const B=require('./herois-boneco.cjs'),{naHora,BASE,GOLPES}=require('./herois-poses.cjs'),{Tela}=require('./escultor.cjs');
 const {quadro,partes,cola,orbe,ARMA,CORTES,LADO,CX,PE,NANQUIM}=B,{sin,cos,PI,round:R,floor:F,min,max,abs,hypot}=Math;
-const VISTA={warrior:'side',viking:'side',archer:'side',mage:'down',necromancer:'down'},QUADROS={morte:18,volta:16};
+const VISTA={warrior:'side',viking:'side',archer:'side',mage:'down',necromancer:'down'},ULTS=require('./herois-ults.cjs'),QUADROS={morte:18,volta:16,ult:ULTS.QUADROS};
 const sorte=(n,s=0)=>{const x=sin(n*127.1+s*311.7)*43758.5453;return x-F(x)},faixa=(k,a,b)=>max(0,min(1,(k-a)/(b-a))),suave=k=>k*k*(3-2*k);
 const nova=()=>new Tela(LADO,LADO),pes=(d,e)=>({peD:d,peE:e});
 /* Todo pixel cheio de uma tela, um por vez. */
@@ -54,7 +54,8 @@ function faiscas(t,x,y,k,{n=12,raio=26,cores,junta=false,s=0}){
  }
 }
 const BRASA=['#fff6c4','#ffd03a','#ff8a1c','#d8321a','#5a2a26'],ROXO=['#ffffff','#f3e1fc','#eba0f4','#a43ae8','#552772'],VERDE=['#f4ffe0','#c4ff8a','#6feb49','#2e9a3c','#14503a'],FOLHA=['#e4f08a','#93d37e','#5b9a3c','#2e5a34'];
-const lado=(cls,p)=>quadro(cls,VISTA[cls],{semSombra:1,...p});
+/* Fora do golpe, o fio do machado do Viking olha sempre para a frente, com o cabo erguido ou abaixado. */
+const lado=(cls,p)=>quadro(cls,VISTA[cls],{semSombra:1,...(cls==='viking'&&p.arma?{vira:B.planoArma(VISTA[cls],p.arma)[1]<0?-1:1}:{}),...p});
 /* Riscos do urro: saem da boca em leque, como em quadrinho. */
 function urro(t,x,y,i){for(let j=0;j<6;j++){const a=PI-.5+j*.24,d=5+(j*3+i*4)%9,n=3+(j+i)%3;t.linha(x+cos(a)*d,y-sin(a)*d*.9+4,x+cos(a)*(d+n),y-sin(a)*(d+n)*.9+4,d<9?'#ffffff':'#cbd8d8')}}
 /* Fogo grudado num segmento: pinta antes da arma, que fica por cima. */
@@ -283,5 +284,7 @@ const necromante={
  }
 };
 const CENAS={warrior:guerreiro,viking,archer:arqueiro,mage:mago,necromancer:necromante};
+const ults=ULTS({nova,lado,comMao,fogo,faiscas,urro,poeira,arrasta,gira,sorte});
+for(const c in CENAS)CENAS[c].ult=ults[c];
 const cena=(cls,nome,i)=>CENAS[cls][nome](i/(QUADROS[nome]-1),i);
 module.exports={VISTA,QUADROS,cena};

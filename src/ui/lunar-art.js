@@ -74,7 +74,7 @@
   for(let j=0;j<11;j++)for(let i=0;i<11;i++)if(parseInt(rows[j],16)&(1<<i))c.fillRect(Math.round(x)+10-i,Math.round(y)+j,1,1);
  }
  function award(item,secret=false){
-  const symbol={journey:'wind',classes:'solo',combat:'espada',bosses:'cranio',build:'hammer',modes:'crown',camp:'tenda'}[item.category];
+  const symbol={journey:'wind',classes:'solo',combat:'espada',bosses:'cranio',build:'hammer',modes:'crown',camp:'tenda',contrato:'diario'}[item.category];
   return icon(secret?'lock':symbol||'star',24);
  }
  global.LunarArt={award,paint,icon,blessing,trim};

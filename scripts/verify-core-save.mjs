@@ -29,13 +29,17 @@ function createStorage(initial={}){
       getItem(key){return values.has(String(key))?values.get(String(key)):null;},
       setItem(key,value){values.set(String(key),String(value));},
       removeItem(key){values.delete(String(key));},
+      key(i){return [...values.keys()][i]??null;},
+      get length(){return values.size;},
     }
   };
 }
 
+const semSelo=bruto=>bruto.slice(28);     // s1.<24 letras>.<texto>
+
 function boot(initial={}){
   const storage=createStorage(initial);
-  const sandbox={console,localStorage:storage.api,Date,JSON};
+  const sandbox={console,localStorage:storage.api,Date,JSON,unescape,encodeURIComponent};
   sandbox.window=sandbox;
   vm.createContext(sandbox);
   vm.runInContext(saveSource,sandbox,{filename:'src/core/save-system.js'});
@@ -56,18 +60,19 @@ const {sandbox,storage}=boot();
 const SaveSystem=sandbox.SaveSystem;
 assert(SaveSystem&&SaveSystem.version===2,'versao publica do SaveSystem foi alterada');
 assert(JSON.stringify(Object.keys(SaveSystem))===JSON.stringify([
-  'version','readText','writeText','readJSON','writeJSON','readNumber','remove','getManifest'
+  'version','readText','writeText','readJSON','writeJSON','readNumber','remove','getManifest',
+  'local','lab','avisos','aoMexer','vigia','tranca','trancado'
 ]),'API publica ou ordem das propriedades do SaveSystem foi alterada');
 assert(SaveSystem.readText('ausente','padrao')==='padrao','fallback de texto foi alterado');
-assert(SaveSystem.writeText('texto',17)===true&&storage.values.get('mxh_reforged_v1_texto')==='17','writeText nao preserva conversao para string');
+assert(SaveSystem.writeText('texto',17)===true&&semSelo(storage.values.get('mxh_reforged_v2_texto'))==='17','writeText nao preserva conversao para string');
 assert(SaveSystem.readNumber('texto',0)===17,'readNumber nao restaura numero valido');
-storage.values.set('mxh_reforged_v1_texto','nao-numero');
+SaveSystem.writeText('texto','nao-numero');
 assert(SaveSystem.readNumber('texto',9)===9,'readNumber nao preserva fallback invalido');
 const manifestBefore=SaveSystem.getManifest();
 manifestBefore.keys.mutacao_externa=1;
 assert(!SaveSystem.getManifest().keys.mutacao_externa,'getManifest deixou de retornar copia isolada');
-assert(SaveSystem.remove('texto')===true&&!storage.values.has('mxh_reforged_v1_texto'),'remove deixou de remover a chave');
-assert(storage.values.has('mxh_reforged_v1_mago_x_hordas_save_manifest'),'manifesto nao e atualizado pelas escritas');
+assert(SaveSystem.remove('texto')===true&&!storage.values.has('mxh_reforged_v2_texto'),'remove deixou de remover a chave');
+assert(storage.values.has('mxh_reforged_v2_mago_x_hordas_save_manifest'),'manifesto nao e atualizado pelas escritas');
 
 // Save antigo, migracao opcional, validacao, round-trip e JSON corrompido.
 const legacyManifest={version:1,updatedAt:10,keys:{mago_hordas_v4:10}};
@@ -81,6 +86,7 @@ const legacyPayload={
 const legacy=boot({
   mxh_reforged_v1_mago_x_hordas_save_manifest:JSON.stringify(legacyManifest),
   mxh_reforged_v1_mago_hordas_v4:JSON.stringify(legacyPayload),
+  mxh_reforged_v1_corrompido:'{json-invalido',
 });
 let migrateVersion=null;
 const loadedLegacy=legacy.sandbox.SaveSystem.readJSON('mago_hordas_v4',null,{
@@ -92,16 +98,15 @@ assert(JSON.stringify(loadedLegacy)===JSON.stringify(legacyPayload),'save antigo
 assert(legacy.sandbox.SaveSystem.readJSON('mago_hordas_v4','invalido',{validate:()=>false})==='invalido','validate nao preserva o fallback');
 assert(legacy.sandbox.SaveSystem.writeJSON('roundtrip',legacyPayload),'writeJSON falhou');
 assert(JSON.stringify(legacy.sandbox.SaveSystem.readJSON('roundtrip',null))===JSON.stringify(legacyPayload),'save -> load alterou o payload');
-legacy.storage.values.set('mxh_reforged_v1_corrompido','{json-invalido');
 assert(legacy.sandbox.SaveSystem.readJSON('corrompido','seguro')==='seguro','JSON invalido nao usa fallback');
-const corrupt=JSON.parse(legacy.storage.values.get('mxh_reforged_v1_mago_x_hordas_corrupt_backup'));
+const corrupt=JSON.parse(semSelo(legacy.storage.values.get('mxh_reforged_v2_mago_x_hordas_corrupt_backup')));
 assert(corrupt.key==='corrompido'&&corrupt.raw==='{json-invalido'&&typeof corrupt.at==='number','backup de JSON corrompido foi alterado');
 
 // O carregador principal continua restaurando inventario, farming, progresso e upgrades.
 const loadPersistentSource=between(html,'function loadPersistentData(){','let _saveDebounceTimer=null;','loadPersistentData');
 const loadStorage=createStorage({mxh_reforged_v1_mago_hordas_v4:JSON.stringify(legacyPayload)});
 const loadSandbox={
-  console,localStorage:loadStorage.api,Date,JSON,
+  console,localStorage:loadStorage.api,Date,JSON,unescape,encodeURIComponent,
   globalInventory:{trigo:1,pedra:2},totalWavesSurvived:0,metaUpgrades:{sorte:1},
   farmCells:[],workshopUpgrades:{bancada:1},
 };
@@ -123,7 +128,7 @@ Object.assign(loadSandbox,{
 });
 vm.runInContext(savePersistentSource,loadSandbox,{filename:'save-persistent-data.js'});
 vm.runInContext('savePersistentData(true)',loadSandbox);
-const savedMain=JSON.parse(loadStorage.values.get('mxh_reforged_v1_mago_hordas_v4'));
+const savedMain=JSON.parse(semSelo(loadStorage.values.get('mxh_reforged_v2_mago_hordas_v4')));
 assert(JSON.stringify(Object.keys(savedMain))===JSON.stringify([
   'inventory','totalWaves','metaUpgrades','farmCells','workshopUpgrades'
 ]),'formato do payload mago_hordas_v4 foi alterado');

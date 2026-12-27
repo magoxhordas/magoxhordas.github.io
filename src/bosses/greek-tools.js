@@ -23,6 +23,13 @@
    anda(ms){for(const q of l)q.ms+=ms;tira(l,q=>q.ms>q.dur)},
    pinta(c){for(const q of l)if(q.ms>0){const k=q.ms/q.dur,s=max(2,R(q.s*(1-k*.5)/2)*2);box(c,q.x+q.dx*k-s/2,q.y+q.dy*k-sin(k*PI)*q.h-s/2,s,s,q.c)}}};
  }
+ /* O nome do golpe aparece em cima do chefe, mas sempre dentro da tela, abaixo da barra de vida e fora
+    dos painéis dos cantos. O aviso ainda sobe uns 40 pontos depois de nascer. */
+ function fala(b,txt,alto){
+  const K=g.MXCamera,v=g.MXView;let x=b.x,y=b.y-alto;
+  if(K?.point&&v){const m=min(v.w*.45,txt.length*4.1*K.z+16),e=K.point(m+v.w*.2,v.h*.21),d=K.point(v.w*.87-m,v.h*.8);x=max(e.x,min(d.x,x));y=max(e.y+40,min(d.y,y))}
+  spawnLevelUpNotice(x,y,txt,0);
+ }
  const linha=dir=>dir==='side'?1:dir==='north'?2:0,DIRS=['south','side','north'];
  function pontoDe(mapa,nome,est,i,dir,vira,x,y,esc){
   const D=g[mapa],n=D?.total[est]||1,q=D?.pontos[nome]?.[DIRS[linha(dir)]]?.[est]?.[((F(i)%n)+n)%n];return q?{x:x+q[0]*esc*(vira?-1:1),y:y+q[1]*esc}:{x,y:y-90};
@@ -50,5 +57,5 @@
   function fecha(){pedido++;for(const n in abertas){abertas[n].close?.();delete abertas[n]}}
   return {img,quadro,ponto,peca,D,abre,fecha,carrega(){for(const n in imagens)imagens[n].decode?.().catch(()=>{})}};
  }
- g.MXArena={u01,mist,rnd,suave,box,mundo,limites,dentro,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,pontoDe,atlas};
+ g.MXArena={u01,mist,rnd,suave,box,mundo,limites,dentro,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,fala,pontoDe,atlas};
 })(globalThis);

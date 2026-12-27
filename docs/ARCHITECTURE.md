@@ -15,6 +15,10 @@ A entrada é index.html com scripts clássicos e imagens relativas. O jogo funci
 | src/ui/reforged.js e .css | Identidade, resumo do grupo, controles de vídeo, guia de reações e ativação do laboratório. |
 | src/debug/ | Ferramentas opcionais, catálogo de prévias, grade, corpos, geração de encontros e leitura de métricas. |
 
+## Nomes compartilhados
+
+Um `const`, `let` ou `class` no topo de um script vale para todos os outros pelo nome, mas não aparece em `globalThis`. Quem lê por `g.Nome` só acha o que foi publicado com `globalThis.Nome=Nome`, como `Audio` e `GameSettings`. O `?.` esconde a falta: foi assim que os sons dos chefes ficaram mudos. `scripts/verify-nomes-soltos.mjs` confere isso em todos os arquivos.
+
 ## Ciclo de vida
 
 1. O carregamento cria o adaptador de saves, as definições do jogo, os módulos e os controles. No início de uma partida, MXRun.start limpa as estatísticas transitórias. MXRun.enter configura um bioma uma única vez por troca, posiciona a equipe e centraliza a câmera.
@@ -24,7 +28,7 @@ A entrada é index.html com scripts clássicos e imagens relativas. O jogo funci
 
 ## Persistência e proteção
 
-As chaves físicas começam por `mxh_reforged_v1_`. No laboratório começam por `mxh_reforged_v1_lab_`. O manifesto e as cópias de recuperação seguem essa regra. O diálogo do arqueiro passou pelo mesmo adaptador. Não há importação do save clássico. Testes criam sentinelas em um perfil temporário, conferem sua integridade e recarregam as configurações. Protocolo, host, porta e perfil do navegador influenciam qual progresso fica disponível. Use sempre a mesma forma de abrir.
+As chaves físicas começam por `mxh_reforged_v2_`. No laboratório começam por `mxh_reforged_v2_lab_`. O progresso guardado com o prefixo antigo (`mxh_reforged_v1_`) é trazido uma única vez, na primeira abertura; o selo e a conferência estão em [SEGURANCA.md](SEGURANCA.md). O manifesto e as cópias de recuperação seguem essa regra. O diálogo do arqueiro passou pelo mesmo adaptador. Não há importação do save clássico. Testes criam sentinelas em um perfil temporário, conferem sua integridade e recarregam as configurações. Protocolo, host, porta e perfil do navegador influenciam qual progresso fica disponível. Use sempre a mesma forma de abrir.
 
 O snapshot e o projeto novo têm repositórios locais separados, sem remotos e com push.default definido como nothing. O branch de trabalho é reforged. O original deve permanecer disponível apenas para leitura. Os scripts de comparação gravam sempre nesta cópia.
 

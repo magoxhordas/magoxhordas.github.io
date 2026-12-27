@@ -82,7 +82,7 @@ body :is(#mode-menu,#play-menu,#bossrush-screen,#char-select,#shop,#collection-s
 body :is(.mn-bg,.mn-veu,.cs-bg,.cs-veu,.mn-cartao-fundo,.mn-cartao-veu){display:none!important}
 body :is(.mn-ornamento,.cs-ornamento){display:block;width:auto;height:auto;min-height:0;max-height:5vh;margin:0 auto 8px}
 body :is(.mn-titulo,.cs-titulo,.br-title,.coll-title,.shop-title,.pr-head h1),
-#pause-menu>div:nth-child(2),#card-screen .deity-offer-title{
+#card-screen .deity-offer-title{
  color:var(--paper)!important;text-shadow:0 2px 3px #020616,0 0 24px #90d5ff69!important;
  font:400 clamp(24px,min(3.4vw,5.6vh),52px)/1.12 var(--l-face)!important;letter-spacing:.12em!important;text-transform:uppercase;text-indent:0
 }
@@ -123,17 +123,8 @@ body :is(.mn-btn,.cs-btn,.menu-btn,.pr-actions button,.pr-inline-btn,.s-buy-btn,
  color:#fff!important;border-color:white!important;background:#386288!important;box-shadow:inset 0 0 0 3px #10233c!important
 }
 body :is(.mn-btn,.cs-btn,.s-buy-btn,.reroll-btn,.advance-btn):disabled{opacity:.45!important;cursor:default}
-#pause-menu{background:radial-gradient(ellipse,#0c1b33f7,#030915c7)!important}
-#pause-menu .menu-panel{background:none!important;box-shadow:none;border:0;width:min(320px,90vw)}
-#pause-menu>div,#pause-menu .menu-btn .l-glyph{color:var(--ice)!important}
-#pause-menu .menu-separator{background:#517089}
-#pause-menu .menu-btn.danger{color:#ffa8a8!important}
-#pause-menu .menu-btn{padding:12px 18px;min-height:44px}
 @media(max-height:560px){
- #pause-menu{gap:3px;overflow-y:auto;justify-content:safe center}
- #pause-menu .menu-btn{padding:7px 11px;min-height:32px}
- #pause-menu>div:first-child,#pause-menu>div:last-child,body :is(.mn-ornamento,.cs-ornamento){display:none}
- #pause-menu .pause-sub{margin-bottom:0!important}
+ body :is(.mn-ornamento,.cs-ornamento){display:none}
  body .mn-cartao{padding:12px 10px;gap:4px}
 }
 @media(max-width:710px),(max-height:560px){

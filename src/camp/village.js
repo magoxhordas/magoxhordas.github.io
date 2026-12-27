@@ -29,10 +29,10 @@
        m.visits[p.id]=old;
      }
      const runs=SaveSystem.readJSON(RunStats.HISTORY_KEY,[]);
-     const history=Array.isArray(runs)?runs.filter(r=>r?.mode==='campaign'&&['victory','defeat'].includes(r.result)):[];
+     const todas=Array.isArray(runs)?runs.filter(r=>r?.mode==='campaign'):[],history=todas.filter(r=>['victory','defeat'].includes(r.result));
      m.latest=history[0]||null;
      m.returnId=m.latest?.id||m.latest?.date||'first';
-     B.enter(m,history);
+     B.enter(m,history,todas);
      if(fogo.enter())paths.refaz();
      stop();jogos.sair();S.voltarAoFechar=false;
      m.pop=null;m.near=null;m.round=null;
@@ -238,6 +238,7 @@
    for(const b of document.querySelectorAll('#camp-shortcuts button')){
      b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);
    }
+   globalThis.MXCampUI?.marca?.();
    const canvas=document.getElementById('camp2-canvas');
    let toque=null;
    // Duplo clique no chão vale Enter. O primeiro já fez o herói sair andando, então

@@ -38,7 +38,8 @@ function separarDosCorpos(){
     for(const corpo of corpos){
       if(globalThis.MXDuels?.airborne(corpo))continue;
       const x=pl.x,y=pl.y;
-      if(!empurrarParaForaDe(pl,corpo)||!chefes.includes(corpo))continue;
+      const ehChefe=chefes.includes(corpo);
+      if(!empurrarParaForaDe(pl,corpo,!ehChefe)||!ehChefe)continue;
       // Chefe que salta ou investe para cima do heroi abre o espaco aos poucos.
       // De uma vez, o heroi era teleportado ate' 50 px num quadro so'.
       const d=Math.hypot(pl.x-x,pl.y-y);
@@ -61,11 +62,29 @@ function corposDeCenario(){
   return doObjetivo.concat(doEvento,extra);
 }
 
+/* ══ O PE' DO OBJETO ══
+   Quem anda tem o corpo na altura do peito, uns 12 px acima do pe', e a arena
+   e' vista de cima e de frente. Com um circulo em volta do objeto, o heroi que
+   chegava PELA FRENTE parava uns 40 px antes, encostado no ar; por tras e dos
+   lados o circulo ja' estava certo. O objeto do cenario usa entao uma elipse:
+   o mesmo encosto por tras e dos lados, e o pe' do heroi junto do pe' do
+   objeto na frente. 'meia' e' a meia largura de quem e' mais largo que fundo
+   (o templo), e ai' os cantos sao mais cheios que os de uma elipse. */
+const PE_ALTURA=.7, PE_SOBE=.3;
+const _espaco={x:0,y:0,ax:0,ay:0,n:2};
+function espacoDoCorpo(ent,corpo,chao){
+  const er=Number(ent.radius)||0, m=(Number(corpo.radius)||0)+er, meia=chao?Number(corpo.meia)||0:0;
+  _espaco.x=corpo.x; _espaco.y=chao?corpo.y-m*PE_SOBE:corpo.y;
+  _espaco.ax=meia?meia+er*.8:m; _espaco.ay=chao?m*PE_ALTURA:m; _espaco.n=meia?3:2;
+  return _espaco;
+}
+const ladoDoEspaco=(u,v,n)=>n===2?Math.hypot(u,v):Math.cbrt(Math.abs(u)**3+Math.abs(v)**3);
+
 /* Empurra UMA entidade para fora de UM corpo. Mesma busca em arco do heroi:
    a saida reta nem sempre cabe na arena, e sem o contorno o inimigo preso
    entre o objeto e a parede voltava a ser devolvido para dentro do objeto.
    Devolve true quando mexeu. */
-function empurrarParaForaDe(ent,corpo){
+function empurrarParaForaDe(ent,corpo,chao=false){
   if(!ent||ent.dead||!corpo||corpo.dead||corpo===ent)return false;
   const raioCorpo=Number(corpo.radius)||0;
   // Corpo sem raio nao e' corpo. Somar os dois raios e testar a soma deixava
@@ -73,16 +92,18 @@ function empurrarParaForaDe(ent,corpo){
   if(!(raioCorpo>0))return false;
   const minimo=raioCorpo+(Number(ent.radius)||0);
   if(!(minimo>0))return false;
-  let dx=ent.x-corpo.x, dy=ent.y-corpo.y;
-  const d=Math.hypot(dx,dy);
-  if(d>=minimo)return false;
-  if(d<0.001){ dx=0; dy=1; }
+  const {x:cx,y:cy,ax,ay,n}=espacoDoCorpo(ent,corpo,chao);
+  let dx=(ent.x-cx)/ax, dy=(ent.y-cy)/ay;
+  const d=ladoDoEspaco(dx,dy,n);
+  if(d>=1)return false;
+  if(d<0.0001){ dx=0; dy=1; }
   const ang0=Math.atan2(dy,dx);
   let achouX=null, achouY=null;
   for(let passo=0;passo<=12&&achouX===null;passo++){
     for(const lado of (passo===0?[0]:[1,-1])){
       const ang=ang0+lado*passo*(Math.PI/12);
-      const px=corpo.x+Math.cos(ang)*minimo, py=corpo.y+Math.sin(ang)*minimo;
+      const u=Math.cos(ang), v=Math.sin(ang), k=1/ladoDoEspaco(u,v,n);
+      const px=cx+u*k*ax, py=cy+v*k*ay;
       _pontoSeparacao.x=px; _pontoSeparacao.y=py; _pontoSeparacao.radius=ent.radius;
       clampCampaignEntity(_pontoSeparacao);
       if(Math.abs(_pontoSeparacao.x-px)<0.01&&Math.abs(_pontoSeparacao.y-py)<0.01){
@@ -90,7 +111,7 @@ function empurrarParaForaDe(ent,corpo){
       }
     }
   }
-  if(achouX===null){ achouX=corpo.x+Math.cos(ang0)*minimo; achouY=corpo.y+Math.sin(ang0)*minimo; }
+  if(achouX===null){ const u=Math.cos(ang0),v=Math.sin(ang0),k=1/ladoDoEspaco(u,v,n); achouX=cx+u*k*ax; achouY=cy+v*k*ay; }
   ent.x=achouX; ent.y=achouY;
   clampCampaignEntity(ent);
   return true;
@@ -107,7 +128,18 @@ function separarInimigosDoCenario(){
   for(const e of enemies){
     if(!e||e.dead)continue;
     if(e.isSpecter&&e.phased)continue;   // espectro em fase atravessa: e' o poder dele
-    for(const corpo of corpos) empurrarParaForaDe(e,corpo);
+    for(const corpo of corpos) empurrarParaForaDe(e,corpo,true);
+  }
+}
+
+/* O exercito do Necromante anda no mesmo chao que a horda: tambem contorna. */
+function separarAliadosDoCenario(){
+  if(typeof NecromancerSystem==='undefined')return;
+  let corpos=null;
+  for(const estado of NecromancerSystem.states?.values?.()||[])for(const s of estado.summons){
+    if(s.dead||s.spawnAnim>0)continue;
+    corpos=corpos||corposDeCenario();
+    for(const corpo of corpos) empurrarParaForaDe(s,corpo,true);
   }
 }
 

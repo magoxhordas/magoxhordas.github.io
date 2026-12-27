@@ -47,7 +47,19 @@ function silhar(x,y,h,w,sem=0){
 }
 
 /* ═══ Salas ═══ 480×270. O muro vai até y=92; o piso, de 92 ao fim. */
-const W=480,H=270,MURO_Y=92,VAOS=[56,136,344,424],PILARES=[16,96,176,304,384,464];
+const W=480,H=270,MURO_Y=92,VAOS=[56,136,344,424,-24,504,-104,584],PILARES=[16,96,176,304,384,464,-64,544];
+/* O puzzle cabe no miolo de 480×270, mas a tela de quem joga pode ser mais larga (celular, monitor ultralargo)
+   ou mais alta (tablet). Cada cenário é pintado com sobra: de X0 a X1 e de Y0 a Y1. O jogo mostra o que couber. */
+const X0=-120,X1=599,Y0=-45,Y1=314;
+class Larga extends Tela{
+ constructor(){super(X1-X0+1,Y1-Y0+1)}
+ ponto(x,y,c){super.ponto(R(x)-X0,R(y)-Y0,c)}
+ cheio(x,y){return super.cheio(R(x)-X0,R(y)-Y0)}
+ crua(){const t=new Tela(this.w,this.h);t.d=this.d;return t}
+ contorno(c,d){this.crua().contorno(c,d);return this}
+ colar(o,x=0,y=0){this.crua().colar(o.crua?o.crua():o,x,y);return this}
+}
+const cena=fn=>{const t=new Larga();fn(t);return {q:[t.crua()],ax:-X0,ay:-Y0}};
 /* Olho fechado do Véu: a marca das ruínas, em pontos de uma cor. */
 const OLHO=['..#.......#..','#..#.....#..#','.#..#####..#.','..##.....##..','.#..#.#.#..#.','#..#..#..#..#','...#..#..#...'];
 const olho=(q,cx,cy,c)=>OLHO.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==='#')q.ponto(cx-6+i,cy-3+j,c)}));
@@ -74,8 +86,8 @@ function pilar(t,cx,luz){
  t.peca('#04050f',q=>{
   for(const s of [-1,1])for(let k=0;k<34;k++){const x=cx+s*(k*k*.03+k*.18),y=27-k;area(q,x-1,y,x+1,y,(u,v)=>tom(ROCHEDO,2.9-k*.08+(u<x?1:0),0,u,v))}
   area(q,cx-9,30,cx+9,MURO_Y-1,(x,y)=>{
-   const e=x-cx,c=e<-3?-6:e>3?6:0,n=(e-c)/(c?3.4:3.6);if(abs(n)>1.05)return null;const an=(y+cx)%26===0;
-   return tom(ROCHEDO,an?1:4.6-abs(n+.4)*2.5-(c>0?1.2:c?0:-.3)+luz(x,y)-(y<44?(44-y)*.07:0)+((y+cx)%26===1?.8:0),luz(x,y)*.4,x,y);
+   const e=x-cx,c=e<-3?-6:e>3?6:0,n=(e-c)/(c?3.4:3.6);if(abs(n)>1.05)return null;const an=(y+cx+260)%26===0;
+   return tom(ROCHEDO,an?1:4.6-abs(n+.4)*2.5-(c>0?1.2:c?0:-.3)+luz(x,y)-(y<44?(44-y)*.07:0)+((y+cx+260)%26===1?.8:0),luz(x,y)*.4,x,y);
   });
   // capitel
   area(q,cx-12,22,cx+12,31,(x,y)=>{const e=x-cx,m=y<25?12:12-(y-25)*.55;if(abs(e)>m)return null;if(y<25)return tom(ROCHEDO,y===22?5.6-e*.08:3-e*.08,0,x,y);const f=((e+24)%6);return tom(ROCHEDO,f===0?1.2:4.6-abs(f-2.5)*.7-e*.09-(y-25)*.12,0,x,y)});
@@ -84,10 +96,10 @@ function pilar(t,cx,luz){
   for(const [m,y,h] of [[10,MURO_Y-15,4],[12,MURO_Y-11,5],[14,MURO_Y-6,8]])area(q,cx-m,y,cx+m,y+h-1,(x,v)=>tom(ROCHEDO,(v===y?5.6:v===y+h-1?1.4:3.5)-(x-cx)/m*1.1+luz(x,v),luz(x,v)*.6,x,v));
  });
 }
-const FOGOS=[30,175,305,450];
+const FOGOS=[30,175,305,450,-64,544];
 function muro(t,{fogos=FOGOS,vidro=true}={}){
  const luz=pocas(fogos.map(x=>[x,96,62,58,2.3]));
- area(t,0,0,W-1,MURO_Y-1,(x,y)=>{
+ area(t,X0,Y0,X1,MURO_Y-1,(x,y)=>{
   const cx=VAOS.find(v=>abs(x-v)<=31),d=cx?ogiva(x,y,cx,42,29,32):9,q=luz(x,y);
   let v=2.1+silhar(x,y,9,24,3)*.8-max(0,34-y)*.055+q*.9;
   if(d<0)v-=1.05-(d>-2?-.9:0);else if(d<4)v=(d>=3?1.2:4.2-abs(d-1.4)*.6-(x-cx)*.03)+q-max(0,34-y)*.05-(acaso(F(Math.atan2(y-42,x-cx)*5),cx)>.8?.6:0);
@@ -95,19 +107,21 @@ function muro(t,{fogos=FOGOS,vidro=true}={}){
  });
  for(const [i,cx] of VAOS.entries())if(vidro)vitral(t,cx,38,13,24,68,i*5);
  // friso entalhado e rodapé
- area(t,0,MURO_Y-16,W-1,MURO_Y-1,(x,y)=>{const j=y-MURO_Y+16,q=luz(x,y),i=x%14;let v=j===0?5.2:j===1?3.4:j===2?1.2:j>13?1.4:j===12?4.6:j===13?3:2.5;if(j>2&&j<12){const a=abs(i-7),b=ogiva(i,j,7,8,4,5);v=a===7?3.4:b<0?1.1+(j===11?.6:0):b<1?4.1:2.7}return tom(ROCHEDO,v+q*.9-abs(x-W/2)/W*.8,q*.42,x,y)});
+ area(t,X0,MURO_Y-16,X1,MURO_Y-1,(x,y)=>{const j=y-MURO_Y+16,q=luz(x,y),i=(x+140)%14;let v=j===0?5.2:j===1?3.4:j===2?1.2:j>13?1.4:j===12?4.6:j===13?3:2.5;if(j>2&&j<12){const a=abs(i-7),b=ogiva(i,j,7,8,4,5);v=a===7?3.4:b<0?1.1+(j===11?.6:0):b<1?4.1:2.7}return tom(ROCHEDO,v+q*.9-min(1,abs(x-W/2)/W)*.8,q*.42,x,y)});
  for(const cx of PILARES)pilar(t,cx,luz);
 }
+/* Quanto o ponto está longe do centro da luz; nas abas o escuro cresce mais devagar. */
+const longe=(x,y)=>hypot(min(abs(x-W/2),240)/250+max(0,abs(x-W/2)-240)/560,min(y-172,98)/112+max(0,y-270)/300);
 /* Piso no compasso do puzzle: cada laje é uma casa de 32×26, com losango de latão nos cantos. */
 const CASA=[32,26],ORIGEM=[64,106];
-function piso(t,{fogos=FOGOS,janelas=true,tapete=true,y0=MURO_Y,y1=H,mosaico=false}={}){
+function piso(t,{fogos=FOGOS,janelas=true,tapete=true,y0=MURO_Y,y1=Y1+1,mosaico=false}={}){
  const luz=pocas(fogos.map(x=>[x,102,86,54,3.1])),luar=pocas([[W/2,170,250,120,1.7]]);
  // luz do vitral deitada no chão
  const vidraca=(x,y)=>{if(!janelas)return null;for(const c of VAOS){const v=(y-110)/86;if(v<0||v>1)continue;const u=x-c-8-(y-110)*.42,m=13+v*3;
    const d=v>.62?ogiva(u,-(v-.62)*86,0,0,m,33):abs(u)-m;if(d>0)continue;const g1=(((u+(y-110)*.7)%13)+13)%13,g2=(((u-(y-110)*.7)%13)+13)%13;return [d>-1.2||abs(u)<.8||g1<1||g2<1?.25:1.55-v*.5,acaso(F((u+(y-110)*.7)/13+40),F((u-(y-110)*.7)/13+40)+c)>.55?1:0]}return null};
- area(t,0,y0,W-1,y1-1,(x,y)=>{
+ area(t,X0,y0,X1,y1-1,(x,y)=>{
   const c=F((x-ORIGEM[0])/CASA[0]),l=F((y-ORIGEM[1])/CASA[1]),i=x-ORIGEM[0]-c*CASA[0],j=y-ORIGEM[1]-l*CASA[1],a=acaso(c+31,l+5),q=luz(x,y);
-  const canto=min(i,CASA[0]-i)*.8+min(j,CASA[1]-j),fora=hypot((x-W/2)/250,(y-172)/112),viz=vidraca(x,y);
+  const canto=min(i,CASA[0]-i)*.8+min(j,CASA[1]-j),fora=longe(x,y),viz=vidraca(x,y);
   let v=1.95+luar(x,y)+q-max(0,fora-.78)*3.4,m=LAJEDO;
   if(canto<4.4){const o=canto>3.4;return tom(o?LAJEDO:DOURADO,o?.6:v*.55+1.2+(j>CASA[1]/2&&i>CASA[0]/2?.9:-.2),q*.4,x,y)}
   if(i===0||j===0)return tom(m,v-2.1,q*.36,x,y);
@@ -134,42 +148,44 @@ function piso(t,{fogos=FOGOS,janelas=true,tapete=true,y0=MURO_Y,y1=H,mosaico=fal
  for(let k=0;k<70;k++){const c=F(acaso(k,1)*13)-1,x=ORIGEM[0]+c*CASA[0]+R(acaso(k,2)*CASA[0])-32,y=ORIGEM[1]+F(acaso(k,3)*6)*CASA[1];if(abs(x-W/2)<120||y<y0+3||y>y1-4)continue;for(let i=0;i<7;i++)t.ponto(x+F(acaso(k,i+4)*9),y+F(acaso(k,i+9)*3)-1,P.folha[1+(i+k)%3])}
 }
 /* Feixes do vitral no ar: camada clara por cima da sala, que respira no jogo. */
-const raios=()=>uma(W,H,0,0,t=>area(t,0,40,W-1,200,(x,y)=>{for(const c of VAOS){const u=x-c-(y-52)*.4,m=11+(y-52)*.045;if(abs(u)>m)continue;const f=(1-(y-40)/160)*(1-(abs(u)/m)**2)*(.75+.25*sin(u*1.1+c));return f>.5+trama(x,y)*.5?'#7fb6ff2c':f>.16+trama(x,y)*.3?'#6f9cff18':null}return null}));
+const raios=()=>cena(t=>area(t,X0,40,X1,200,(x,y)=>{for(const c of VAOS){const u=x-c-(y-52)*.4,m=11+(y-52)*.045;if(abs(u)>m)continue;const f=(1-(y-40)/160)*(1-(abs(u)/m)**2)*(.75+.25*sin(u*1.1+c));return f>.5+trama(x,y)*.5?'#7fb6ff2c':f>.16+trama(x,y)*.3?'#6f9cff18':null}return null}));
 /* Escombro de canto: pedras de tamanhos diferentes, a maior com um pedaço de friso. */
 function escombro(t,x,y,s){
  for(const [a,b,r] of [[-4,-2,9],[12,0,6],[23,2,4],[3,5,5],[17,6,3],[33,5,2.4]])t.peca(TINTA,q=>q.poli([x+s*(a-r*1.3),y+b,x+s*(a-r),y+b-r*.9,x+s*(a-r*.2),y+b-r*1.35,x+s*(a+r*.8),y+b-r,x+s*(a+r*1.4),y+b],(u,v)=>{const k=(v-y-b)/r;return tom(ROCHEDO,k<-.82+(u-x-s*a)/r*.18?5.6:4-(u-x-s*a)/r*.9+k*.4-(r>8&&v===y+b-4?1.6:0),0,u,v)}));
 }
-const cobre=(t,ini=.86)=>area(t,0,0,W-1,H-1,(x,y)=>{const d=max(abs(x-W/2)/(W/2),(y-H/2)/(H/2)*.94);return d+trama(x,y)*.06>ini+.1?'#04061490':d+trama(x,y)*.08>ini?'#0406144c':null});
-const sala=()=>uma(W,H,0,0,t=>{muro(t);piso(t);escombro(t,26,258,1);escombro(t,456,262,-1);ramos(t,2,-4,26,88,4,5);ramos(t,452,-4,26,76,11,5);cobre(t)});
+// A penumbra das beiradas é do jogo (ruinas.js), porque depende do tamanho da tela.
+const sala=()=>cena(t=>{muro(t);piso(t);escombro(t,26,258,1);escombro(t,456,262,-1);escombro(t,-92,196,1);escombro(t,570,206,-1);ramos(t,2,-4,26,88,4,5);ramos(t,452,-4,26,76,11,5);ramos(t,-90,-8,30,92,21,6);ramos(t,540,-8,34,98,23,6)});
 /* Sala das estátuas: sem vitral no chão, com o mosaico do olho no centro. */
-const cripta=()=>uma(W,H,0,0,t=>{muro(t);piso(t,{janelas:false,tapete:false,mosaico:true});ramos(t,2,-4,30,72,6,6);ramos(t,448,-4,30,92,13,6);cobre(t)});
+const cripta=()=>cena(t=>{muro(t);piso(t,{janelas:false,tapete:false,mosaico:true});ramos(t,2,-4,30,72,6,6);ramos(t,448,-4,30,92,13,6);ramos(t,-100,-8,34,86,25,6);ramos(t,548,-8,30,80,27,6)});
 /* A mesma sala com um abismo: sobram a beira de cima e a de baixo. */
 const POCO={y0:108,y1:238};
-const abismo=()=>uma(W,H,0,0,t=>{const fogos=[30,450];muro(t,{fogos});piso(t,{fogos,janelas:false,tapete:false});
+const abismo=()=>cena(t=>{const fogos=[30,450,-64,544];muro(t,{fogos});piso(t,{fogos,janelas:false,tapete:false});
  const FUNDO=['#04050f','#080a1e','#0d1232','#151c4c','#22296b','#383e94','#5a63bd','#8f9fe4'];
- area(t,0,POCO.y0,W-1,POCO.y1,(x,y)=>{
+ area(t,X0,POCO.y0,X1,POCO.y1,(x,y)=>{
   const b=y-POCO.y0,beira=5+F(ruido(x*.13,4)*7);
-  if(b<beira)return tom(LAJEDO,b===0?6.2:b===1?4.6:3.6-b*.32+(x%32===0?-1.6:0),0,x,y);
+  if(b<beira)return tom(LAJEDO,b===0?6.2:b===1?4.6:3.6-b*.32+((x+128)%32===0?-1.6:0),0,x,y);
   if(b<beira+26-ruido(x*.05,9)*14)return tom(ROCHEDO,2.5+silhar(x,y,8,19,8)*.8-(b-beira)*.1,0,x,y);
   const k=b/130,n=ruido(x*.018,y*.045+3)*.6+ruido(x*.05+9,y*.11)*.4;return FUNDO[max(0,min(7,F(k*k*5.6+(n-.36)*5.4*k+trama(x,y)*.7)))];
  });
  // colunas partidas que sobem da névoa
- for(const [cx,topo,m] of [[24,164,9],[67,138,13],[412,146,14],[458,176,9]])t.peca(null,q=>area(q,cx-m-3,topo-8,cx+m+3,POCO.y1,(x,y)=>{
+ for(const [cx,topo,m] of [[24,164,9],[67,138,13],[412,146,14],[458,176,9],[-34,150,12],[-88,182,9],[512,158,11],[566,134,14]])t.peca(null,q=>area(q,cx-m-3,topo-8,cx+m+3,POCO.y1,(x,y)=>{
   const n=(x-cx)/m,q0=topo+ruido(x*.3,cx)*8;if(y<q0)return null;const nevoa=max(0,(y-186)/40)+(ruido(x*.08,y*.12)-.5)*.5;if(nevoa+trama(x,y)*.9>.62)return null;const anel=(y-topo)%24;if(abs(n)>1&&!(y<topo+13&&y>topo+7))return null;
   const v=y<q0+2?6:4-abs(n+.4)*2.4+(abs(x-cx)%4===3?-.7:0)+(anel===0?-1.6:anel===1?.8:0);return tom(ROCHEDO,v-nevoa*.4,0,x,y)}));
- for(let x=0;x<W;x++){const d=F(ruido(x*.17,6)*7);for(let y=POCO.y1-d;y<=POCO.y1;y++)t.ponto(x,y,tom(LAJEDO,y===POCO.y1-d?6.4:y===POCO.y1-d+1?5:3.4,0,x,y))}
- cobre(t)});
+ for(let x=X0;x<=X1;x++){const d=F(ruido(x*.17,6)*7);for(let y=POCO.y1-d;y<=POCO.y1;y++)t.ponto(x,y,tom(LAJEDO,y===POCO.y1-d?6.4:y===POCO.y1-d+1?5:3.4,0,x,y))}});
+const CASCA_F=material(['#070612','#110e20','#1d1a33','#2c2a4a','#434266','#626489','#8d92b3','#c4cbe0'],['#0d0714','#241124','#472033','#74373a','#a85c42','#d58d54','#f3c37c','#ffedbd']);
+const PINHO=material(['#040b14','#07141f','#0b2130','#12344a','#1c4d62','#2f6f7c','#56989a','#9bd0c0'],['#0f0f12','#231c18','#42341f','#6a5428','#957a36','#bfa24c','#e3cb74','#fbeeb0']);
 /* Do lado de fora: noite, fachada partida, lua cheia de névoa e a escada que leva à porta. */
-const fora=()=>uma(W,H,0,0,t=>{
+const fora=()=>cena(t=>{
  const CEU=['#04071a','#081030','#0e1b48','#172b66','#254488','#3b66ab','#6496cf'],LX=96,LY=62,luz=pocas([[168,182,74,46,3.4],[312,182,74,46,3.4]]);
- area(t,0,0,W-1,H-1,(x,y)=>{const d=hypot(x-LX,y-LY),nuv=ruido(x*.022+3,y*.07)*.6+ruido(x*.06,y*.16+8)*.4;return CEU[max(0,min(6,F(y/62+max(0,1-d/96)*2.7+(nuv>.54?(nuv-.54)*7*(.4+max(0,1-d/170)):0)+trama(x,y)*.55)))]});
+ area(t,X0,Y0,X1,Y1,(x,y)=>{const d=hypot(x-LX,y-LY),nuv=ruido(x*.022+3,y*.07)*.6+ruido(x*.06,y*.16+8)*.4;return CEU[max(0,min(6,F(y/62+max(0,1-d/96)*2.7+(nuv>.54?(nuv-.54)*7*(.4+max(0,1-d/170)):0)+trama(x,y)*.55)))]});
  for(let k=0;k<80;k++){const x=F(acaso(k,21)*W),y=F(acaso(k,22)*84);if(hypot(x-LX,y-LY)<42)continue;t.ponto(x,y,k%4?'#7fa4dc':'#eef8ff');if(k%19===0)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])t.ponto(x+a,y+b,'#4d76bb')}
+ for(let k=0;k<54;k++){const x=k%2?X0+F(acaso(k,71)*118):W+F(acaso(k,71)*118),y=Y0+F(acaso(k,72)*126);t.ponto(x,y,k%4?'#7fa4dc':'#eef8ff');if(k%13===0)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])t.ponto(x+a,y+b,'#4d76bb')}
  t.bola(LX,LY,21,21,(x,y,nx,ny)=>{const c=hypot(x-LX+6,y-LY+5)<4.5||hypot(x-LX-7,y-LY-6)<6||hypot(x-LX-5,y-LY+10)<3||hypot(x-LX+9,y-LY-8)<3.4;return ['#8fb8e8','#bcdaf6','#e2f3ff','#ffffff'][max(0,min(3,F(2.9-nx*.9-ny*.7-(c?1.2:0)+trama(x,y)*.6)))]});
  area(t,LX-44,LY-26,LX+60,LY+26,(x,y)=>{const n=ruido(x*.045+2,y*.22+1);return n>.62&&abs(y-LY-6)<14?(n>.7?'#17306ce0':'#2a4f94b0'):null});
  // três planos de floresta, cada um mais escuro e mais perto
  for(const [b,n,al,lar,c1,c2,sem] of [[136,46,34,6,'#1c3a75','#2b5296',1],[150,34,46,8,'#112655','#1d3c78',2],[166,24,58,10,'#0a1738','#142c5a',3]]){
-  area(t,0,b-6,W-1,H-1,(x,y)=>y>b-5+ruido(x*.05,sem)*6?c1:null);
-  for(let k=0;k<n;k++){const x=k*W/n+acaso(k,30+sem)*lar,h=al*(.6+acaso(k,33+sem)*.6),y=b+3;for(let j=0;j<h;j++){const g=j/h,m=(g*lar*.62)*(.62+(j%7)/9);for(let i=-R(m);i<=R(m);i++)t.ponto(x+i,y-h+j,i<-m*.35?c2:c1)}}
+  area(t,X0,b-6,X1,Y1,(x,y)=>y>b-5+ruido(x*.05,sem)*6?c1:null);
+  for(let k=-F(n*.27);k<n*1.27;k++){const x=k*W/n+acaso(k,30+sem)*lar,h=al*(.6+acaso(k,33+sem)*.6),y=b+3;for(let j=0;j<h;j++){const g=j/h,m=(g*lar*.62)*(.62+(j%7)/9);for(let i=-R(m);i<=R(m);i++)t.ponto(x+i,y-h+j,i<-m*.35?c2:c1)}}
  }
  // fachada: empena partida, rosácea e contrafortes
  t.peca('#04050f',q=>{area(q,116,14,364,176,(x,y)=>{
@@ -184,14 +200,18 @@ const fora=()=>uma(W,H,0,0,t=>{
  ramos(t,118,62,44,104,7,8);ramos(t,300,56,20,52,3,4);ramos(t,322,66,42,100,9,8);
  // chão: relva em tufos, com a luz da lua à esquerda e o fogo perto da escada
  const RELVA=material(['#061019','#0a1c26','#103036','#184a46','#256858','#3f8d6c','#74b98a','#bfe6b8'],['#0f0f12','#231c18','#42341f','#6a5428','#957a36','#bfa24c','#e3cb74','#fbeeb0']);
- area(t,0,158,W-1,H-1,(x,y)=>{const b=162+ruido(x*.06,3)*5-(acaso(x,8)>.5?1:0)-(acaso(F(x/2),9)>.8?2:0);if(y<b)return null;const f=F(y/5),X=x+f*3.7,tufo=F(X/6),i=X-tufo*6,j=y%5,a=acaso(tufo,f),q=luz(x,y),ponta=abs(i-3)<(j<2?.8:j<4?1.9:3);
-  return tom(RELVA,1.9+ruido(x*.02,y*.05)*2.3-(y-166)/120*1.4-x/W*.5+(ruido(x*.045+4,y*.1)>.42&&acaso(tufo,f+3)>.62?(ponta?(j<2?1.1:.4):-.4):0)+(a>.7?.35:0)+q*.7+(y<b+2?1.2:0),q*.36,x,y)});
- area(t,0,174,W-1,H-1,(x,y)=>{const m=40+(y-174)*.6+(ruido(y*.18,x<240?1:6)-.5)*13,c=abs(x-240);if(c>m)return null;const f=F((y-174)/(9+(y-174)*.05)),j=(y-174)-f*(9+(y-174)*.05),i=(x+f*17+800)%27,q=luz(x,y),a=acaso(F((x+f*17+800)/27),f);if(c>m-3&&a>.4)return null;return tom(LAJEDO,i<1||j<1?.8:3.1+(a-.5)*1.3+(j<2?.8:0)-(y-174)/80+q*.8,q*.36,x,y)});
+ area(t,X0,158,X1,Y1,(x,y)=>{const b=162+ruido(x*.06,3)*5-(acaso(x,8)>.5?1:0)-(acaso(F(x/2),9)>.8?2:0);if(y<b)return null;const f=F(y/5),X=x+f*3.7,tufo=F(X/6),i=X-tufo*6,j=y%5,a=acaso(tufo,f),q=luz(x,y),ponta=abs(i-3)<(j<2?.8:j<4?1.9:3);
+  return tom(RELVA,1.9+ruido(x*.02,y*.05)*2.3-min(1,(y-166)/120)*1.4-max(0,min(1,x/W))*.5+(ruido(x*.045+4,y*.1)>.42&&acaso(tufo,f+3)>.62?(ponta?(j<2?1.1:.4):-.4):0)+(a>.7?.35:0)+q*.7+(y<b+2?1.2:0),q*.36,x,y)});
+ area(t,X0,174,X1,Y1,(x,y)=>{const m=40+(y-174)*.6+(ruido(y*.18,x<240?1:6)-.5)*13,c=abs(x-240);if(c>m)return null;const f=F((y-174)/(9+(y-174)*.05)),j=(y-174)-f*(9+(y-174)*.05),i=(x+f*17+800)%27,q=luz(x,y),a=acaso(F((x+f*17+800)/27),f);if(c>m-3&&a>.4)return null;return tom(LAJEDO,i<1||j<1?.8:3.1+(a-.5)*1.3+(j<2?.8:0)-(y-174)/80+q*.8,q*.36,x,y)});
  for(let i=0;i<4;i++)t.peca(TINTA,q=>area(q,240-48-i*7,160+i*5,240+48+i*7,165+i*5,(x,y)=>{const v=luz(x,y),j=y-160-i*5;return tom(ROCHEDO,(j===0?6:j<3?4.6:2.2)-(x-240)/70-(acaso(F(x/9),i)>.85&&j<2?1.4:0)+v*.5,v*.36,x,y)}));
  // colunas caídas e dois braseiros
- for(const [cx,a] of [[44,88],[438,66]])t.peca(TINTA,q=>{area(q,cx-10,172-a,cx+10,174,(x,y)=>{if(y<172-a+ruido(x*.4,cx)*14)return null;const e=(x-cx)/10,s=(y+cx)%23;return tom(ROCHEDO,(s===0?1:4.3-abs(e+.45)*2.5+(s===1?.8:0)-(abs(x-cx)%5===4?.7:0)),0,x,y)});area(q,cx-14,166,cx+14,176,(x,y)=>tom(ROCHEDO,(y===166?5.8:y>174?1.4:3.6)-(x-cx)/11,0,x,y))});
- for(let k=0;k<34;k++){const x=F(acaso(k,41)*W),y=190+F(acaso(k,42)*70);if(abs(x-240)<104)continue;for(const [a,h] of [[-2,5],[0,8],[2,6]])for(let j=0;j<h;j++)t.ponto(x+a+(j>3?F(a/2):0),y-j,RELVA[0][j>h-3?6:4]);if(k%3===0){t.caixa(x-1,y-10,2,2,k%2?'#b9a2ff':'#9fdcff');t.ponto(x,y-11,'#ffffff')}}
- cobre(t,.9)});
+ for(const [cx,a] of [[44,88],[438,66],[-52,58],[526,104]])t.peca(TINTA,q=>{area(q,cx-10,172-a,cx+10,174,(x,y)=>{if(y<172-a+ruido(x*.4,cx)*14)return null;const e=(x-cx)/10,s=(y+cx)%23;return tom(ROCHEDO,(s===0?1:4.3-abs(e+.45)*2.5+(s===1?.8:0)-(abs(x-cx)%5===4?.7:0)),0,x,y)});area(q,cx-14,166,cx+14,176,(x,y)=>tom(ROCHEDO,(y===166?5.8:y>174?1.4:3.6)-(x-cx)/11,0,x,y))});
+ for(let k=0;k<74;k++){const aba=k>33,x=aba?(k%2?X0+F(acaso(k,41)*118):W+F(acaso(k,41)*118)):F(acaso(k,41)*W),y=190+F(acaso(k,42)*(aba?118:70));if(abs(x-240)<104)continue;for(const [a,h] of [[-2,5],[0,8],[2,6]])for(let j=0;j<h;j++)t.ponto(x+a+(j>3?F(a/2):0),y-j,RELVA[0][j>h-3?6:4]);if(k%3===0){t.caixa(x-1,y-10,2,2,k%2?'#b9a2ff':'#9fdcff');t.ponto(x,y-11,'#ffffff')}}
+ // árvores de perto fecham a clareira nas telas largas
+ for(const [cx,b,al,m,sem] of [[-104,232,178,40,1],[588,246,196,44,2],[-30,190,104,24,3],[556,186,96,22,4]])t.peca('#040914',q=>{
+  area(q,cx-5,b-18,cx+5,b,(x,y)=>{const n=(x-cx)/5;return abs(n)>1-(b-y)*.01?null:tom(CASCA_F,3.6-n*1.8+(ruido(x*.5,y*.12)-.5)*1.4,0,x,y)});
+  for(let y=b-al;y<b-10;y++){const g=(y-b+al)/al,an=g*7+acaso(sem,3),deg=an-F(an),l=m*g*(.55+deg*.5)+1.5;for(let x=R(cx-l);x<=cx+l;x++){const n=(x-cx)/l,borda=l-abs(x-cx);if(borda<2.4&&acaso(x,y+sem)>.45)continue;q.ponto(x,y,tom(PINHO,2.6-n*1.7-deg*1.5+(1-deg)*.7+(acaso(F(x/2)+sem,y)>.8?.9:0)-(x>240?.7:0),0,x,y))}}
+ });});
 
 /* ═══ Porta ═══ Quatro tempos: fechada, o olho abre, meia abertura, aberta. O pé fica no meio da soleira. */
 const porta=()=>varias(4,104,104,52,98,(t,i)=>{
@@ -378,7 +398,7 @@ const braseiro=()=>varias(4,36,58,18,52,(t,i)=>{sombra(t,19,52,13,4);
 const TRONCO0=['#1c0f1c','#3b2028','#643a35','#935d43','#c18a58','#e8bf86'];
 /* ═══ Peças das salas novas ═══ */
 /* Pátio: a sala sem o tapete, para os puzzles que usam o piso inteiro. */
-const cenarios=require('./ruinas-cenarios.cjs')({Tela,uma,area,muro,piso,escombro,ramos,cobre,tom,trama,ruido,acaso,ogiva,olho,pocas,material,ROCHEDO,LAJEDO,VELUDO,VIDRACA,DOURADO,VITRAL,FOLHA,AZUL,VEU,OURO,W,H,MURO_Y,VAOS,TINTA,R,F,abs,min,max,hypot,sin,cos,PI});
+const cenarios=require('./ruinas-cenarios.cjs')({Tela,uma,cena,X0,X1,Y0,Y1,longe,area,muro,piso,escombro,ramos,tom,trama,ruido,acaso,ogiva,olho,pocas,material,ROCHEDO,LAJEDO,VELUDO,VIDRACA,DOURADO,VITRAL,FOLHA,AZUL,VEU,OURO,W,H,MURO_Y,VAOS,TINTA,R,F,abs,min,max,hypot,sin,cos,PI});
 /* Pedras que cantam: menires com uma runa funda. Pares: apagada, acesa. */
 const CANTO=[AZUL,VEU,SANGUE0(),OURO,FOLHA];
 function SANGUE0(){return ['#2a0718','#5e0f2b','#9c1c3c','#d8394f','#ff7a72','#ffd0c0']}
@@ -410,7 +430,9 @@ const figura=n=>()=>{const f=inteira(n);return varias(3,62,62,31,31,(t,i)=>{for(
 /* Contorno costurado em ouro: o lugar que a sombra precisa preencher. */
 const contorno=n=>()=>{const f=inteira(n);return varias(3,62,62,31,31,(t,i)=>{for(let y=-1;y<=60;y++)for(let x=0;x<60;x++){const X=x+i*60;if(!f.cheio(X,y)&&(f.cheio(X+1,y)||f.cheio(X-1,y)||f.cheio(X,y+1)||f.cheio(X,y-1)))t.ponto(x+1,y+1,(X+y)%5<3?'#b0702a':'#f0c26a')}})};
 const novas=require('./ruinas-pecas.cjs')({uma,varias,area,sombra,tom,trama,ruido,acaso,olho,marmore,M,lat,silhar,ROCHEDO,LAJEDO,DOURADO,TRONCO0,ROCHA,FOLHA,AZUL,VEU,OURO,RUBRO,CANTO,RUNA,SANGUE:SANGUE0(),R,F,abs,min,max,hypot,sin,cos,PI,Tela});
-const pecas={...cenarios,...novas,placa,po:()=>poeira(0),...Object.fromEntries([0,1,2].flatMap(n=>[['figura'+n,figura(n)],['contorno'+n,contorno(n)]])),sala,cripta,raios,abismo,fora,porta,espelho_ouro:()=>espelho(OURO),espelho_violeta:()=>espelho(VEU),espelho_rubro:()=>espelho(P.rubi),farol,clarao,laje,marca,estilhaco,coruja,sapo,caveira,altar,vela,braseiro};
+const {petala,...proprios}=cenarios;
+const cenas={fora,sala,cripta,abismo,...proprios};
+const pecas={petala,...novas,placa,po:()=>poeira(0),...Object.fromEntries([0,1,2].flatMap(n=>[['figura'+n,figura(n)],['contorno'+n,contorno(n)]])),raios,porta,espelho_ouro:()=>espelho(OURO),espelho_violeta:()=>espelho(VEU),espelho_rubro:()=>espelho(P.rubi),farol,clarao,laje,marca,estilhaco,coruja,sapo,caveira,altar,vela,braseiro};
 
 /* ═══ Efeitos dos amuletos na arena ═══ */
 const raiz=()=>varias(8,64,34,32,18,(t,i)=>{
@@ -627,4 +649,12 @@ const troco=()=>varias(10,72,66,36,60,(t,i)=>{
   t.peca(TINTA,q=>{q.bola(x+1,y,w,4.2,()=>OURO[1]);q.bola(x,y,w,4.2,(a,b,nx,ny)=>hypot(nx,ny)>.74?OURO[T(4.7-nx-ny)]:OURO[T(3.2+nx*.7+ny*.9)])});if(w>3)t.caixa(x-1,y-1,2,3,OURO[1]);if(w>4){t.ponto(x-2,y-3,'#ffffff');t.ponto(x-3,y-3,'#ffffff');t.ponto(x-2,y-4,'#ffffff')}
   if(d>.05&&d<.5)for(let j=1;j<4;j++)t.ponto(x-s*j*1.6,y+j*3,OURO[5-j])}
 });
-module.exports={pecas,efeitos:{raiz,casca,estouro,joias,joias2,joias3,vaga,sino,trinca,coroa,coroa_cai,boneco,poeira,vidro,troco},POCO,MURO_Y};
+/* As mesmas joias na metade do tamanho, para a HUD: cada 2×2 vira o ponto mais comum, e o contorno é refeito. */
+const joias_mini=()=>({q:[joias,joias2,joias3].flatMap(fn=>fn().q).map(j=>{
+ const {l,t,r,b}=j.limites(),o=new Tela(28,29),dx=R((28-(r-l+1)/2)/2),dy=28-F((b-t+1)/2),tinta=[1,3,5].map(k=>parseInt(TINTA.slice(k,k+2),16)).join();
+ for(let y=t;y<=b;y+=2)for(let x=l;x<=r;x+=2){
+  const vistos=new Map();let n=0,melhor=null;
+  for(const [a,c] of [[0,0],[1,0],[0,1],[1,1]]){if(!j.cheio(x+a,y+c))continue;n++;const i=((y+c)*j.w+x+a)*4,k=j.d.slice(i,i+3).join(),v=(vistos.get(k)||0)+(k===tinta?.55:1);vistos.set(k,v);if(!melhor||v>vistos.get(melhor))melhor=k}
+  if(n>1)o.ponto(dx+(x-l>>1),dy+(y-t>>1),[...melhor.split(',').map(Number),255])}
+ return o.contorno(TINTA)}),ax:14,ay:28});
+module.exports={pecas,cenas,efeitos:{raiz,casca,estouro,joias,joias2,joias3,joias_mini,vaga,sino,trinca,coroa,coroa_cai,boneco,poeira,vidro,troco},POCO,MURO_Y};

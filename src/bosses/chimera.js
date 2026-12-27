@@ -6,7 +6,7 @@
 (function(g){
  'use strict';
  const {round:R,floor:F,abs:A,min,max,sin,cos,hypot,atan2,sqrt,PI}=Math,PLANO=.8;
- const {u01,mist,rnd,box,dentro,limites,mundo,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,atlas}=g.MXArena;
+ const {u01,mist,rnd,box,dentro,limites,mundo,herois,fere,empurra,virar,ateBorda,quadroEm,tira,sombra,lascas,fala,atlas}=g.MXArena;
  const CFG=Object.freeze({
   esc:1.5,pe:22,vira:.5,perto:96,
   garra:{arma:440,golpes:[[0,.95,108,.34],[400,.95,108,.34],[1060,.72,152,.5]],volta:520,joga:76,descanso:3400,passo:150},
@@ -28,7 +28,7 @@
  const chamas=[],barras=[],argolas=[],chifres=[],letras=[],pocas=[],gotas=[],bolas=[],fendas=[],jorros=[],cinzas=lascas(),queimado=new WeakMap(),espetado=new WeakMap();
  const listas=[chamas,barras,argolas,chifres,letras,pocas,gotas,bolas,fendas,jorros];let relogio=0;
  const S=()=>g.MXSinais,som=n=>g.Audio?.reforged?.(n,'boss_chimera'),arena=n=>g.Audio?.reforged?.('grecia',n),plateia=n=>g.Audio?.reforged?.('plateia',n);
- const grita=(b,txt)=>spawnLevelUpNotice(b.x,b.y-190,txt,0),espalha=cinzas.solta,torcida=n=>g.MXGreciaChao?.vibra?.(n),treme=(n,ms)=>triggerScreenShake(n,ms);
+ const grita=(b,txt)=>fala(b,txt,190),espalha=cinzas.solta,torcida=n=>g.MXGreciaChao?.vibra?.(n),treme=(n,ms)=>triggerScreenShake(n,ms);
  const chama=(b,x,y,dura=CFG.chama.dura,k=1)=>{if(chamas.length>=CFG.chama.max)chamas.shift();chamas.push({x,y,ms:0,dura,k,dono:b,i:F(rnd(0,8))})};
  const poca=(b,x,y,dura=CFG.poca.dura,fere_=true)=>{if(pocas.length>=CFG.poca.max)pocas.shift();pocas.push({x,y,ms:0,dura,dono:b,fere:fere_,i:F(rnd(0,6)),vira:Math.random()<.5})};
  /* Linha de fogo que corre pelo chão até o fim marcado. */

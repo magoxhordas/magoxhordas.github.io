@@ -1642,6 +1642,8 @@ function renderCollClasses(grid){
           <div style="background:rgba(0,0,0,0.3);border:1px solid ${col}33;border-radius:4px;padding:6px 8px;margin:6px 0;">
             <div style="font-size:12px;font-weight:bold;color:${col};letter-spacing:1px;margin-bottom:3px;">HABILIDADE: ${cd.ability}</div>
             <div style="font-size:12px;color:#a09060;">${cd.abilityDesc}</div>
+            ${globalThis.MXUlt?`<div style="font-size:12px;font-weight:bold;color:${col};letter-spacing:1px;margin:7px 0 3px;">ULT: ${MXUlt.DADOS[cd.id].nome}</div>
+            <div style="font-size:12px;color:#a09060;">${MXUlt.DADOS[cd.id].resumo} Enche derrubando inimigos, ferindo chefes, aguentando pancada e esquivando na hora do golpe.</div>`:''}
           </div>
           <div style="font-size:11px;color:#5a4020;letter-spacing:2px;margin:6px 0 4px;">BUFFS EXCLUSIVOS DA LOJA (${activeClassBuffs.length})</div>
           <div style="max-height:130px;overflow-y:auto;">${itemList}</div>

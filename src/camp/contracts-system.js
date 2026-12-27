@@ -4,6 +4,12 @@
    Guarda o quadro, aceita e abandona contratos, mede o progresso na run e
    paga a recompensa. Nada de desenho aqui; a interface le' este modulo.
 
+   CUMPRIU, VALEU
+   O que ja' nao pode ser perdido (abates, combo, chefe, onda...) fecha na hora
+   em que o alvo e' batido, no meio da luta, e fica guardado mesmo que o jogador
+   feche a aba. So' espera o fim da partida o que depende dele: vencer, terminar
+   com pouca vida, moedas sobrando.
+
    POR QUE NAO INSTRUMENTEI NADA NOVO NO COMBATE
    O RunStats ja' mede tudo o que os contratos pedem — abates, dano,
    criticos, elites, chefes, combo, onda, bencaos, armas, vida minima. Em
@@ -71,7 +77,7 @@
 
   let estado=vazio(),ultimos=[];
   let deps={
-    adicionarMoedas:null, adicionarItem:null, notificar:null, salvar:null,
+    adicionarMoedas:null, adicionarItem:null, notificar:null, placa:null, salvar:null,
   };
 
   function vazio(){
@@ -87,13 +93,14 @@
       const limpo=vazio();
       limpo.oferta=(bruto.oferta||[]).filter(id=>porId(id)).slice(0,OFERTA);
       limpo.ativos=(bruto.ativos||[]).filter(a=>a&&porId(a.id)).slice(0,MAX_ATIVOS)
-        .map(a=>({id:a.id,aceitoEm:a.aceitoEm||null}));
+        .map(a=>({id:a.id,aceitoEm:a.aceitoEm||null,soma:Math.max(0,num(a.soma))+Math.max(0,num(a.parcial)),
+          ...(a.ultimo&&typeof a.ultimo==='object'?{ultimo:{valor:Math.max(0,num(a.ultimo.valor)),falta:a.ultimo.falta?String(a.ultimo.falta):null}}:{})}));
       limpo.concluidos=(bruto.concluidos||[]).filter(c=>c&&porId(c.id))
         .map(c=>({id:c.id,concluidoEm:c.concluidoEm||null}));
       limpo.rerolls=Math.max(0,num(bruto.rerolls));
       limpo.cumpridos=Math.max(0,num(bruto.cumpridos));
       const w=bruto.semana||{};
-      limpo.semana={numero:Math.floor(num(w.numero)),soma:Math.max(0,num(w.soma)),feito:w.feito===true};
+      limpo.semana={numero:Math.floor(num(w.numero)),soma:Math.max(0,num(w.soma))+Math.max(0,num(w.parcial)),feito:w.feito===true};
       for(const [id,n] of Object.entries(bruto.mortes||{})) if(dados()?.CHEFES[id]&&num(n)>0) limpo.mortes[id]=Math.floor(num(n));
       const v=bruto.vinganca;
       if(v&&dados()?.CHEFES[v.chefe]) limpo.vinganca={chefe:v.chefe,onda:Math.max(0,Math.floor(num(v.onda))),classe:String(v.classe||'')};
@@ -145,14 +152,16 @@
      `exige` sao condicoes de CONTEXTO: nao contam progresso, mas sem elas
      o contrato nao fecha. Assim "vença com o Guerreiro" nao conclui numa
      run de Mago mesmo com a metrica batida. */
-  function contextoOk(contrato,s){
-    const e=contrato.exige; if(!e) return true;
-    if(e.vitoria&&s.result!=='victory') return false;
-    if(e.dificuldade&&String(s.difficulty)!==e.dificuldade) return false;
-    if(e.ameacaMin&&num(s.threatLevel)<e.ameacaMin) return false;
-    if(e.classe&&!(s.players||[]).some(p=>String(p?.classId)===e.classe)) return false;
-    return true;
+  /* O que faltou para a partida valer, ou null. O quadro conta isso ao jogador. */
+  function oQueFalta(contrato,s){
+    const e=contrato.exige; if(!e) return null;
+    if(e.classe&&!(s.players||[]).some(p=>String(p?.classId)===e.classe)) return 'classe';
+    if(e.dificuldade&&String(s.difficulty)!==e.dificuldade) return 'dificuldade';
+    if(e.ameacaMin&&num(s.threatLevel)<e.ameacaMin) return 'ameaca';
+    if(e.vitoria&&s.result!=='victory') return 'vitoria';
+    return null;
   }
+  const contextoOk=(contrato,s)=>!oQueFalta(contrato,s);
   function avaliarContrato(contrato,s){
     const ler=METRICAS[contrato.metrica];
     const valor=ler?ler(s):0;
@@ -171,14 +180,26 @@
     return {id:contrato.id,valor,alvo:contrato.alvo,progresso,
             contexto:contextoOk(contrato,s),concluido:bateu&&contextoOk(contrato,s)};
   }
+  /* Contrato que soma junta as partidas em que valeu; os outros contam so' a partida de agora. */
+  function avaliarAtivo(a,s){
+    const c=porId(a.id), av=avaliarContrato(c,s);
+    if(!c.soma) return {...av,contrato:c};
+    const valor=num(a.soma)+(av.contexto?av.valor:0);
+    return {...av,valor,progresso:Math.min(1,valor/c.alvo),concluido:av.contexto&&valor>=c.alvo,contrato:c};
+  }
+  /* Sem retrato e fora da luta, mostra o que ficou guardado da ultima partida. A barra
+     nunca enche com partida que nao valeu nem com partida de antes de aceitar. */
   function avaliar(snapshot){
-    const s=snapshot||global.RunStats?.getSnapshot?.();
-    if(!s) return [];
+    const s=snapshot||aoVivo();
     return estado.ativos.map(a=>{
-      const c=porId(a.id);
-      return c?{...avaliarContrato(c,s),contrato:c}:null;
+      const c=porId(a.id); if(!c) return null;
+      if(s) return avaliarAtivo(a,s);
+      const u=a.ultimo, valor=c.soma?num(a.soma):u&&!u.falta?u.valor:0;
+      return {id:c.id,valor,alvo:c.alvo,progresso:c.comparar==='menor'?0:Math.max(0,Math.min(1,valor/c.alvo)),
+              contexto:!u?.falta,falta:u?.falta||null,jogou:!!u,concluido:false,contrato:c};
     }).filter(Boolean);
   }
+  const aoVivo=()=>{ const s=global.RunStats?.olhar?.(); return s&&s.mode!=='treino'?s:null; };
 
   /* ── Contrato da semana ──
      Vale sem aceitar. Quando a semana vira, a soma volta a zero; prêmio já ganho continua
@@ -205,6 +226,13 @@
     return v?{contrato:dados().vinganca(v.chefe,estado.mortes[v.chefe]),onda:v.onda,classe:v.classe}:null;
   }
   const venceu=(s,chefe)=>(s?.bossFights||[]).some(f=>f&&f.victory&&dados().chefeId(f.id)===chefe);
+  function fecharVinganca(s){
+    const v=vinganca();
+    if(!v||!venceu(s,v.contrato.chefe)) return null;
+    estado.concluidos.push({id:v.contrato.id,concluidoEm:Date.now()});
+    delete estado.mortes[v.contrato.chefe]; estado.vinganca=null;
+    return {id:v.contrato.id,valor:1,alvo:1,progresso:1,contexto:true,concluido:true,contrato:v.contrato};
+  }
   function fecharEspeciais(s){
     const fim=[];
     const w=avaliarSemana(s);
@@ -213,12 +241,8 @@
       else if(w.contrato.soma) estado.semana.soma=w.valor;
       fim.push(w);
     }
-    const v=vinganca();
-    if(v&&venceu(s,v.contrato.chefe)){
-      estado.concluidos.push({id:v.contrato.id,concluidoEm:Date.now()});
-      delete estado.mortes[v.contrato.chefe]; estado.vinganca=null;
-      fim.push({id:v.contrato.id,valor:1,alvo:1,progresso:1,contexto:true,concluido:true,contrato:v.contrato});
-    }
+    estado.semana.parcial=0;
+    const v=fecharVinganca(s); if(v) fim.push(v);
     // Quem matou agora vira o próximo procurado, mesmo que outra conta acabe de fechar.
     const algoz=s.result==='defeat'&&s.mode!=='dungeon'?dados().chefeId(s.killer):null;
     if(algoz){
@@ -272,18 +296,65 @@
     return ids.map(id=>({id,...coletar(id)}));
   }
 
+  /* ── No meio da luta ── */
+  let naRun=[],conferiu=-1e9;
+  const naHora=c=>c.comparar!=='menor'&&!c.exige?.vitoria&&c.metrica!=='moedasSobrando';
+  function conferir(){
+    const s=aoVivo(); if(!s) return [];
+    const feitos=[];
+    estado.ativos=estado.ativos.filter(a=>{
+      const c=porId(a.id); if(!c||!naHora(c)) return true;
+      const av=avaliarAtivo(a,s);
+      if(c.soma) a.parcial=av.contexto?av.valor-num(a.soma):0;
+      if(!av.concluido) return true;
+      estado.concluidos.push({id:c.id,concluidoEm:Date.now()}); feitos.push(av);
+      return false;
+    });
+    if(!estado.semana.feito){
+      const w=avaliarSemana(s);
+      if(w.contrato.soma) estado.semana.parcial=w.valor-num(estado.semana.soma);
+      if(w.concluido&&naHora(w.contrato)){ estado.semana.feito=true; estado.semana.parcial=0; estado.concluidos.push({id:w.id,concluidoEm:Date.now()}); feitos.push(w); }
+    }
+    const v=fecharVinganca(s); if(v) feitos.push(v);
+    if(feitos.length){
+      naRun.push(...feitos); persistir();
+      for(const f of feitos){
+        try{ if(typeof deps.placa==='function'){ deps.placa(f.contrato,f===v); continue; } }catch(_){}
+        aviso(f===v?`Vingança cumprida: ${f.contrato.nome}!`:`Contrato cumprido: ${f.contrato.nome}! O prêmio espera no quadro.`);
+      }
+    }
+    return feitos;
+  }
+  /* Golpe e abate chegam às centenas: ali basta olhar de vez em quando. O que cai dentro da folga
+     é conferido no fim dela, senão o abate que fecha o contrato esperaria o próximo golpe. */
+  let volta=0;
+  function conferirLeve(){
+    const t=Date.now(), falta=600-Math.abs(t-conferiu);
+    if(falta<=0){ conferiu=t; conferir(); return; }
+    if(volta||typeof setTimeout!=='function') return;
+    volta=1;
+    setTimeout(()=>{ volta=0; conferiu=Date.now(); try{ conferir(); }catch(e){ console.warn('[Contratos] falha ao conferir',e); } },falta);
+  }
+  /* Partida que acabou sem aviso (aba fechada, treino no meio): o que ela somou continua valendo. */
+  function guardarParcial(){
+    for(const a of estado.ativos){ a.soma=num(a.soma)+num(a.parcial); a.parcial=0; }
+    estado.semana.soma=num(estado.semana.soma)+num(estado.semana.parcial); estado.semana.parcial=0;
+  }
+
   /* ── Ciclo da run ── */
   function aoTerminarRun(snapshot){
     const s=snapshot||global.RunStats?.getSnapshot?.();
     if(!s) return [];
-    const resultado=[];
+    const resultado=[...naRun]; naRun=[];
     const restantes=[];
     for(const ativo of estado.ativos){
       const c=porId(ativo.id); if(!c) continue;
-      const av=avaliarContrato(c,s);
-      resultado.push({...av,contrato:c});
-      if(av.concluido) estado.concluidos.push({id:c.id,concluidoEm:Date.now()});
-      else restantes.push(ativo);   // nao concluiu: continua ativo para a proxima
+      const av=avaliarAtivo(ativo,s);
+      resultado.push(av);
+      if(av.concluido){ estado.concluidos.push({id:c.id,concluidoEm:Date.now()}); continue; }
+      if(c.soma) ativo.soma=av.valor;
+      ativo.parcial=0; ativo.ultimo={valor:av.valor,falta:oQueFalta(c,s)};
+      restantes.push(ativo);   // nao concluiu: continua ativo para a proxima
     }
     estado.ativos=restantes;
     ultimos=fecharEspeciais(s);
@@ -311,11 +382,13 @@
     if(global.RunStats?.on) global.RunStats.on('runFinished',ev=>{
       try{ aoTerminarRun(ev?.snapshot); }catch(e){ console.warn('[Contratos] falha ao fechar a run',e); }
     });
-    // O golpe final no procurado merece aviso na hora.
-    if(global.RunStats?.on) global.RunStats.on('bossKilled',ev=>{
-      const v=estado.vinganca;
-      if(v&&dados().chefeId(ev?.id)===v.chefe) setTimeout(()=>aviso('Vingança cumprida: '+dados().CHEFES[v.chefe].nome+'!'),1900);
-    });
+    if(global.RunStats?.on){
+      const seguro=fn=>()=>{ try{ fn(); }catch(e){ console.warn('[Contratos] falha ao conferir',e); } };
+      global.RunStats.on('runStarted',seguro(()=>{ naRun=[]; guardarParcial(); }));
+      for(const tipo of ['enemyKilled','damage','critical','comboRecord']) global.RunStats.on(tipo,seguro(conferirLeve));
+      for(const tipo of ['bossKilled','blessingObtained','weaponObtained']) global.RunStats.on(tipo,seguro(conferir));
+      global.RunStats.on('waveCompleted',seguro(()=>{ conferir(); persistir(); }));
+    }
     return true;
   }
 
@@ -329,7 +402,7 @@
     estado:()=>JSON.parse(JSON.stringify(estado)),
     gerarOferta,garantirOferta,ofertaDetalhada,ativosDetalhados,concluidosDetalhados,
     aceitar,abandonar,atualizarOferta,coletar,coletarTudo,
-    avaliar,avaliarContrato,aoTerminarRun,aoEntrarNoAcampamento,
+    avaliar,avaliarContrato,conferir,aoTerminarRun,aoEntrarNoAcampamento,
     semana,avaliarSemana,vinganca,ultimosEspeciais:()=>ultimos,
     _resetParaTestes:()=>{estado=vazio();persistir();},
   });

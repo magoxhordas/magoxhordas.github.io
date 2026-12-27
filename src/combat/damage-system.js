@@ -42,7 +42,7 @@
 
     function damagePlayer(player,amount,continuous){
       if(player.dead||globalThis.MXLab?.invincible())return 0;
-      if(player.inv&&player._dashActive&&amount>0)globalThis.MXCombat?.dodge(player);
+      if(player.inv&&player._dashActive&&amount>0){globalThis.MXCombat?.dodge(player);globalThis.MXUlt?.esquivou(player);}
       const hpBefore=Math.max(0,Number(player.hp)||0);
       // Contact, trails and puddles use their own short cadence instead of
       // granting the full invulnerability window that protects big attacks.
@@ -61,6 +61,7 @@
       const golpe=calculatePlayerDamage(player,amount),reduced=globalThis.MXAmuletos?.sofre?.(player,golpe,continuous)??golpe;
       const damageDealt=Math.min(Math.max(0,player.hp),Math.max(0,reduced));
       player.hp-=reduced;
+      globalThis.MXUlt?.apanhou(player,damageDealt/player.maxHp);
       if(global.RunStats?.active)global.RunStats.recordDamageTaken({playerIndex:player.idx||0,hpBefore,hpAfter:Math.max(0,player.hp),amount:reduced});
       if(!continuous){
         player.inv=true;

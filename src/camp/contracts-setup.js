@@ -11,5 +11,7 @@
     },
     adicionarItem:(item,qtd)=>{ globalInventory[item]=(globalInventory[item]||0)+Math.max(0,Number(qtd)||0); },
     notificar:(texto)=>{ if(typeof showInvNotif==='function') showInvNotif(texto); },
+    // No meio da luta o contrato cumprido sai na placa das conquistas, na mesma fila; vingança espera a cena da queda.
+    placa:(contrato,vinganca)=>AchievementSystem.avisa({name:contrato.nome,category:vinganca?'bosses':'contrato',titulo:vinganca?'VINGANÇA CUMPRIDA':'CONTRATO CUMPRIDO'}),
     salvar:()=>{ if(typeof savePersistentData==='function') savePersistentData(true); },
   });
