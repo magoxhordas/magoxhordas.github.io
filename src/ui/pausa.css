@@ -1,0 +1,64 @@
+/* Pausa: um livro de duas páginas. À esquerda, o que dá para fazer; à direita, o que o herói leva
+   (armas, amuletos e maldição). As duas páginas têm a mesma altura e cabem em qualquer tela.
+   Medidas em --um, o pixel da interface (vigil.js). O conteúdo da direita vem de VigilHUD.pausa. */
+body #pause-menu{scrollbar-width:thin;scrollbar-color:#3f6491 #0a1424;padding:calc(var(--um) * 5)!important;box-sizing:border-box;gap:0;overflow-y:auto!important;justify-content:safe center;align-items:center;
+ background:#050a14e6!important;backdrop-filter:none!important}
+body #pause-menu .pause-livro{flex:none;box-sizing:border-box;max-width:100%;display:grid;gap:calc(var(--um) * 5);padding:calc(var(--um) * 4) calc(var(--um) * 6) calc(var(--um) * 6);
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch;font:normal var(--fs1)/1.4 var(--vg-font);color:#dbe5f0;text-align:left}
+body #pause-menu .pause-topo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--um) * 5);padding-bottom:calc(var(--um) * 4);box-shadow:0 var(--um) 0 #03060c,0 calc(var(--um) * 2) 0 #223351}
+body #pause-menu .pause-topo svg{display:block;width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
+body #pause-menu .pause-topo h2{margin:0;font:normal var(--fs2)/1 var(--vg-font)!important;letter-spacing:.06em!important;color:#fbe7a6!important}
+body #pause-menu .pause-sub{margin:0!important;color:#8fadcc!important}
+body #pause-menu .pause-corpo{display:grid;grid-template-columns:calc(var(--um) * 142) calc(var(--um) * 226);gap:calc(var(--um) * 10);align-items:stretch}
+body #pause-menu .pause-corpo:has(.pause-leva[hidden]){grid-template-columns:calc(var(--um) * 190)}
+
+/* Página da esquerda */
+body #pause-menu .menu-panel{display:flex;flex-direction:column;gap:calc(var(--um) * 4);width:auto!important;min-width:0!important;max-width:none;margin:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body #pause-menu .menu-btn{width:100%;min-width:0;min-height:calc(var(--um) * 32)!important;height:auto!important;margin:0!important;padding:var(--um) calc(var(--um) * 4)!important;white-space:nowrap!important;justify-content:flex-start!important}
+body #pause-menu .menu-btn .pixel-btn-content{justify-content:flex-start!important}
+body #pause-menu .menu-btn.danger{margin-top:auto!important}
+body #pause-menu .pause-tecla{color:#7f9bbd;text-align:center}
+@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}
+
+/* Como vai a partida: ocupa o espaço que sobra entre os botões. */
+body #pause-menu .pause-placar{display:grid;gap:var(--um);margin:calc(var(--um) * 3) 0;padding:0 calc(var(--um) * 2)}
+body #pause-menu .pause-placar[hidden]{display:none}
+body #pause-menu .pause-placar p{display:flex;justify-content:space-between;margin:0;color:#8fadcc}
+body #pause-menu .pause-placar p b{font-weight:normal;color:#eaf6ff}
+
+/* Página da direita */
+body #pause-menu .pause-leva{min-width:0;display:grid;gap:calc(var(--um) * 5);align-content:start}
+body #pause-menu .pause-leva[hidden]{display:none}
+body #pause-menu .pause-grupo{display:grid;gap:calc(var(--um) * 3);min-width:0}
+body #pause-menu .pause-leva .pause-grupo h3,body #pause-menu .pause-placar h3{display:flex;justify-content:space-between;gap:calc(var(--um) * 4);margin:0;font:normal var(--fs1)/1.2 var(--vg-font)!important;letter-spacing:0!important;color:#9fd4ff!important}
+body #pause-menu .menu-panel::after,body #pause-menu .menu-panel::before{display:none}
+body #pause-menu .pause-grupo h3 small{font:inherit;color:#8fadcc}
+body #pause-menu .pause-grupo>p{margin:0;color:#8fadcc}
+body #pause-menu .pause-linha{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:calc(var(--um) * 5)}
+body #pause-menu .pause-nicho{box-sizing:border-box;display:grid;place-items:center;width:calc(var(--um) * 32);height:calc(var(--um) * 32);line-height:0;
+ border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch;box-shadow:inset 0 calc(var(--um) * -2) 0 var(--rc,transparent)}
+body #pause-menu .pause-nicho :is(svg,img){width:calc(var(--um) * 24);height:calc(var(--um) * 24);image-rendering:pixelated}
+body #pause-menu .pause-nicho .am-joia{--p:var(--um)}
+body #pause-menu .pause-linha b{display:block;font-weight:normal;color:var(--rc,#fbe7a6)}
+body #pause-menu .pause-linha small{display:block;font:inherit;line-height:1.3;color:#c3d3e6}
+body #pause-menu .pause-lista{display:grid;gap:calc(var(--um) * 3)}
+body #pause-menu .pause-lista.dupla{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(var(--um) * 6)}
+body #pause-menu .pause-lista>em{font-style:normal;color:#8fadcc}
+
+/* Celular deitado: as mesmas páginas, com linhas mais baixas. */
+@media (max-height:520px){
+ body #pause-menu{padding:calc(var(--um) * 3)!important}
+ body #pause-menu .pause-livro{gap:calc(var(--um) * 4);padding:var(--um) calc(var(--um) * 5) calc(var(--um) * 3)}
+ body #pause-menu .pause-topo{padding-bottom:calc(var(--um) * 2)}
+ body #pause-menu .pause-topo svg{width:calc(var(--um) * 16);height:calc(var(--um) * 16)}
+ body #pause-menu .pause-corpo{gap:calc(var(--um) * 8)}
+ body #pause-menu .pause-leva{gap:calc(var(--um) * 3)}
+ body #pause-menu :is(.pause-grupo,.pause-lista){gap:calc(var(--um) * 1)}
+ body #pause-menu .pause-lista.dupla{column-gap:calc(var(--um) * 6)}
+ body #pause-menu .pause-arma .pause-nicho{width:calc(var(--um) * 20);height:calc(var(--um) * 20);border-width:calc(var(--um) * 2)}
+ body #pause-menu .pause-arma .pause-nicho :is(svg,img){width:calc(var(--um) * 16);height:calc(var(--um) * 16)}
+ body #pause-menu .pause-arma small{display:none}
+ body #pause-menu .menu-btn{min-height:calc(var(--um) * 30)!important}
+}
+/* Janela estreita: uma página embaixo da outra. */
+@media (max-width:700px) and (orientation:portrait){body #pause-menu .pause-corpo{grid-template-columns:minmax(0,1fr)}}

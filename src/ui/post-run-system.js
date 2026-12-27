@@ -115,7 +115,7 @@
   }
 
   function openRequestedDebugPreview(){
-    if(typeof document==='undefined'||typeof global.URLSearchParams!=='function')return;
+    if(typeof document==='undefined'||typeof global.URLSearchParams!=='function'||!global.SaveSystem?.local)return;
     try{
       const params=new global.URLSearchParams(global.location?.search||'');if(!params.has('debugPostRun'))return;
       const result=params.get('debugPostRun');const overrides=result==='defeat'?{result:'defeat',wave:18,maxWave:18,level:24,defeatedBy:'Gigante de Gelo',records:[],bossFights:[{id:'ice_giant',name:'Gigante de Gelo',durationMs:94000,victory:false,damageTaken:241}]}:result==='abandoned'?{result:'abandoned',wave:8,maxWave:8,level:11,records:[],bossFights:[]}:{};

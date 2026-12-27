@@ -61,10 +61,11 @@ body.boss-rush-no-coins #vg-hud .vh-gold{display:none}
 /* Herói: embaixo à esquerda. Retrato, vida, XP e a fileira de espaços. */
 #vg-hud .vh-party{position:absolute;left:calc(var(--gl) + var(--u) * 3);bottom:calc(var(--gb) + var(--u) * 3);display:flex;gap:calc(var(--u) * 3);align-items:flex-end}
 #vg-hud .vh-card{display:flex;gap:calc(var(--u) * 3);align-items:flex-start}
-#vg-hud .vh-portrait{width:calc(var(--u) * 40);height:calc(var(--u) * 40);display:grid;place-items:center;position:relative;flex:none}
-#vg-hud .vh-portrait img{width:calc(var(--u) * 32);height:calc(var(--u) * 32);object-fit:contain;image-rendering:pixelated}
+/* O quadro do retrato vai do alto até o fim do painel, e o herói aparece no pixel exato da arte. */
+#vg-hud .vh-portrait{width:calc(var(--u) * 52);align-self:stretch;position:relative;flex:none}
+#vg-hud .vh-portrait img{position:absolute;left:calc(var(--u) * -2);bottom:calc(var(--u) * -2);width:calc(var(--u) * 48);height:calc(var(--u) * 48);max-width:none;object-fit:contain;image-rendering:pixelated}
 #vg-hud .vh-tag{position:absolute;left:calc(var(--u) * -4);top:calc(var(--u) * -4);padding:var(--u) calc(var(--u) * 2);background:var(--class);color:#fff;box-shadow:0 0 0 var(--u) var(--vg-ink)}
-#vg-hud .vh-body{width:calc(var(--sl) * 5 + var(--u) * 12);display:grid;gap:calc(var(--u) * 2);align-content:start}
+#vg-hud .vh-body{width:calc(var(--sl) * 5 + var(--u) * 12);display:grid;gap:calc(var(--u) * 3);align-content:start}
 #vg-hud .vh-head{display:flex;justify-content:space-between;align-items:flex-end;height:calc(var(--u) * 8)}
 #vg-hud .vh-name{color:#eaf6ff}
 #vg-hud .vh-lv{color:#fbe7a6}
@@ -73,7 +74,7 @@ body.boss-rush-no-coins #vg-hud .vh-gold{display:none}
 #vg-hud .vh-hp::before{content:"";grid-area:1/1;background:#2a0c16}
 #vg-hud .vh-hp-lag{background:#fff0c8;transition:width .55s steps(10,end) .12s}
 #vg-hud .vh-hp-fill{background:linear-gradient(#ffa0b0 0 var(--u),#cf4a62 var(--u) calc(100% - var(--u) * 2),#8c2340 calc(100% - var(--u) * 2))}
-#vg-hud .vh-hp-text{place-self:center;line-height:calc(var(--u) * 8);color:#fff;text-shadow:var(--u) var(--u) 0 #4c1123}
+#vg-hud .vh-hp-text{place-self:center;white-space:nowrap;line-height:calc(var(--u) * 8);color:#fff;text-shadow:var(--u) var(--u) 0 #4c1123}
 #vg-hud .vh-xp{height:calc(var(--u) * 4);padding:var(--u);background:var(--vg-ink)}
 #vg-hud .vh-xp i{display:block;height:100%;width:0;background:linear-gradient(#d6f5ff 0 var(--u),#3683b4 var(--u))}
 #vg-hud .vh-slots{display:flex;gap:calc(var(--u) * 2);margin-top:var(--u)}
@@ -85,6 +86,27 @@ body.boss-rush-no-coins #vg-hud .vh-gold{display:none}
 #vg-hud .vh-cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#03060cc7}
 #vg-hud .vh-dash:not(.ready) svg{opacity:.7}
 #vg-hud .vh-key{display:none}
+/* A ult enche o próprio espaço, de baixo para cima; pronta, a moldura acende e a tecla aparece. */
+#vg-hud .vh-ability .vh-ult{position:absolute;inset:var(--u);
+ background:linear-gradient(to top,color-mix(in srgb,var(--ultc,#77c4ea) 62%,#0b1424) calc(var(--ult,0) * 100%),transparent 0)}
+#vg-hud .vh-ability svg{position:relative;opacity:.55}
+#vg-hud .vh-ability:is(.pronta,.usando) svg{opacity:1}
+#vg-hud .vh-ability .vh-key{display:block;position:absolute;left:50%;bottom:calc(var(--u) * -6);z-index:1;text-shadow:none;transform:translateX(-50%);padding:0 var(--u);background:#04070e;
+ font:normal var(--fs1)/calc(var(--u) * 8) var(--vg-font);color:#b8cbe0;white-space:nowrap}
+#vg-hud .vh-ability .vh-key:empty{display:none}
+#vg-hud .vh-ability.pronta{box-shadow:0 0 0 var(--u) var(--ultc,#77c4ea)}
+#vg-hud .vh-ability.pronta .vh-key{background:#fbe7a6;color:#1a1206}
+#vg-hud .vh-ability.pulsa{animation:vh-ult .9s steps(2,jump-none) infinite}
+#vg-hud .vh-ability.negou{transform:translateX(var(--u))}
+@keyframes vh-ult{50%{box-shadow:0 0 0 calc(var(--u) * 2) var(--ultc,#77c4ea)}}
+/* Amuletos que valem nesta partida, ao lado do herói. No celular eles ficam na pausa. */
+#vg-hud .vh-amuletos{display:grid;gap:calc(var(--u) * 3);flex:none}
+#vg-hud .vh-amuletos[hidden],body.vg-band #vg-hud .vh-amuletos{display:none}
+#vg-hud .vh-amuletos b{color:#8fadcc}
+#vg-hud .vh-amuletos div{display:flex;gap:calc(var(--u) * 2)}
+#vg-hud .vh-amuletos .am-joia{--p:calc(var(--ic) / 24)}
+/* Dupla em janela estreita: os três ficam em pé, para não encostar no mapa. */
+@media (max-width:1180px){body.campaign-coop-active #vg-hud .vh-amuletos{gap:0;padding:0}body.campaign-coop-active #vg-hud .vh-amuletos b{display:none}body.campaign-coop-active #vg-hud .vh-amuletos div{flex-direction:column;gap:0}}
 #vg-hud .vh-card.low .vh-portrait{animation:vhLow .9s steps(2,jump-none) infinite}
 #vg-hud .vh-card.fallen{filter:grayscale(1) brightness(.7)}
 @keyframes vhLow{from{border-image-source:var(--vk-slot)}to{border-image-source:var(--vk-red)}}
@@ -97,8 +119,8 @@ body.vg-frame #blessings-hud{
  position:fixed!important;right:auto!important;left:calc(var(--gl) + var(--u) * 3)!important;
  top:calc(var(--gt) + var(--u) * 60)!important;flex-direction:column!important;max-height:calc(var(--gh) * .5);flex-wrap:wrap}
 /* Ficha do Necromante: mesma largura do cartão, logo em cima da foto. */
-body.vg-frame.campaign-hud-active #necromancer-resource-hud{--cartao:calc(var(--sl) * 5 + var(--u) * 63);
- left:calc(var(--gl) + var(--u) * 3)!important;right:auto!important;top:auto!important;bottom:calc(var(--gb) + var(--u) * 41 + var(--sl))!important;
+body.vg-frame.campaign-hud-active #necromancer-resource-hud{--cartao:calc(var(--sl) * 5 + var(--u) * 75);
+ left:calc(var(--gl) + var(--u) * 3)!important;right:auto!important;top:auto!important;bottom:calc(var(--gb) + var(--u) * 44 + var(--sl))!important;
  width:max-content!important;max-width:none!important;transform:none!important}
 body.vg-frame #necromancer-resource-hud .necro-ficha{width:var(--cartao);display:flex;justify-content:space-between;gap:calc(var(--u) * 2)}
 body.vg-frame #necromancer-resource-hud .necro-ficha[data-vaga="1"]:first-child{margin-left:calc(var(--cartao) + var(--u) * 3)}
@@ -120,8 +142,8 @@ body.vg-band #vg-hud .vh-party{order:-1;flex-direction:column;align-items:stretc
 body.vg-band #vg-hud .vh-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(3,auto);
  column-gap:calc(var(--u) * 2);row-gap:calc(var(--u) * 2);align-items:center;width:100%}
 body.vg-band #vg-hud .vh-body{display:contents}
-body.vg-band #vg-hud .vh-portrait{grid-row:1/4;width:calc(var(--u) * 26);height:calc(var(--u) * 26);border-width:calc(var(--u) * 4)}
-body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 18);height:calc(var(--u) * 18)}
+body.vg-band #vg-hud .vh-portrait{grid-row:1/4;align-self:center;width:calc(var(--u) * 26);height:calc(var(--u) * 26);border-width:calc(var(--u) * 4)}
+body.vg-band #vg-hud .vh-portrait img{width:calc(var(--u) * 22);height:calc(var(--u) * 22)}
 body.vg-band #vg-hud .vh-head{grid-column:2;height:calc(var(--u) * 8);gap:calc(var(--u) * 2);min-width:0}
 body.vg-band #vg-hud .vh-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body.vg-band #vg-hud .vh-lv{flex:none}
@@ -177,6 +199,23 @@ body.vg-band #mobile-controls [data-mobile-action="dash"]{position:relative;widt
 body.vg-band #mobile-controls [data-mobile-action="dash"] span{font-size:calc(var(--u) * 8)!important;line-height:1!important}
 body.vg-band #mobile-controls [data-mobile-action="dash"]::after{content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(to top,#03060cbf calc(var(--cd,0) * 100%),transparent 0)}
+/* Ult: ao lado da esquiva, um pouco menor. Enche como na HUD do computador e acende quando pode usar. */
+body.vg-band #mobile-controls .mobile-action-pad{align-items:flex-end;gap:calc(var(--u) * 5)!important}
+body.vg-band #mobile-controls [data-mobile-action="ult"]{order:-1;position:relative;width:calc(var(--u) * 40)!important;height:calc(var(--u) * 40)!important;
+ min-width:0!important;min-height:0!important;padding:0!important;font-size:calc(var(--u) * 8)!important;line-height:1!important;opacity:.9}
+body.vg-band #mobile-controls :is([data-mobile-action="ult"],[data-mobile-action="dash"]) svg{width:calc(var(--u) * 24);height:calc(var(--u) * 24)}
+body.vg-band #mobile-controls [data-mobile-action="ult"] span{font-size:calc(var(--u) * 8)!important;line-height:1!important}
+#mobile-controls [data-mobile-action="ult"]{align-items:center;justify-content:center;flex-direction:column}
+#mobile-controls [data-mobile-action="ult"]::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to top,color-mix(in srgb,var(--ultc,#77c4ea) 50%,transparent) calc(var(--ult,0) * 100%),transparent 0)}
+#mobile-controls [data-mobile-action="ult"] i{position:relative;display:block;line-height:0;opacity:.6}
+#mobile-controls [data-mobile-action="ult"] svg{width:36px;height:36px;image-rendering:pixelated}
+#mobile-controls [data-mobile-action="ult"] span{position:relative}
+#mobile-controls [data-mobile-action="ult"]:is(.pronta,.usando) i{opacity:1}
+#mobile-controls [data-mobile-action="ult"].pronta{opacity:1;outline:3px solid var(--ultc,#77c4ea);outline-offset:0}
+#mobile-controls [data-mobile-action="ult"].pulsa{animation:mb-ult .9s steps(2,jump-none) infinite}
+@keyframes mb-ult{50%{outline-width:5px}}
+body.em-treino #mobile-controls [data-mobile-action="ult"]:not(.pronta){opacity:.8}
 /* Botão de interagir: mesma moldura de pixel, logo acima da esquiva. */
 body.vg-band #mobile-context-btn{right:var(--sr)!important;bottom:calc(var(--sb) + var(--u) * 50)!important;
  min-width:calc(var(--u) * 46)!important;min-height:calc(var(--u) * 26)!important;max-width:var(--bwr);padding:var(--u) calc(var(--u) * 4)!important;
@@ -212,7 +251,7 @@ body #campaign-objective-fill{border-radius:0!important;box-shadow:none!importan
 body #campaign-objective-meters{flex-direction:column;margin-top:calc(var(--u) * 2)!important;gap:calc(var(--u) * 2)!important}
 body #campaign-interact-prompt{font-family:var(--vg-font)!important;border-radius:0!important}
 /* Com dois heróis os painéis chegam ao meio da tela: o aviso sobe para não cobrir o segundo. */
-body.vg-frame.campaign-coop-active #campaign-interact-prompt{bottom:calc(var(--gb) + var(--u) * 48 + var(--sl))!important}
+body.vg-frame.campaign-coop-active #campaign-interact-prompt{bottom:calc(var(--gb) + var(--u) * 51 + var(--sl))!important}
 body #blessings-hud .blessing-pip{width:calc(var(--u) * 20)!important;height:calc(var(--u) * 20)!important;box-sizing:border-box;border:calc(var(--u) * 4) solid transparent!important;
  border-image:var(--vk-slot) 4 fill / calc(var(--u) * 4) stretch!important;background:none!important;border-radius:0!important;filter:none!important;
  font-size:calc(var(--u) * 10)!important}
@@ -356,7 +395,7 @@ body :is(.screen,#post-run-screen,#victory-screen,#card-screen,#deity-intro-scre
  font-size:var(--fs1)!important;line-height:1.5!important}
 /* Títulos de tela e números grandes */
 body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(h1,.shop-title,.mn-titulo,.cs-titulo,.br-titulo,.coll-titulo,.settings-head h1,.pr-head h1,.vic-title):not(svg *),
-#pause-menu>div:nth-child(2),#card-screen .deity-offer-title{font-size:var(--fs3)!important;line-height:1.25!important;color:#eaf6ff!important;
+#card-screen .deity-offer-title{font-size:var(--fs3)!important;line-height:1.25!important;color:#eaf6ff!important;
  text-shadow:var(--um) var(--um) 0 #03060c,calc(var(--um) * 2) calc(var(--um) * 2) 0 #1a2843!important}
 body :is(.screen,#post-run-screen,#victory-screen,#card-screen) :is(h2,h3,.mn-cartao-nome,.cs-ficha-nome,.coll-det-name,.pr-stat strong,.pr-head time,.shop-coins-badge,.campaign-choice-title):not(svg *){
  font-size:var(--fs2)!important;line-height:1.25!important}
@@ -394,7 +433,6 @@ body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.campaign-choice-option,.
  border-image-source:var(--vk-gold)!important;background:none!important;box-shadow:none!important;transform:none!important}
 body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::before,body :is(.mn-cartao,.cs-heroi,.br-boss-card,.coll-card,.s-card)::after{display:none!important}
 /* Fundo das telas: um véu escuro chapado, sem o brilho difuso de antes. */
-body #pause-menu{background:#050a14e6!important;backdrop-filter:none!important}
 /* Menu principal: itens em texto de pixel; o escolhido fica em ouro com uma seta. */
 #main-menu #mp-menu .mp-item .mp-icone svg{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important}
 #main-menu #mp-menu .mp-item:is(.mp-ativo,:focus-visible){color:#fbe7a6!important;text-shadow:var(--um) var(--um) 0 #03060c!important;letter-spacing:0!important}
@@ -406,6 +444,8 @@ body #char-select .cs-atributo{grid-template-columns:max-content minmax(calc(var
 body #char-select .cs-atributo-trilho{height:calc(var(--um) * 4)!important;padding:var(--um);background:#03060c!important;box-sizing:border-box}
 body #char-select .cs-atributo-barra{height:100%!important;background:linear-gradient(#d6f5ff 0 var(--um),#3683b4 var(--um))!important}
 body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-rendering:pixelated}
+/* A arma pode ir até a borda da carta, nunca por cima da carta do lado. */
+body #char-select .cs-heroi{overflow:hidden;overflow:clip}
 /* No PC a tela cabe inteira, sem rolar: a ficha ocupa o que precisa, os cinco heróis dividem
    a altura que sobra e o retrato cresce ou encolhe com ela. O celular fica no celular.css. */
 @media (min-width:821px) and (min-height:561px){
@@ -418,12 +458,13 @@ body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-renderi
  body #char-select .cs-heroi canvas{width:auto;height:100%;min-height:0;max-width:100%;object-fit:contain}
  body #char-select .cs-heroi-badge{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding:0 calc(var(--um) * 4)}
  body #char-select .cs-aba{max-width:calc(var(--um) * 700)}
- body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:calc(var(--um) * 12);margin:0;padding:calc(var(--um) * 5) calc(var(--um) * 8)}
+ body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1.5fr);align-items:center;gap:calc(var(--um) * 12);margin:0;padding:calc(var(--um) * 5) calc(var(--um) * 8)}
  body #char-select .cs-ficha-id{gap:calc(var(--um) * 2)}
  body #char-select .cs-ficha-desc{margin:0}
  body #char-select .cs-ficha-atributos{gap:calc(var(--um) * 4)}
  body #char-select .cs-atributo{grid-template-columns:calc(var(--um) * 66) minmax(0,1fr)!important}
  body #char-select .cs-ficha-poder{padding:calc(var(--um) * 3) calc(var(--um) * 5);gap:calc(var(--um) * 4)}
+ body #char-select .cs-ficha-poderes{gap:calc(var(--um) * 3)}
  body #char-select .cs-rodape{padding:0;gap:calc(var(--um) * 8)}
 }
 @media (min-width:821px) and (min-height:561px) and (max-aspect-ratio:3/2){body #char-select .cs-rolavel{grid-template-rows:minmax(0,calc(var(--um) * 136)) auto}}
@@ -454,22 +495,10 @@ body #char-select .cs-heroi img,body #char-select .cs-heroi canvas{image-renderi
 }
 /* Loja: nome das ofertas em 1× e em ouro; o texto denso não cresce. */
 body #shop .s-card-name{color:#fbe7a6!important}
-/* Pausa: armas equipadas numa fileira, o nome na cor da raridade. */
-body #pause-menu .pause-armas{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--um) * 3);max-width:92vw;margin:0 0 calc(var(--um) * 6)}
-body #pause-menu .pause-armas[hidden]{display:none}
-body #pause-menu .pause-arma{display:flex;align-items:center;gap:calc(var(--um) * 3);padding:0 calc(var(--um) * 4) 0 var(--um);box-sizing:border-box;
- border:calc(var(--um) * 4) solid transparent;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch}
-body #pause-menu .pause-arma :is(svg,img){width:calc(var(--um) * 16);height:calc(var(--um) * 16);image-rendering:pixelated}
-body #pause-menu .pause-arma b{color:var(--rc,#fbe7a6);white-space:nowrap}
-body #pause-menu .pause-arma em{color:#8fadcc}
-@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}
-/* Pausa: painel na largura do texto mais longo, sem quebrar palavra. */
-body #pause-menu .menu-panel{width:auto!important;min-width:calc(var(--um) * 128)!important;max-width:92vw;padding:calc(var(--um) * 6)!important}
+/* Pausa: src/ui/pausa.css. */
 /* Atalhos do acampamento: abaixo de 1050px sobra só o ícone; o nome fica no título do botão. */
 @media(max-width:1050px){body #camp2-palco #camp-shortcuts button{font-size:0!important;gap:0!important}}
-body #pause-menu .menu-btn{white-space:nowrap!important;justify-content:flex-start!important;width:100%}
 body :is(.screen,#post-run-screen,#victory-screen) .pixel-btn-content{gap:calc(var(--um) * 4)!important}
-body #pause-menu .menu-btn .pixel-btn-content{justify-content:flex-start!important}
 /* Códex: ícone da arma em 2× de pixel exato e texto que não se sobrepõe. */
 /* Ficha do Códex: larga o bastante para a palavra mais comprida do nome e para o rótulo
    numa linha só. Se o nome não couber ao lado do retrato, desce inteiro em vez de partir. */
@@ -500,13 +529,6 @@ body #collection-screen .coll-card .coll-card-icon-wrap{height:auto!important;mi
 /* Modo Chefão: src/ui/bossrush.css. */
 /* Nome comprido de zona encolhe um pouco (no celular a zona não aparece). */
 body:not(.vg-band) #vg-hud .vh-zone.long{font-size:.83em}
-/* Telas baixas (celular deitado): botões da pausa mais justos para caber em 360 px. */
-@media (max-height:520px){
- body #pause-menu .menu-btn{min-height:calc(var(--um) * 18)!important;height:auto!important;margin:calc(var(--um) * 2) 0!important;padding:var(--um) calc(var(--um) * 6)!important}
- body #pause-menu .menu-panel{padding:calc(var(--um) * 4)!important}
- body #pause-menu .menu-panel hr,body #pause-menu .menu-panel .menu-sep{margin:calc(var(--um) * 2) 0!important}
- body #pause-menu .pause-sub{margin-bottom:calc(var(--um) * 3)!important}
-}
 /* Loja no celular deitado, versão pixel: cada arma numa linha só, ofertas enxutas e
    o botão de compra sempre visível no pé do cartão. */
 @media (orientation:landscape) and (max-height:560px){
@@ -552,12 +574,13 @@ body #camp2-screen #camp2-hint{white-space:normal!important;text-align:center;li
  border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;color:#dbe5f0!important}
 #village-dialog button:is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important;color:#fff!important}
 /* Aviso de conquista: placa dourada em pixel, como o resto. */
-body .achievement-toast{border-radius:0!important;background:none!important;box-shadow:none!important;
+#achievement-toast-host{align-items:flex-end}
+body .achievement-toast{width:max-content;max-width:min(calc(var(--um) * 280),calc(100vw - 24px));gap:calc(var(--um) * 6);padding:calc(var(--um) * 3) calc(var(--um) * 6);border-radius:0!important;background:none!important;box-shadow:none!important;
  border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-gold) 4 fill / calc(var(--um) * 4) stretch!important}
 body .achievement-toast *{font-family:var(--vg-font)!important;font-weight:normal!important;letter-spacing:0!important;text-shadow:var(--um) var(--um) 0 #03060c}
 body .achievement-toast small{font-size:var(--fs1)!important;color:#c9b27a!important}
 body .achievement-toast strong{font-size:var(--fs2)!important;line-height:1.25!important;color:#fbe7a6!important}
-body .achievement-toast-icon{border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important}
+body .achievement-toast-icon{flex:none;border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-slot) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important}
 /* Mapa da vila: marcadores, placas do mapa e moradores são pequenos demais para a
    moldura de botão e o texto 2×: voltam a ser marcas simples, com texto 1× de pixel. */
 #village-dialog :is(.vill-pin,.vale-place,.vill-faces button){border-image:none!important;border:var(--um) solid #03060c!important;background:#14213cf0!important;
@@ -613,3 +636,10 @@ body.vg-band.em-treino #vg-hud .tr-bot{padding:0 2px;border-width:calc(var(--u) 
 .tr-cartao .tr-saldo{color:#8ff0b4}
 .tr-fim-botoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tr-fim-botoes .tr-bot{--u:2px;padding:4px 14px}
+
+/* Aviso da guarda do progresso (src/core/guarda.js) */
+#mx-guarda{position:fixed;z-index:2147483000;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(560px,94vw);
+ display:flex;align-items:center;gap:12px;padding:8px 12px;border:8px solid transparent;border-image:var(--vk-panel) 4 fill / 8px stretch;font:normal 16px/1.4 var(--vg-font);color:#dbe5f0;text-align:left}
+#mx-guarda p{margin:0}
+#mx-guarda button{flex:none;min-height:40px;padding:4px 12px;border:2px solid #6f9bd8;background:#16294a;color:#f2f7ff;font:inherit;cursor:pointer}
+#mx-guarda button:is(:hover,:focus-visible){background:#244273;outline:2px solid #f2d27a;outline-offset:2px}

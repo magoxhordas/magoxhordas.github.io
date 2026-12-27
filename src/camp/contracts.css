@@ -79,6 +79,7 @@
 .gr-barra i{display:block;height:100%;background:linear-gradient(#ffe9a8 0 var(--um),#d9963a 0)}
 .gr-barra::after{content:"";position:absolute;inset:var(--um);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - var(--um)),#2a1820 0 10%)}
 .gr-prog{color:#7a4a20;text-align:right}
+.gr-falta{margin:0;color:#a3342c}
 .gr-pe{display:flex;align-items:center;gap:calc(var(--um) * 5);border-top:var(--um) solid #bd9a62;padding-top:calc(var(--um) * 4)}
 .gr-premio{flex:1;display:flex;align-items:center;gap:calc(var(--um) * 4);flex-wrap:wrap}
 .gr-premio ul{display:flex;flex-wrap:wrap;gap:calc(var(--um) * 3)}

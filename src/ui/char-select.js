@@ -159,11 +159,11 @@ function csLadoRetrato(cid){
 }
 
 /* A arma passa do retrato no golpe. O canvas ganha uma borda livre e o CSS o aumenta na mesma
-   conta: o herói e o cartão ficam do mesmo tamanho e nada é cortado. */
+   conta, um pouco para baixo, para sobrar espaço ao que ele ergue. O que passar da carta é cortado nela. */
 const CS_BORDA=16;
 function csRetratoHtml(cid){
   const lado=csLadoRetrato(cid), cheio=lado+CS_BORDA*2;
-  return `<canvas width="${cheio}" height="${cheio}" style="transform:scale(${cheio/lado})" aria-hidden="true"></canvas>`;
+  return `<canvas width="${cheio}" height="${cheio}" style="transform:translateY(3%) scale(${cheio/lado})" aria-hidden="true"></canvas>`;
 }
 
 function buildCharSelectUI(playerIdx){
@@ -258,6 +258,12 @@ function csPreencherAba(cid,def,semAnimarBarras){
   document.getElementById('cs-det-arma').textContent=`⚔ ${def.weapon}`;
   document.getElementById('cs-det-poder').textContent=def.ability;
   document.getElementById('cs-det-poder-desc').textContent=def.abilityDesc;
+  const ult=globalThis.MXUlt?.DADOS[cid];
+  if(ult){
+    document.getElementById('cs-det-ult').textContent='Ult: '+ult.nome;
+    document.getElementById('cs-det-ult-desc').textContent=ult.resumo;
+    document.getElementById('cs-det-ult-icone').innerHTML=globalThis.VigilIcons?.svg(ult.icone,24)||'';
+  }
 
   const ordem=[['VIDA','vida'],['DANO','dano'],['VELOCIDADE','veloc'],['CRÍTICO','crit']];
   document.getElementById('cs-det-stats').innerHTML=ordem.map(([rotulo,chave])=>{

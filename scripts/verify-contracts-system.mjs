@@ -143,12 +143,12 @@ const retrato=(extra={})=>({
   const S=ctx.ContractsSystem, D=ctx.ContractsData;
   S.configurar({});
   const mata80=D.CONTRATOS.find(c=>c.id==='exterminador');
-  const meio=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:40}}));
+  const meio=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:mata80.alvo/2}}));
   exigir(Math.abs(meio.progresso-0.5)<1e-6,`progresso parcial errado: ${meio.progresso}`);
   exigir(!meio.concluido,'concluiu com metade do objetivo');
-  const cheio=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:80}}));
+  const cheio=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:mata80.alvo}}));
   exigir(cheio.concluido,'nao concluiu ao bater o alvo exato');
-  const passou=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:500}}));
+  const passou=S.avaliarContrato(mata80,retrato({team:{...retrato().team,kills:mata80.alvo*6}}));
   exigir(passou.progresso===1,'progresso passou de 100%');
 
   // contexto: classe errada nao conclui mesmo com a metrica batida
@@ -186,7 +186,7 @@ const retrato=(extra={})=>({
   const S=ctx.ContractsSystem;
   S.configurar({});
   S.aceitar('exterminador'); S.aceitar('rumo_abismo');
-  const resultado=S.aoTerminarRun(retrato({team:{...retrato().team,kills:120},maxWave:3}));
+  const resultado=S.aoTerminarRun(retrato({team:{...retrato().team,kills:300},maxWave:3}));
   exigir(resultado.length===2,'o fim da run nao avaliou os dois contratos ativos');
   const est=S.estado();
   exigir(est.concluidos.some(c=>c.id==='exterminador'),'contrato cumprido nao foi para a coleta');
@@ -254,6 +254,74 @@ const retrato=(extra={})=>({
   exigir(limpo.oferta.every(id=>!!ctx3.ContractsData.CONTRATOS.find(c=>c.id===id)),
     'save corrompido deixou id invalido na oferta');
   exigir(limpo.ativos.length===0,'save corrompido deixou contrato invalido ativo');
+}
+
+// ── 8b. CUMPRIU, VALEU: fecha no meio da luta e a barra nao mente ──
+{
+  // O RunStats de verdade, com o quadro ligado a ele.
+  const guardado=new Map();
+  const abre=()=>{
+    const ctx={console,setTimeout:(f)=>f(),performance:{now:()=>Date.now()},Date,
+      SaveSystem:{readJSON:(k,p)=>guardado.has(k)?JSON.parse(guardado.get(k)):p,writeJSON:(k,v)=>guardado.set(k,JSON.stringify(v))}};
+    ctx.window=ctx; ctx.globalThis=ctx; vm.createContext(ctx);
+    for(const t of [ler('src/core/run-stats-system.js'),dados,sistema]) vm.runInContext(t,ctx);
+    ctx.avisos=[]; ctx.ContractsSystem.configurar({notificar:t=>ctx.avisos.push(t)});
+    return ctx;
+  };
+  let ctx=abre(), S=ctx.ContractsSystem, R=ctx.RunStats;
+  // as metas mudam com o balanceamento: a conta aqui sai da tabela
+  const alvo=id=>ctx.ContractsData.CONTRATOS.find(c=>c.id===id).alvo, EXT=alvo('exterminador'), MAGO=alvo('sabedoria_arcana');
+  const mata=n=>{ R.recordKill({count:n}); S.conferir(); };
+  const joga=(classe,extra={})=>R.start({mode:'campaign',players:[{classId:classe}],...extra});
+
+  // o que ja' passou nao conta para quem aceita depois
+  joga('mage'); mata(300); R.finish('defeat',{wave:7});
+  S.aceitar('exterminador'); S.aceitar('sabedoria_arcana');
+  exigir(S.avaliar().every(a=>a.valor===0&&a.progresso===0),'contrato recem-aceito mostrou a partida anterior na barra');
+
+  // com outro heroi a barra do contrato de classe nao enche, e o quadro diz por que
+  joga('viking'); mata(EXT-1);
+  exigir(S.avaliar().find(a=>a.id==='exterminador').valor===EXT-1,'o progresso ao vivo sumiu');
+  exigir(S.estado().concluidos.length===0,'fechou antes da hora');
+  mata(1);
+  exigir(S.estado().concluidos.some(c=>c.id==='exterminador'),'o contrato nao fechou no meio da luta');
+  exigir(ctx.avisos.some(t=>t.includes('Exterminador Local')),'o jogador nao foi avisado do contrato cumprido');
+  mata(60); R.finish('defeat',{wave:9});
+  exigir(S.estado().concluidos.filter(c=>c.id==='exterminador').length===1,'o mesmo contrato fechou duas vezes');
+  let a=S.avaliar().find(v=>v.id==='sabedoria_arcana');
+  exigir(a&&a.valor===0&&a.falta==='classe',`barra do contrato do Mago encheu com o Viking (${a?.valor}, ${a?.falta})`);
+
+  // de classe: soma as partidas, inclusive a que terminou com a aba fechada
+  joga('mage'); mata(70); R.finish('abandoned',{wave:4});
+  exigir(S.avaliar()[0].valor===70&&!S.avaliar()[0].falta,'a primeira partida com o Mago nao somou');
+  joga('mage'); mata(30); R.recordWaveCompleted({wave:1});
+  ctx=abre(); S=ctx.ContractsSystem; R=ctx.RunStats;   // recarregou a pagina no meio da luta
+  exigir(S.avaliar()[0]?.valor===100,`fechar a aba no meio da luta perdeu a soma: ${S.avaliar()[0]?.valor}`);
+  joga('mage'); mata(MAGO-101); exigir(!S.estado().concluidos.some(c=>c.id==='sabedoria_arcana'),'fechou faltando um abate');
+  mata(1); exigir(S.estado().concluidos.some(c=>c.id==='sabedoria_arcana'),'a soma dos abates com o Mago nao fechou o contrato');
+  R.finish('abandoned',{wave:2});
+
+  exigir(ler('src/camp/contracts-setup.js').includes('AchievementSystem.avisa({name:contrato.nome')&&ler('src/progression/achievement-system.js').includes("item.titulo||'CONQUISTA DESBLOQUEADA'"),'o contrato cumprido na luta perdeu a placa');
+  // so' no fim: vencer e sobrar moeda
+  S.aceitar('tempestade'); S.aceitar('cofre_cheio');
+  joga('mage'); R.recordBossEnd({id:'medusa',name:'Medusa'}); R.recordCoins({amount:400}); S.conferir();
+  exigir(!S.estado().concluidos.some(c=>['tempestade','cofre_cheio'].includes(c.id)),'contrato de fim de partida fechou no meio');
+  R.finish('victory',{wave:35});
+  exigir(['tempestade','cofre_cheio'].every(id=>S.estado().concluidos.some(c=>c.id===id)),'contrato de fim de partida nao fechou na vitoria');
+
+  // treino nao conta
+  S.aceitar('exterminador'); joga('mage',{mode:'treino'}); mata(EXT*3);
+  exigir(!S.estado().ativos.some(v=>v.id==='exterminador'&&v.parcial)&&S.estado().concluidos.filter(c=>c.id==='exterminador').length===1,'abate no treino valeu para o contrato');
+
+  // rajada: o abate que fecha o contrato cai dentro da folga de 0,6 s e nenhum golpe vem depois
+  ctx=abre(); S=ctx.ContractsSystem; R=ctx.RunStats; S._resetParaTestes(); joga('mage'); S.aceitar('sabedoria_arcana');
+  for(let i=0;i<MAGO;i++) R.recordKill({playerIndex:0});
+  exigir(S.estado().concluidos.some(c=>c.id==='sabedoria_arcana'),'o ultimo abate da rajada ficou esperando outro golpe para fechar o contrato');
+  R.finish('abandoned',{wave:2}); S._resetParaTestes();
+
+  // "Abandonar Reino" encerra a partida antes de sair
+  const fluxo=ler('src/core/game-flow.js'), sair=fluxo.slice(fluxo.indexOf('function closeGame('),fluxo.indexOf('function setCampaignOverlaySuspended'));
+  exigir(sair.indexOf("RunStats.finish('abandoned'")>0&&sair.indexOf('RunStats.finish')<sair.indexOf('about:blank'),'sair do jogo pela pausa perde a partida');
 }
 
 // ── 9. ACAMPAMENTO: ponto, arte e profundidade ──

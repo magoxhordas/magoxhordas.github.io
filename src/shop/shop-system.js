@@ -207,7 +207,7 @@ function getCampaignShopAttackSpeedBonus(pl){
   if(pl.classId==='viking'&&e.lowHpAttackSpeed)bonus+=e.lowHpAttackSpeed*Math.min(1,(1-hp)/.75);
   if(pl.classId==='archer'&&pl.isMoving)bonus+=e.movingAttackSpeed||0;
   if(now<(e.revengeUntil||0))bonus+=e.revengeAttackSpeed||0;
-  return bonus;
+  return bonus+(globalThis.MXUlt?.pressa(pl)||0);
 }
 
 function notifyCampaignShopAttack(pl,target,sourceDamage,weapon=null){

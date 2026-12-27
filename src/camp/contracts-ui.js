@@ -189,6 +189,14 @@
       </div>
     </article>`;
   }
+  // Por que a última partida não contou. A barra sozinha não explicava.
+  function motivo(c,falta){
+    const e=c.exige||{};
+    if(falta==='classe') return 'A última partida não valeu: precisa ser com o '+((typeof CLASS_DEFS!=='undefined'&&CLASS_DEFS[e.classe]?.name)||'herói certo')+'.';
+    if(falta==='dificuldade') return 'A última partida não valeu: precisa ser no Difícil.';
+    if(falta==='ameaca') return 'A última partida não valeu: precisa ser com Ameaça '+e.ameacaMin+' ou mais.';
+    return falta==='vitoria'?'Faltou vencer a última partida.':'';
+  }
   function cartao(c,opts){
     if(c.categoria==='vinganca') return cartaz(c,opts);
     const D=dad();
@@ -196,7 +204,8 @@
     const tier=D.TIERS[c.tier]||{nome:c.tier,cor:COR}, nivel=ORDEM_TIER.indexOf(c.tier);
     const av=opts.avaliacao;
     const barra = av ? `<div class="gr-barra"><i style="width:${Math.round(av.progresso*100)}%"></i></div>
-      <span class="gr-prog">${Math.min(num(av.valor),c.alvo).toLocaleString('pt-BR')} / ${c.alvo.toLocaleString('pt-BR')}</span>` : '';
+      <span class="gr-prog">${Math.min(num(av.valor),c.alvo).toLocaleString('pt-BR')} / ${c.alvo.toLocaleString('pt-BR')}</span>`
+      + (av.falta?`<p class="gr-falta">${esc(motivo(c,av.falta))}</p>`:'') : '';
     return `<article class="gr-card${opts.pronto?' pronto':''}${c.categoria==='semana'?' gr-semana':''}" style="--cc:${cat.cor};--tc:${tier.cor}">
       <div class="gr-chips">
         <span class="gr-cat">${icone(ICONE_CAT[cat.icone]||'target')}${esc(cat.nome)}</span>
@@ -276,8 +285,7 @@
   function som(tipo){
     try{
       const A=global.Audio;
-      if(A&&typeof A.playSfx==='function') A.playSfx(tipo==='concluir'?'coin':'click');
-      else if(A&&typeof A.play==='function') A.play(tipo==='concluir'?'coin':'click');
+      A?.reforged?.(tipo==='concluir'?'coin':'select');
     }catch(_){}
   }
   function nota(texto){ if(typeof global.showInvNotif==='function') global.showInvNotif(texto); }

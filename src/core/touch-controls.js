@@ -80,6 +80,9 @@
         if(window.MobileTouchSensor?.vibrarLigado!==false) try{ navigator.vibrate?.(12); }catch(_){}
         if(dungeonActive()&&typeof _dngTriggerDash==='function') _dngTriggerDash();
         else if(typeof state!=='undefined'&&state==='playing'&&typeof triggerDash==='function'&&player) triggerDash(player);
+      } else if(action==='ult'){
+        const foi=typeof state!=='undefined'&&state==='playing'&&player&&globalThis.MXUlt?.aperta(player);
+        if(foi&&window.MobileTouchSensor?.vibrarLigado!==false) try{ navigator.vibrate?.([18,30,40]); }catch(_){}
       } else if(action==='menu'){
         if(dungeonActive()&&typeof DNG._toggleMenu==='function') DNG._toggleMenu(null);
         else if(typeof toggleInventory==='function') toggleInventory();

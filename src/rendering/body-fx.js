@@ -41,7 +41,7 @@ function quadro(){
 /* ── Teia ──
    2: enredado pela aranha. 1: só pisando em teia, perto de um ninho ou mordido. */
 function nivelTeia(e){
- return e.webbed?2:e._campaignSilkSlow>0||e._campaignWebSlow>0||e.campaignWebTimer>0?1:0;
+ return e.webbed||g.MXArmadilhas?.preso(e)?.tipo==='teia'?2:e._campaignSilkSlow>0||e._campaignWebSlow>0||e.campaignWebTimer>0?1:0;
 }
 // Guarda quando a seda pegou e onde cada fio está grudado no chão.
 function teiaDe(e,nivel){
@@ -51,9 +51,10 @@ function teiaDe(e,nivel){
 }
 /* Seda enrolada no corpo. L só aceita pintura por cima da silhueta, então os fios
    dobram na capa e no chapéu em vez de flutuar na frente deles. */
-function seda(L,e,cx,pe,u,T){
- const r=max(12,min(40,e.radius||16)),g=cfg().motion?1:unit((agora()-T.em)/260);
- const solta=T.nivel>1?unit((e.webbedTimer??900)/420):1;
+const sedaFecha=T=>cfg().motion?1:unit((agora()-T.em)/260);
+const sedaSolta=(e,T)=>T.nivel>1?(e._laco&&!e.webbed?g.MXArmadilhas.preso(e)?.solta??1:unit((e.webbedTimer??900)/420)):1;
+function seda(L,e,cx,pe,u,T,g=sedaFecha(T),solta=sedaSolta(e,T)){
+ const r=max(12,min(40,e.radius||16));
  const seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283,S=P.sorte,larg=R(r*1.28);
  const dot=(x,y,w,h,cor)=>{L.fillStyle=cor;L.fillRect(R(cx+x*u),R(pe-y*u),C(w*u),C(h*u))};
  const curva=x=>(1-(x/larg)**2)*r*.2;
@@ -94,6 +95,52 @@ function seda(L,e,cx,pe,u,T){
  for(const [alt,inc,atraso] of vivas)volta(alt,inc,unit((g-atraso)/(1-atraso)));
 }
 
+/* Laço dos círculos do chão (armadilhas.js): gelo, areia, corda ou serpente nas pernas. Como a seda,
+   é pintado por cima da silhueta: dobra na capa e na bota e nunca passa do corpo. */
+const FIO={corda:['#f3d595','#c08a48','#6b4322'],serpente:['#c6f58c','#63b04a','#24552f']};
+function laco(L,e,cx,pe,u,q,t){
+ const r=max(12,min(40,e.radius||16)),larg=R(r*1.5),S=P.sorte,seed=e._fxSeed??=(e.x*.7+e.y*1.3)%6.283,g=q.entra*(.35+.65*q.solta);
+ const dot=(x,y,w,h,cor)=>{L.fillStyle=cor;L.fillRect(R(cx+x*u),R(pe-y*u),C(w*u),C(h*u))};
+ if(q.tipo==='gelo'||q.tipo==='areia'){
+  const gelo=q.tipo==='gelo',alto=r*(gelo?1.15:.9)*g;
+  for(let x=-larg;x<larg;x+=2){
+   const topo=R((alto*(gelo?.62+.6*S(seed,F(x/4)):.82+.12*sin(x*.4+t*.006))-abs(x)*(gelo?.1:-.06))/2)*2;if(topo<2)continue;
+   L.globalAlpha=gelo?.86:1;dot(x,topo,2,topo+4,gelo?(F(x/4)%2?'#8fd4f7':'#b6ecff'):(F((x+topo)/6)%2?'#c48a45':'#dca050'));L.globalAlpha=1;
+   dot(x,topo,2,2,gelo?'#ffffff':'#ffe6ac');if(gelo&&S(seed,x)>.7)dot(x,topo*.6,2,R(topo*.3),'#ffffff');if(!gelo&&S(seed,x*3)>.72)dot(x,topo*.5,2,2,'#8a5a2b');
+  }
+  return;
+ }
+ const [luz,meio,sombra]=FIO[q.tipo],cobra=q.tipo==='serpente',voltas=cobra?3:2;
+ for(let n=0;n<voltas;n++){
+  const fecha=unit(g*(voltas+.4)-n),inc=n%2?-.2:.2,alt=r*(.22+n*.42);
+  for(let i=0;i<larg*2*fecha;i++){
+   const x=(n%2?-1:1)*(i-larg),y=R(alt+x*inc-(1-(x/larg)**2)*r*.24),k=(i+F(cobra?t*.012:0))%(cobra?6:4);
+   dot(x,y+2,1,1,k<2?luz:meio);dot(x,y+1,1,2,cobra?k<3?meio:sombra:k===3?sombra:meio);dot(x,y-1,1,1,sombra);
+  }
+ }
+}
+
+/* A horda inteira pode ser pega de uma vez, e cada corpo enrolado são mais de mil pontos por quadro.
+   Para ela o mesmo desenho sai de um carimbo: um por tamanho, passo do fecho e jeito do fio. */
+const carimbos=new Map();
+function carimbo(L,e,cx,pe,u,modo,T,q,t){
+ const r=R(max(12,min(40,e.radius||16))),jeito=F(abs(e._fxSeed??=(e.x*.7+e.y*1.3)%6.283)*8)%4;
+ const fecha=q?q.entra:sedaFecha(T),solta=q?q.solta:sedaSolta(e,T),a=C(fecha*6)/6,b=C(solta*5)/5;
+ const passo=modo==='serpente'?F(t*.012)%6:modo==='areia'?F(t*.006/(2*PI)*8)%8:0;
+ const nome=modo+r+'|'+T?.nivel+'|'+R(a*6)+'|'+R(b*5)+'|'+(modo==='corda'||modo==='serpente'?0:jeito)+'|'+passo;
+ let k=carimbos.get(nome);
+ if(!k){
+  const meio=R(r*1.5)+3,topo=C(r*2.5)+4,el=document.createElement('canvas');el.width=meio*2+2;el.height=topo+8;
+  const c=el.getContext('2d'),corpo={radius:r,_fxSeed:jeito*1.37+.2};
+  if(q)laco(c,corpo,meio,topo,1,{tipo:modo,entra:a,solta:b},modo==='serpente'?(passo+.5)/.012:passo/8*2*PI/.006);
+  else seda(c,corpo,meio,topo,1,T,a,b);
+  if(carimbos.size>=260)carimbos.delete(carimbos.keys().next().value);
+  carimbos.set(nome,k={el,meio,topo});
+ }
+ const liso=L.imageSmoothingEnabled;L.imageSmoothingEnabled=false;
+ L.drawImage(k.el,R(cx-k.meio*u),R(pe-k.topo*u),R(k.el.width*u),R(k.el.height*u));L.imageSmoothingEnabled=liso;
+}
+
 /* ── O que está ativo no alvo ── */
 function estado(e){
  const n=agora(),fx=e.elementFx;
@@ -105,7 +152,8 @@ function estado(e){
   ||(k==='ice'&&(e._campaignFrio||e.slowed&&teia<2&&!(e._lavaAte>n)&&!(e._atordoado>n)))  // teia, lava e grito também deixam lento, mas não são gelo
   ||(k==='poison'&&(Boolean(e.weaponPoisons?.length)||e.venenoT>0)));
  // Com três ou mais marcas ao mesmo tempo, o corpo some. Ficam as duas primeiras.
- return {preso,teia,ativos:ativos.slice(0,leve?1:2)};
+ const q=!preso&&e._laco?g.MXArmadilhas?.preso(e):null;
+ return {preso,teia,laco:q&&q.tipo!=='teia'?q:undefined,ativos:ativos.slice(0,leve?1:2)};
 }
 
 /* ── Golpe recebido ──
@@ -184,7 +232,7 @@ function caixaPadrao(e){
 function precisa(e){
  if(!e||e.dead)return false;
  if(e.frozen||e.slowed||e._golpe||e._corte||e.flashTimer>0||e.weaponBurn?.timer>0||e.weaponPoisons?.length||e.venenoT>0)return true;
- if(e._aro||e._furia||e._campaignFrio||nivelTeia(e))return true;
+ if(e._laco||e._aro||e._furia||e._campaignFrio||nivelTeia(e))return true;
  const fx=e.elementFx;
  if(fx)for(const k in fx)return true;
  return false;
@@ -294,7 +342,7 @@ function paint(e,c,t,desenhar,caixa){
  if(!precisa(e)||typeof document==='undefined'||!c.getTransform)return desenhar(c);
  const op=cfg(),st=estado(e),h=golpeAtual(e),corte=corteAtual(e),b=caixa||g.InimigosNormais?.caixa?.(e.type,e.radius,e.scale)||caixaPadrao(e);
  const aro=e._aro,furia=e._furia;
- if(!h&&!corte&&!st.preso&&!st.teia&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
+ if(!h&&!corte&&!st.preso&&!st.teia&&!st.laco&&!st.ativos.length&&!aro&&!furia)return desenhar(c);
  pintados++;
  const m=c.getTransform(),k=abs(m.a)||1;
  const x0=F((e.x-b.lado)*m.a+m.e),y0=F((e.y-b.cima)*m.d+m.f);
@@ -382,7 +430,12 @@ function paint(e,c,t,desenhar,caixa){
  }
  if(st.teia){
   if(st.teia>1)banho(L,w,alt,'#dfeeea','#9fb6b8',.04,.14);
-  seda(L,e,(e.x*m.a+m.e)-x0,(e.y+b.pe)*m.d+m.f-y0,k,teiaDe(e,st.teia));
+  const T=teiaDe(e,st.teia),cx=(e.x*m.a+m.e)-x0,pe=(e.y+b.pe)*m.d+m.f-y0;
+  if(e.classId)seda(L,e,cx,pe,k,T);else carimbo(L,e,cx,pe,k,'teia',T);
+ }
+ if(st.laco){
+  const cx=(e.x*m.a+m.e)-x0,pe=(e.y+b.pe)*m.d+m.f-y0;
+  if(e.classId)laco(L,e,cx,pe,k,st.laco,t);else carimbo(L,e,cx,pe,k,st.laco.tipo,null,st.laco,t);
  }
  if(h){
   const forte=op.flash===false?.3:1,tom=TOM[h.el];
@@ -456,7 +509,7 @@ function front(e,c,t){
  }
  if(st.teia){
   // Fios grudados no chão. Eles esticam com o passo, arrebentam e grudam mais adiante.
-  const T=teiaDe(e,st.teia),q=st.teia>1?5:3,limite=r*2.2,S=P.sorte;
+  const T=teiaDe(e,st.teia),q=st.teia>1&&!leve?5:3,limite=r*2.2,S=P.sorte;
   for(let i=0;i<q;i++){
    let a=T.pontas[i];
    if(!a||hypot(a.x-x,(a.y-chao)*1.6)>limite){

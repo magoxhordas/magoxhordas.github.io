@@ -223,6 +223,11 @@ if(fs.existsSync(sharedCombatPath)){
   assert(mageTarget.slowed&&mageTarget.slowTimer===1500&&statuses.at(-1).type==='ice','acerto do Mago mudou lentidao, duracao ou elemento');
   shared.applyClassHitEffect({owner:mage,dmg:12},mageTarget);
   assert(mageTarget.frozen&&mageTarget.frozenTimer===2000&&!mageTarget.slowed,'segundo acerto do Mago deixou de congelar');
+  // Saiu do gelo: fica só lento até a pausa acabar, senão com quatro cajados a horda nunca anda.
+  mageTarget.frozen=false;for(let i=0;i<6;i++)shared.applyClassHitEffect({owner:mage,dmg:10},mageTarget);
+  assert(!mageTarget.frozen&&mageTarget.slowed,'o Mago voltou a congelar sem dar a pausa do degelo');
+  mageTarget._degelo=0;shared.applyClassHitEffect({owner:mage,dmg:10},mageTarget);
+  assert(mageTarget.frozen,'o Mago deixou de congelar depois da pausa');
 
   const warrior={classId:'warrior',fireDur:3000,dmg:100};
   shared.applyClassHitEffect({owner:warrior,dmg:30},{x:30,y:40});
@@ -239,12 +244,12 @@ if(fs.existsSync(sharedCombatPath)){
 
   const viking={classId:'viking',hp:50,maxHp:100,berserkActive:true,lifeSteal:.2,x:5,y:6};
   shared.applyClassHitEffect({owner:viking,dmg:100,weapon:{type:'viking_bloodaxe',rarity:'uncommon'}},{x:0,y:0});
-  assert(viking.hp===57.5,'Grito de Guerra deve curar até 5% da vida, e o Machado de Sangue os seus 2,5% por fora');
+  assert(viking.hp===56.5,'Grito de Guerra deve curar até 4% da vida, e o Machado de Sangue os seus 2,5% por fora');
   relogio+=400;shared.applyClassHitEffect({owner:viking,dmg:100},{x:0,y:0});
-  assert(viking.hp===57.5,'na horda, o Grito nao pode passar do teto no mesmo segundo');
+  assert(viking.hp===56.5,'na horda, o Grito nao pode passar do teto no mesmo segundo');
   relogio+=700;shared.applyClassHitEffect({owner:viking,dmg:20},{x:0,y:0});
-  assert(viking.hp===61.5,'no segundo seguinte o Grito volta a curar, 20% do golpe');
-  assert(shopHits===7&&blessingHits===7&&specials===7,'ganchos comuns de loja ou bencao deixaram de executar por acerto');
+  assert(viking.hp===60.5,'no segundo seguinte o Grito volta a curar, 20% do golpe');
+  assert(shopHits===14&&blessingHits===14&&specials===14,'ganchos comuns de loja ou bencao deixaram de executar por acerto');
 }
 
 console.log(`OK: baseline de combate protege dano, critico, vida, morte, cooldown/status, P1/P2, chefes, Dungeon e Viking (${checks} verificacoes).`);

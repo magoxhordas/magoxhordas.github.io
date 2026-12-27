@@ -58,6 +58,23 @@ function pickType(wave){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 
+/* Onda que passa muito do tempo. Com a missão ou o chefe em aberto a horda não para de nascer,
+   e ficar parado ali rendia moeda, experiência e material sem limite. Depois do prazo quem
+   nasce já não paga nada e vem mais devagar, para sobrar espaço de terminar o que falta. */
+const MXSobra=(()=>{
+  const PRAZO=Object.freeze({onda:90,chefe:150,folga:1.5});
+  let onda=0,tempo=0,avisou=false;
+  const prazo=()=>wave%5===0?PRAZO.chefe:PRAZO.onda,passou=()=>onda===wave&&tempo>prazo();
+  return Object.freeze({PRAZO,passou,ritmo:()=>passou()?PRAZO.folga:1,
+    zera(){onda=0;tempo=0;avisou=false},
+    tick(dt){
+      if(onda!==wave){onda=wave;tempo=0;avisou=false}
+      tempo+=dt;
+      if(avisou||!passou())return;
+      avisou=true;spawnLevelUpNotice(320,206,wave%5===0?'A HORDA SECOU · ACABE COM O CHEFE':'A HORDA SECOU · TERMINE A MISSÃO',0);
+    }});
+})();
+
 function spawnEnemy(){
   const group=campaignSharedPlayers(), hero=group[0]||player;
   const type=MXDirector.type(pickType(wave),wave,hero,enemies);

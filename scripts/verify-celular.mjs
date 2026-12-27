@@ -67,10 +67,10 @@ ok(vila.includes('const tiny=W*(S.zoom||1)<620||toque;'),'No toque o acampamento
 
 // ── Armas na pausa (no celular a HUD não mostra os espaços de arma) ──
 const hud=read('src/ui/vigil-hud.js'),fluxo=read('src/core/game-flow.js');
-ok(html.includes('<div class="pause-armas" id="pause-armas" aria-label="Armas equipadas" hidden></div>'),'Pausa tem a fileira de armas');
+ok(/<section class="pause-leva" id="pause-armas"[^>]*hidden><\/section>/.test(html),'Pausa mostra o que o herói leva');
 ok(hud.includes('g.VigilHUD={update,pausa};'),'VigilHUD expõe pausa()');
 ok(between(fluxo,'function pauseGame(){','\n}').includes('globalThis.VigilHUD?.pausa?.();'),'pauseGame preenche as armas');
-ok(read('src/ui/vigil.css').includes('@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}'),'No toque some o "ESC → CONTINUAR"');
+ok(read('src/ui/pausa.css').includes('@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}'),'No toque some o "ESC → CONTINUAR"');
 
 // ── Figura do item na mochila e na oficina: quadrada, sem esticar ──
 ok(read('src/ui/ledger.css').includes(':is(.rv-seal,.rv-nicho)>img{width:100%;height:100%;object-fit:contain}'),'Figura do item ocupa a moldura sem esticar');

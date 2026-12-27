@@ -41,7 +41,8 @@ function recortarFuncao(fonte,assinatura){
 }
 
 /* ── 1. O empurrao, executado ── */
-const fonteEmpurrao=recortarFuncao(html,'function empurrarParaForaDe(ent,corpo)');
+const fonteEmpurrao="const PE_ALTURA="+(html.match(/const PE_ALTURA=([\d.]+)/)?.[1]||'NaN')+",PE_SOBE="+(html.match(/PE_SOBE=([\d.]+)/)?.[1]||'NaN')+";const _espaco={};"+
+  recortarFuncao(html,'function espacoDoCorpo(ent,corpo,chao)')+';'+(html.match(/const ladoDoEspaco=[^\n]+/)?.[0]||'')+'\n'+recortarFuncao(html,'function empurrarParaForaDe(ent,corpo,chao=false)');
 const ARENA={x0:0,y0:0,x1:640,y1:480};
 const ctx={ _pontoSeparacao:{x:0,y:0,radius:0},
   clampCampaignEntity:e=>{ const r=Number(e.radius)||0;
@@ -69,7 +70,21 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   for(;dist(heroi,chefe)<61.9&&quadros<30;quadros++){const x=heroi.x;ctx.separar();maior=Math.max(maior,Math.abs(heroi.x-x))}
   exigir(maior<=11.01&&quadros>=4&&quadros<=8,'chefe em cima do heroi: salto de '+maior.toFixed(1)+' px em '+quadros+' quadros');
   const pedra={x:320,y:270,radius:24,dead:false};heroi.x=325;ctx.bossMajor=null;ctx.corposDeCenario=()=>[pedra];
-  ctx.separar();exigir(dist(heroi,pedra)>=39.99,'a pedra deixou o heroi atravessar');
+  heroi.y=258;ctx.separar();exigir(Math.abs(heroi.x-360)<.01&&Math.abs(heroi.y-258)<.01,'a pedra nao parou o heroi encostado do lado ('+heroi.x.toFixed(1)+','+heroi.y.toFixed(1)+')');
+}
+// a3) O PE' DO OBJETO: por tras o heroi para no mesmo lugar do circulo antigo; pela frente ele chega
+//     perto, sem ficar encostado no ar; e quem e' mais largo que fundo barra a largura toda.
+{
+  const pedra={x:320,y:270,radius:20,dead:false},lado=(dx,dy,corpo=pedra)=>{const h={x:corpo.x+dx,y:corpo.y+dy,radius:16,dead:false};const mexeu=empurrar(h,corpo,true);return {x:h.x-corpo.x,y:h.y-corpo.y,mexeu}};
+  const tras=lado(0,-24),frente=lado(0,2);
+  exigir(Math.abs(tras.y+36)<.01,'por tras o heroi para a '+(-tras.y).toFixed(1)+' px, e nao a 36');
+  exigir(frente.y>8&&frente.y<18,'pela frente o heroi para a '+frente.y.toFixed(1)+' px do objeto: devia encostar o pe');
+  exigir(!lado(0,19).mexeu,'o heroi continua parando no ar na frente do objeto');
+  exigir(Math.abs(Math.abs(lado(-9,-10.8).x)-36)<.6,'do lado o encosto mudou de lugar');
+  const templo={x:320,y:270,radius:28,meia:60,dead:false};
+  exigir(Math.abs(lado(40,-13.2,templo).x-72.8)<.6,'o templo deixa entrar pela lateral');
+  exigir(lado(50,-12,templo).mexeu&&!lado(76,-12,templo).mexeu,'a largura do templo nao bate com o desenho');
+  for(let a=0;a<628;a++){const p=lado(Math.cos(a/100)*3,-13+Math.sin(a/100)*3,templo);exigir(Number.isFinite(p.x+p.y)&&!lado(p.x*1.001,-13.2+(p.y+13.2)*1.001,templo).mexeu,'o templo devolve o heroi para dentro no angulo '+a)}
 }
 // b) exatamente no centro: sem direcao, mas nao pode travar nem virar NaN
 {
@@ -144,7 +159,7 @@ exigir(/function separarDosCorpos\(\)\{[\s\S]*?corposDeCenario\(\)/.test(html),
   'o heroi nao usa mais corposDeCenario');
 exigir(/function separarInimigosDoCenario\(\)\{[\s\S]*?corposDeCenario\(\)/.test(html),
   'os inimigos nao usam corposDeCenario — as duas listas divergiram');
-exigir(/empurrarParaForaDe\(pl,corpo\)/.test(html)&&/empurrarParaForaDe\(e,corpo\)/.test(html),
+exigir(/empurrarParaForaDe\(pl,corpo,!ehChefe\)/.test(html)&&/empurrarParaForaDe\(e,corpo,true\)/.test(html)&&/empurrarParaForaDe\(s,corpo,true\)/.test(html),
   'heroi e inimigo deixaram de usar o mesmo empurrao');
 exigir(/e\.update\(dt(?:Horda)?,goal\.x,goal\.y\); clampCampaignEntity\(e\);\n\s*\}\n[\s\S]{0,240}?separarInimigosDoCenario\(\);/.test(html),
   'separarInimigosDoCenario saiu de depois do laco de movimento dos inimigos');
@@ -201,6 +216,30 @@ exigir(/createRadialGradient\(lx,ly/.test(corpo('mercador')),'o halo da lanterna
 exigir(/fatuos\(c,x,y,t,\d/.test(corpo('espirito')),'os fogos-fatuos do espirito sumiram');
 exigir(/globalAlpha=sin\(q\*PI\)/.test(corpo('fatuos')),'os fogos-fatuos pararam de nascer e sumir suavemente');
 exigir(!/\.arc\(|\.ellipse\(/.test(encontros),'voltou circulo desenhado por cima do mercador ou do espirito');
+
+/* ── 6. Quem passa atras fica atras: objetos em pe' entram na fila de profundidade ── */
+{
+  const laco=ler('src/core/game-loop.js');
+  exigir(laco.includes('campaignEvents.draw(ctx,t,true)')&&laco.includes('...campaignEvents.ents(ctx,t)')&&laco.includes('...campaignObjectives.bodyEnts(ctx,t)'),'altares ou o objeto do evento sairam da fila de profundidade');
+  exigir(laco.includes('separarAliadosDoCenario();'),'o exercito do Necromante voltou a atravessar os objetos');
+  const chama=[],pincel=new Proxy({},{get:(_,k)=>typeof k==='string'?(()=>({addColorStop(){}})):undefined,set:()=>true});
+  inst.forceStart('god_altar');sandbox.MXEncontros=undefined;
+  const fila=inst.ents(pincel,0);exigir(fila.length===1&&fila[0].y===inst.getSolidBodies()[0].y,'o altar do evento nao entrou na fila pela linha do pe');
+  inst.forceStart('cursed_chest');exigir(inst.ents(pincel,0).length===0,'o bau entrou duas vezes na fila');inst.cleanup();
+  // O templo: largo na colisao, alto para quem nasce atras, e continua de pe' depois de usado.
+  const mapa={Math,Number,Object,Array};mapa.globalThis=mapa.window=mapa;vm.createContext(mapa);vm.runInContext(ler('src/world/atlas.js'),mapa);
+  const W=mapa.MXWorld;
+  for(const arena of ['crypt','forest','snow','desert','volcano','ship','greece']){
+    for(const area of [2,4,6,9]){W.configure(arena,{left:48,top:205,right:48,bottom:28},area);const s=W.props.find(p=>p.type==='shrine');exigir(s.x+(s.meia||18)<W.bounds.r&&s.y<W.bounds.b-30,arena+' com área '+area+': o templo passa da beirada')}
+    W.configure(arena,{left:48,top:205,right:48,bottom:28},4);
+    const templo=W.props.find(p=>p.type==='shrine'),pedra=W.props.find(p=>p.type==='rune'),largo=arena!=='ship'&&arena!=='greece';
+    exigir(!!templo&&!!pedra,arena+' ficou sem templo ou sem pedra');
+    exigir(largo?templo.meia===60&&pedra.meia===27:!templo.meia&&!pedra.meia,arena+': a largura do templo nao bate com o desenho');
+    if(largo)for(let i=0;i<40;i++){const p=W.free({x:templo.x-60+i*3,y:templo.y-60},W.props,30);exigir(!W.tapado(p,W.props,20),arena+': um objetivo nasceu escondido atras do templo')}
+  }
+  const exp=ler('src/world/expedition.js');
+  exigir(exp.includes("if(o.type==='vault')o.dead=true;else o.gasto=true;"),'o templo voltou a sumir depois de usado');
+}
 
 console.log('OK: colisao de cenario e luzes verificadas ('+checagens+' verificacoes). '
   +'Heroi e inimigos usam a mesma lista, a fissura segue atravessavel, '

@@ -6,8 +6,8 @@
  'use strict';
  const {round:R,floor:F,abs:A,min,max,sin,cos,hypot,atan2,PI}=Math;
  const CFG=Object.freeze({
-  favor:Object.freeze({abate:4.4,ligeiro:2.6,janela:2600,elite:9,apanha:5,cai:.7,meta:100,vaiaApos:7000,vaia:2300,presente:4600,raio:30,vida:.1,dano:16,moeda:3,cura:.07}),
-  idolo:Object.freeze({hp:1900,raio:26,sobe:900,espera:2100,abre:1250,olha:620,fecha:1700,alcance:330,meio:.5,bonus:1.35,pedra:950,vida:.12,dano:20,cura:.12}),
+  favor:Object.freeze({abate:4.4,ligeiro:2.6,janela:2600,elite:9,apanha:5,cai:.7,meta:100,vaiaApos:7000,vaia:2300,presente:4600,festa:3400,raio:30,vida:.1,dano:16,moeda:3,cura:.07}),
+  idolo:Object.freeze({hp:1700,raio:26,sobe:900,espera:2100,abre:1250,olha:620,fecha:1700,festa:1800,alcance:330,meio:.5,bonus:1.35,pedra:950,vida:.12,dano:20,cura:.12}),
   abrigo:Object.freeze({raio:25,sombra:31,sobe:760,volta:13000,topo:3}),
  });
  const IDS=Object.freeze(['crowd_favor','gorgon_eyes','medusa']);
@@ -46,6 +46,9 @@
  /* ═══ Olhar ═══ Um leque de luz que sai de {x,y} e para na primeira estátua. */
  function alcanceEm(o,a){
   const ca=cos(a),sa=sin(a)*.86,b=mundo().bounds;let L=o.alcance;
+  // A luz é do piso: morre no pé do muro, sem pintar a arquibancada.
+  if(ca>.001)L=min(L,(b.r+12-o.x)/ca);else if(ca<-.001)L=min(L,(b.l-12-o.x)/ca);
+  if(sa>.001)L=min(L,(b.b+10-o.y)/sa);else if(sa<-.001)L=min(L,(b.t-16-o.y)/sa);
   for(const e of inteiros()){const dx=e.x-o.x,dy=e.y-6-o.y,n=hypot(ca,sa),f=(dx*ca+dy*sa)/n,l=A(dy*ca-dx*sa)/n;if(f>18&&l<CFG.abrigo.sombra)L=min(L,f/n+4)}
   return max(8,L);
  }
@@ -87,16 +90,26 @@
   spawnParts(o.x,o.y,o.tipo===5?'#dc3c24':'#ad8b7e',9,54);som('hit');
   for(const p of herois())if(g.MXSinais.noElipse(p,o.x,o.y,c.raio,c.raio*.7)){p.takeDmg(parteDe(p,c.vida,c.dano));if(o.tipo===5)frear(p)}
  }
+ function ganhar(o,p){
+  if(o.tipo===2){p.hp=min(p.maxHp,p.hp+p.maxHp*CFG.favor.cura);spawnParts(o.x,o.y,'#ff8a8a',6,34)}else{api?.deps?.addCoins?.(CFG.favor.moeda);spawnParts(o.x,o.y,'#f0c052',6,34)}
+ }
+ /* A onda acabou com presente no ar ou no chão: vai tudo para os heróis, como as moedas da horda. */
+ function recolher(){
+  const l=herois().filter(p=>!p.dead),q=[...voando.filter(o=>o.bom&&!o.fim),...caidos.filter(o=>!o.fim)];
+  if(l.length)q.forEach((o,i)=>ganhar(o,l[i%l.length]));caidos.length=0;return q.length;
+ }
  const frear=p=>{p._atordoado=performance.now()+820;p.slowed=true;p.slowTimer=max(p.slowTimer||0,700)};
  function mudarFavor(n){
   if(venceu)return;
   favor=max(0,min(CFG.favor.meta,favor+n));const d=F(favor/25);
   if(d>degrau&&d<4){degrau=d;som('plateia','viva');chao()?.vibra(.7);aviso(['','A PLATEIA ACORDOU','ELES ESTÃO GOSTANDO','A ARENA GRITA SEU NOME'][d]);for(let i=0;i<3+d;i++){const l=herois();if(l.length)jogar([0,1,2,3][i%4],l[i%l.length])}}
   if(favor>=CFG.favor.meta&&!venceu&&api&&modo==='crowd_favor'){
-   venceu=true;   chao()?.vibra(1);som('plateia','viva');for(let i=0;i<10;i++){const l=herois();if(l.length)jogar(i%3===2?2:i%3,l[i%l.length])}
+   venceu=true;folga(CFG.favor.festa);chao()?.vibra(1);som('plateia','viva');for(let i=0;i<10;i++){const l=herois();if(l.length)jogar(i%3===2?2:i%3,l[i%l.length])}
    api.deps.addCoins?.(22);api.deps.addXp?.(20);api.complete('A PLATEIA ESCOLHEU VOCÊ');
   }
  }
+ /* O relógio podia já estar no zero: segura a onda um instante para a festa aparecer. */
+ function folga(ms){if(typeof waveTimer!=='undefined'&&waveTimer<ms)api?.deps?.setWaveTimer?.(ms)}
  function tickFavor(ms){
   const c=CFG.favor;semAbate+=ms;proxPresente-=ms;
   for(const p of herois()){const v=vidas.get(p)??p.hp;if(p.hp<v-p.maxHp*.015){mudarFavor(-c.apanha*min(2,(v-p.hp)/p.maxHp*8));if(Math.random()<.4)som('plateia','susto')}vidas.set(p,p.hp)}
@@ -121,7 +134,7 @@
     const faltam=idolos.filter(o=>!o.dead).length;api.deps.addXp?.(12);
     // A vida que o ídolo guardava volta para quem o quebrou.
     for(const p of herois())if(!p.dead){p.hp=min(p.maxHp,p.hp+p.maxHp*c.cura);spawnParts(p.x,p.y-14,'#ff8a8a',9,40)}
-    if(!faltam)api.complete('OS OLHOS SE FECHARAM · O TRONO ESTÁ VAZIO');else api.deps.spawnNotice(320,188,`ÍDOLO QUEBRADO · ${3-faltam}/3 · VIDA DEVOLVIDA`,0);
+    if(!faltam)folga(c.festa);if(!faltam)api.complete('OS OLHOS SE FECHARAM · O TRONO ESTÁ VAZIO');else api.deps.spawnNotice(320,188,`ÍDOLO QUEBRADO · ${3-faltam}/3 · VIDA DEVOLVIDA`,0);
    }});
   t.isElite=true;idolos.push(t);
  }
@@ -149,8 +162,8 @@
   api=ferramentas;modo=id;idolos=[];voando.length=0;caidos.length=0;vidas=new Map();restos.length=0;
   if(id==='crowd_favor'){favor=0;degrau=0;venceu=false;semAbate=0;proxVaia=0;proxPresente=CFG.favor.presente;ultimoAbate=-1e9;abates=typeof kills==='undefined'?null:kills;aviso('CONQUISTE A PLATEIA',202);som('plateia','viva');chao()?.vibra(.8)}
   else if(id==='gorgon_eyes'){
-   const b=mundo().bounds,w=b.r-b.l,h=b.b-b.t;erguerAbrigos();aviso('TRÊS ÍDOLOS BROTARAM DO CHÃO',202);triggerScreenShake(5,800);
-   [[.13,.3],[.87,.3],[.5,.36]].forEach(([u,v],i)=>criarIdolo(i,R(b.l+w*u),R(b.t+h*v)));
+   erguerAbrigos();aviso('TRÊS ÍDOLOS BROTARAM DO CHÃO',202);triggerScreenShake(5,800);
+   chao().idolos(mundo()).forEach((o,i)=>criarIdolo(i,o.x,o.y));
   }else if(id==='medusa')erguerAbrigos();
  }
  function novaOnda(n){if(n<34){abrigos.length=0;restos.length=0}if(n!==35)chao()?.trono?.(n>=31&&n<35)}
@@ -178,7 +191,7 @@
   for(let i=voando.length-1;i>=0;i--)if(voando[i].fim)voando.splice(i,1);
   for(const o of caidos){
    o.ms+=ms;const p=herois().find(q=>hypot(q.x-o.x,q.y-o.y)<30);
-   if(p&&o.ms>120){o.fim=true;som('coin');if(o.tipo===2){p.hp=min(p.maxHp,p.hp+p.maxHp*CFG.favor.cura);spawnParts(o.x,o.y,'#ff8a8a',6,34)}else{g.addCoins?.(CFG.favor.moeda);api?.deps?.addCoins?.(CFG.favor.moeda);spawnParts(o.x,o.y,'#f0c052',6,34)}}
+   if(p&&o.ms>120){o.fim=true;som('coin');ganhar(o,p)}
    if(o.ms>9000)o.fim=true;
   }
   for(let i=caidos.length-1;i>=0;i--)if(caidos[i].fim)caidos.splice(i,1);
@@ -225,8 +238,8 @@
  }
  const solidos=()=>mundo()?.arena!=='greece'?[]:abrigos.concat(extras).filter(o=>o.estado==='inteiro'||o.estado==='sobe'&&o.ms>200);
  const alvos=()=>g.MXMedusa?.alvos?.()||[];
- function encerrar(){idolos=[];modo=null;api=null;voando.length=0;olhares.length=0}
- function reset(){encerrar();abrigos.length=extras.length=caidos.length=lascas.length=restos.length=0;favor=0;abates=null;g.MXGregos?.reset();g.MXQuimera?.reset?.();g.MXMedusa?.reset?.()}
+ function encerrar(){if(api)recolher();idolos=[];modo=null;api=null;voando.length=0;olhares.length=0}
+ function reset(){api=null;encerrar();abrigos.length=extras.length=caidos.length=lascas.length=restos.length=0;favor=0;abates=null;g.MXGregos?.reset();g.MXQuimera?.reset?.();g.MXMedusa?.reset?.()}
  g.MXGrecia={CFG,IDS,iniciar,encerrar,novaOnda,hud,tick,under,ents,over,solidos,alvos,reset,petrifica,parteDe,erguerAbrigos,quebrarAbrigo,baterNoAbrigo,abrigos,extras,inteiros,abrigado,vePessoa,pintarOlhar,olhares,lascas:solta,jogar,
   estado:()=>({modo,favor,idolos,voando,caidos,abrigos}),mudarFavor};
 })(globalThis);

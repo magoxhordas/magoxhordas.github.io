@@ -1,12 +1,15 @@
 (function(g){
  const w=g.MXWorld,cam=g.MXCamera,d=g.MXDirector,f=g.MXCombat;
- const hazard={crypt:'Selo antigo',forest:'Raízes',snow:'Geada',desert:'Areia movediça',volcano:'Erupção',ship:'Laço de corda',greece:'Selo de serpente'};
  function reward(o,p){
-   o.dead=true;f.summary.treasures++;
-   const notice=label=>spawnLevelUpNotice(p.x,p.y-40,label,p.idx);
+   // O baú some; o santuário e a runa ficam de pé, apagados.
+   if(o.type==='vault')o.dead=true;else o.gasto=true;
+   f.summary.treasures++;
+   // O aviso do templo sobe do telhado, para não tapar a chama que se apaga.
+   const notice=label=>o.alto?spawnLevelUpNotice(o.x,o.y-o.alto-8,label,p.idx):spawnLevelUpNotice(p.x,p.y-40,label,p.idx);
    if(o.type==='vault'){
      totalCoins+=12;RunStats.recordCoins({amount:12,playerIndex:p.idx});notice('+12 OURO');
    }else if(o.type==='shrine'){
+     g.MXSantuarios?.usa(o,campaignSharedPlayers().filter(pl=>!pl.dead));
      for(const pl of campaignSharedPlayers())pl.hp=Math.min(pl.maxHp,pl.hp+Math.ceil(pl.maxHp*.18));
      notice('SANTUÁRIO · +18% VIDA');
    }else{
@@ -25,7 +28,7 @@
    Audio.reforged('pulse',w.arena);spawnParts(o.x,o.y,'#f9c465',12,65);
  }
  const run={
-   hazard,start(){w.arena=null;this.bosses=new WeakSet();f.reset();g.MXBestiario?.reset();g.MXGrecia?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXDerrota?.limpa();this.deaths=[];this.time=0;this.ambience=0},
+   start(){w.arena=null;this.bosses=new WeakSet();f.reset();g.MXBestiario?.reset();g.MXGrecia?.reset();g.MXDevorador?.reset();g.MXLobo?.reset();g.MXRino?.reset();g.MXBorralho?.reset();g.MXDerrota?.limpa();this.deaths=[];this.time=0;this.ambience=0},
    enter(arena){
      if(w.arena===arena)return;
      w.configure(arena,CAMPAIGN_ARENA_BOUNDS[arena]||CAMPAIGN_ARENA_BOUNDS.castle);
@@ -33,7 +36,7 @@
      if(bossRushMode){w.props=[];w.zones=[]}
      const players=campaignSharedPlayers();
      players.forEach((p,i)=>{
-       delete p._rvSnare;delete p._rvSoulUntil;delete p._rvLife;
+       delete p._rvSnare;delete p._laco;delete p._rvSoulUntil;delete p._rvLife;
        p.x=w.origin.x+(players.length===1?0:i?46:-46);p.y=w.origin.y});
      if(currentPet)Object.assign(currentPet,w.origin);
      if(currentPet2)Object.assign(currentPet2,w.origin);
@@ -63,20 +66,7 @@
      for(const b of [bossMajor,petBoss,bossOrc,bossSpider,bossSkel])if(b&&!b.dead)this.boss(b);
      this.deaths=this.deaths.filter(e=>(e.ttl-=dt)>0);
      if(campaignEvents.isActive()||bossRushMode)return;
-     for(const z of w.zones){
-       const a=(w.elapsed+z.phase)%6.8;
-       z.hot=a>=5.95;z.warning=a>=4.35&&!z.hot;
-       if(!z.hot){z.used=0;continue}
-       for(const p of heroes){
-         const bit=1<<p.idx;
-         if(w.dist(p,z)>z.radius||z.used&bit)continue;
-         z.used|=bit;
-         if(p._dashActive){f.dodge(p);continue}
-         if(['forest','snow','desert','ship','greece'].includes(w.arena))p._rvSnare=w.elapsed+1.25;
-         else p.takeDmg(Math.max(4,p.maxHp*(w.arena==='volcano'?.09:.06)));
-         spawnLevelUpNotice(p.x,p.y-38,hazard[w.arena],p.idx);
-       }
-     }
+     g.MXArmadilhas.tick(heroes);
    },
    after(dt){
      if(gameMode===2)for(const p of [player,player2])if(p?.dead)MXAnimation.step(p,dt);
@@ -86,7 +76,7 @@
        if(p._dashActive)f.dash(p);
        if(bossRushMode||campaignEvents.isActive())continue;
        for(const o of w.props){
-         if(!o.dead&&['vault','shrine','rune'].includes(o.type)&&w.dist(o,p)<44){
+         if(!o.dead&&!o.gasto&&['vault','shrine','rune'].includes(o.type)&&w.alcanca(o,p)){
            if(o.type==='shrine'&&heroes.every(h=>h.hp>=h.maxHp))continue;
            if(o.type==='rune'&&(bossMajor||state!=='playing'))continue;
            reward(o,p);

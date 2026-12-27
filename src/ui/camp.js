@@ -16,7 +16,7 @@
  const niche=name=>'<span class="rv-nicho">'+icon(name,48)+'</span>';
  const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const find=sel=>root.querySelector(sel);
- const stock=()=>[...Object.keys(LOOT_DEFS),...Object.keys(PET_MATERIALS),...LOOT_SEED_TYPES,...LOOT_SEED_RARE,...FISH_DEFS.map(v=>v.id),...Object.keys(P.ARTIFACT_DEFS)];
+ const stock=()=>[...Object.keys(LOOT_DEFS),...Object.keys(PET_MATERIALS),...CampFarmingData.SEMENTES,...FISH_DEFS.map(v=>v.id),...Object.keys(P.ARTIFACT_DEFS)];
  const label=id=>id.startsWith('semente_')?'Semente de '+LOOT_DEFS[id.slice(8)].name:P.ingredientName(id);
  const category=id=>id.startsWith('semente_')?'seed':P.ingredientSource(id)!=='global'?P.ingredientSource(id):LOOT_DEFS[id]?.growTime?'crop':'raw';
  const items=()=>stock().map(id=>({id,name:label(id),kind:P.ingredientPixelKind(id),qty:P.quantity(id),group:category(id)}))
@@ -210,7 +210,7 @@
        :'<p>Entre duas ondas, às vezes aparece uma porta antiga. Atrás dela há um puzzle. Quem resolve escolhe um amuleto.</p>')+'</div>'+
      (d.tem?'<button class="rv-spend" '+(cheio||naLuta?'disabled':'')+'>'+(naLuta?'Troque no acampamento':d.equipped?'Tirar':cheio?'Os três espaços estão cheios':'Usar')+'</button>':'');
    const muda=id=>{
-     const r=A.troca(id);if(!r.ok)return;Audio.reforged(r.usa?'hit':'paw');refresh();
+     const r=A.troca(id);if(!r.ok)return;marca();Audio.reforged(r.usa?'hit':'paw');refresh();
      notice(A.POR.get(id).nome+(r.usa?' vai na próxima partida.':' voltou para a coleção. Fez cara feia.'));
      find('[data-entry="'+selected+'"]')?.focus({preventScroll:true});
    };
@@ -246,6 +246,14 @@
    if(cv.width!==w||cv.height!==ForgeView.ALT){cv.width=w;cv.height=ForgeView.ALT;cv.style.width=w*px+'px';cv.style.height=ForgeView.ALT*px+'px'}
    const still=document.body.classList.contains('rv-still');
    ForgeView.cena(cv,{icone:scene.kind,estado:scene.state,golpe:still?-1:now-struck,t:now,parado:still});
+ }
+ /* Atalho do acampamento: abre a Mochila já na aba dos amuletos. O número diz quantos vão com você;
+    aceso, há espaço vazio e amuleto parado na coleção. */
+ function amuletos(){if(mode==='bag'){show('bag','amuletos');return}if(!inventoryOpen)toggleInventory();show('bag','amuletos')}
+ function marca(){
+   const b=$('camp-amuletos'),A=g.MXAmuletos;if(!b||!A)return;
+   const n=A.usados.length,tem=A.colecao.length;b.dataset.conta=tem?n+'/'+A.ESPACOS:'';b.classList.toggle('falta-usar',n<A.ESPACOS&&tem>n);
+   b.title='Amuletos'+(tem?': '+n+' de '+A.ESPACOS+' com você':'');b.setAttribute('aria-label',b.title);
  }
  function notice(msg){find('[role=status]').textContent=msg;}
  function refresh(reset=false){
@@ -367,5 +375,6 @@
    if(casa==='oficina')banner(x+22,y-78,Object.values(workshopUpgrades).reduce((n,x)=>n+Number(x),0),Object.values(WORKSHOP_DEFS).flat().reduce((n,d)=>n+d.maxLevel,0),'#ff7631');
    if(casa==='merlin')banner(x+44,y-78,META_UPGRADE_DEFS.reduce((n,d)=>n+Number(metaUpgrades[d.id]||0),0),META_UPGRADE_DEFS.reduce((n,d)=>n+d.maxLevel,0),'#b993ff');
  }
- g.MXCampUI={show,close,notice,insignia};
+ marca();
+ g.MXCampUI={show,close,notice,insignia,amuletos,marca};
 })(globalThis);

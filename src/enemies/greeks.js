@@ -200,9 +200,11 @@
   else if(o.tipo==='queima'){c.globalAlpha=min(1,s*1.6);caixa(c,o.x-6,o.y-2,12,4,'#0b0612');caixa(c,o.x-3,o.y-4,7,8,'#0b0612');if(k<.55){caixa(c,o.x-3,o.y-1,6,2,k<.25?'#ffc3dd':'#e8246f');caixa(c,o.x,o.y-2,2,4,k<.25?'#ffffff':'#8d0f4c')}}
   else if(o.tipo==='estalo'){const n=R(5+k*9);c.globalAlpha=1;for(let i=0;i<8;i++){const a=i*PI/4+.2,l=i&1?n*.6:n;for(let q=R(k*n);q<l;q+=3)caixa(c,o.x+cos(a)*q-1,o.y+sin(a)*q-1,i&1?2:3,i&1?2:3,q<l*.5?'#ffffff':'#ffd98a')}}
  }
+ /* Na queda do chefe o mundo está parado: raio, grito e aviso no chão saem da frente da cena. */
+ const emCena=()=>!!g.MXDerrota?.ativa?.();
  function under(c,t){
   if(marcas.length){c.save();for(const o of marcas)if(!o.cima)pintaMarca(c,o);c.restore()}
-  const S=g.MXSinais;if(!S)return;
+  const S=g.MXSinais;if(!S||emCena())return;
   // O raio clareia o piso por onde passa.
   for(const e of vivos())if(!e.dead&&e._raio){const r=e._raio,x=cos(r.a),y=sin(r.a);c.save();for(const [w,al] of [[34,.1],[20,.16]]){c.globalAlpha=al;for(let d=4;d<r.L;d+=12)caixa(c,r.x+x*d-w/2,r.y+16+y*d-w*.3+F((t*.03+d)%3),w,w*.6,'#ff5a9c')}c.restore()}
   for(const e of vivos()){
@@ -233,13 +235,14 @@
   c.restore();
  }
  function ents(c,t){
-  const l=[];
+  const l=[];if(emCena())return l;
   for(const e of vivos())if(!e.dead&&e._raio)l.push({y:e._raio.a>0?max(e.y+2,e._raio.y2):e.y-2,fn:()=>feixe(c,e._raio,t)});
   return l;
  }
  /* Grito: frentes de som dentadas que abrem no leque, sem círculo nenhum. */
  function over(c,t){
   if(marcas.length){c.save();for(const o of marcas)if(o.cima)pintaMarca(c,o);c.restore()}
+  if(emCena())return;
   for(const e of vivos()){
    if(e.dead||!e._gol||!PASSOS[e.type]||e.frozen)continue;const a=e._ang,k=parte(e);
    if(e._gol==='gira'){ // o vento do machado vai até onde ele corta de verdade
@@ -262,6 +265,8 @@
   }
  }
  function tick(dt){
+  // Congelou com o raio aceso: o raio apaga e, quando o gelo solta, só resta o cansaço.
+  for(const e of vivos())if(e._raio&&(e.frozen||e._gol!=='raio')){e._raio=null;if(e._gol==='raio')fase(e,'volta',CFG.argos.volta)}
   for(const l of [ondas,marcas]){for(const o of l)o.ms+=dt*1000;for(let i=l.length-1;i>=0;i--)if(l[i].ms>l[i].dur||l[i].dono?.dead)l.splice(i,1)}
  }
  g.MXGregos={TIPOS,CFG,step,bloqueia,semToque,tick,under,ents,over,tracar,naReta,feixe,mira,acordar,ondas,marcas,reset(){ondas.length=marcas.length=0}};

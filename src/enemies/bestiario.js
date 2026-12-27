@@ -285,7 +285,7 @@
   for(const p of herois())if(dist(e,p)<c.raio+p.radius*.3)p.takeDmg(e.damage*c.dano);
   estouros.push({x:e.x,y:e.y,ms:0});spawnParts(e.x,e.y,'#ff4400',16,80);spawnParts(e.x,e.y,'#ffcc00',8,55);
   triggerScreenShake(4,170);g.Audio?.reforged?.('rupture');
-  e._aro=null;e._explodiu=true;e.dead=true;kills++;spawnCoin(e.x,e.y,e.xpVal);rollLootDrop(e.x,e.y);
+  e._aro=null;e._explodiu=true;e.dead=true;kills++;if(!e._seco){spawnCoin(e.x,e.y,e.xpVal);rollLootDrop(e.x,e.y)}
  }
  function demon_knight(e,dt,px,py,alvo,mult,heroi){
   const c=CFG.demon_knight;if(!heroi)return encostar(e,px,py,alvo,dt,mult);

@@ -148,7 +148,7 @@ for(const [id,tipo] of [['cursed_chest','amaldicoado'],['profaned_treasure','pro
 const html=ler('index.html'),laco=ler('src/core/game-loop.js');
 ok(html.includes('src/classes/necromancer/necromancer-army.js')&&html.includes('src/campaign/chest-art.js'),'index nao carrega o exercito ou os baus');
 ok(/NecromancerSystem\.corpos\(ctx,t\)[\s\S]{0,120}MXBaus\?\.ents\(ctx,t\)/.test(laco),'os baus precisam da fila de profundidade');
-ok(laco.indexOf('campaignEvents.draw(ctx,t)')<laco.indexOf('MXBaus?.ents'),'a fila dos baus precisa vir depois de quem os pede');
+ok(laco.indexOf('campaignEvents.draw(ctx,t,true)')>0&&laco.indexOf('campaignEvents.draw(ctx,t,true)')<laco.indexOf('MXBaus?.ents'),'a fila dos baus precisa vir depois de quem os pede');
 ok(/MXBaus\?\.por\('ancestral'/.test(ler('src/campaign/campaign-objectives.js'))&&/MXBaus\?\.partir\('ancestral',[^)]*abrir:true/.test(ler('src/campaign/campaign-objectives.js')),'bau ancestral sem a arte nova');
 ok(/MXBaus\?\.agora\(c,'comum'/.test(ler('src/dungeon/dungeon-system.js')),'bau da masmorra sem a arte nova');
 console.log(`OK: exército do Necromante e baús (${total} verificações).`);

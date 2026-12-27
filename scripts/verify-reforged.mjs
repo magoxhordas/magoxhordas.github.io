@@ -4,16 +4,18 @@ import assert from 'node:assert/strict';
 import { readGameHtml } from './lib/game-html.cjs';
 const ctx=vm.createContext({});
 const read=f=>fs.readFileSync(f,'utf8');
-for(const f of ['src/world/atlas.js','src/camera/controller.js','src/ai/director.js'])vm.runInContext(read(f),ctx);
+for(const f of ['src/world/atlas.js','src/camera/controller.js','src/ai/director.js','src/world/arena-collision.js'])vm.runInContext(read(f),ctx);
+const lado=vm.runInContext('ladoDoEspaco',ctx);
 const w=ctx.MXWorld,cam=ctx.MXCamera,d=ctx.MXDirector;
 const bounds=vm.runInNewContext('('+readGameHtml().match(/const CAMPAIGN_ARENA_BOUNDS=Object.freeze\(([\s\S]*?)\);/)[1]+')');
 let worlds=0,spawns=0;
 function reachable(){
  const {l,t,r,b}=w.bounds,step=12;
  const nx=Math.floor((r-l)/step)+1,ny=Math.floor((b-t)/step)+1,blocked=new Uint8Array(nx*ny);
- for(const o of w.props)for(let iy=0;iy<ny;iy++){
-   if(Math.abs(t+iy*step-o.y)>o.radius+17)continue;
-   for(let ix=0;ix<nx;ix++)if(Math.hypot(l+ix*step-o.x,t+iy*step-o.y)<o.radius+17)blocked[ix+nx*iy]=1;
+ // O chão tomado por cada objeto é o mesmo que barra o herói no jogo (arena-collision.js).
+ for(const o of w.props){
+   const {x,y,ax,ay,n}=ctx.espacoDoCorpo({radius:17},o,true);
+   for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++)if(lado((l+ix*step-x)/ax,(t+iy*step-y)/ay,n)<1)blocked[ix+nx*iy]=1;
  }
  const index=p=>Math.min(nx-1,Math.round((p.x-l)/step))+nx*Math.min(ny-1,Math.round((p.y-t)/step));
  const start=index(w.origin);assert.equal(blocked[start],0);
@@ -29,7 +31,7 @@ function reachable(){
    assert.fail('células livres isoladas');
  }
  for(const o of w.props.slice(0,3)){
-   assert(queue.some(i=>Math.hypot(l+(i%nx)*step-o.x,t+Math.floor(i/nx)*step-o.y)<44),'recompensa bloqueada');
+   assert(queue.some(i=>w.alcanca(o,{x:l+(i%nx)*step,y:t+Math.floor(i/nx)*step})),'recompensa bloqueada');
  }
 }
 for(const [name,b] of Object.entries(bounds)){
@@ -50,7 +52,7 @@ for(const [name,b] of Object.entries(bounds)){
      for(let j=0;j<7;j++){
        const q=d.position([p],w.props,[]);
        assert(w.dist(p,q)>=184&&q.x>=a.l&&q.x<=a.r&&q.y>=a.t&&q.y<=a.b);
-       assert(!w.props.some(o=>w.dist(o,q)<o.radius+22));spawns++;
+       assert(!w.props.some(o=>w.dist(o,q)<(o.meia||o.radius)+22));spawns++;
      }
    }
  }

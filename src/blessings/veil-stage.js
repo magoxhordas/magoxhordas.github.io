@@ -193,7 +193,7 @@
  },true);
  // O treino usa o save isolado do laboratório. A campanha mantém o sorteio ponderado.
  function practice(){
-  if(new URLSearchParams(location.search).get('lab')!=='1')return;
+  if(!SaveSystem.lab)return;
   demo={index:0};
   const nav=document.createElement('nav');nav.className='v-tour';
   nav.innerHTML='<button aria-label="Anterior">‹</button><span></span><button aria-label="Próximo">›</button>';

@@ -282,5 +282,5 @@ function paint(canvas,scene,age){
  if(pet)mascote(c,pet,172,194,t*7);
  return arrival(c,scene,p,t);
 }
-g.MXAudienceArt={paint};
+g.MXAudienceArt={actor,paint};
 })(globalThis);

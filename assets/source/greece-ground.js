@@ -24,6 +24,8 @@
    return {x:R(l+(r-l)*u),y:R(t+(b-t)*v)};
   });
  }
+ /* Onde os três ídolos da onda 34 brotam. */
+ function idolos(w){const {l,r,t,b}=w.bounds;return [[.13,.3],[.87,.3],[.5,.36]].map(([u,v])=>({x:R(l+(r-l)*u),y:R(t+(b-t)*v)}))}
  function ground(p){
   const {world,c,W,H,T,B,L,X,seed,rand,int,pick,box,line,oval,grad,halo}=p;
   const origin=R(world.origin.y/2)+6,sky=g.MXGround.sky('greece'),mosaico=imagem('mosaico'),gente=imagem('gente');
@@ -135,5 +137,5 @@
   if(luz)for(const d of [-440,-372,-264,-182,-84,84,182,264,372,440]){const x=X+d;if(seen(x,T-18,30))pool(c,x,T-20,22,'#ff9a45',.24+.08*sin(t*6+d))}
   const chama=[-440,-372,-264,-182,-84,84,182,264,372,440];for(const d of chama){const x=X+d;if(!seen(x,T-18,12))continue;const k=1+.3*((d/504)**2),y=R(T-13*k)-3;for(let j=-2;j<=2;j++){const h=R((3-A(j))*(1.6+.6*sin(t*11+j*2.3+d)));px(x+j,y-h,1,h,j?'#ff8a3a':'#ffe08a')}}
  }
- g.MXGreciaChao={ground,vivo,tile,imagem,abrigos,vibra,calma,trono,get animo(){return animo}};
+ g.MXGreciaChao={ground,vivo,tile,imagem,abrigos,idolos,vibra,calma,trono,get animo(){return animo}};
 })(globalThis);

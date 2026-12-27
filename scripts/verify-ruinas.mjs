@@ -85,12 +85,18 @@ for(const t of ['eu','eunao','com','sem','mente','sincera'])ok(F.frase[t].length
  m.bossRushMode=true;Q.novaPartida();ok(!Q.cabe(3),'porta no Modo Chefão');m.bossRushMode=false;m.MXTreino={ativo:true};ok(!Q.cabe(3),'porta no treino');
 }
 /* ═══ Arte e encaixes ═══ */
-for(const [f,a] of [['assets/ruinas/sala.png','MXRuinasAtlas'],['assets/ruinas/amuletos.png','MXAmuletosAtlas']]){
+for(const [f,a] of [['assets/ruinas/pecas.png','MXRuinasAtlas'],['assets/ruinas/joias.png','MXAmuletosAtlas']]){
  const b=fs.readFileSync(f),w=b.readUInt32BE(16),h=b.readUInt32BE(20);for(const [k,p] of Object.entries(m[a]))ok(p[0]+p[6]*(p[2]+1)<=w+1&&p[1]+p[3]<=h,k+' sai da folha');
 }
-for(const k of ['sala','abismo','fora','porta','espelho_ouro','espelho_violeta','espelho_rubro','farol','laje','marca','estilhaco','coruja','sapo','caveira','altar','vela','cripta','raios','clarao','braseiro','clareira','deposito','teatro','cisterna','espelhado','petala','po','runa','bloco','placa','coluna','sineta','pano','totem','cano','registro','fonte','mureta','figura0','figura1','figura2','contorno0','contorno1','contorno2'])ok(m.MXRuinasAtlas[k],'falta a peça '+k);
+for(const k of ['fora','sala','cripta','abismo','clareira','deposito','teatro','cisterna','espelhado']){const b=fs.readFileSync('assets/ruinas/cenas/'+k+'.png');ok(b.readUInt32BE(16)===720&&b.readUInt32BE(20)===360,'cenário fora da medida: '+k)}
+for(const k of ['porta','espelho_ouro','espelho_violeta','espelho_rubro','farol','laje','marca','estilhaco','coruja','sapo','caveira','altar','vela','raios','clarao','braseiro','petala','po','runa','bloco','placa','coluna','sineta','pano','totem','cano','registro','fonte','mureta','figura0','figura1','figura2','contorno0','contorno1','contorno2'])ok(m.MXRuinasAtlas[k],'falta a peça '+k);
 ok(ler('src/campaign/campaign-system.js').includes('MXRuinas?.tenta(wave,continueBetweenWaves)')&&ler('src/core/game-session.js').includes('MXRuinas?.novaPartida()')&&ler('src/campaign/campaign-runtime.js').includes('MXRuinas?.limpa()')&&ler('src/core/game-loop.js').includes("state==='ruinas'")&&ler('src/core/scene-manager.js').includes("'ruinas-screen'"),'encaixe da porta');
 for(const k of ['vaga','sino','trinca','coroa','coroa_cai','boneco','poeira','vidro','troco'])ok(m.MXAmuletosAtlas[k],'falta o efeito '+k);
-ok(['joias','joias2','joias3'].every(k=>m.MXAmuletosAtlas[k]?.[6]===8)&&ler('src/ruinas/ruinas.css').includes('* '+fs.readFileSync('assets/ruinas/amuletos.png').readUInt32BE(16)+')'),'joias dos amuletos fora da medida da folha');
+ok(m.MXAmuletosAtlas.joias_mini?.[6]===24,'falta joia pequena para algum amuleto');
+ok(['joias','joias2','joias3'].every(k=>m.MXAmuletosAtlas[k]?.[6]===8)&&ler('src/ruinas/ruinas.css').includes('* '+fs.readFileSync('assets/ruinas/joias.png').readUInt32BE(16)+')'),'joias dos amuletos fora da medida da folha');
+/* Onde os amuletos aparecem: na luta, na pausa e no atalho do acampamento. */
+{const h=ler('src/ui/vigil-hud.js'),c=ler('src/ui/camp.js'),i=ler('index.html');
+ ok(h.includes('vh-amuletos')&&h.includes('A.ativos')&&h.includes('A.joia('),'a luta e a pausa não mostram os amuletos');
+ ok(i.includes('onclick="MXCampUI.amuletos()"')&&c.includes('amuletos')&&ler('src/ruinas/amuletos.js').includes('MXCampUI'),'o acampamento perdeu o atalho dos amuletos')}
 const html=ler('index.html');for(const id of ['ruinas-screen','rn-canvas','rn-falas','rn-titulo','rn-sub','rn-desistir','rn-relogio','rn-botoes'])ok(html.includes(`id="${id}"`),'falta #'+id);
 console.log(`Ruínas do Véu: ${n} conferências ok, mais de 16 mil puzzles sorteados com solução.`);

@@ -308,7 +308,7 @@ includesAll(integrationSource,[
   "legacy.querySelector?.('[data-mobile-action=\"context\"]')?.remove?.()",
   "legacy.querySelector?.('[data-mobile-action=\"menu\"]')?.remove?.()",
   '#mobile-controls.active{display:flex!important}',
-  '#mobile-controls [data-mobile-action="dash"]',
+  '#mobile-controls :is([data-mobile-action="dash"],[data-mobile-action="ult"])',
   '#mobile-controls [data-mobile-action="pause"]',
   'combinarMovimento',
   /* Trocados junto com o sistema: o input nao patcha mais a Dungeon

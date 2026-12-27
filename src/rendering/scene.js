@@ -30,16 +30,23 @@
    const {x,y,type}=o,f=Math.sin(t*.004+o.phase);
    const palette=g.MXGround.themes[w.arena].flame;
    if(o.dead)return;
+   // O templo e a runa das cinco primeiras regiões têm tamanho próprio.
+   const S=g.MXSantuarios,med=type==='shrine'||type==='rune'?S.medida(w.arena,type):null;
    c.save();
    if(cfg.shadows){
-     oval(c,x+3,y+4,23,7,'#07061568');oval(c,x,y+3,15,4,'#0d071788');
+     if(med)oval(c,x+5,y+6,med.meia+4,med.meia*.3,'#07061568');
+     else{oval(c,x+3,y+4,23,7,'#07061568');oval(c,x,y+3,15,4,'#0d071788')}
    }
-   if(campaignSharedPlayers().some(p=>p.y<y&&Math.abs(p.x-x)<37&&y-p.y<80))c.globalAlpha=.44;
+   if(med){
+     // Alto como é, o templo não pode esconder a horda: clareia quando alguém passa atrás.
+     const atras=(p,k)=>p.y<y-8&&y-p.y<med.alto-k&&Math.abs(p.x-x)<med.meia-8,alvo=campaignSharedPlayers().some(p=>atras(p,0))?.44:enemies.some(e=>!e.dead&&atras(e,24))?.6:1;
+     o._alfa=whole?1:(o._alfa??1)+(alvo-(o._alfa??1))*.14;c.globalAlpha=o._alfa;
+   }else if(campaignSharedPlayers().some(p=>p.y<y&&Math.abs(p.x-x)<37&&y-p.y<80))c.globalAlpha=.44;
    const boss=bossMajor||petBoss||bossOrc||bossSkel||bossSpider;
    if(boss&&!boss.dead&&y>=boss.y&&y-boss.y<boss.radius+50&&Math.abs(boss.x-x)<boss.radius+22)c.globalAlpha=.22;
    const n=type==='ruin'?Math.floor(o.phase*3/6.29):0;
-   const tile=g.MXRegionArt.tile(w.arena,type,n);
-   c.drawImage(tile,x-36,y-78,72,88);
+   if(!med||!S.pinta(c,w.arena,o,t))c.drawImage(g.MXRegionArt.tile(w.arena,type,n),x-36,y-78,72,88);
+   if(type==='shrine')S.efeito(c,o);
    if(type==='ruin'&&w.arena==='forest'&&n===2){
      const look=g.MXWilds.gaze(x,y,t*.001,whole);
      g.MXWilds.eyes(c,x,y-26,t*.001,1.38,look,o.phase,(u,v,r,col,a)=>pool(c,u,v,r,col,a*c.globalAlpha));
@@ -72,10 +79,10 @@
       }
      }
      if(cfg.lights&&w.quality[0])pool(c,x,y-35,73+f*5,palette[0],.44);
-   }else if(type!=='ruin'){
+   }else if(type!=='ruin'&&!o.gasto){
      const col=type==='shrine'?'#5dffc7':type==='vault'?'#ffbf53':'#f0c57a';
-     if(cfg.lights&&w.quality[0])pool(c,x,y-23,54+f*3,col,.33);
-     c.translate(x,y-(type==='vault'?45:77)+f*2);c.rotate(Math.PI/4);c.fillStyle=col;c.fillRect(-2,-2,4,4);c.strokeStyle=col;c.strokeRect(-4,-4,8,8);
+     if(cfg.lights&&w.quality[0])pool(c,x,y-(med&&type==='shrine'?50:23),(med&&type==='shrine'?76:54)+f*3,col,.33);
+     c.translate(x,y-(med?med.alto+12:type==='vault'?45:77)+f*2);c.rotate(Math.PI/4);c.fillStyle=col;c.fillRect(-2,-2,4,4);c.strokeStyle=col;c.strokeRect(-4,-4,8,8);
    }
    c.restore();
  }

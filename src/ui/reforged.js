@@ -95,7 +95,7 @@
       const script=document.createElement('script');script.src='src/ui/maps.js?v='+g.MXBuild;document.head.append(script);
     };
     if(document.readyState==='complete')browse();else addEventListener('load',browse,{once:true});
-  }else if(new URLSearchParams(location.search).get('lab')==='1'){
+  }else if(SaveSystem.lab){
     const css=document.createElement('link');css.rel='stylesheet';css.href='src/debug/lab.css?v='+g.MXBuild;document.head.append(css);
     const script=document.createElement('script');script.src='src/debug/lab.js?v='+g.MXBuild;document.head.append(script);
   }

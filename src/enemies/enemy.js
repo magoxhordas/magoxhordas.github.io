@@ -32,14 +32,14 @@ function statsInimigo(wave,type){
     lava_bat:         {hp:28+wave*4,  spd:60+wave*3,  dmg:10+wave*1.5, r:11, xp:5,  sc:0.9,  flyer:true},
     // ── Bioma 6: Navio dos Afogados ──
     grumete:          {hp:32+wave*4.4, spd:92+wave*1.1,dmg:10+wave*1.3, r:12, xp:6,  sc:1.0},
-    pistoleiro:       {hp:34+wave*4.6, spd:48+wave*1.3,dmg:13+wave*1.5, r:12, xp:9,  sc:1.0,  hold:true},
+    pistoleiro:       {hp:34+wave*4.6, spd:48+wave*1.3,dmg:10+wave*1.1, r:12, xp:9,  sc:1.0,  hold:true},
     bucaneiro:        {hp:70+wave*8,   spd:42+wave*1.2,dmg:15+wave*1.6, r:16, xp:13, sc:1.2,  hold:true},
     caranguejo:       {hp:135+wave*16, spd:40+wave*1.1,dmg:20+wave*1.6, r:19, xp:18, sc:1.4},
     // ── Bioma 7: Arena das Górgonas ──
-    hoplita:          {hp:64+wave*8,   spd:46+wave*1.1,dmg:15+wave*1.5, r:15, xp:12, sc:1.1},
-    carpideira:       {hp:46+wave*5.2, spd:60+wave*1.2,dmg:12+wave*1.4, r:13, xp:11, sc:1.0,  hold:true},
-    argos:            {hp:42+wave*4.8, spd:50+wave*1.2,dmg:12+wave*1.4, r:14, xp:11, sc:1.0,  hold:true},
-    minotauro:        {hp:150+wave*16, spd:48+wave*1.1,dmg:21+wave*1.6, r:20, xp:20, sc:1.4},
+    hoplita:          {hp:78+wave*9.6, spd:46+wave*1.1,dmg:20+wave*1.9, r:15, xp:12, sc:1.1},
+    carpideira:       {hp:55+wave*6.2, spd:60+wave*1.2,dmg:15+wave*1.8, r:13, xp:11, sc:1.0,  hold:true},
+    argos:            {hp:50+wave*5.6, spd:50+wave*1.2,dmg:11+wave*1.25, r:14, xp:11, sc:1.0,  hold:true},
+    minotauro:        {hp:175+wave*19, spd:48+wave*1.1,dmg:27+wave*2.1, r:20, xp:20, sc:1.4},
     // ── Legacy (fallback) ──
     goblin:    {hp:28+wave*7,  spd:50+wave*3,  dmg:7+wave*0.8, r:13, xp:3, sc:1.0},
     orc:       {hp:75+wave*16, spd:36+wave*2,  dmg:15+wave*1.8,r:17, xp:8, sc:1.2},
@@ -65,6 +65,7 @@ class Enemy {
     this.x=x; this.y=y;
     this.type=type;
     this.dead=false;
+    this._seco=typeof MXSobra!=='undefined'&&MXSobra.passou(); // nasceu depois do prazo da onda: não paga nada
     this.frameIdx=0; this.frameTick=0;
     this.dir='down';
     this.golpeAnim=0;   // so' para a animacao; nao mexe em dano nem cadencia
@@ -212,9 +213,11 @@ class Enemy {
         const allPl=[player,...(gameMode===2&&player2?[player2]:[])].filter(p=>p&&!p.dead);
         for(const pl of allPl) if(Math.hypot(pl.x-this.x,pl.y-this.y)<70) pl.takeDmg(this.damage*1.2);
       }
-      spawnCoin(this.x, this.y, this.xpVal);
-      spawnParts(this.x,this.y,'#ffdd00',10,60);
-      rollLootDrop(this.x, this.y);
+      if(!this._seco){
+        spawnCoin(this.x, this.y, this.xpVal);
+        spawnParts(this.x,this.y,'#ffdd00',10,60);
+        rollLootDrop(this.x, this.y);
+      }
       if(typeof trackEnemyKill==='function') trackEnemyKill(this.type);
       // Card effects on kill — find nearest player as attacker
       const nearPl = this._lastDamageOwner||[player,...(gameMode===2&&player2?[player2]:[])].filter(p=>p&&!p.dead)
@@ -230,6 +233,7 @@ class Enemy {
         CampProgressionSystem.onEnemyKilled(nearPl,this);
         window.notifyBlessingKill?.(nearPl,this);
         globalThis.MXAmuletos?.morreu(this,nearPl);
+        globalThis.MXUlt?.abateu(this,nearPl);
       }
       const deathX=this.x,deathY=this.y;
       if(this.weaponPoisons?.length){

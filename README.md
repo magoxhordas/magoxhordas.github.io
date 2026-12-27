@@ -185,7 +185,7 @@ A Cripta apresenta a primeira revisão integrada de mapas, exploração, direç�
 - **Diretamente no Windows** — extraia a pasta inteira e abra [Jogar-Reforged.cmd](Jogar-Reforged.cmd) ou [index.html](index.html). Mantenha src e assets ao lado do HTML.
 - **Pelo servidor local** — abra o PowerShell na raiz desta cópia, execute `node scripts/serve.cjs 8753` e acesse [a edição local](http://127.0.0.1:8753/). Se a prévia já estiver ativa, basta abrir o link. Ctrl+C encerra o servidor iniciado no terminal.
 
-Escolha uma dessas formas e mantenha o mesmo navegador e endereço para encontrar seu progresso. O navegador pode separar dados de arquivo, servidor, portas e perfis. Os saves começam por `mxh_reforged_v1_`. Nenhum progresso do clássico é importado. O jogo local não requer npm, login ou PixiJS.
+Escolha uma dessas formas e mantenha o mesmo navegador e endereço para encontrar seu progresso. O navegador pode separar dados de arquivo, servidor, portas e perfis. Os saves começam por `mxh_reforged_v2_`. Nenhum progresso do clássico é importado. O jogo local não requer npm, login ou PixiJS.
 
 ## Primeiro percurso
 

@@ -25,7 +25,7 @@ const GameSettings = (function(){
     mobile:{ joystick:'medio', dashAlto:false, vibrar:true },
     controls:{
       moveUp:'KeyW', moveDown:'KeyS', moveLeft:'KeyA', moveRight:'KeyD',
-      dash:'ShiftLeft', inventory:'KeyI', map:'KeyM', crafting:'KeyT', pause:'Escape'
+      dash:'ShiftLeft', inventory:'KeyI', map:'KeyM', crafting:'KeyT', pause:'Escape', ult:'KeyR', ult2:'ShiftRight'
     }
   };
   /* Mapa e Criacao so' existem dentro da Dungeon: com o recurso desligado
@@ -36,7 +36,7 @@ const GameSettings = (function(){
   const controlMeta=[
     ['moveUp','Mover para cima'],['moveDown','Mover para baixo'],
     ['moveLeft','Mover para esquerda'],['moveRight','Mover para direita'],
-    ['dash','Esquiva / dash'],['inventory','Inventário'],
+    ['dash','Esquiva / dash'],['ult','Ult do herói'],['ult2','Ult do Jogador 2'],['inventory','Inventário'],
     ['map','Mapa da Dungeon'],['crafting','Criação na Dungeon'],['pause','Pausar']
   ].filter(([id])=>!soDungeon.has(id)
     ||typeof window.recursoLigado!=='function'||window.recursoLigado('dungeon'));
@@ -83,6 +83,12 @@ const GameSettings = (function(){
          quem estava na grande passa para ela, uma vez só. Depois vale a escolha do jogador. */
       if(!saved.telaCheia&&String(juntos.renderScale)==='3') juntos.renderScale='auto';
       juntos.telaCheia=true;
+      // Quem já usava o R para outra coisa continua com ele: a ult procura uma tecla livre.
+      for(const id of ['ult','ult2']){
+        if(saved.controls?.[id])continue;
+        const livre=tecla=>!Object.keys(juntos.controls).some(k=>k!==id&&juntos.controls[k]===tecla);
+        juntos.controls[id]=[base.controls[id],'KeyR','KeyF','KeyQ','KeyX','KeyC'].find(livre)||base.controls[id];
+      }
       return juntos;
     }catch(_){ return base; }
   }
@@ -327,7 +333,7 @@ const GameSettings = (function(){
   }
 
   function codeLabel(code){
-    const labels={ShiftLeft:'SHIFT',ShiftRight:'SHIFT',Escape:'ESC',Space:'ESPAÇO',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+    const labels={ShiftLeft:'SHIFT',ShiftRight:'SHIFT DIREITO',Escape:'ESC',Space:'ESPAÇO',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
     if(labels[code]) return labels[code];
     if(/^Key[A-Z]$/.test(code)) return code.slice(3);
     if(/^Digit\d$/.test(code)) return code.slice(5);
@@ -501,6 +507,7 @@ const GameSettings = (function(){
     toggleMusic,toggleSfx,setSfxVolume,toggleAttackSound,toggleAutoAttack,setMusicVolume,setAttackVolume,
     setSkin,
     listenForKey,resetControls,matchesAction,isActionDown,
+    teclaDe:action=>codeLabel(data.controls[action]),
     setResolution,getRenderScale,getDisplaySize,ocupaTudo,
     queueManualAttack,hasManualAttack,clearManualAttack,consumeManualAttack,playAttackSound,
     recordBossRushVictory,recordDungeonBoss,refreshSkinUnlocks,getSkinRequirementState,
@@ -552,5 +559,7 @@ const GameSettings = (function(){
   };
 })();
 
+// Pelo mesmo motivo do Audio: quem lê `g.GameSettings` precisa achar.
+globalThis.GameSettings=GameSettings;
 function openSettings(){ GameSettings.open(); }
 function closeSettings(){ GameSettings.close(); }

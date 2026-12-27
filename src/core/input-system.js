@@ -313,7 +313,7 @@
           -webkit-user-select:none;user-select:none}
         body.mobile-gameplay-active #canvas{touch-action:none}
 
-        /* No mobile ficam apenas Dash + Pausa. As setas, Criar/Acao e Itens somem. */
+        /* No mobile ficam apenas Dash + Ult + Pausa. As setas, Criar/Acao e Itens somem. */
         #mobile-controls{
           inset:auto max(10px,var(--safe-right,0px))
             calc(max(10px,var(--safe-bottom,0px)) + var(--mobile-dash-extra,0px)) auto!important;
@@ -330,8 +330,8 @@
         }
         #mobile-controls [data-mobile-action="context"],
         #mobile-controls [data-mobile-action="menu"]{display:none!important}
-        #mobile-controls [data-mobile-action="dash"]{
-          display:flex!important;min-width:76px!important;min-height:68px!important;
+        #mobile-controls :is([data-mobile-action="dash"],[data-mobile-action="ult"]){
+          position:relative;display:flex!important;min-width:76px!important;min-height:68px!important;
           padding:10px 12px!important;touch-action:none!important;opacity:.86;
         }
         /* Pausa no ALTO a direita: embaixo ela disputava o polegar com o
@@ -344,7 +344,7 @@
           padding:8px 10px!important;touch-action:none!important;opacity:.62;
         }
         #mobile-controls [data-mobile-action="pause"].pressed{opacity:1;transform:scale(.94)}
-        #mobile-controls [data-mobile-action="dash"].pressed{
+        #mobile-controls :is([data-mobile-action="dash"],[data-mobile-action="ult"]).pressed{
           transform:scale(.94);filter:brightness(1.35);
         }
 

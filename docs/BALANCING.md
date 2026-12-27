@@ -6,15 +6,35 @@ O jogo é de partidas repetidas: a força vem da expedição (armas, loja, bên�
 
 | Situação | Meta | Medido |
 | --- | --- | --- |
-| Normal, sem melhorias | cair entre as ondas 8 e 16, quase nunca vencer | mediana na onda 14, nenhuma vitória em 40 partidas |
-| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 28, 2 vitórias em 15 |
-| Normal, vila completa | vencer perto de 3 em cada 10 | 14 vitórias em 40 |
-| Normal, vila completa e mesa posta | vencer de 4 a 5 em cada 10 | 20 vitórias em 40 |
-| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 29, 2 vitórias em 15 |
-| Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 3 vitórias em 15 |
-| Vila completa | 30 a 50 expedições para quem coleta | 39 coletando tudo, 50 coletando pela metade, 71 sem coletar nada |
+| Normal, sem melhorias | cair entre as ondas 10 e 20, quase nunca vencer | mediana entre as ondas 14 e 18 em três medições, nenhuma vitória em 75 partidas |
+| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 29, 3 vitórias em 20 |
+| Normal, vila completa | vencer perto de 3 em cada 10 | mediana na onda 34, 8 vitórias em 30 |
+| Normal, vila completa e mesa posta | vencer perto de 5 em cada 10 | 14 vitórias em 25 |
+| Normal, com tudo (vila, mesa, sete Ecos e os três amuletos mais fortes juntos) | vencer de 7 a 8 em cada 10; daqui em diante o desafio é o Difícil | 16 vitórias em 20 |
+| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 31, 3 vitórias em 20 |
+| Difícil, com tudo | perto de 4 em cada 10 | 6 vitórias em 15 |
+| Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 1 vitória em 15 |
+| Vila completa | 30 a 50 expedições para quem coleta | 40 coletando tudo, 52 coletando pela metade, 77 sem coletar nada |
 
-As linhas da vila (metade, completa, com mesa e no Difícil) foram medidas de novo com o Capítulo VII, que leva a campanha a 35 ondas. As outras duas são de antes dele, quando a campanha acabava na onda 30.
+Tudo foi medido de novo em 27 de dezembro, com as 35 ondas, as ults, os amuletos, os sete Ecos e as armadilhas do chão. A primeira linha pedia de 8 a 16 quando a campanha tinha 30 ondas e nenhuma ult; a meta subiu junto com o tamanho da campanha.
+
+### A revisão de 27 de dezembro
+
+| O que estava fora | Antes | Depois | Efeito medido |
+| --- | --- | --- | --- |
+| Missão ou chefe em aberto fazia a horda nascer e pagar para sempre | moeda, experiência e material sem limite | depois de 90 s (150 s em onda de chefe) quem nasce não paga nada e vem 1,5 vez mais devagar | só passa do prazo quem fica preso numa missão, como nas ondas 29 e 34 |
+| Mago congelava de novo no mesmo instante do degelo | sem pausa | 2,5 s só lento antes de poder congelar outra vez | com vila, mesa ou tudo: de 83% para 53% de vitórias |
+| Bala do Pistoleiro Afogado | 13 + 1,5 por onda | 10 + 1,1 por onda | era 70% do dano que Guerreiro e Viking levavam no Navio |
+| Três primeiras ondas da Grécia mais fáceis que o Navio | — | hoplita, carpideira e minotauro com 20% a mais de vida e perto de 28% a mais de dano; Cria de Argos com 17% a mais de vida e 10% a menos de dano | a dificuldade volta a subir da onda 30 em diante |
+| Ídolos da onda 34 | 1.900 de vida | 1.700 | compensa a horda mais forte em volta |
+| Exército do Necromante contra chefe | 100% | 120% | ele levava 47 a 54 s nos chefes finais, contra 20 a 40 s dos outros |
+| Cura do Grito de Guerra (Viking) | até 5% da vida por segundo | até 4% | com vila, mesa ou tudo: de 10 em 15 para 6 em 15 |
+| Dente, Bolso e Bigorna | 0,6% por morte, até 1,2% por segundo; 20% do golpe; 25% a menos | 0,5% até 1%; 15%; 20% | juntos levavam a vila completa de 43% para 75% de vitórias |
+| Metas dos contratos de contagem | 80 abates, 3 elites, combo 40 | 200 abates, 40 elites, combo 100 | saíam até a onda 3; os prêmios não mudaram |
+
+**Os cinco heróis**, com vila completa, mesa ou tudo, em 15 partidas cada: Arqueiro 10 vitórias, Mago 8, Guerreiro 7, Necromante 7 e Viking 6. Sem melhoria nenhuma o Viking é o que vai mais longe (perto da onda 27, contra 10 a 20 dos outros): é o herói mais fácil para começar.
+
+**Conferido e mantido:** preços e degraus da vila, saque, horta, coleta, mesa, loja da partida, valor das moedas, vida e duração dos chefes e mini-chefes, ults, Ecos, Runas, destinos do portal e prêmios dos contratos.
 
 Os números vêm de um robô que joga partidas inteiras no jogo real, com as cinco classes, desviando de 70% dos golpes avisados. Servem para comparar versões, não para prever uma pessoa: quem joga bem vai mais longe.
 
@@ -52,11 +72,11 @@ O destino vale só para a partida aberta pelo portal; pelo menu, é sempre o Cas
 | Destino | Vida dos inimigos | Dano | Ganho | Onde o robô caiu (Normal, metade da vila) |
 | --- | --- | --- | --- | --- |
 | Ruínas do Castelo | igual | igual | igual | ondas 23, 28 e 30 |
-| Aldeia Sitiada | igual, com horda 20% mais rápida | +5% | +10% moedas, trigo e madeira | não medido |
-| Floresta Sombria | +15% | +10% | +35% achados, sementes | não medido |
-| Pântano Maldito | +20% | +15% | +30% achados, sementes raras 2,5 vezes | não medido |
-| Cratera Vulcânica | +35% | +25% | +60% achados, pedra e madeira | ondas 15, 15 e 18 |
-| Abismo Eterno | +60% | +45% | +35% moedas, o dobro de achados, sementes raras 2,5 vezes | ondas 5, 5 e 14 |
+| Aldeia Sitiada | igual, com horda 20% mais rápida | +5% | +10% moedas, trigo e madeira | mediana na 27 |
+| Floresta Sombria | +15% | +10% | +35% achados, sementes | mediana na 29 |
+| Pântano Maldito | +20% | +15% | +30% achados, sementes raras 2,5 vezes | mediana na 28 |
+| Cratera Vulcânica | +35% | +25% | +60% achados, pedra e madeira | mediana na 26 |
+| Abismo Eterno | +60% | +45% | +35% moedas, o dobro de achados, sementes raras 2,5 vezes | mediana na 20 |
 
 A missão dos pets volta depois da próxima partida, como a coleta da vila.
 
@@ -127,9 +147,51 @@ A Medusa usa cada um dos cinco golpes da fase uma vez antes de repetir. O martel
 | Raio da Cria de Argos | até três toques com 72% do dano | o primeiro com 72%, os outros com 24% | sozinho, tirava de 70% a 80% da vida perdida na arena |
 | Vida da Quimera | 13.500 | 24.000 | caía em 6 a 13 s |
 | Vida da Medusa | 14.718 | 41.209 | caía em 12 a 21 s |
-| Ídolos da onda 34 | 2.300 de vida, 16% do herói por olhar | 1.900 de vida, 12% por olhar, e cada um quebrado devolve 12% da vida | era a onda que mais encerrava partidas |
+| Ídolos da onda 34 | 2.300 de vida, 16% do herói por olhar | 1.700 de vida (1.900 até a revisão), 12% por olhar, e cada um quebrado devolve 12% da vida | era a onda que mais encerrava partidas |
 
 A Medusa se transforma na metade da vida e não pode ser morta antes disso: um golpe grande demais na primeira fase só adianta a segunda.
+
+## As ults
+
+Cada herói tem uma ult: **R** no teclado (Shift direito para o Jogador 2, as duas trocáveis em Configurações > Controles) e um botão ao lado do Dash no celular. Os números ficam em `CFG`, no alto de `src/combat/ult.js`.
+
+**Como carrega.** A campanha começa com 25%. O resto vem de lutar:
+
+| De onde vem | Quanto rende |
+| --- | --- |
+| Limpar uma onda inteira | perto de 34%, na onda 2 ou na 32 |
+| Elite | 2,4 vezes um inimigo comum |
+| Vida tirada de chefe | 55% pela barra inteira |
+| Levar dano | 20% por uma barra de vida perdida |
+| Esquivar no instante do golpe | 3% |
+
+- A barra sobe no máximo 1,9% por segundo: são 53 segundos, no mínimo, entre uma ult e outra. O que passa disso espera numa fila pequena (16%).
+- Inimigo morto pela própria ult não recarrega a ult.
+- Se a onda acaba no meio, o que faltava volta para a barra (até 70%).
+- O Modo Chefão começa com 45%, porque não tem horda. No treino da vila a barra enche sozinha em poucos segundos.
+
+**O que cada uma faz.** A força é contada em segundos do dano do herói, com as armas que ele tem, e por isso acompanha a partida.
+
+| Herói | Ult | Efeito | Teto por uso em chefe |
+| --- | --- | --- | --- |
+| Guerreiro | Maré de Espadas | três ondas de espadas em chamas, 1,6 s de dano cada, e deixa queimando | 8% da vida |
+| Viking | Sangue de Gigante | 12 s maior, com +50% de vida, +22% de defesa, +25% de crítico e +50% de velocidade de ataque | não tem: ele bate com as armas |
+| Mago | Inverno Inteiro | bola de gelo, 6,4 s de dano no meio; congela de 3 a 8 inimigos e atrasa os outros | 8% da vida |
+| Arqueiro | Três Ventanias | três flechas que atravessam a linha toda, 2,3 s de dano cada | 9% da vida |
+| Necromante | Último Derrotado | o último chefe ou mini-chefe vencido luta ao lado dele por 10 s | 10% da vida |
+
+Contra inimigo comum, cada golpe tira pelo menos 22% da vida (11% de elite), para a ult nunca parecer fraca em herói sem arma boa. Chefe não congela. O último chefe vencido fica guardado de uma partida para a outra. O Verme Devorador e a Hidra não podem ser invocados, por causa do tamanho: quem vence um deles continua com o chefe anterior.
+
+**Medido** com o robô de sempre, nas mesmas partidas com e sem ult:
+
+| Situação | Sem ult | Com ult |
+| --- | --- | --- |
+| Vila completa | 6 vitórias em 30, mediana na onda 33 | 12 vitórias em 30, mediana na onda 34 |
+| Metade da vila | 1 vitória em 12, mediana na onda 28 | 1 vitória em 12, mediana na onda 28 |
+
+A primeira ult sai por volta da onda 4 e depois vem uma a cada duas ondas. Ela responde por 3% a 8% do dano da partida. As partidas sem ult repetem as metas do começo desta página; com ela, a vila completa vence um pouco mais. O robô usa a ult assim que junta seis inimigos perto ou um chefe, sem escolher o momento.
+
+[verify-ult.mjs](../scripts/verify-ult.mjs) confere a carga, os cinco golpes, os tetos e as cenas.
 
 ## Amostras antigas
 
@@ -197,7 +259,7 @@ Amuletos são prêmios de puzzle, valem para qualquer classe e têm três espaç
 | Coração Emprestado | Cura em dobro | −25% de vida máxima na saída |
 | Sombra Atrasada | A sombra repete o caminho 1,5 s depois e causa 130% do dano | Não luta com o herói parado |
 | Bota Engolida | O dash fere (120% do dano) e derruba quem estiver no caminho | Dash 25% mais demorado |
-| Dente Guloso | Cada morte devolve 0,6% da vida, até 1,2% por segundo | Com inimigo vivo e 3 s sem matar, tira 0,8% por segundo até 20% da vida |
+| Dente Guloso | Cada morte devolve 0,5% da vida, até 1% por segundo | Com inimigo vivo e 3 s sem matar, tira 0,8% por segundo até 20% da vida |
 | Relógio Parado | A cada 18 s de luta, a horda para por 1,5 s | No resto do tempo, anda 6% mais rápido |
 | Taça Cheia | +25% de dano com 90% da vida ou mais | −12% abaixo da metade |
 | Corda Bamba | Até +45% de dano conforme a vida cai | Cura 30% menor |
@@ -205,10 +267,10 @@ Amuletos são prêmios de puzzle, valem para qualquer classe e têm três espaç
 | Abraço de Urso | +4% de dano por inimigo em volta, até +28% | Sofre 12% mais |
 | Sino Rachado | A cada 10 mortes, uma badalada fere (300% do dano) e afasta | Horda 20% mais rápida por 2 s |
 | Dados Viciados | Cada onda sorteia de −10% a +35% de dano | O próprio sorteio |
-| Bolso Furado | Moedas pagam 20% de cada golpe | Uma moeda cobre só 2 de vida |
+| Bolso Furado | Moedas pagam 15% de cada golpe | Uma moeda cobre só 2 de vida |
 | Boneco de Pano | Morre no lugar do herói uma vez por partida; volta com 30% da vida | −6% de dano enquanto inteiro |
 | Pote de Vaga-lumes | Três vaga-lumes picam os inimigos próximos (75% do dano) | −8% de dano |
-| Bigorna no Bolso | Sofre 25% menos | Anda 14% mais devagar |
+| Bigorna no Bolso | Sofre 20% menos | Anda 14% mais devagar |
 | Asa de Mariposa | Anda 18% mais rápido | Sofre 15% mais |
 | Coroa de Lata | Derrubar o coroado dá +30% de dano por 9 s | O coroado tem o triplo da vida |
 | Espelho de Bolso | O dash quebra projéteis em volta e cada um adianta a recarga | Dash 15% mais demorado |
@@ -253,7 +315,7 @@ Medido com o robô no Normal, com as mesmas sementes para todos (60 partidas por
 | Moeda + Pavio + Raiz (vila cheia) | 75% | +0,6 |
 | Pavio + Casca + Sombra (vila cheia) | 63% | +0,1 |
 
-As linhas com * têm 30 partidas. Dente Guloso (1,2% por morte, 40% de vitórias) e Bolso Furado (40% do golpe, 37%) foram baixados; Vaga-lumes, Sino e Olho Solitário subiram. O robô não usa o dash para se defender, então Espelho e Bota devem render mais com uma pessoa.
+Esta tabela é de antes da revisão de 27 de dezembro. Nela os 24 amuletos foram medidos de novo, um por um, na vila cheia com a ult (10 partidas cada): sozinho, nenhum mudou o resultado além da margem. Só o trio Dente, Bolso e Bigorna passava do ponto, e os três foram baixados. As linhas com * têm 30 partidas. Dente Guloso (1,2% por morte, 40% de vitórias) e Bolso Furado (40% do golpe, 37%) foram baixados; Vaga-lumes, Sino e Olho Solitário subiram. O robô não usa o dash para se defender, então Espelho e Bota devem render mais com uma pessoa.
 
 O Pavio começou em 30% da vida e o robô passava de 10% para 28% de vitórias só com ele; por isso caiu para 12%. O robô não corre atrás de moeda nem escolhe a hora de parar, então Moeda Faminta e Pés de Raiz devem render mais com uma pessoa.
 

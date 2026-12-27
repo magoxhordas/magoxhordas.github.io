@@ -146,7 +146,8 @@
   }
   function retroactive(){
     let pets={};try{pets=global.SaveSystem?.readJSON?.('mvh_pets',{})?.capturedPets||{};}catch(_){}
-    const totalPets=Math.max(1,Object.keys(global.PET_DEFS||pets).length);const captured=Object.keys(global.PET_DEFS||pets).filter(id=>pets[id]).length;if(captured){unlock('first_pet',{silent:true});setProgress('all_pets',captured,{total:totalPets,silent:true});}
+    // Quantos existem só quem sabe é a captura, que manda o total. Contar aqui os que o save tem dava "todos" com um só.
+    if(Object.keys(pets).some(id=>pets[id]))unlock('first_pet',{silent:true});
     let progress=global.GameSettings?.getProgressSnapshot?.()||{};try{if(!Object.keys(progress).length)progress=global.SaveSystem?.readJSON?.('mago_x_hordas_skin_progress_v1',{})||{};}catch(_){}
     if(progress.bossRushComplete)unlock('boss_rush_complete',{silent:true});
     if(number(progress.dungeonBossKills)>0){state.counters.dungeonBossKills=Math.max(number(state.counters.dungeonBossKills),number(progress.dungeonBossKills));unlock('first_dungeon_boss',{silent:true});setProgress('20_dungeon_bosses',state.counters.dungeonBossKills,{silent:true});}
@@ -155,6 +156,8 @@
   // Conquista de chefe dá um instante para a cena da queda começar e só aparece depois dela.
   function esperaCena(ms){if(!toastWait)toastWait=setTimeout(()=>{toastWait=0;pumpToast()},ms);}
   function queueToast(item){toastQueue.push(item);if(item.category==='bosses'&&global.MXDerrota)esperaCena(420);else pumpToast();}
+  // A mesma placa e a mesma fila servem ao contrato que fecha no meio da luta.
+  function avisa(item){if(item?.name)queueToast(item);}
   function clearToasts(){toastGeneration++;toastQueue=[];toastBusy=false;if(typeof document!=='undefined')document.getElementById('achievement-toast-host')?.replaceChildren();}
   function pumpToast(){
     if(toastBusy||!toastQueue.length||typeof document==='undefined')return;
@@ -162,7 +165,7 @@
     if(toastWait)return;if(global.MXDerrota?.ativa?.()){esperaCena(260);return;}
     toastBusy=true;const item=toastQueue.shift(),generation=toastGeneration;
     let host=document.getElementById('achievement-toast-host');if(!host){host=document.createElement('div');host.id='achievement-toast-host';host.setAttribute('aria-live','polite');document.body.appendChild(host);}
-    const toast=document.createElement('div');toast.className='achievement-toast';toast.innerHTML=`<span class="achievement-toast-icon">${global.LunarArt?.award(item)||item.icon}</span><span><small>CONQUISTA DESBLOQUEADA</small><strong>${item.name}</strong></span>`;host.appendChild(toast);
+    const toast=document.createElement('div');toast.className='achievement-toast';toast.innerHTML=`<span class="achievement-toast-icon">${global.LunarArt?.award(item)||item.icon}</span><span><small>${item.titulo||'CONQUISTA DESBLOQUEADA'}</small><strong>${item.name}</strong></span>`;host.appendChild(toast);
     requestAnimationFrame(()=>{if(generation===toastGeneration)toast.classList.add('show');});setTimeout(()=>{if(generation!==toastGeneration)return;toast.classList.remove('show');setTimeout(()=>{if(generation!==toastGeneration)return;toast.remove();toastBusy=false;pumpToast();},350);},4000);
   }
   function viewEntries(){return catalog().map(def=>({...def,...entry(def.id)}));}
@@ -198,5 +201,5 @@
   }
   if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();}else init();
 
-  global.AchievementSystem=Object.freeze({SAVE_KEY,VERSION,notify,unlock,setProgress,increment,getEntries:()=>clone(viewEntries()),getSummary:()=>clone(summary()),getSessionUnlocks:()=>clone(session.unlocked),renderSettings,debugUnlock,debugSetProgress,debugResetSession,_resetForTests(raw){state=normalize(raw||blank());session={unlocked:[],run:null};toastQueue=[];return clone(state);}});
+  global.AchievementSystem=Object.freeze({SAVE_KEY,VERSION,notify,avisa,unlock,setProgress,increment,getEntries:()=>clone(viewEntries()),getSummary:()=>clone(summary()),getSessionUnlocks:()=>clone(session.unlocked),renderSettings,debugUnlock,debugSetProgress,debugResetSession,_resetForTests(raw){state=normalize(raw||blank());session={unlocked:[],run:null};toastQueue=[];return clone(state);}});
 })(typeof window!=='undefined'?window:globalThis);

@@ -43,7 +43,7 @@
        const a=seedAngle+i*2.4, r=240+rand()*102;
        const p=w.confine(!i&&preferred?preferred:{x:origin.x+r*Math.cos(a),y:origin.y+r*Math.sin(a)},12);
        const d=Math.min(...players.map(pl=>dist(pl,p)));
-       if(d<min||solids.some(o=>!o.dead&&dist(o,p)<o.radius+26))continue;
+       if(d<min||solids.some(o=>!o.dead&&dist(o,p)<(o.meia||o.radius)+26))continue;
        const near=enemies.some(e=>!e.dead&&dist(e,p)<34);
        const s=(near?-100:0)+(i===0&&preferred?75:0)-Math.abs(d-285)*.22;
        if(s>score){score=s;best=p}
@@ -74,11 +74,12 @@
      if(e.phased||e.isBurrower||e.isArcher||e.isSpitter||e.isCultist||e.isFlyer||e.isPirateGunner&&(e._pir||e._gol))return p;
      const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
      for(const o of rocks){
-       const x=o.x-e.x,y=o.y-e.y,r=o.radius+e.radius+6;
+       // Objeto mais largo que fundo: a conta é feita com a largura encolhida até virar círculo.
+       const k=o.meia?o.meia/o.radius:1,x=(o.x-e.x)/k,y=o.y-e.y,r=o.radius+e.radius+6;
        if(Math.abs(x)>r+45||Math.abs(y)>r+45)continue;
-       const ahead=(x*dx+y*dy)/d,side=(x*dy-y*dx)/d;
-       if(ahead>0&&ahead<Math.min(d,r+38)&&Math.abs(side)<r){
-         const sign=side>=0?1:-1;return {x:o.x-sign*dy/d*(r+12),y:o.y+sign*dx/d*(r+12)};
+       const u=dx/k,l=k===1?d:Math.hypot(u,dy)||1,ahead=(x*u+y*dy)/l,side=(x*dy-y*u)/l;
+       if(ahead>0&&ahead<Math.min(l,r+38)&&Math.abs(side)<r){
+         const sign=side>=0?1:-1;return {x:o.x-sign*dy/l*(r+12)*k,y:o.y+sign*u/l*(r+12)};
        }
      }
      return p;

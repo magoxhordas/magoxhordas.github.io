@@ -185,6 +185,14 @@ As miniaturas usam a fonte desenhada em código em `assets/source/props.js`. A f
 
 Salas, porta, espelhos, lajes, estátuas e os efeitos dos amuletos na arena são esculpidos em `scripts/lib/ruinas.cjs`, com o material de `vila.cjs`. Um pixel da folha vale dois na sala de 960×540. Depois de mudar um desenho, rode `node scripts/build-ruinas.cjs`, `node scripts/marcar-versao.mjs` e `node scripts/verify-ruinas.mjs`. Cada material tem oito tons em quatro temperaturas, do luar ao fogo: a luz da sala escolhe o tom e o fogo troca a temperatura. As salas de runas, blocos, sombras, canos e eco têm cenário próprio em `scripts/lib/ruinas-cenarios.cjs` (`clareira`, `deposito`, `teatro`, `cisterna`, `espelhado`), que parte do mesmo muro e piso e troca o material tom a tom; as peças delas ficam em `scripts/lib/ruinas-pecas.cjs`. A gárgula do teatro (`totem`) é desenhada por ângulo, em 12 quadros. Luz no chão, faíscas, poeira e o que se mexe no cenário saem de `brilho`, `solta`, `nuvem` e `ambiente` em `ruinas.js`; com "menos movimento" ligado, tudo isso para. As lajes do piso seguem as casas do puzzle dos espelhos (32×26). A arte grande de cada amuleto fica em tiras de oito (`joias`, `joias2`, `joias3`), na ordem de `MXAmuletos.LISTA`; se a folha mudar de largura, ajuste `.am-joia` em `ruinas.css`. A cópia do Passo Fantasma e a sombra usam a silhueta do próprio herói, pintada uma vez por pose.
 
+## Santuários da arena
+
+O templo e a pedra em pé das cinco primeiras regiões são esculpidos em `scripts/lib/santuario.cjs` e exportados por `node scripts/build-santuarios.cjs` para `assets/santuarios/` (com `prancha` no fim, o script gera a folha de conferência). Cada folha tem o templo na linha de cima (quadro 0 apagado, 1 a 4 aceso) e a pedra na de baixo. `src/world/santuarios.js` guarda as medidas e a animação da cura. Depois de usados, os dois ficam de pé, apagados e sólidos (`gasto`).
+
+## Colisão dos objetos
+
+A posição de quem anda fica na altura do peito, uns 12 px acima do pé. Por isso `espacoDoCorpo`, em `src/world/arena-collision.js`, usa uma elipse achatada: o herói encosta o pé na frente do objeto e para no mesmo lugar por trás e dos lados. Quem é mais largo que fundo leva `meia` (meia largura) e quem é alto leva `alto`, para nada nascer escondido atrás. Chefes continuam com um círculo. O modo de teste desenha esse contorno em verde, e `node scripts/verify-colisao-cenario.mjs` confere tudo.
+
 ## Transições
 
 A prioridade do controlador é morte, esquiva, reação ao dano, ataque ou invocação, movimento e repouso. O som do passo toca a cada quatro quadros. Ataques dependem da lógica da arma para acionar dano. Os quadros soltos aparecem enquanto a folha carrega.
@@ -211,3 +219,25 @@ Cada um dos 48 itens aparece no herói que o comprou. A arte sai do mesmo gerado
 
 Item novo na loja: acrescente a peça em `herois-itens.cjs` e gere de novo. `scripts/verify-itens-no-corpo.mjs` falha
 se um item vendido não tiver desenho.
+
+## Círculos do chão
+
+A regra e o bote ficam em `src/world/armadilhas.js`; o aro, em `footfalls.js`; o laço no corpo, em `body-fx.js`.
+
+- O círculo mede pelo **pé** (`pe(e)`), não pelo peito, e vale para heróis, horda e exército do Necromante. Chefes e elites que nada segura passam.
+- Castelo e vulcão ferem; as outras regiões prendem por 1,25 s, e a esquiva arrebenta o laço.
+- Cada disparo pega uma vez, contado pela volta do relógio. Quem está piscando de outro golpe não gasta o disparo.
+- O bote é uma folha de 8 quadros por região, desenhada uma vez, com metade atrás e metade na frente de quem está dentro.
+- Na horda, o laço sai de um carimbo guardado; em herói, é desenhado ponto a ponto. O desenho é o mesmo.
+
+## As ults
+
+As regras ficam em `src/combat/ult.js`; a cena e o desenho, em `src/combat/ult-cena.js`. A carga, a força e os limites estão em `docs/BALANCING.md`.
+
+- **Pose:** clipe `ult`, 30 quadros por herói, em `scripts/lib/herois-ults.cjs`. Nenhum herói segura a pose parado: sempre há antecipação, peso, respiração ou pano em movimento. Já sai com os itens da loja no corpo. O golpe parte no ponto `SOLTA` de `ult-cena.js`, que precisa ser o mesmo da pose.
+- **Peças:** espadas, labaredas, bola, cristais, flecha, fendas, cratera, abalo, pisada, pedra, queimado, bafo, alma, corte e geada em `scripts/lib/ults.cjs`. `node scripts/build-ults.cjs` gera `assets/ults/ults.png` e `src/combat/ults-atlas.js`; depois, `node scripts/marcar-versao.mjs`.
+- **Cena inteira:** no primeiro uso de cada herói na partida, cerca de 2,9 s com câmera, nome e fala. No instante do golpe a câmera dá um tranco e traços correm para o herói; com "reduzir flashes" os traços não aparecem. O nome fica rente à faixa de baixo e desvia dos cartões da HUD e do minimapa (`piso`). Apertar a tecla de novo pula. Do segundo em diante a pose passa em meio segundo. Com "reduzir movimento" a câmera não se mexe.
+- **No chão:** `marcas` guarda o que fica depois do golpe (queimado das espadas, geada da bola), com teto de 110; `soltos` guarda o que se move, com teto de 260. O que está em `RENTE` é pintado por baixo de todo mundo, para não cobrir ninguém. Em aparelho lento (`pobre`) os números caem.
+- **Durante a cena** o mundo para, como na queda do herói e na dos chefes. O laço chama `passo`, `relogio`, `sobre` e `tela`.
+- **Viking:** cresce só no desenho (`MXUlt.escala`). Enquanto está gigante, cada passo levanta pó, os ombros soltam bafo quente e a machadada racha o chão. O corpo de colisão é o mesmo.
+- **Necromante:** o espírito usa o retrato que o chefe já tem na abertura (`MXAudienceArt.actor`), pintado à parte numa cor só. Chefe novo entra em `CHEFES` (`ult.js`); se o tamanho ou o chão ficar errado, acerte em `MEDIDA` (`ult-cena.js`). `scripts/verify-ult.mjs` reprova chefe que ficar de fora.

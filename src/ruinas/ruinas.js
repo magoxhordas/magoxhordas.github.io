@@ -1,5 +1,7 @@
 /* Ruínas do Véu: a porta que aparece entre duas ondas e a sala de puzzle atrás dela.
-   Fases: porta → puzzle → prêmio → volta. A sala tem 960×540 e a arte vem de assets/ruinas/sala.png.
+   Fases: porta → puzzle → prêmio → ganhar → volta. O puzzle mora num miolo de 960×540; o cenário sobra em volta
+   dele e enche a tela inteira, larga ou alta (ver medir). As peças vêm de assets/ruinas/pecas.png e cada
+   cenário tem o seu arquivo em assets/ruinas/cenas.
    A lógica dos puzzles mora em puzzles.js; os amuletos, em amuletos.js.
 
    Andar: WASD ou setas; na dupla, setas são do segundo jogador. E, Espaço ou Enter mexem na peça mais
@@ -13,13 +15,24 @@ const TOTENS=[360,480,600],TOTEM_Y=466,PANO_Y=270;
 const CEL=[64,52],LUZ0=[128,212],LAJE0=[192,216],BORDA=[216,478],ESTATUAS=[178,480,782],ESTATUA_Y=432,PORTA_Y=186;
 const CENARIO={runas:'clareira',blocos:'deposito',sombras:'teatro',canos:'cisterna',eco:'espelhado'};
 const PO={runas:['#b9f27c','#8fc8f5'],blocos:['#d9c4a8'],sombras:['#ffd79a'],canos:['#9ff0e0']},ROSETA=[480,412];
-const POCAS=[[52,352,30,14],[904,400,30,16],[156,508,40,9],[784,512,46,8]];
+const POCAS=[[52,352,30,14],[904,400,30,16],[156,508,40,9],[784,512,46,8],[-140,428,32,15],[1120,328,24,12]];
+/* Quanto cada cenário sobra para cada lado do miolo. */
+const SOBRA=[240,90],LUZES=[60,350,610,900,-128,1088];
+/* Montes de pedra no chão, na medida do gerador: [x, y, para que lado espalham]. Ninguém anda por cima. */
+const ENTULHO={sala:[[26,258,1],[456,262,-1],[-92,196,1],[570,206,-1]],clareira:[[26,262,1],[456,264,-1]],
+ deposito:[[30,262,1],[452,262,-1],[44,118,1],[440,120,-1],[-84,176,1],[-40,240,1],[548,170,-1],[578,246,-1]]};
 const $=id=>document.getElementById(id);
 const quieto=()=>g.MXWorld?.cfg?.motion||document.body.classList.contains('rv-still');
 const som=(k,a)=>{if(typeof Audio!=='undefined')Audio.reforged?.(k,a)};
 let S=null,quadro=0,garantida=0,abertas=0,ultimos=[];
 let img=null;
-const folha=()=>{if(!img){img=new Image();img.src='assets/ruinas/sala.png'}return img};
+const folha=()=>{if(!img){img=new Image();img.src='assets/ruinas/pecas.png'}return img};
+const telas={},cena=nome=>{if(!telas[nome]){telas[nome]=new Image();telas[nome].src='assets/ruinas/cenas/'+nome+'.png'}return telas[nome]};
+const cenaDe=tipo=>({lajes:'abismo',estatuas:'cripta'})[tipo]||CENARIO[tipo]||'sala';
+const noPremio=()=>S.fase==='premio'||S.fase==='ganhando'||S.fase==='levou';
+/* O que a tela mostra agora: sobra à esquerda e no alto, largura e altura, na medida da sala. */
+let V={x:0,y:0,l:L,a:A},penumbra=null;
+const beira=()=>[44-V.x,L+V.x-44,PORTA_Y+18,(S.tipo==='sombras'?A:A+V.y)-20];
 
 /* ── Quando a porta aparece ── */
 function novaPartida(){garantida=2+F(Math.random()*3);abertas=0;limpa()}
@@ -38,9 +51,9 @@ function abrir(seguir,tipo){
  g.releaseMobileControls?.();
  const vivos=[player,gameMode===2?player2:null].filter(p=>p&&!p.dead),lista=vivos.length?vivos:[player];
  S={seguir,fase:'porta',t:0,ms:0,poeira:[],cacos:[],faiscas:[],nuvens:[],teclas:{},tipo:tipo||sorteia(),ponteiro:null,toque:!!g.matchMedia?.('(pointer:coarse)').matches,escuro:1,alvoEscuro:0,
-  herois:lista.map((p,i)=>({pl:p,cls:p.classId,idx:p.idx||0,so:lista.length===1,x:lista.length>1?390+i*180:396,y:438,dir:lista.length>1&&i?'left':'right',anda:false,cai:0,destino:null}))};
- for(let i=0;i<34;i++)S.poeira.push({x:Math.random()*L,y:Math.random()*A,v:.4+Math.random(),s:Math.random()*9});
- folha();medir();
+  herois:lista.map((p,i)=>({pl:p,cls:p.classId,idx:p.idx||0,so:lista.length===1,x:lista.length>1?390+i*180:396,y:404,dir:lista.length>1&&i?'left':'right',anda:false,cai:0,destino:null}))};
+ folha();cena('fora');cena(cenaDe(S.tipo));cena('sala');medir();
+ for(let i=0;i<34*V.l*V.a/L/A;i++)S.poeira.push({x:Math.random()*V.l-V.x,y:Math.random()*V.a-V.y,v:.4+Math.random(),s:Math.random()*9});
  titulo('Porta antiga',M.um(Math.random,MXRuinasFalas.porta));
  botoes([{nome:'Entrar',sub:'Um puzzle. Quem resolve leva um amuleto',icone:'am_olho',fn:entrar},{nome:'Seguir caminho',sub:'A porta vai comentar',icone:'arrow',fn:recusar}]);
  som('seal','crypt');antes=0;quadro=requestAnimationFrame(laco);
@@ -86,6 +99,7 @@ const REGRAS={
 function comecaPuzzle(){
  S.fase='puzzle';S.abre=0;S.resolvido=false;titulo(...REGRAS[S.tipo]);desistir(true);
  S.tempo0=undefined;S.herois.forEach((h,i)=>{Object.assign(h,{roteiro:null,x:480+(S.herois.length>1?(i?44:-44):0),y:504,dir:'up',destino:null,anda:false})});
+ S.entulho=(ENTULHO[cenaDe(S.tipo)]||[]).flatMap(([x,y,s])=>[{x:x*2+s*4,y:y*2-4,r:24},{x:x*2+s*50,y:y*2+4,r:20}]);
  CENAS[S.tipo].comeca();document.activeElement?.blur?.();
 }
 /* Na dupla, cada um passa pela porta do seu lado. */
@@ -112,24 +126,78 @@ function premio(){
  if(l.length<2)l.push({nome:'Saco de moedas',icone:'coin',sub:'<em>Sem magia. Sem julgamento.</em><b>'+MOEDAS+' moedas para a próxima loja.</b>',fn:()=>escolhe(null)});
  botoes(l,true);
 }
+/* ── Ganhar ── A joia sai do altar, sobe na mão do herói e encaixa num dos três espaços da partida.
+   O prêmio já está guardado no primeiro instante: fechar a aba no meio da cena não perde nada. */
+const TEMPO={sai:.35,mao:.95,parte:2.5,chega:3.05,fim:3.5},MAO=112;
 function escolhe(a){
  if(S.fase!=='premio')return;
- S.fase='levou';S.levou=a;som('buy');
- if(!a){
-  totalCoins+=MOEDAS;g.RunStats?.recordCoins({playerIndex:0,amount:MOEDAS});titulo('Saco de moedas','O dinheiro não traz poder. Mas compra.');
- }else{
-  const r=MXAmuletos.ganha(a.id);
-  titulo(a.nome,r.usa?'Já está valendo. Troque quando quiser na Mochila do acampamento.':'Foi para a coleção. Os três espaços estão cheios: troque na Mochila do acampamento.');
+ const i=max(0,S.oferta.indexOf(a)),lugar=a?i:S.oferta.length,antes=[...MXAmuletos.usados];
+ S.fase='ganhando';S.levou=a;som('select');
+ const r=a?MXAmuletos.ganha(a.id):null;
+ if(!a){totalCoins+=MOEDAS;g.RunStats?.recordCoins({playerIndex:0,amount:MOEDAS})}
+ S.ganho={a,r,de:ALTARES[min(1,lugar)],t:0,feito:0,casa:!a?-1:r.usa?antes.length:MXAmuletos.ESPACOS};
+ titulo(a?a.nome:'Saco de moedas','');espacos(a?antes:null,!!a&&!r.usa);
+ botoes([{nome:'Voltar para a luta',sub:'A horda sentiu saudade',icone:'espada',fn:fechar}]);$('rn-botoes').classList.add('espera');
+ for(const h of S.herois)h.dir=S.ganho.de<480?'left':'right';
+ if(quieto())pula();
+}
+const pula=()=>{if(S?.ganho&&S.fase==='ganhando')S.ganho.t=TEMPO.fim};
+const ALTARES=[272,688];
+/* Os três espaços de amuleto da partida. Com todos cheios, aparece também a Mochila, para onde a joia vai. */
+function espacos(usados,cheio){
+ const el=$('rn-espacos');el.hidden=!usados;if(!usados){el.replaceChildren();return}
+ const nicho=(c,t)=>'<span class="rn-casa'+(c?'':' vazia')+'">'+c+(t?'<small>'+t+'</small>':'')+'</span>';
+ el.innerHTML='<b>'+(cheio?'Espaços cheios':'Amuletos com você')+'</b>'+Array.from({length:MXAmuletos.ESPACOS},(_,i)=>nicho(usados[i]?MXAmuletos.joia(usados[i]):'')).join('')+(cheio?nicho(gamePixelIconHtml('pouch',32),'Mochila'):'');
+}
+/* Cada marco da cena acontece uma vez, mesmo quando o jogador pula tudo de uma vez. */
+function passoGanho(dt){
+ const o=S.ganho,antes=o.t;o.t+=dt;const pulou=o.t-antes>.5,[x,y]=naMao();
+ const marcos=[
+  [TEMPO.mao,()=>{for(const h of S.herois)h.dir='down';if(!pulou){som('level');if(o.a)solta(x,y,26,['#ffd65a','#fff3b8','#7fd6ff','#ffffff'],{largo:46,sobe:170});for(const h of S.herois)nuvem(h.x,h.y)}
+   titulo(o.a?o.a.nome:'Saco de moedas',o.a?o.a.bom:'O dinheiro não traz poder. Mas compra.')}],
+  [TEMPO.parte,()=>{if(o.a&&!pulou)som('dash')}],
+  [TEMPO.chega,()=>{if(!o.a)return;const casa=$('rn-espacos').querySelectorAll('.rn-casa')[o.casa];som('buy');if(!casa)return;
+   if(o.r.usa){casa.classList.remove('vazia');casa.innerHTML=MXAmuletos.joia(o.a.id)}casa.classList.add('entrou');
+   titulo(o.a.nome,o.r.usa?'Já está valendo. Troque quando quiser na Mochila do acampamento.':'Foi para a coleção. Troque quando quiser na Mochila do acampamento.')}],
+  [TEMPO.fim,()=>{S.fase='levou';$('rn-botoes').classList.remove('espera');$('rn-botoes').querySelector('button')?.focus({preventScroll:true})}],
+ ];
+ while(S&&o.feito<marcos.length&&o.t>=marcos[o.feito][0])marcos[o.feito++][1]();
+ // rastro enquanto a joia voa
+ if(o.a&&!quieto()&&(o.t>TEMPO.sai&&o.t<TEMPO.mao||o.t>TEMPO.parte&&o.t<TEMPO.chega)){const [u,v]=ondeJoia();solta(u,v,1,['#fff3b8','#7fd6ff','#ffd65a'],{largo:18,sobe:26})}
+}
+const naMao=()=>[S.herois.reduce((s,h)=>s+h.x,0)/S.herois.length,S.herois[0].y-MAO];
+/* Centro do espaço na tela, na medida da sala. */
+function casaNaSala(i){const el=$('rn-espacos').querySelectorAll('.rn-casa')[i],b=el?.getBoundingClientRect();return b?.width?ponto({clientX:b.left+b.width/2,clientY:b.top+b.height/2}):[480,A]}
+function ondeJoia(){
+ const o=S.ganho,t=o.t,[mx,my]=naMao();
+ if(t<TEMPO.sai)return [o.de,226-suave(t/TEMPO.sai)*18,1];
+ if(t<TEMPO.mao){const k=suave((t-TEMPO.sai)/(TEMPO.mao-TEMPO.sai));return [o.de+(mx-o.de)*k,208+(my-208)*k-sin(k*PI)*46,1]}
+ if(t<TEMPO.parte)return [mx,my+(quieto()?0:R(sin((t-TEMPO.mao)*5)*2)*2),1];
+ const k=min(1,(t-TEMPO.parte)/(TEMPO.chega-TEMPO.parte)),[x,y]=o.alvo||=casaNaSala(o.casa);return [mx+(x-mx)*k*k,my+(y-my)*k*k-sin(k*PI)*40,1-k*.6];
+}
+function desenhaGanho(c,l){
+ const o=S.ganho,t=o.t,frente=S.herois[0].y+40;
+ if(!o.a){ // moedas em arco, do altar até o herói
+  const [x,y]=naMao();for(let i=0;i<14;i++){const k=(t-TEMPO.sai-i*.05)/.55;if(k<0||k>=1)continue;const u=o.de+(x-o.de)*k,v=226+(y+70-226)*k-sin(k*PI)*(50+i%4*16);l.push({y:frente,fn:()=>VigilIcons.paint(c,'coin',R(u/2)*2-12,R(v/2)*2-12,1)})}
+  return;
  }
- botoes([{nome:'Voltar para a luta',sub:'A horda sentiu saudade',icone:'espada',fn:fechar}]);
- $('rn-botoes').querySelector('button')?.focus({preventScroll:true});
+ if(t>=TEMPO.chega)return;
+ const [x,y,m]=ondeJoia(),ergue=t>=TEMPO.mao&&t<TEMPO.parte,abre=ergue?min(1,(t-TEMPO.mao)/.16)*min(1,(TEMPO.parte-t)/.25):0;
+ if(abre)l.push({y:S.herois[0].y-1,fn:()=>raiosDeLuz(c,x,y,abre)});
+ l.push({y:frente,fn:()=>{if(m===1){MXAmuletos.pinta(c,o.a.id,x,y);return}c.save();c.translate(R(x),R(y));c.scale(m,m);MXAmuletos.pinta(c,o.a.id,0,0);c.restore()}});
+}
+/* Luz atrás da joia: feixes de pixel que abrem em leque e giram devagar. */
+function raiosDeLuz(c,x,y,k){
+ const gira=quieto()?0:S.ms/2600;
+ for(let i=0;i<12;i++){const an=i*PI/6+gira,longo=(i%2?96:146)*k;for(let r=44;r<longo;r+=6){const q=1-(r-44)/(longo-44),m=q>.6?8:q>.25?6:4;c.globalAlpha=min(1,q*(i%2?.8:1.2));c.fillStyle=q>.6?'#fff3b8':i%2?'#7fd6ff':'#ffd65a';c.fillRect(R((x+Math.cos(an)*r)/2)*2-m/2,R((y+sin(an)*r)/2)*2-m/2,m,m)}}
+ c.fillStyle='#9fd4ff';for(const [m,f] of [[40,.08],[26,.1],[12,.14]]){c.globalAlpha=f*k;c.fillRect(R(x)-m,-V.y,m*2,y+V.y+MAO)}c.globalAlpha=1;
 }
 function fechar(){
  const seguir=S?.seguir;limpa();hideAllScreens();
  if(state!=='ruinas')return;
  state='endwave';seguir?.();
 }
-function limpa(){cancelAnimationFrame(quadro);quadro=0;if(S){S=null;botoes([]);falas(null);relogio(null);desistir(false)}}
+function limpa(){cancelAnimationFrame(quadro);quadro=0;if(S){S=null;botoes([]);espacos(null);falas(null);relogio(null);desistir(false)}}
 
 /* ── Falas das estátuas, presas à sala ── */
 function falas(l){
@@ -149,16 +217,17 @@ function comando(h){
 }
 const alvoDe=h=>{let m=null,d=66;for(const a of S.alvos||[]){const k=hypot(a.x-h.x,a.y-h.y);if(k<d){d=k;m=a}}return m};
 /* No toque, o herói contorna o que estiver no caminho. Null: o caminho reto já serve. */
-const livre=(x,y)=>(S.solidos||[]).every(o=>hypot(x-o.x,(y-o.y)*1.35)>=o.r+1);
+const duros=()=>[...(S.solidos||[]),...(S.entulho||[])];
+const livre=(x,y,l=duros())=>l.every(o=>hypot(x-o.x,(y-o.y)*1.35)>=o.r+1);
 function rota(h,q){
- const d=hypot(q.x-h.x,q.y-h.y),fim=q.alvo?(q.perto||54):10;let reto=true;
- for(let k=8;k<d-(q.alvo?fim:0)&&reto;k+=8)reto=livre(h.x+(q.x-h.x)*k/d,h.y+(q.y-h.y)*k/d);
+ const d=hypot(q.x-h.x,q.y-h.y),fim=q.alvo?(q.perto||54):10,l=duros(),[X0,X1,Y0,Y1]=beira();let reto=true;
+ for(let k=8;k<d-(q.alvo?fim:0)&&reto;k+=8)reto=livre(h.x+(q.x-h.x)*k/d,h.y+(q.y-h.y)*k/d,l);
  if(reto)return null;
- const G=16,W=L/G,pai=new Map(),de=F(h.y/G)*W+F(h.x/G),fila=[de],xy=k=>[(k%W)*G+8,F(k/W)*G+8];pai.set(de,-1);let melhor=de,m=d;
+ const G=16,W=Math.ceil(V.l/G),pai=new Map(),de=F(h.y/G)*W+F((h.x+V.x)/G),fila=[de],xy=k=>[(k%W)*G+8-V.x,F(k/W)*G+8];pai.set(de,-1);let melhor=de,m=d;
  for(const k of fila){
   const [x,y]=xy(k),e=hypot(q.x-x,q.y-y);if(e<m-.5){m=e;melhor=k}if(e<fim)break;
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
-   const u=x+a*G,v=y+b*G,n=k+a+b*W;if(pai.has(n)||u<44||u>L-44||v<PORTA_Y+18||v>A-20||!livre(u,v)||(a&&b&&!(livre(u,y)&&livre(x,v))))continue;pai.set(n,k);fila.push(n)}
+   const u=x+a*G,v=y+b*G,n=k+a+b*W;if(pai.has(n)||u<X0||u>X1||v<Y0||v>Y1||!livre(u,v,l)||(a&&b&&!(livre(u,y,l)&&livre(x,v,l))))continue;pai.set(n,k);fila.push(n)}
  }
  const r=[];for(let k=melhor;k!==de&&k>=0;k=pai.get(k))r.unshift(xy(k));return r;
 }
@@ -186,8 +255,8 @@ function andaHeroi(h,dt){
  h.anda=!!(dx||dy);h.x+=dx*v*dt;h.y+=dy*v*dt;
  if(h.anda)h.dir=Math.abs(dx)>=Math.abs(dy)*.9?(dx<0?'left':'right'):dy<0?'up':'down';
  if(S.fase==='puzzle'){
-  for(const o of S.solidos||[]){const a=h.x-o.x,b=(h.y-o.y)*1.35,d=hypot(a,b);if(d<o.r){const n=d||1,lado=h.destino&&Math.abs(a)<3?(o.x<480?1:-1):0;h.x+=(a/n*(o.r-d))+lado*2;h.y+=b/n*(o.r-d)/1.35}}
-  h.x=max(44,min(L-44,h.x));h.y=max(PORTA_Y+18,min(A-20,h.y));
+  for(const o of duros()){const a=h.x-o.x,b=(h.y-o.y)*1.35,d=hypot(a,b);if(d<o.r){const n=d||1,lado=h.destino&&Math.abs(a)<3?(o.x<480?1:-1):0;h.x+=(a/n*(o.r-d))+lado*2;h.y+=b/n*(o.r-d)/1.35}}
+  const [X0,X1,Y0,Y1]=beira();h.x=max(X0,min(X1,h.x));h.y=max(Y0,min(Y1,h.y));
  }
 }
 function mexe(h){const a=alvoDe(h);if(a&&!S.travado)a.fn(h)}
@@ -450,15 +519,15 @@ function figuraViva(c,f,t,k){
 /* O que se mexe no cenário mesmo sem ninguém tocar. */
 function ambiente(c){
  const t=quieto()?0:S.ms;
- for(const x of [60,350,610,900])brilho(c,x,212,74,24,'#ff9a4a',.2+.05*sin(t/130+x)+.04*sin(t/47+x*2));
+ for(const x of LUZES)brilho(c,x,212,74,24,'#ff9a4a',.2+.05*sin(t/130+x)+.04*sin(t/47+x*2));
  if(S.tipo==='canos'){
   // fios de água nas grades, água correndo na canaleta e reflexos nas poças
-  for(const [i,x] of [112,272,688,848].entries())for(let k=0;k<3;k++)for(let j=0;j<5;j++){const u=((t/700+j/5+k*.37+i*.2)%1),y=128+u*62;c.globalAlpha=.35+.45*(1-u);c.fillStyle=j%2?'#7fd6ff':'#3d92e8';c.fillRect(x-14+k*14,R(y/2)*2,2,k===1?10:6)}
-  for(let k=0;k<26;k++){const x=((k*37+t*(k%2?.045:.03))%960);if(Math.abs(x-480)<100)continue;c.globalAlpha=.55;c.fillStyle=k%3?'#3d92e8':'#7fd6ff';c.fillRect(R(x/2)*2,196+(k%4)*2,10+k%3*4,2)}
+  for(const [i,x] of [112,272,688,848,-48,1008,-208,1168].entries())for(let k=0;k<3;k++)for(let j=0;j<5;j++){const u=((t/700+j/5+k*.37+i*.2)%1),y=128+u*62;c.globalAlpha=.35+.45*(1-u);c.fillStyle=j%2?'#7fd6ff':'#3d92e8';c.fillRect(x-14+k*14,R(y/2)*2,2,k===1?10:6)}
+  for(let k=0;k<V.l/37;k++){const x=((k*37+t*(k%2?.045:.03))%V.l)-V.x;if(Math.abs(x-480)<100)continue;c.globalAlpha=.55;c.fillStyle=k%3?'#3d92e8':'#7fd6ff';c.fillRect(R(x/2)*2,196+(k%4)*2,10+k%3*4,2)}
   POCAS.forEach(([x,y,rx,ry],i)=>{for(let k=0;k<6;k++){const s=sin(t/620+k*1.7+i);c.globalAlpha=max(0,s)*.7;c.fillStyle='#7fd6ff';c.fillRect(R((x-rx+((k*23+i*11)%(rx*2)))/2)*2,R((y-ry+((k*13+i*7)%(ry*2)))/2)*2,8+k%3*4,2)}
    const u=(t/1700+i*.27)%1;if(t&&u<.55){const m=u/.55;c.globalAlpha=(1-m)*.8;c.fillStyle='#e9fdff';for(const [a,b,w] of [[-1,0,2],[1,0,2],[-.5,-1,8],[-.5,1,8]])c.fillRect(R((x+a*m*22)/2)*2,R((y+b*m*8)/2)*2,w,2)}});
  }
- if(S.tipo==='runas'&&t)for(let k=0;k<9;k++){const x=70+k*103+sin(t/1300+k*2)*26,y=250+(k*67%230)+sin(t/900+k)*16,a=sin(t/520+k*1.9);if(a<0)continue;brilho(c,x+2,y+2,14,10,'#b9f27c',a*.7);c.globalAlpha=a;c.fillStyle='#f4ffc8';c.fillRect(R(x/2)*2,R(y/2)*2,4,4)}
+ if(S.tipo==='runas'&&t)for(let k=-3;k<12;k++){const x=70+k*103+sin(t/1300+k*2)*26,y=250+((k+9)*67%230)+sin(t/900+k)*16,a=sin(t/520+k*1.9);if(a<0)continue;brilho(c,x+2,y+2,14,10,'#b9f27c',a*.7);c.globalAlpha=a;c.fillStyle='#f4ffc8';c.fillRect(R(x/2)*2,R(y/2)*2,4,4)}
  c.globalAlpha=1;
 }
 const lugar=(c,l)=>[GRADE[0]+c*CEL[0]+32,GRADE[1]+l*CEL[1]+26],daCasa=k=>lugar(M.colDe(k),M.linDe(k)),noEco=(k,lado)=>lugar(k%M.EC+(lado?5:0),F(k/M.EC));
@@ -535,7 +604,7 @@ function peca(c,nome,x,y,q=0){
 const ALTO=30;   // altura em que a luz corre
 function feixe(c){
  const t=quieto()?0:S.ms,q=S.cam.pontos.map(([a,b])=>noLuz(a,b)).map(([x,y])=>[x,y-ALTO]);
- q[0][0]=104;const fim=q[q.length-1];fim[0]=max(26,min(L-26,fim[0]));if(S.cam.chega)fim[1]=PORTA_Y-66;else if(fim[1]<PORTA_Y)fim[1]=PORTA_Y-8;else fim[1]=min(A-8,fim[1]);
+ q[0][0]=104;const fim=q[q.length-1];fim[0]=max(26-V.x,min(L+V.x-26,fim[0]));if(S.cam.chega)fim[1]=PORTA_Y-66;else if(fim[1]<PORTA_Y)fim[1]=PORTA_Y-8;else fim[1]=min(A+V.y-8,fim[1]);
  for(const [grosso,cor,alfa] of [[14,'#2551b8',.35],[8,'#3d92e8',.6],[4,'#7fd6ff',.9],[2,'#e9fdff',1]]){
   c.fillStyle=cor;c.globalAlpha=alfa;
   for(let i=1;i<q.length;i++){const [a,b]=q[i-1],[u,v]=q[i],m=grosso/2;c.fillRect(R(min(a,u)-m),R(min(b,v)-m),R(Math.abs(u-a)+grosso),R(Math.abs(v-b)+grosso))}
@@ -554,7 +623,9 @@ function heroi(c,h){
  c.save();
  if(k){c.globalAlpha=max(0,1-k*1.25);c.translate(R(h.x),R(h.y+k*k*150));const e=1-k*.5;c.scale(e,e);c.translate(-R(h.x),-R(h.y))}
  else{c.fillStyle='#05081880';for(const [m,j] of [[10,-3],[14,-1],[14,1],[10,3]])c.fillRect(R(h.x)-m,R(h.y)+j-1,m*2,2)}
- MXAnimation.camp(c,h.cls,h.dir==='up'?'up':h.dir==='down'?'down':'side',h.dir==='right',R(h.x),R(h.y),h.anda,S.ms+h.idx*300,null,undefined,g.MXRoupa?.viva?.(h.cls));
+ // Pulinho de quem acabou de pegar o amuleto.
+ const u=S.ganho&&S.fase==='ganhando'&&!quieto()?(S.ganho.t-TEMPO.mao)/.34:0,alto=u>0&&u<1?R(sin(u*PI)*8)*2:0;
+ MXAnimation.camp(c,h.cls,h.dir==='up'?'up':h.dir==='down'?'down':'side',h.dir==='right',R(h.x),R(h.y)-alto,h.anda,S.ms+h.idx*300,null,undefined,g.MXRoupa?.viva?.(h.cls));
  c.restore();
 }
 const E_TECLA=['###','#..','##.','#..','###'];
@@ -567,38 +638,45 @@ function seta(c,a,h){
  c.fillStyle='#0a1026';E_TECLA.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==='#')c.fillRect(x-3+i*2,y-21+j*2,2,2)}));
 }
 function desenha(){
- const el=$('rn-canvas'),c=el.getContext('2d'),k=el.width/L;c.setTransform(k,0,0,k,0,0);c.imageSmoothingEnabled=false;
+ const el=$('rn-canvas'),c=el.getContext('2d'),k=el.width/V.l;c.setTransform(k,0,0,k,V.x*k,V.y*k);c.imageSmoothingEnabled=false;
  const lado=S.fase==='porta'||S.fase==='entrando'||S.fase==='fim';
  const ab=S.abre===undefined?0:min(3,F(S.abre*3.99));
  if(lado){
-  peca(c,'fora',0,0);peca(c,'porta',480,322,ab);
+  fundo(c,'fora');peca(c,'porta',480,322,ab);
   luzDaPorta(c,480,322,ab);
   for(const x of [336,624])peca(c,'braseiro',x,364,quieto()?0:F(S.ms/110+x)%4);
  }else{
-  peca(c,S.tipo==='lajes'&&S.fase!=='premio'&&S.fase!=='levou'?'abismo':S.tipo==='estatuas'?'cripta':S.fase!=='premio'&&S.fase!=='levou'&&CENARIO[S.tipo]||'sala',0,0);
-  if(CENARIO[S.tipo]&&S.fase!=='premio'&&S.fase!=='levou')ambiente(c);
+  fundo(c,noPremio()?S.tipo==='estatuas'?'cripta':'sala':cenaDe(S.tipo));
+  if(CENARIO[S.tipo]&&!noPremio())ambiente(c);
   peca(c,'porta',480,PORTA_Y,S.resolvido&&S.fase==='venceu'?ab:0);if(S.fase==='venceu')luzDaPorta(c,480,PORTA_Y,ab);
   if(S.fase==='puzzle'||S.fase==='venceu'||S.fase==='perdeu')CENAS[S.tipo].chao(c);
  }
  const l=[];
- for(const x of lado?[]:S.tipo==='lajes'&&S.fase!=='premio'&&S.fase!=='levou'?[60,900]:[60,350,610,900])l.push({y:200,fn:()=>peca(c,'vela',x,206,quieto()?0:F(S.ms/120+x)%4)});
- if(!lado&&S.fase!=='premio'&&S.fase!=='levou'&&S.p)CENAS[S.tipo].ents(c,l);
- if(S.fase==='premio'||S.fase==='levou')for(let i=0;i<2;i++){const x=i?688:272,a=S.oferta[i],foi=S.fase==='levou'&&(S.levou||null)!==(a||null);
+ for(const x of lado?[]:S.tipo==='lajes'&&!noPremio()?[60,900,-128,1088]:LUZES)l.push({y:200,fn:()=>peca(c,'vela',x,206,quieto()?0:F(S.ms/120+x)%4)});
+ if(!lado&&!noPremio()&&S.p)CENAS[S.tipo].ents(c,l);
+ if(noPremio())for(let i=0;i<2;i++){const x=ALTARES[i],a=S.oferta[i],o=S.ganho,seu=o&&(o.a||null)===(a||null),foi=!!o;
   l.push({y:306,fn:()=>{
-   if(!foi){c.fillStyle='#9fd4ff';for(const [m,f] of [[34,.07],[24,.09],[12,.12]]){c.globalAlpha=f*(quieto()?1:.85+.15*sin(S.ms/600+i));c.fillRect(x-m,0,m*2,234)}c.globalAlpha=1}
-   peca(c,'altar',x,310);if(foi)return;const b=quieto()?0:R(sin(S.ms/420+i*2)*2)*2;c.fillStyle='#7fd6ff';for(let n=0;n<6;n++){const u=(S.ms/1500+n/6+i*.1)%1;c.globalAlpha=1-u;c.fillRect(R(x+sin(n*2.3)*22),R(240-u*80),4,4)}c.globalAlpha=1;if(!a||!MXAmuletos.pinta(c,a.id,x,226+b))VigilIcons.paint(c,a?a.icone:'coin',x-36,140+b,3)}})}
+   if(!foi||seu&&o.t<TEMPO.sai){c.fillStyle='#9fd4ff';for(const [m,f] of [[34,.07],[24,.09],[12,.12]]){c.globalAlpha=f*(quieto()?1:.85+.15*sin(S.ms/600+i));c.fillRect(x-m,-V.y,m*2,234+V.y)}c.globalAlpha=1}
+   peca(c,'altar',x,310);
+   if(foi){if(!seu&&o.t<1.1){if(a)MXAmuletos.desfaz(c,a.id,x,226,o.t/1.1);else{c.globalAlpha=max(0,1-o.t/.5);VigilIcons.paint(c,'coin',x-36,140+R(o.t*30)*2,3);c.globalAlpha=1}}return}
+   const b=quieto()?0:R(sin(S.ms/420+i*2)*2)*2;c.fillStyle='#7fd6ff';for(let n=0;n<6;n++){const u=(S.ms/1500+n/6+i*.1)%1;c.globalAlpha=1-u;c.fillRect(R(x+sin(n*2.3)*22),R(240-u*80),4,4)}c.globalAlpha=1;if(!a||!MXAmuletos.pinta(c,a.id,x,226+b))VigilIcons.paint(c,a?a.icone:'coin',x-36,140+b,3)}})}
+ if(S.fase==='ganhando')desenhaGanho(c,l);
  // clarão em cada vidro que a luz toca
- if(S.tipo==='espelhos'&&S.cam&&!lado&&S.fase!=='premio'&&S.fase!=='levou')for(const e of S.p.espelhos)if(S.cam.pontos.some(p=>p[0]===e.c&&p[1]===e.l)){const [x,y]=noLuz(e.c,e.l);l.push({y:y+9,fn:()=>peca(c,'clarao',x,y-ALTO,quieto()?1:F(S.ms/120+e.c)%3)})}
+ if(S.tipo==='espelhos'&&S.cam&&!lado&&!noPremio())for(const e of S.p.espelhos)if(S.cam.pontos.some(p=>p[0]===e.c&&p[1]===e.l)){const [x,y]=noLuz(e.c,e.l);l.push({y:y+9,fn:()=>peca(c,'clarao',x,y-ALTO,quieto()?1:F(S.ms/120+e.c)%3)})}
  for(const h of S.herois)l.push({y:h.y,fn:()=>heroi(c,h)});
  for(const o of l.sort((a,b)=>a.y-b.y))o.fn();
  for(const o of S.cacos){c.globalAlpha=max(0,1-o.t*1.4);if(o.vx===undefined)peca(c,'laje',o.x,o.y+o.t*o.t*220,o.laje);else peca(c,'estilhaco',o.x+o.vx*o.t,o.y+o.vy*o.t+o.t*o.t*330,o.q)}c.globalAlpha=1;
  for(const o of S.nuvens)peca(c,'po',o.x,o.y+4,min(7,F(o.t/.05)));
  for(const o of S.faiscas){const u=o.t/o.dura;c.globalAlpha=min(1,(1-u)*2);c.fillStyle=o.cor;if(o.papel){const w=[6,4,2,4][F(o.t*9+o.x)&3];c.fillRect(R(o.x/2)*2,R(o.y/2)*2,w,4)}else{const m=u<.6?4:2;c.fillRect(R(o.x/2)*2,R(o.y/2)*2,m,m)}}c.globalAlpha=1;
  if(S.fase==='puzzle'&&!S.travado){const vistos=new Set();for(const h of S.herois){const a=h.cai?null:alvoDe(h);if(a&&!vistos.has(a)){vistos.add(a);seta(c,a,h)}}}
- if(!lado&&S.tipo==='espelhos'||S.fase==='premio'||S.fase==='levou'){c.globalAlpha=quieto()?.9:.8+.2*sin(S.ms/1300);peca(c,'raios',0,0);c.globalAlpha=1}
+ if(!lado&&S.tipo==='espelhos'||noPremio()&&S.tipo!=='estatuas'){c.globalAlpha=quieto()?.9:.8+.2*sin(S.ms/1300);peca(c,'raios',0,0);c.globalAlpha=1}
  // poeira do véu
  const po=!lado&&PO[S.tipo]||['#8fc8f5'];for(const [i,o] of S.poeira.entries()){c.fillStyle=!lado&&S.tipo==='eco'&&o.x>480?'#c9a8ff':po[i%po.length];c.globalAlpha=.12+.3*(sin(o.s+S.ms/900)*.5+.5);c.fillRect(R(o.x/2)*2,R(o.y/2)*2,2,2)}c.globalAlpha=1;
- if(S.escuro>.01){c.globalAlpha=S.escuro;c.fillStyle='#050818';c.fillRect(0,0,L,A);c.globalAlpha=1}
+ if(S.escuro>.01){c.globalAlpha=S.escuro;c.fillStyle='#050818';c.fillRect(-V.x,-V.y,V.l,V.a);c.globalAlpha=1}
+}
+function fundo(c,nome){
+ const f=cena(nome);if(f.naturalWidth)c.drawImage(f,-SOBRA[0],-SOBRA[1],f.naturalWidth*2,f.naturalHeight*2);
+ if(penumbra)c.drawImage(penumbra,-V.x,-V.y,V.l,V.a);
 }
 /* A luz de dentro cai no chão da frente, em faixas de pixel. */
 function luzDaPorta(c,x,y,ab){if(!ab)return;c.fillStyle='#7fd6ff';for(let i=0;i<9;i++){c.globalAlpha=.2*(1-i/9)*ab/3;const m=(20+i*7)*ab/3;c.fillRect(R(x-m),y+i*8,R(m*2),8)}c.globalAlpha=1}
@@ -621,19 +699,40 @@ function passo(dt){
  if(!S)return;
  for(const o of S.cacos)o.t+=dt;S.cacos=S.cacos.filter(o=>o.t<.75);
  for(const o of S.nuvens)o.t+=dt;S.nuvens=S.nuvens.filter(o=>o.t<.4);
- for(const o of S.faiscas){o.t+=dt;o.vy+=o.g*dt;o.x+=(o.vx+(o.papel?sin(o.t*5+o.vx)*40:0))*dt;o.y+=o.vy*dt;if(o.papel)o.vy=min(o.vy,130)}S.faiscas=S.faiscas.filter(o=>o.t<o.dura&&o.y<A+8);
+ for(const o of S.faiscas){o.t+=dt;o.vy+=o.g*dt;o.x+=(o.vx+(o.papel?sin(o.t*5+o.vx)*40:0))*dt;o.y+=o.vy*dt;if(o.papel)o.vy=min(o.vy,130)}S.faiscas=S.faiscas.filter(o=>o.t<o.dura&&o.y<A+V.y+8);
  if(S.fase==='venceu'&&S.abre>.4&&Math.random()<dt*40)solta(480,150,1,['#7fd6ff','#e9fdff','#ffd65a'],{largo:60,sobe:60});
- if(!quieto())for(const o of S.poeira){o.y-=o.v*9*dt;o.x+=sin(S.ms/1400+o.s)*7*dt;if(o.y<0){o.y=A;o.x=Math.random()*L}}
- if(S.fila){S.fila.ms-=dt*1000;if(S.fila.ms<=0){const f=S.fila.fn;S.fila=null;f()}}
+ if(!quieto())for(const o of S.poeira){o.y-=o.v*9*dt;o.x+=sin(S.ms/1400+o.s)*7*dt;if(o.y<-V.y){o.y=A+V.y;o.x=Math.random()*V.l-V.x}}
+ if(S.fase==='ganhando')passoGanho(dt);
+ if(S?.fila){S.fila.ms-=dt*1000;if(S.fila.ms<=0){const f=S.fila.fn;S.fila=null;f()}}
 }
 
 /* ── Entrada ── */
+/* Enche a tela: numa janela larga aparece mais sala dos lados; numa alta, mais teto e mais chão. */
 function medir(){
- const el=$('rn-canvas'),w=el.getBoundingClientRect().width||L,k=max(1,min(3,R(w*(g.devicePixelRatio||1)/L)));
- if(el.width!==L*k){el.width=L*k;el.height=A*k}
+ const el=$('rn-canvas'),b=$('ruinas-screen').getBoundingClientRect(),w=b.width||L,h=b.height||A,par=v=>R(v/4)*4;
+ const l=par(max(L,min(L+SOBRA[0]*2,A*w/h))),a=par(max(A,min(A+SOBRA[1]*2,L*h/w))),s=min(w/l,h/a),k=max(1,min(3,R(s*(g.devicePixelRatio||1))));
+ V={x:(l-L)/2,y:(a-A)/2,l,a};
+ if(el.width!==l*k||el.height!==a*k){el.width=l*k;el.height=a*k;fazPenumbra()}
+ // O arredondamento para múltiplos de 4 deixaria um fio de fundo: a tela encosta na beirada.
+ const lw=Math.abs(l*s-w)<8?w:l*s,ah=Math.abs(a*s-h)<8?h:a*s,sx=lw/l,sy=ah/a,x=(w-lw)/2,y=(h-ah)/2;
+ Object.assign(el.style,{left:x+'px',top:y+'px',width:lw+'px',height:ah+'px'});
+ Object.assign($('rn-falas').style,{left:x+V.x*sx+'px',top:y+V.y*sy+'px',width:L*sx+'px',height:A*sy+'px'});
+ if(S?.ganho)S.ganho.alvo=null;
 }
-function ponto(e){const b=$('rn-canvas').getBoundingClientRect();return [(e.clientX-b.left)/b.width*L,(e.clientY-b.top)/b.height*A]}
+/* As beiradas escurecem em dois degraus, na trama de pontos do resto da arte. */
+const TRAMA=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function fazPenumbra(){
+ const w=V.l/2,h=V.a/2;penumbra=document.createElement('canvas');penumbra.width=w;penumbra.height=h;
+ const q=penumbra.getContext('2d'),d=q.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const t=(TRAMA[(y&3)*4+(x&3)]+.5)/16-.5,m=max(Math.abs(x-w/2)/(w/2),(y-h/2)/(h/2)*.94),i=(y*w+x)*4,f=m+t*.06>.97?144:m+t*.08>.87?76:0;
+  if(f){d.data[i]=4;d.data[i+1]=6;d.data[i+2]=20;d.data[i+3]=f}
+ }
+ q.putImageData(d,0,0);
+}
+function ponto(e){const b=$('rn-canvas').getBoundingClientRect();return [(e.clientX-b.left)/b.width*V.l-V.x,(e.clientY-b.top)/b.height*V.a-V.y]}
 function toca(e){
+ if(S?.fase==='ganhando'&&S.ganho.t>.6){pula();return}
  if(!S||S.fase!=='puzzle'||e.button>0)return;
  const [x,y]=ponto(e);let alvo=null,d=46;const aperto=S.tipo==='blocos';
  for(const a of S.alvos||[]){
@@ -661,6 +760,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('ruinas-screen')?.ad
   // Nada daqui chega aos atalhos da luta (mochila, pausa, dash).
   if(!/^F\d/.test(e.key))e.stopPropagation();
   const k=nome(e.key),setas=k.startsWith('Arrow');
+  if(S.fase==='ganhando'){if(!e.repeat&&S.ganho.t>.6&&(k==='Enter'||k===' '||k==='e')){e.preventDefault();pula()}return}
   if(S.fase!=='puzzle'){
    // Nos botões: setas passam, 1 e 2 escolhem.
    const l=[...$('rn-botoes').querySelectorAll('button')];if(!l.length||e.repeat)return;

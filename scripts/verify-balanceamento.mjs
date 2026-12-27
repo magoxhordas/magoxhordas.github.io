@@ -32,6 +32,32 @@ for(const dif of ['easy','medium','hard']){
  jogo.wave=12;jogo.totalCoins=0;const exato=jogo.valorEmMoedas(5)*400;for(let i=0;i<400;i++)jogo.spawnCoin(0,0,5);
  ok(Math.abs(jogo.totalCoins-exato)<=1.01,`${dif}: 400 inimigos fracos renderam ${jogo.totalCoins}, e a conta dá ${exato.toFixed(1)}`);
 }
+/* Onda que passa do prazo: quem nasce depois não paga nada, senão ficar parado vira mina de ouro. */
+{
+ const s=ler('src/enemies/spawn.js'),avisos=[];Object.assign(jogo,{spawnLevelUpNotice:(x,y,t)=>avisos.push(t)});
+ roda(jogo,trecho(s,'const MXSobra=','function spawnEnemy(')+'\nglobalThis.MXSobra=MXSobra;');const S=jogo.MXSobra;
+ for(const [o,prazo] of [[7,S.PRAZO.onda],[10,S.PRAZO.chefe]]){
+  jogo.wave=o;S.zera();S.tick(prazo-1);ok(!S.passou()&&S.ritmo()===1,'onda '+o+' secou antes da hora');
+  S.tick(2);ok(S.passou()&&S.ritmo()>1,'onda '+o+' não secou');S.tick(5);ok(avisos.length===1,'aviso repetido ou ausente');avisos.length=0;
+  jogo.wave=o+1;ok(!S.passou(),'a onda seguinte nasceu seca');S.tick(1);ok(!S.passou(),'o tempo não zerou na onda seguinte');
+ }
+ ok(S.PRAZO.onda*1000>2*Math.max(facil.waveLen,normal.waveLen,dificil.waveLen),'prazo curto demais para quem joga normal');
+ ok(/if\(!this\._seco\)\{\s*spawnCoin[^}]*rollLootDrop/.test(ler('src/enemies/enemy.js'))&&/if\(!e\._seco\)\{spawnCoin[^}]*rollLootDrop/.test(ler('src/enemies/bestiario.js')),'inimigo seco ainda paga');
+ ok(/MXSobra\.zera\(\)/.test(ler('src/core/game-session.js')),'partida nova não zera o prazo');
+}
+/* A Grécia vem depois do Navio e precisa bater mais forte; a bala do Pistoleiro não decide a onda sozinha. */
+{
+ const m=mundo(),s=ler('src/enemies/enemy.js');roda(m,s.slice(0,s.indexOf('window.statsInimigo=')));roda(m,'globalThis.statsInimigo=statsInimigo');
+ const g=(o,t)=>m.statsInimigo(o,t);
+ for(const o of [31,33,35]){ok(g(o,'hoplita').dmg>g(30,'grumete').dmg*1.2,'hoplita fraco na onda '+o);ok(g(o,'minotauro').hp>g(30,'caranguejo').hp&&g(o,'minotauro').dmg>g(30,'caranguejo').dmg,'minotauro mais fraco que o elite do Navio')}
+ ok(g(28,'pistoleiro').dmg<g(28,'grumete').dmg,'a bala do Pistoleiro voltou a doer mais que o sabre');
+}
+/* Contrato de contagem não pode sair nas primeiras ondas: na onda 5 são perto de 120 abates e 28 elites. */
+{
+ const m=mundo();roda(m,ler('src/camp/contracts-data.js'));const alvo=id=>m.ContractsData.CONTRATOS.find(c=>c.id===id);
+ ok(alvo('exterminador').alvo>120&&alvo('predador_elite').alvo>28&&alvo('marca_ferro').alvo>=100000,'contrato fácil demais');
+ for(const c of m.ContractsData.CONTRATOS)if(['kills','elites','combo','dano','criticos'].includes(c.metrica))ok(c.desc.replace(/\./g,'').includes(String(c.alvo)),c.id+': o texto não diz a meta de verdade');
+}
 ok(!/coinMult/.test(trecho(ler('src/campaign/boss-modifiers-setup.js'),'creditarBonus:','valorEmMoedas(').replace(/\/\/.*/g,'')),'bônus de modificador contou coinMult duas vezes');
 
 /* ── Mini-chefes sobem com a campanha (a Caçadora divide a luta com a horda) ── */

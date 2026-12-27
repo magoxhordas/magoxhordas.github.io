@@ -110,14 +110,20 @@
    }
    if(completed.length){cue();g.CampV2?.village?.notify('Missão pronta · '+completed.join(' e '))}
  }
- data.lastRun=old.lastRun;
- function enter(m,runs){
-   if(data.lastRun===m.returnId)return;
+ data.lastRun=old.lastRun;data.lastAbate=old.lastAbate||old.lastRun;
+ /* Abate vale sempre, mesmo quando a partida terminou pelo menu; cada partida conta uma vez só. */
+ function abates(todas){
+   for(const r of todas){if((r.id||r.date)===data.lastAbate)break;event('abates',r.kills)}
+   if(todas.length)data.lastAbate=todas[0].id||todas[0].date;
+ }
+ function enter(m,runs,todas=runs){
+   abates(todas);
+   if(data.lastRun===m.returnId){save();return}
    // Entre visitas pode haver várias expedições. Nunca conte de novo uma
    // partida já creditada, nem use abandonos ou treino como progresso.
    for(const r of runs){
      if((r.id||r.date)===data.lastRun)break;
-     data.trips++;event('expedicao');event('abates',r.kills);
+     data.trips++;event('expedicao');
    }
    data.lastRun=m.returnId;save();
  }

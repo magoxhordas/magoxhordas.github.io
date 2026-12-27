@@ -106,13 +106,7 @@
 .choice-card .c-icon { font-size:28px; margin-bottom:7px; }
 .choice-card .c-name { font-size:18px; font-weight:bold; letter-spacing:1px; margin-bottom:4px; }
 .choice-card .c-desc { font-size:12px; color:#4a3a2a; line-height:1.6; }
-/* PAUSE */
-#pause-menu {
-  background:rgba(3,2,8,0.94); backdrop-filter:blur(12px);
-  background-image:radial-gradient(ellipse at 50% 30%, rgba(80,40,140,0.2) 0%, transparent 60%);
-}
-#pause-menu h2 { font-size:28px; color:#f0d080; margin-bottom:4px; letter-spacing:5px; text-shadow:0 0 20px rgba(200,168,75,0.5); }
-#pause-menu .pause-sub { font-size:14px; color:#3a2a10; letter-spacing:3px; margin-bottom:22px; text-transform:uppercase; }
+/* PAUSE: src/ui/pausa.css */
 /* SHOP */
 /* ══ SHOP — Brotato-inspired redesign ══ */
 #shop {

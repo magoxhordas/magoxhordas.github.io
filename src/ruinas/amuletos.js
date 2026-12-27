@@ -17,7 +17,7 @@ const N=Object.freeze({
  coracao:{vida:.75},
  sombra:{atraso:1500,raio:34,dano:1.3,passo:450,longe:30},
  bota:{raio:34,dano:1.2,joga:150,recarga:1.25},
- dente:{cura:.006,teto:.012,espera:3000,perde:.008,piso:.2},       // cura por morte (com teto por segundo) e fome
+ dente:{cura:.005,teto:.01,espera:3000,perde:.008,piso:.2},       // cura por morte (com teto por segundo) e fome
  relogio:{cada:18000,dura:1500,ritmo:.08,resto:1.06},
  taca:{cheia:.9,bonus:.25,meia:.5,menos:.12},
  corda:{bonus:.45,cura:.7},
@@ -25,10 +25,10 @@ const N=Object.freeze({
  urso:{raio:130,cada:.04,teto:7,sofre:1.12},
  sino:{mortes:10,raio:160,dano:3,chama:2000,ritmo:1.2},
  dados:{faces:[-.1,0,.1,.18,.26,.35]},
- bolso:{parte:.2, vida:2},                                         // cada moeda paga 2 de vida
+ bolso:{parte:.15, vida:2},                                        // cada moeda paga 2 de vida
  boneco:{volta:.3,folga:2000,menos:.06},
  vaga:{quantos:3,cada:1100,raio:210,dano:.75,vai:160,volta:420,menos:.08},
- bigorna:{sofre:.75,passo:.86},
+ bigorna:{sofre:.8,passo:.86},
  asa:{sofre:1.15,passo:1.18},
  coroa:{cada:14000,vida:3,bonus:.3,dura:9000,raio:520},
  espelho:{raio:95,devolve:.08,recarga:1.15},
@@ -92,7 +92,7 @@ function limpa(v){
  return {tem,usa:[...new Set(Array.isArray(v?.usa)?v.usa:[])].filter(id=>tem.includes(id)).slice(0,ESPACOS)};
 }
 let dados=limpa(g.SaveSystem?.readJSON(CHAVE,null));
-const grava=()=>g.SaveSystem?.writeJSON(CHAVE,dados);
+const grava=()=>{g.SaveSystem?.writeJSON(CHAVE,dados);g.MXCampUI?.marca?.()};
 const tem=id=>dados.tem.includes(id),usa=id=>dados.usa.includes(id);
 const faltam=()=>LISTA.filter(a=>!tem(a.id));
 /* Põe ou tira de um espaço. Só fora da partida. */
@@ -323,9 +323,9 @@ function rola(){
  for(const pl of herois())spawnLevelUpNotice(pl.x,pl.y-46,'DADOS '+(v<0?'−':'+')+pc(Math.abs(v)),pl.idx||0);
 }
 
-/* ── Desenho ── Folha em assets/ruinas/amuletos.png, feita por scripts/build-ruinas.cjs. */
+/* ── Desenho ── Folha em assets/ruinas/joias.png, feita por scripts/build-ruinas.cjs. */
 let img=null;
-function folha(){if(!img){img=new Image();img.src='assets/ruinas/amuletos.png'}return img}
+function folha(){if(!img){img=new Image();img.src='assets/ruinas/joias.png'}return img}
 function peca(c,nome,x,y,q){
  const p=g.MXAmuletosAtlas?.[nome],f=folha();if(!p||!f.naturalWidth)return;
  const [sx,sy,w,h,ax,ay,n]=p,i=max(0,min(n-1,F(q)));
@@ -338,9 +338,21 @@ function pinta(c,id,x,y){
  const [nome,p,i]=daJoia(id),f=folha();if(!p||i<0||!f.naturalWidth)return false;
  peca(c,nome,x+(p[4]-(p[2]>>1))*2,y,i);return true;
 }
-function joia(id){
- const [,p,i]=daJoia(id);if(!p||i<0)return '';
- return '<i class="am-joia" aria-hidden="true" style="--x:'+(p[0]+i*(p[2]+1))+';--y:'+p[1]+';--w:'+p[2]+';--h:'+p[3]+'"></i>';
+/* A joia se desfaz em grãos que sobem: `k` vai de 0, inteira, a 1, sumida. */
+function desfaz(c,id,x,y,k){
+ const [,p,i]=daJoia(id),f=folha();if(!p||i<0||!f.naturalWidth)return;
+ const [sx,sy,w,h,,ay]=p,ox=sx+i*(w+1),G=3;c.imageSmoothingEnabled=false;
+ for(let b=0;b<h;b+=G)for(let a=0;a<w;a+=G){
+  const n=sin(a*127.1+b*311.7)*43758.5453,s=n-F(n),u=max(0,min(1,(k-(1-b/h)*.35-s*.2)/.45));if(u>=1)continue;
+  c.globalAlpha=1-u;const lw=min(G,w-a),lh=min(G,h-b);
+  c.drawImage(f,ox+a,sy+b,lw,lh,R((x+(a-(w>>1))*2+sin(s*9+u*5)*u*26)/2)*2,R((y+(b-ay)*2-u*u*84)/2)*2,lw*2,lh*2);
+ }
+ c.globalAlpha=1;
+}
+function joia(id,mini){
+ let [,p,i]=daJoia(id);if(!p||i<0)return '';
+ if(mini){p=g.MXAmuletosAtlas.joias_mini;i=LISTA.findIndex(a=>a.id===id)}
+ return '<i class="am-joia'+(mini?' am-mini':'')+'" aria-hidden="true" style="--x:'+(p[0]+i*(p[2]+1))+';--y:'+p[1]+';--w:'+p[2]+';--h:'+p[3]+'"></i>';
 }
 /* Silhueta do herói numa cor só: cada pose é pintada uma vez e guardada. */
 const poses=new Map(),LADO=112;
@@ -421,6 +433,6 @@ function aro(pl){
  if(vale('corda_bamba')&&pl.hp<pl.maxHp*.4&&t%900<200)return '#ff6a6a';
  return null;
 }
-g.MXAmuletos={LISTA,ESPACOS,N,POR,tem,usa,faltam,troca,ganha,limpa,comeca,vale,dano,moeda,loja,bloqueia,sofre,salva,isca,morreu,tick,ritmo,ents,chao,desenha,tela,aro,joia,pinta,vulto,
+g.MXAmuletos={LISTA,ESPACOS,N,POR,tem,usa,faltam,troca,ganha,limpa,comeca,vale,dano,moeda,loja,bloqueia,sofre,salva,isca,morreu,tick,ritmo,ents,chao,desenha,tela,aro,joia,pinta,desfaz,vulto,
  get colecao(){return dados.tem},get usados(){return dados.usa},get ativos(){return [...ativos]},get iscas(){return iscas},get efeitos(){return fx},get coroado(){return coroado},get face(){return face},get lentoAte(){return lentoAte}};
 })(globalThis);

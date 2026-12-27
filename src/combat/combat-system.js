@@ -38,6 +38,7 @@
       clampEntity(enemy,enemy.radius||12);
     }
 
+    const PAUSA_DO_GELO=2500;
     function applyClassHitEffect(proj,enemy){
       const owner=proj.owner;
       if(!owner)return;
@@ -54,17 +55,22 @@
         // applySlow — e por isso ignorava as duas imunidades do Cavaleiro
         // Demonio, que a configuracao dele declara desde sempre.
         if(enemy.frozen)return;
-        if(enemy.slowed&&!enemy.freezeImmune){
+        /* Com vários cajados, dois acertos voltavam a congelar no mesmo instante do degelo e a
+           horda nunca andava. Quem descongela fica um tempo só lento antes de congelar de novo. */
+        const agora=globalThis.MXTempo?.agora()??performance.now(),gela=!enemy.freezeImmune&&agora>=(enemy._degelo||0);
+        if(enemy.slowed&&gela){
           enemy.frozen=true;
           enemy.frozenTimer=2000;
+          enemy._degelo=agora+2000+PAUSA_DO_GELO;
           enemy.slowed=false;
           spawnParts(enemy.x,enemy.y,'#aaeeff',8,50);
         }else if(!enemy.slowImmune){
           enemy.slowed=true;
           enemy.slowTimer=owner.slowDur*(1+(getShopEffect(owner).elementDuration||0));
-          if(owner.instantFreeze&&!enemy.freezeImmune){
+          if(owner.instantFreeze&&gela){
             enemy.frozen=true;
             enemy.frozenTimer=2000;
+            enemy._degelo=agora+2000+PAUSA_DO_GELO;
           }
         }
       }else if(cid==='warrior'){
@@ -89,10 +95,10 @@
       }else if(cid==='viking'){
         if(owner.berserkActive){
           /* Um giro acerta vários de uma vez e cada acerto curava por inteiro: na horda o Viking
-             não morria. O Grito agora devolve no máximo 5% da vida por segundo. */
+             não morria. O Grito agora devolve no máximo 4% da vida por segundo. */
           const agora=globalThis.MXTempo?.agora()??performance.now();
           if(agora-(owner._grito??-Infinity)>=1000){owner._grito=agora;owner._gritoCura=0;}
-          const cura=Math.min(proj.dmg*owner.lifeSteal,owner.maxHp*.05-owner._gritoCura);
+          const cura=Math.min(proj.dmg*owner.lifeSteal,owner.maxHp*.04-owner._gritoCura);
           if(cura>0){owner._gritoCura+=cura;healPlayer(owner,cura,owner.x,owner.y);}
         }
         const bloodWeapon=proj.weapon?.type==='viking_bloodaxe'?proj.weapon:null;

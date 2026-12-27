@@ -141,7 +141,6 @@ body.campaign-hud-active #necromancer-resource-hud{border-color:#6a946e;backgrou
 body .menu-btn,body .coll-tab,body .shop-item,body .cs-atributo,body .pr-stat,body .contract-card{font-family:var(--rv-sans)}
 body .menu-panel,body .pr-stat,body #collection-screen .coll-detail{background:linear-gradient(155deg,#1e1a2bee,#100d1beb);border-color:#675039}
 body .menu-btn{font-weight:600;letter-spacing:.065em}
-body #pause-menu .pause-sub{color:#c6b6cb}
 .rv-guide{margin:auto;color:#f0ddbb;padding:24px;background:#100e1ffc;border:1px solid #cfa66c;width:min(540px,93vw);max-height:86vh;overflow:auto;font:15px/1.42 var(--rv-sans)}
 .rv-guide::backdrop{background:#060413bc}
 .rv-guide h2{font:24px Georgia;color:#ffd596}
