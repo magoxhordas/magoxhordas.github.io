@@ -113,7 +113,7 @@ const conq=ler('src/progression/achievement-system.js');
 for(const f of ['onDamage','onEnemyKilled','onCritical']){const i=conq.indexOf('function '+f+'(');ok(i>0&&!conq.slice(i,conq.indexOf('\n  function ',i+9)).includes('getSnapshot'),f+' voltou a copiar a partida a cada golpe')}
 
 /* ── Pet selvagem depois de onda de chefe: a onda precisa poder acabar de novo ── */
-ok(/\}else if\(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==30\)\{[^}]*if\(endWave\(\)\) return;/.test(ler('src/core/game-loop.js')),'onda de chefe sem chefe volta a prender a partida')
+ok(/\}else if\(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==CAMPAIGN_LAST_WAVE\)\{[^}]*if\(endWave\(\)\) return;/.test(ler('src/core/game-loop.js')),'onda de chefe sem chefe volta a prender a partida')
 
 /* ── A magia das bênçãos fere, mas chefe e pet morrem pelas próprias mãos (prêmio, segunda vida, captura) ── */
 {

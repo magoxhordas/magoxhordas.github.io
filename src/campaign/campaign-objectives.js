@@ -109,7 +109,7 @@
   /* A fissura infernal continua de fora de proposito: e' uma RACHADURA no
      chao, desenhada como decalque, e barrar quem passa por cima dela seria
      mentira. O casulo entrou: e' um corpo pendurado, nao um desenho de piso. */
-  const SOLIDOS=Object.freeze(['bone_altar','dark_altar','demon_altar','obelisk','fire','spider_nest','ancient_chest','survivor_web','ship_cannon']);
+  const SOLIDOS=Object.freeze(['bone_altar','dark_altar','demon_altar','obelisk','fire','spider_nest','ancient_chest','survivor_web','ship_cannon','gorgon_idol']);
 
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const distance=(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0));
@@ -158,7 +158,7 @@
   }
   /* Vida dos mini-chefes por onda, no Normal. Sobem com a força do herói: com os valores antigos
      o da onda 4 durava meio minuto e o da 23 caía em nove segundos. O Códex lê daqui. */
-  const MINI_HP=Object.freeze({4:3500,9:3000,14:5400,18:8600,23:11500,28:12500});
+  const MINI_HP=Object.freeze({4:3500,9:3000,14:5400,18:8600,23:11500,28:12500,33:24000});
   const OBJECTIVE_WAVES=Object.freeze({
     2:Object.freeze({id:'bone_altars',title:'Altares de Ossos',required:true}),
     3:Object.freeze({id:'dark_choice',title:'O Preço da Escuridão',required:true}),
@@ -182,6 +182,11 @@
     28:Object.freeze({id:'kraken',title:'Kraken do Porão',required:true}),
     29:Object.freeze({id:'hull_breach',title:'O Casco Cede',required:true}),
     30:Object.freeze({id:'hydra',title:'Três Cabeças',required:false}),
+    // Capítulo VII: a lógica destas ondas está em greece-campaign.js.
+    32:Object.freeze({id:'crowd_favor',title:'A Vontade do Público',required:true}),
+    33:Object.freeze({id:'chimera',title:'Quimera',required:true}),
+    34:Object.freeze({id:'gorgon_eyes',title:'Olhos da Górgona',required:true}),
+    35:Object.freeze({id:'medusa',title:'Não Olhe para Ela',required:false}),
   });
 
   const POSITIONS=Object.freeze({
@@ -364,12 +369,14 @@
     // Apoio de um chefe do Modo Chefão: a hidra precisa dos canhões também por lá.
     function startSupport(id){
       cleanupCurrent('support-start');
-      if(deps.isDungeon()||!noNavio(id))return false;
-      current={wave:Number(deps.getWave())||0,id,title:'Três Cabeças',required:false,complete:false,targets:[],elapsed:0,data:{},active:true,apoio:true};
-      global.MXNavio.iniciar(id,ferramentasDoNavio());refreshUi(true);return true;
+      const cenario=doCenario(id);if(deps.isDungeon()||!cenario)return false;
+      current={wave:Number(deps.getWave())||0,id,title:id==='medusa'?'Não Olhe para Ela':'Três Cabeças',required:false,complete:false,targets:[],elapsed:0,data:{},active:true,apoio:true};
+      cenario.iniciar(id,ferramentasDoCenario());refreshUi(true);return true;
     }
-    function noNavio(id){return Boolean(global.MXNavio?.IDS.includes(id));}
-    function ferramentasDoNavio(){
+    /* Navio e arena têm módulo próprio: o que cuida deste objetivo, se houver. */
+    const cenarios=()=>[global.MXNavio,global.MXGrecia].filter(Boolean);
+    function doCenario(id){return cenarios().find(m=>m.IDS.includes(id))||null;}
+    function ferramentasDoCenario(){
       return {deps,makeTarget,complete,spawnObjectiveEnemy,hpScale:Math.max(.8,Number(deps.getObjectiveHpScale?.()||1))};
     }
     function isDuelActive(){return Boolean(current.duel&&current.active&&!current.complete);}
@@ -377,7 +384,7 @@
     function getBossTarget(){return current.active?alive(current.targets).find(target=>target.kind==='hunter_spider')||null:null;}
 
     function startWave(wave){
-      cleanupCurrent('wave-change');global.MXNavio?.novaOnda(wave);
+      cleanupCurrent('wave-change');for(const m of cenarios())m.novaOnda(wave);
       if(!validCampaign())return false;
       expireModifiers(wave);
       if(wave>5)buffs.skeletonKingDamage=0;
@@ -466,8 +473,11 @@
         // Chefe de verdade com vida de mini-chefe, como o Brutamontes da onda 4.
         current.data.kraken=deps.spawnKraken?.(Math.round(MINI_HP[28]*hpScale))||null;
         if(!current.data.kraken)complete();
-      }else if(noNavio(definition.id)){
-        global.MXNavio.iniciar(definition.id,ferramentasDoNavio());
+      }else if(definition.id==='chimera'){
+        current.data.quimera=deps.spawnChimera?.(Math.round(MINI_HP[33]*hpScale))||null;
+        if(!current.data.quimera)complete();
+      }else if(doCenario(definition.id)){
+        doCenario(definition.id).iniciar(definition.id,ferramentasDoCenario());
       }
       refreshUi(true);return true;
     }
@@ -1214,6 +1224,10 @@
         const vivo=deps.getMiniboss?.();
         if(!vivo||vivo.dead||vivo!==current.data.kraken)complete('O KRAKEN AFUNDOU FERIDO');
       }
+      if(current.id==='chimera'&&!current.complete&&current.data.quimera){
+        const vivo=deps.getMiniboss?.();
+        if(!vivo||vivo.dead||vivo!==current.data.quimera)complete('AS TRÊS CABEÇAS SE CALARAM');
+      }
       if(current.id==='bone_altars'&&!current.complete){
         current.data.spawnTimer-=ms;
         if(current.data.spawnTimer<=0&&objectiveSpawns().length<6){
@@ -1359,13 +1373,13 @@
     }
     function onWaveEnd(wave){
       if(current.wave!==wave)return;
-      clearPlayerEnvironmentFlags();cleanupCurrent('wave-end');global.MXNavio?.encerrar();
+      clearPlayerEnvironmentFlags();cleanupCurrent('wave-end');for(const m of cenarios())m.encerrar();
     }
     function getCombatTargets(){
       const alvos=validCampaign()?alive(current.targets).filter(target=>target.damageable&&target.autoTarget):[];
-      // Barris rolando e as cabeças laterais da hidra também são alvos.
-      const doNavio=global.MXNavio?.alvos()||[];
-      return doNavio.length?alvos.concat(doNavio):alvos;
+      // Barris rolando, as cabeças laterais da hidra e as cobras da Medusa também são alvos.
+      const extras=cenarios().flatMap(m=>m.alvos());
+      return extras.length?alvos.concat(extras):alvos;
     }
     function getCurrentDefinition(){return OBJECTIVE_WAVES[current.wave]||null;}
 
@@ -1396,7 +1410,11 @@
         const kraken=deps.getMiniboss?.(),vivo=kraken&&!kraken.dead&&kraken===current.data.kraken;
         return {...base,detail:'Fuja das marcas no chão. Bata quando um braço ficar preso ou ele ficar tonto.',progress:vivo?1-kraken.hp/kraken.maxHp:1};
       }
-      if(noNavio(current.id))return {...base,...global.MXNavio.hud()};
+      if(current.id==='chimera'){
+        const fera=deps.getMiniboss?.(),vivo=fera&&!fera.dead&&fera===current.data.quimera;
+        return {...base,detail:fera?.phase2?'Furiosa, as três cabeças atacam em sequência. Bata quando ela parar para respirar.':'Olhe qual cabeça acorda: leão cospe fogo, bode salta, serpente envenena.',progress:vivo?1-fera.hp/fera.maxHp:1};
+      }
+      if(doCenario(current.id))return {...base,...doCenario(current.id).hud()};
       if(current.id==='bone_altars')return {...base,detail:`Destrua os altares · ${living.length}/3 restantes`,progress:(3-living.length)/3};
       if(current.id==='dark_choice')return {...base,detail:current.data.revealed?'Aproxime-se e escolha um destino compartilhado.':'O ritual está se formando...',progress:current.data.revealed?undefined:current.elapsed/current.data.revealAt};
       if(current.id==='brute'){
@@ -1457,9 +1475,9 @@
 
     function getSolidTargets(){
       const solidos=alive(current.targets).filter(target=>SOLIDOS.indexOf(target.kind)>=0);
-      // Os rombos do convés continuam no lugar mesmo entre uma onda e outra.
-      const rombos=global.MXNavio?.solidos()||[];
-      return rombos.length?solidos.concat(rombos):solidos;
+      // Os rombos do convés e as estátuas da arena continuam no lugar entre uma onda e outra.
+      const fixos=cenarios().flatMap(m=>m.solidos());
+      return fixos.length?solidos.concat(fixos):solidos;
     }
 
     /* == BALAO DE FALA ==

@@ -354,4 +354,4 @@ function bucaneiro(dir,est,i){
  if(o.vento){const s0=o.vento;for(const k of [-3,0,3]){const a=S(soma(J.peito,[4+s0*2,k,11-s0*3])),b=S(soma(J.peito,[11+s0*2,k,5-s0*3.4]));if(!v.costas)t.linha(a[0],a[1],b[0],b[1],k?'#8fb2d8':'#e6f2ff')}}
  return t;
 }
-module.exports={L2,perna,braco,N,CX,PE,C,chave,seres:{grumete:{desenha:grumete,quadros:{idle:6,walk:8,hit:12,morte:8}},pistoleiro:{desenha:pistoleiro,busto:44,quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,8,72,74]},bucaneiro:{desenha:bucaneiro,quadros:{idle:6,walk:8,hit:14,surge:8,sem_idle:6,sem_walk:8,morte:8},zoom:[8,8,72,74]}}};
+module.exports={L2,perna,braco,N,CX,PE,C,chave,seres:{grumete:{desenha:B.caiDeLado(grumete),quadros:{idle:6,walk:8,hit:12,morte:8}},pistoleiro:{desenha:B.caiDeLado(pistoleiro),busto:44,quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,8,72,74]},bucaneiro:{desenha:B.caiDeLado(bucaneiro),quadros:{idle:6,walk:8,hit:14,surge:8,sem_idle:6,sem_walk:8,morte:8},zoom:[8,8,72,74]}}};

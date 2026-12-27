@@ -462,6 +462,90 @@ MXBossVoices.hero('mage',{
    C: Achamos um livro seu na gengiva. Muito chato.
    H: Ninguém pediu resenha!`
  },
+ boss_chimera:{
+  any:`
+   C: Silêncio na plateia! Entra em cena o maior leão de toda a Grécia!
+   H: Leão, bode e cobra. Isso não é uma fera, é uma feira.
+   C: Não existe bode nenhum. Bééé. Eu não disse isso.
+   H: Disse, sim. E foi a coisa mais inteligente que saiu daí.
+
+   C: Admire a juba, mago! Mil batalhas e nenhum fio fora do lugar!
+   H: Tem um chifre fora do lugar. Bem no meio das costas.
+   C: É um acessório! Está na moda!
+   H: O acessório está mastigando a sua juba.
+
+   C: Fui criado pelos deuses em pessoa!
+   H: Numa sexta à tarde, com as peças que sobraram.
+   C: Como OUSA falar assim da minha família?
+   H: Eu tenho diploma em criação de monstros. Você seria reprovado.
+
+   C: O público me ama! Ouça os aplausos!
+   H: Eles são de pedra. Não podem ir embora.
+   C: Então ficaram porque quiseram!
+   H: Reveja essa frase com o seu bode. Ele parece mais lúcido.`,
+  won:`
+   C: Aquela derrota foi atuação! Eu morri com muito sentimento!
+   H: O bode também atuou? Porque ele desmaiou antes de eu chegar.
+   C: Não fale do bode! Ele ficou com os aplausos!
+   H: Com razão. Foi o único que sabia a fala.
+
+   C: Hoje eu trouxe um roteiro novo. No fim, quem morre é você.
+   H: Deixe-me corrigir. Faltam vírgulas e sobra leão.
+   C: O bode comeu a última página!
+   H: Então o final é meu. Com fogos e explosão.`,
+  lost:`
+   C: Da última vez você errou o feitiço e virou o seu chapéu do avesso.
+   H: Foi um teste! Um teste de campo!
+   C: O bode comeu o chapéu. Disse que tinha gosto de derrota.
+   H: Hoje ele prova o cajado. Está bem mais apimentado.
+
+   C: Voltou para o bis? A plateia ainda ri do seu tombo.
+   H: Era um passo de dança arcana, seu tapete com pretensão.
+   C: Tapete?! Eu sou estrela desta arena!
+   H: Vai ficar lindo na minha sala. Do lado da lareira.`
+ },
+ boss_medusa:{
+  any:`
+   C: Olhe para mim, mago. Só um instante. Prometo que não dura.
+   H: Conheço esse truque. Li três livros sobre a senhora.
+   C: E o que eles diziam de mim?
+   H: Que o cabelo é difícil de pentear. E morde.
+
+   C: Você daria uma bela estátua. Só preciso tirar esse chapéu.
+   H: O chapéu fica! Ele é a melhor parte!
+   C: Nisso nós concordamos. O resto é entulho.
+   H: Entulho com cajado, minha senhora. Repare na faísca.
+
+   C: O meu cabelo está perguntando se você é sempre tão convencido.
+   H: Diga às minhocas que é talento natural.
+   C: Elas ouviram. Elas são cobras.
+   H: Então são cobras com dificuldade de interpretar texto.
+
+   C: Todos os grandes sábios já estão na minha galeria.
+   H: Se fossem sábios, teriam trazido um espelho.
+   C: E você trouxe?
+   H: ...Eu trouxe um livro sobre espelhos. Dá no mesmo.`,
+  won:`
+   C: Você cortou o meu pescoço e ainda reclamou do meu hálito!
+   H: Era preciso registrar. Para a ciência.
+   C: Colaram a cabeça torta! Agora só olho para a esquerda!
+   H: Ótimo. Eu ataco pela direita.
+
+   C: Fiquei três dias dentro de um saco, mago. UM SACO.
+   H: Era uma sacola arcana. De muito boa marca.
+   C: Tinha um sanduíche velho lá dentro!
+   H: Ah, então foi aí que ele foi parar!`,
+  lost:`
+   C: Você virou pedra no meio de uma frase. Foi um alívio geral.
+   H: Era a melhor parte do discurso!
+   C: Usei você para segurar a porta por uma semana.
+   H: Uma porta muito culta, então. De nada.
+
+   C: Ainda tenho a sua estátua. A boca aberta serve de ninho.
+   H: Passarinhos de bom gosto, pelo visto.
+   C: São pombos.
+   H: ...Agora é pessoal.`
+ },
  ignis:{
   any:`
    C: — Esse é o jantar? — Não, é o palito! — Eu quero o palito!

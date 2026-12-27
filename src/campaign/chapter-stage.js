@@ -9,11 +9,13 @@ const cache=new Map();
 const still=()=>document.body.classList.contains('rv-still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=t=>min(1,max(0,t));
 let show=null,raf=0;
+// Capítulos com cena própria: céu vivo, peças soltas, tremor e o que passa na frente.
+const arte=n=>n===6?g.MXTravessiaNavio:n===7?g.MXTravessiaArena:null;
 function pictures(number){
  if(!cache.has(number))cache.set(number,['sky','realm','cliff'].map(layer=>{
   const image=new Image();image.src='assets/crossings/'+number+'-'+layer+'.png';return image;
  }));
- if(number===6)g.MXTravessiaNavio?.preparar();
+ arte(number)?.preparar();
  return cache.get(number);
 }
 pictures(1);
@@ -118,8 +120,8 @@ function weather(ch,t){
    rect(x,237+age*40,2,1+j%3,'#ffca58');
   }
   c.globalAlpha=1;
- }else if(n===6){
-  g.MXTravessiaNavio?.cena(c,t,glow,still());
+ }else if(n>5){
+  arte(n)?.cena(c,t,glow,still());
  }else{
   glow(504,88,67+11*sin(t*3),'#ff8124ac');
   // Projeções da caldeira em trajetórias balísticas.
@@ -201,11 +203,12 @@ function paint(scene,t){
   c.save();
   const x=round(min(704-W,max(0,x0+travel*[3,12,27][i])));
   const y=round(max(0,min(396-H,y0+travel*[2,4,8][i])));
-  c.translate(-x,-y+(ch.number===6?g.MXTravessiaNavio?.tremor(t,still())||0:0));
+  c.translate(-x,-y+(arte(ch.number)?.tremor(t,still())||0));
   c.drawImage(im,0,0);
-  if(i===0&&ch.number===6)g.MXTravessiaNavio?.ceu(c,t,still());
+  if(i===0)arte(ch.number)?.ceu(c,t,still(),glow);
   if(i===1)weather(ch,t);
   if(i===2){
+   arte(ch.number)?.frente?.(c,t,glow);
    if(ch.number===1){
     for(const [u,v] of [[324,233],[352,273],[593,244]]){
      const a=sin(t*3+u),x=u+2*a,y=v+sin(t*4+u)*2;
@@ -247,7 +250,7 @@ function lettering(title,tint){
    const mid=x+floor(w/2);
    if(ch==='Ã'||ch==='Õ'){
     glyph(mid-3,y-3,3,2,i);glyph(mid,y-2,3,2,i);glyph(mid+3,y-3,1,2,i);
-   }else if(ch==='É'){
+   }else if(ch==='É'||ch==='Ó'){
     for(let j=0;j<3;j++)glyph(mid+2-j,y-4+j,2,2,i);
    }
    rows.forEach((v,k)=>{

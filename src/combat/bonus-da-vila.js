@@ -1,6 +1,6 @@
 /* Bônus da vila que agem dentro da partida: Arma de Partida, Solado de Ferro, Bigorna de Viagem,
    runas de Espinhos e do Trovão (Oficina), Segunda Leitura, Padroeiro, Troféu Vivo e Crédito
-   (Merlin) e os golpes dos Ecos da Hidra.
+   (Merlin) e os golpes dos Ecos da Hidra e da Medusa.
 
    Os preços moram em src/camp/workshop.js e src/progression/persistent-data.js; os números, em
    META_BONUS. As durações contam o tempo de luta: pausa e loja não gastam nada.
@@ -16,6 +16,9 @@ const chefe=e=>CampProgressionSystem.isBoss(e)||!!e.type?.startsWith?.('boss');
 const CFG=Object.freeze({
  bocas:7,bocasDano:.5,bocasPasso:130,       // Eco Três Bocas: de quantos em quantos, força e intervalo
  mare:{raio:240,forca:150,lento:2200},      // Eco Maré Cheia
+ olhar:{espera:9000,alcance:260,pedra:1700,dispara:430},     // Eco Olhar de Pedra
+ cobra:{espera:3000,alcance:140,dano:.7,morde:190},          // Eco Cabelo Vivo
+ pele:{some:1500,estoura:900,raio:110,dano:1},               // Eco Troca de Pele
  trovao:{alcance:190,espera:900},           // o raio não cai duas vezes no mesmo instante
  espinhosNoChefe:600,                       // encostar no chefe fere sem parar; o espinho, não
  solado:{folga:10,frente:34,lado:40},
@@ -179,29 +182,62 @@ function mare(pl){
  triggerScreenShake(6,220);Audio.reforged('rupture');
 }
 
+/* ── Ecos da Medusa ── */
+const vivo=e=>e&&!e.dead&&e.hp>0;
+function gorgona(pl){
+ const c=CFG.olhar,alvo=perto(pl.x,pl.y,c.alcance,new Set()).find(e=>!chefe(e)&&!e.objectiveTarget&&!e.frozen&&!e.freezeImmune);if(!alvo)return false;
+ poe({t:'gorgona',pl,alvo,lado:alvo.x<pl.x?-1:1,dura:940,faz:{em:c.dispara,fn(){
+  if(!vivo(alvo)||alvo.frozen)return;
+  alvo.frozen=true;alvo.slowed=false;alvo.frozenTimer=c.pedra;alvo._pedra=true;Audio.reforged('grecia','pedra');
+  spawnParts(alvo.x,alvo.y-6,'#d9d4c8',9,46);spawnParts(alvo.x,alvo.y-6,'#c78aee',5,40);
+ }}});
+ Audio.reforged('grecia','abre');return true;
+}
+function cobra(pl){
+ const c=CFG.cobra,alvo=perto(pl.x,pl.y,c.alcance,new Set())[0];if(!alvo)return false;
+ const lado=alvo.x<pl.x?-1:1;
+ poe({t:'cobra',pl,alvo,lado,x:pl.x,y:pl.y,u:alvo.x,v:alvo.y-6,s:pl._cobraN=(pl._cobraN||0)+1,dura:560,faz:{em:c.morde,fn(){
+  if(!vivo(alvo))return;
+  fere(pl,alvo,pl.dmg*c.dano,'medusa_cobras','Cabelo Vivo');spawnParts(alvo.x,alvo.y-6,'#7fd68c',6,44);
+  if(typeof marcarElemento==='function')marcarElemento(alvo,'poison',520);
+ }}});
+ Audio.reforged('grecia','sibilo');return true;
+}
+/* A casca é um retrato do herói no instante em que ele sai de dentro dela. */
+function pele(pl){
+ const c=CFG.pele,x=pl.x,y=pl.y;pl.inv=true;pl.invT=max(pl.invT||0,c.some);
+ poe({t:'pele',pl,x,y,tela:cena()?.casca(pl)||null,dura:c.estoura+520,faz:{em:c.estoura,fn(){
+  for(const e of perto(x,y,c.raio,new Set())){fere(pl,e,pl.dmg*c.dano,'medusa_pele','Troca de Pele');const d=hypot(e.x-x,e.y-y)||1;empurra(e,(e.x-x)/d*46,(e.y-y)/d*46,200)}
+  spawnParts(x,y-8,'#e6dce4',14,90);triggerScreenShake(5,180);Audio.reforged('rupture');
+ }}});
+ Audio.reforged('grecia','sibilo');
+}
+/* Recarga que só zera quando há em quem usar. */
+const recarrega=(pl,id,dt,espera,fn)=>{if(!pl._campEchoes?.has(id))return;const k='_t_'+id;pl[k]=(pl[k]??espera*.4)-dt*1000;if(pl[k]<=0)pl[k]=fn(pl)?espera:220};
+
 /* ── Merlin ── */
 const peso=id=>{const nv=min(3,merlin('destino_padroeiro'));return nv&&campanha()&&CampProgressionSystem.patron()===id?META_BONUS.padroeiro[nv-1]:1};
 function gastaLeitura(){if(leituras<1)return false;leituras--;return true}
-const RELIQUIAS=['skeleton_king','aracne','ice_giant','worm','balrog'];
+const RELIQUIAS=['skeleton_king','aracne','ice_giant','worm','balrog','hydra'];
 function trofeu(onda=wave){
  const nv=min(3,merlin('destino_trofeu'));if(!nv||!campanha())return;
  trofeus++;
  const total=trofeus*META_BONUS.trofeu[nv-1];
  for(const pl of [player,player2])if(pl)pl._trofeuVivo=total;
  // Sai no começo da onda seguinte: o chefe acabou de cair e a tela ainda é dele.
- const id=RELIQUIAS[max(0,min(4,R(onda/5)-1))];
+ const id=RELIQUIAS[max(0,min(RELIQUIAS.length-1,R(onda/5)-1))];
  for(const pl of herois())poe({t:'trofeu',pl,id,cor:'#ffab3c',dura:2180,avisa:pl===player?{em:300,texto:'TROFÉU VIVO: +'+porCento(total)+' DE DANO',sobe:126}:null});
 }
 
 /* ── Relógio ── */
 const temDesenho=()=>['talismã_espinhos','talismã_trovao','solado_ferro','bigorna_viagem','primeira_arma'].some(oficina)||['destino_credito','destino_trofeu'].some(merlin)
- ||herois().some(pl=>['hidra_bocas','hidra_mare','hidra_cabeca'].some(id=>pl._campEchoes?.has(id)));
+ ||herois().some(pl=>['hidra_bocas','hidra_mare','hidra_cabeca','medusa_olhar','medusa_cobras','medusa_pele'].some(id=>pl._campEchoes?.has(id)));
 function tick(dt){
  // A folha desce no começo da partida, e só para quem vai usar.
  if(!visto){visto=true;if(temDesenho())cena()?.baixa()}
  const nv=CampProgressionSystem.talismaNivel('talismã_trovao'),pede=nv?META_BONUS.trovao_acertos[min(3,nv)-1]:0;
  for(const pl of herois()){
-  repete(pl);
+  repete(pl);recarrega(pl,'medusa_olhar',dt,CFG.olhar.espera,gorgona);recarrega(pl,'medusa_cobras',dt,CFG.cobra.espera,cobra);
   if(pl.dir==='left')pl._ladoBonus=-1;else if(pl.dir==='right')pl._ladoBonus=1;
   // Estática no corpo quando faltam poucos acertos para o raio.
   const falta=pede-(pl._trovao||0);pl._estatica=!pede||falta>3?0:falta>1?1:2;
@@ -216,12 +252,13 @@ function tick(dt){
   // Bigorna e saco esperam a luta começar para escolher o lugar.
   if(o.x===undefined&&o.pl){o.x=o.pl.x+(o.lado??0)*52;o.y=o.pl.y+(o.t==='credito'?22:15);if(!o.lado&&o.t==='credito')o.y+=16}
   o.ms+=dt*1000;
+  if(o.faz&&o.ms>=o.faz.em){const f=o.faz.fn;o.faz=null;f()}
   if(o.avisa&&o.ms>=o.avisa.em){spawnLevelUpNotice(o.pl.x+.5,o.pl.y-o.avisa.sobe,o.avisa.texto,o.pl.idx||0);o.avisa=null}
  }
  fx=fx.filter(o=>o.ms<o.dura);
 }
 const chao=c=>cena()?.chao(c,fx),desenha=c=>{if(fx.length)cena()?.desenha(c,fx)},ents=c=>cena()?.ents(c,fx,herois(),agora())||[],aro=pl=>fx.length?cena()?.aro(pl,fx)||null:null;
 
-g.MXBonus={CFG,fere,empurra,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
+g.MXBonus={CFG,fere,empurra,comeca,naLargada,fusao,espinhos,acertou,passo,atacou,mare,pele,peso,gastaLeitura,trofeu,tick,chao,ents,desenha,aro,
  get leituras(){return leituras},get trofeus(){return trofeus},get efeitos(){return fx}};
 })(globalThis);

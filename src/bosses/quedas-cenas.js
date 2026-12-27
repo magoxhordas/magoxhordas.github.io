@@ -51,6 +51,7 @@
   if(s<dur){const k=max(0,s/dur);return {x:mist(x0,x1,k),y:y0+v*k+a*k*k,ang:a1*.8*k}}
   const u=pulo?min(1,(s-dur)/pulo):1;return {x:x1+rola*(1-(1-u)**2),y:y1-4*quica*u*(1-u),ang:a1*(.8+.2*u),bateu:true};
  }
+ Q.util={rnd,box,limites,som,treme,vez,base,solta,anda,pintaGraos,mancha,voo,faixa,suave,mist};
  const AREIA=['#f6d489','#d9a552','#a8722f','#6d451d'],TABUA=['#a37248','#5d4030','#e2b070'],AGUA=['#bdf5e2','#5fc7ae','#eafff8'],TINTA=['#150820','#2a0f3a','#4a1a52','#94346b'];
 
  /* ── Verme Devorador: ergue-se, urra, tomba e devolve tudo o que engoliu. A areia fica com ele ── */
@@ -201,5 +202,36 @@
     if(t<3.82)Q.quadro(c,'chaminha',p+(o.azul?16:0),o.x+2,o.y-g.MXBorralho.CFG.esc*27-pulo-susto+(s<.1?14*(1-s/.1):0),2);
    }
    pintaGraos(c,o);
+  }};
+
+ /* ── Quimera: o bode cai, a juba apaga e o leão tomba. Sobra a serpente da cauda, que olha em volta,
+    entende que ficou sozinha, tenta fugir (está presa no corpo) e desmaia de propósito ── */
+ const COBRA=[[1.36,34,8,.3],[1.9,34,8,.3],[2.16,30,-64,PI/2],[2.3,20,-62,PI],[2.56,18,-62,PI],[2.68,44,-60,0],[2.92,46,-60,0],[3.04,14,-50,PI*.8],[3.3,14,-50,PI*.8],[3.42,28,-66,PI/2],[3.6,28,-66,PI/2],[3.82,132,-20,-.1],[3.92,18,-54,PI/2],[4.12,30,-74,PI/2],[4.24,26,-76,PI/2],[4.46,74,10,.2],[4.6,72,10,.2]];
+ function serpenteViuva(t){
+  for(let i=1;i<COBRA.length;i++)if(t<COBRA[i][0]){const [a,x,y,g0]=COBRA[i-1],[b,X,Y,g1]=COBRA[i],k=suave(faixa(t,a,b));return {x:mist(x,X,k),y:mist(y,Y,k),ang:mist(g0,g1,k)}}
+  const [,x,y,ang]=COBRA.at(-1);return {x,y,ang};
+ }
+ C.boss_chimera={dura:4.9,zoom:1.42,alto:58,
+  marcos:[[0,'queda','pancada',9],[.24,'windup','boss_chimera',0],[.44,'queda','bonk',4],[.7,'queda','sopro',0],[1.02,'queda','pancada',13],[1.1,'rupture','boss_chimera',0],[1.4,'queda','sopro',0],[2.02,'grecia','sibilo',0],[3.06,'queda','coroa',0],[3.62,'queda','rasga',0],[3.92,'queda','bonk',3],[4.46,'queda','pata',3],[4.5,'plateia','vaia',0]],
+  monta(b){return base(b.x,b.y+g.MXQuimera.CFG.pe,{vira:b.facing>0,mx:b.x+(b.facing>0?-18:18)})},
+  passo(o,dt,t){
+   anda(o,dt);const s=o.vira?1:-1,nova=q=>F(t*q)!==F((t-dt)*q);
+   if(t<1.1&&nova(16))solta(o,o.x+s*rnd(12,46),o.y-rnd(40,96)*(1-t*.5),2,26,['#ffd24a','#ff962a','#e8501c'],{alto:2,dura:.7});
+   if(t>1&&t<3.4&&nova(7))solta(o,o.x+s*rnd(20,48),o.y-rnd(18,34),2,12,['#6c6470','#4a4450','#8f8790'],{alto:4,dura:1});
+   vez(o,t,1.02,()=>solta(o,o.x+s*10,o.y,30,96,['#8a80a4','#5f5580','#b4a8c8'],{alto:.8}));
+   vez(o,t,3.92,()=>solta(o,o.x-s*30,o.y-20,8,34,['#7fd68c','#38a677']));vez(o,t,4.46,()=>solta(o,o.x-s*104,o.y+6,14,44,['#8a80a4','#5f5580','#b4a8c8'],{alto:.8}));
+  },
+  pinta(c,o,t){
+   const d=o.vira?-1:1,i=min(13,t/.12),x=o.x+(t<.28?sin(t*120)*4:t>3.62&&t<3.84?d*3:0),r=g.MXQuimera.ponto('rabo','morte',13,'side',o.vira,x,o.y),viva=i>=11,h=serpenteViuva(t);
+   mancha(c,o.x+d*8,o.y+4,70,14,.34);
+   if(viva&&g.MXSerpe){
+    // De pé, o corpo dela sai para fora e sobe em S; correndo, estica até não dar mais.
+    const X=r.x+d*h.x,Y=o.y+h.y-(h.y<0?6:0)+(t>2.2&&t<3.6?sin(t*5)*2:0),alto=faixa(-h.y,4,60),treme_=t>3.4&&t<3.62?sin(t*90)*2:0,cx=r.x+d*mist(h.x*.5,46,alto),cy=mist(o.y+4,o.y-2,alto),P=[];
+    for(let n=0;n<=18;n++){const u=n/18,v=1-u;P.push([v*v*r.x+2*v*u*cx+u*u*X+sin(u*7+t*4)*2.4*sin(u*PI)+treme_*u,v*v*r.y+2*v*u*cy+u*u*Y,mist(8,6.4,u)])}
+    mancha(c,X,o.y+8,14,4,.24);g.MXSerpe.corpo(c,P,{pele:'verde'});const ang=o.vira?PI-h.ang:h.ang;g.MXSerpe.cabeca(c,X+treme_,Y-2,ang,{boca:t>4.3?1:t>3.62&&t<3.92?2:0,esc:1.8});
+    if(t>3.06&&t<3.36){const p=(t-3.06<.08?6:0);box(c,X-3,Y-52-p,7,18,'#1a1020');box(c,X-1,Y-50-p,3,10,'#fff2a8');box(c,X-1,Y-38-p,3,3,'#fff2a8')}
+    if(t>3.38&&t<3.64)for(const [a,b] of [[-20,-20],[18,-26],[24,-10]])box(c,X+a,Y+b+(t-3.38)*40,3,5,'#9fe0ff');
+   }
+   g.MXQuimera.quadro(c,'morte',i,'side',o.vira,x,o.y);pintaGraos(c,o);
   }};
 })(globalThis);

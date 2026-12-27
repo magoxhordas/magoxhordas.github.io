@@ -360,9 +360,6 @@ body.mx-tela-cheia #canvas {
       rgba(4,3,9,.90) 0%, rgba(4,3,9,.80) 42%,
       rgba(4,3,9,.55) 68%, rgba(4,3,9,.88) 100%);
   }
-  /* justify-self, nao align-self: o painel virou GRADE, e ali align-* e' o
-     eixo vertical. Com align-self o logo continuava colado a esquerda. */
-  .mp-logo { width:min(320px,86%); justify-self:center; }
   .mp-menu { --mp-trilha:18px; width:100%; gap:3px; }
   .mp-item {
     min-height:var(--touch-target);
@@ -710,7 +707,6 @@ body.mx-tela-cheia #canvas {
     padding:max(5px,var(--safe-top)) max(10px,var(--safe-right))
       max(5px,var(--safe-bottom)) max(15px,var(--safe-left));
   }
-  .mp-logo { width:min(260px,100%); }
   .mp-menu { --mp-trilha:16px; gap:1px; }
   .mp-item {
     min-height:32px; padding:3px 10px;

@@ -142,4 +142,4 @@ function lobo(dir,est,i){
  if(est==='hit'&&i>=4&&i<=6)fila.poe(-20,c=>{for(const [l,u,k] of [[-3,18,9],[3,13,12],[0,22,7],[-4,9,8]]){const a=S(corpo(-14,l,u)),b=S(corpo(-14-k,l,u));c.linha(a[0],a[1],b[0],b[1],u>15?'#8b8a9c':'#5b5a68')}},null);
  return fila.pinta();
 }
-module.exports={N,CX,PE,seres:{ent:{desenha:ent,quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,20,96,86],busto:56},wolf:{desenha:lobo,quadros:{idle:6,walk:8,hit:12,morte:8},zoom:[12,40,88,66]}}};
+module.exports={N,CX,PE,seres:{ent:{desenha:B.caiDeLado(ent),quadros:{idle:6,walk:8,hit:14,morte:8},zoom:[8,20,96,86],busto:56},wolf:{desenha:B.caiDeLado(lobo),quadros:{idle:6,walk:8,hit:12,morte:8},zoom:[12,40,88,66]}}};

@@ -1,10 +1,11 @@
-/* Gera as folhas dos inimigos articulados (todos os normais, menos o caranguejo).
+/* Gera as folhas dos inimigos articulados (todos os normais).
    Uma folha por bicho: cada linha é uma animação numa vista (south, north, side),
    cada coluna um quadro. A mesma ordem está em FOLHAS, em src/enemies/normais-sprites.js.
-   Uso: node scripts/build-bonecos.cjs */
+   Uso: node scripts/build-bonecos.cjs [pasta…] — com pastas, refaz só elas. */
 const path=require('node:path'),{Tela}=require('./lib/escultor.cjs');
 const raiz=path.join(__dirname,'../assets/enemies'),DIRS=['south','north','side'],{max,round:R}=Math;
-for(const modulo of ['piratas','floresta','castelo','mata','neve','deserto','vulcao'].map(n=>require('./lib/'+n+'.cjs')))for(const [pasta,ser] of Object.entries(modulo.seres)){
+for(const modulo of ['piratas','caranguejo','floresta','castelo','mata','neve','deserto','vulcao','grecia'].map(n=>require('./lib/'+n+'.cjs')))for(const [pasta,ser] of Object.entries(modulo.seres)){
+ if(process.argv.length>2&&!process.argv.includes(pasta))continue;
  const N=modulo.N,estados=Object.entries(ser.quadros),colunas=max(...estados.map(e=>e[1])),folha=new Tela(colunas*N,estados.length*3*N);
  estados.forEach(([estado,n],e)=>DIRS.forEach((dir,d)=>{for(let i=0;i<n;i++)folha.colar(ser.desenha(dir,estado,i),i*N,(e*3+d)*N)}));
  folha.salvar(path.join(raiz,pasta,'folha.png'));

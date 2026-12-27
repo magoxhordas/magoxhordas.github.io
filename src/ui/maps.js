@@ -8,6 +8,7 @@
    ['desert','Cemitério dos Dragões','Uma sombra atravessa as dunas. Os olhos do dragão se acendem sobre a entrada do cemitério.'],
    ['volcano','Coração da Montanha','A caldeira lança brasas sobre o lago de lava. O chão se abre em veios de fogo.'],
    ['ship','Navio dos Afogados','A lua nasce atrás do timão. A chuva lava o convés e algo grande raspa o casco por baixo.'],
+   ['greece','Arena das Górgonas','O eclipse não sai do lugar. A plateia grita, joga rosas e alguém de olhos amarelos assiste do trono.'],
    ['camp','Vale da Fogueira','Siga as pedras até o píer. A lua ilumina o lago e as borboletas cruzam o prado.']
  ];
  const dlg=document.createElement('dialog');dlg.id='mx-atlas';
@@ -23,7 +24,7 @@
  document.body.append(dlg);dlg.showModal();
  const find=s=>dlg.querySelector(s),canvas=find('canvas'),c=canvas.getContext('2d');
  let index=0,camp=null,last=-1e6;
- const keys=['Cripta','Floresta','Geleira','Deserto','Vulcão','Navio','Acampamento'];
+ const keys=['Cripta','Floresta','Geleira','Deserto','Vulcão','Navio','Grécia','Acampamento'];
  const buttons=entries.map((entry,i)=>{
    const btn=document.createElement('button');btn.textContent=keys[i];btn.title=entry[1];btn.onclick=()=>choose(i);
    find('nav').append(btn);return btn;
@@ -35,7 +36,7 @@
    history.replaceState(null,'','#'+key);
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
    buttons[index].scrollIntoView({block:'nearest',inline:'nearest'});
-   find('small').textContent=base?'REFÚGIO  /  SUL':'CAPÍTULO '+['I','II','III','IV','V','VI'][index]+'   /   ONDAS '+(index*5+1)+' A '+(index*5+5);
+   find('small').textContent=base?'REFÚGIO  /  SUL':'CAPÍTULO '+['I','II','III','IV','V','VI','VII'][index]+'   /   ONDAS '+(index*5+1)+' A '+(index*5+5);
    find('h1').textContent=title;find('p').textContent=description;
    canvas.setAttribute('aria-label','Vista completa de '+title);
    const play=find('#ma-enter');play.textContent=base?'Visitar acampamento  →':'Explorar bioma  →';play.href='index.html?lab=1&bioma='+key;

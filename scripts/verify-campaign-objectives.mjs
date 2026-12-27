@@ -21,8 +21,8 @@ vm.createContext(sandbox);vm.runInContext(source,sandbox,{filename:'campaign-obj
 const {CampaignObjectives}=sandbox;
 ok(CampaignObjectives,'módulo CampaignObjectives não foi publicado');
 // A onda 14 ficou vazia depois do Portao Congelado e hoje e a luta do Lobo Branco.
-ok(Object.keys(CampaignObjectives.OBJECTIVE_WAVES).join(',')==='2,3,4,7,8,9,12,13,14,16,17,18,19,21,22,23,24,27,28,29,30','mapa canônico de objetivos foi alterado');
-for(const wave of [2,3,4,7,9,13,14,17,18,22,23,24,27,28,29])ok(CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria bloquear conclusão`);
+ok(Object.keys(CampaignObjectives.OBJECTIVE_WAVES).join(',')==='2,3,4,7,8,9,12,13,14,16,17,18,19,21,22,23,24,27,28,29,30,32,33,34,35','mapa canônico de objetivos foi alterado');
+for(const wave of [2,3,4,7,9,13,14,17,18,22,23,24,27,28,29,32,33,34])ok(CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria bloquear conclusão`);
 for(const wave of [8,12,16,19,21])ok(!CampaignObjectives.OBJECTIVE_WAVES[wave].required,`onda ${wave} deveria permanecer opcional/ambiental`);
 
 function harness(){

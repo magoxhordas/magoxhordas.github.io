@@ -6,8 +6,8 @@
 
   const SAVE_KEY='mvh_camp_progression_v1';
   const COMMON_RECIPE_INGREDIENTS=new Set(['trigo','tomate','erva']);
-  // O bruto de cada mapa. Sem o do deserto e o do navio, tudo que fala de elite ficava parado nas ondas 16-20 e 26-30.
-  const ELITE_ENEMY_TYPES=new Set(['shield_orc','corrupt_ent','crystal_golem','obsidian_scorpion','demon_knight','caranguejo','troll','ice_golem']);
+  // O bruto de cada mapa. Sem o do deserto, o do navio e o da arena, tudo que fala de elite ficava parado nas ondas 16-20 e 26-35.
+  const ELITE_ENEMY_TYPES=new Set(['shield_orc','corrupt_ent','crystal_golem','obsidian_scorpion','demon_knight','caranguejo','minotauro','troll','ice_golem']);
   // Ecos e refeições contam só o tempo de luta: pausa e loja não gastam duração nem recarga.
   const agoraNaLuta=()=>global.MXTempo?.agora()??performance.now();
 
@@ -18,6 +18,7 @@
     presa_fossil:{id:'presa_fossil',name:'Presa Fóssil',origin:'Verme Devorador',wave:20,pixelKind:'fang',color:'#e8d39a'},
     nucleo_infernal:{id:'nucleo_infernal',name:'Núcleo Infernal',origin:'Balrog',wave:25,pixelKind:'fire',color:'#ff5b2d'},
     perola_afogada:{id:'perola_afogada',name:'Pérola Afogada',origin:'Hidra dos Afogados',wave:30,pixelKind:'perola',color:'#5fdcc6'},
+    escama_gorgona:{id:'escama_gorgona',name:'Escama da Górgona',origin:'Medusa',wave:35,pixelKind:'escama',color:'#c78aee'},
   });
 
   const FISH_NAMES=Object.freeze({
@@ -124,7 +125,7 @@
   function echo(id,artifact,name,desc,cost){
     return Object.freeze({id,artifact,name,origin:ARTIFACT_DEFS[artifact].origin,desc,cost:Object.freeze(cost)});
   }
-  /* A força de cada Eco. Cabe um por chefe, então até seis valem juntos: cada um rende
+  /* A força de cada Eco. Cabe um por chefe, então até sete valem juntos: cada um rende
      cerca de três quartos do que rendia quando só três ou quatro cabiam (docs/BALANCING.md). */
   const FORCA_DO_ECO=Object.freeze({
     rei_carrasco:.075,rei_devorador:.03,rei_ossos:.06,
@@ -153,6 +154,9 @@
     echo('hidra_bocas','perola_afogada','Três Bocas','A cada 7 ataques básicos, o golpe sai mais duas vezes, com metade do dano.',{perola_afogada:1,raiz_sangue:3,madeira:18}),
     echo('hidra_mare','perola_afogada','Maré Cheia','Ao apanhar com menos de 40% de HP, uma onda empurra todos para longe e os deixa lentos. Uma vez por onda.',{perola_afogada:1,cogumelo_lua:4,pedra:22}),
     echo('hidra_cabeca','perola_afogada','Cabeça Nova',`Depois de 6s sem sofrer dano, recupera ${pct(F.hidra_cabeca)} da vida máxima por segundo.`,{perola_afogada:2,raiz_sangue:4,cogumelo_lua:4,erva:30}),
+    echo('medusa_olhar','escama_gorgona','Olhar de Pedra','A cada 9s, o inimigo mais próximo vira pedra por 1,7s. Chefes não viram.',{escama_gorgona:1,cogumelo_lua:5,pedra:26}),
+    echo('medusa_cobras','escama_gorgona','Cabelo Vivo','A cada 3s, uma cobra salta das costas e morde quem chegar perto, com 70% do dano.',{escama_gorgona:1,raiz_sangue:4,erva:26}),
+    echo('medusa_pele','escama_gorgona','Troca de Pele','Ao apanhar com menos de 50% de HP, larga a pele no lugar e fica 1,5s sem poder ser atingido. A casca estoura em quem estiver perto. Uma vez por onda.',{escama_gorgona:2,raiz_sangue:5,cogumelo_lua:5,madeira:30}),
   ]);
 
   // Cabe um Eco de cada chefe. O primeiro da lista fica; outro do mesmo chefe sai.
@@ -219,7 +223,7 @@
     const getFish=d.getFishInventory||(()=>({}));
     const getMeta=d.getMetaUpgrades||(()=>({}));
     const getWorkshop=d.getWorkshopUpgrades||(()=>({}));
-    const onTide=d.onTide||(()=>{});
+    const onTide=d.onTide||(()=>{}),onShed=d.onShed||(()=>{});
     const saveGlobal=d.saveGlobal||(()=>{});
     const saveFish=d.saveFish||(()=>{});
     const notify=d.notify||(()=>{});
@@ -438,7 +442,7 @@
         player._campEchoes=new Set(umPorChefe(state.equippedEchoes.filter(id=>state.echoesUnlocked[id])));
         player._campEchoState={lastDamageAt:agoraNaLuta(),eliteHealReadyAt:0,hungerUntil:0,
           furyUntil:0,furyReadyAt:0,bloodWaveUsed:null,eternalFlameReady:true,bossHealed:new WeakSet(),
-          tideWaveUsed:null,regenAt:0};
+          tideWaveUsed:null,shedWaveUsed:null,regenAt:0};
         let hpMult=1;
         if(isEchoEquipped(player,'rei_ossos')) hpMult*=1+F.rei_ossos;
         if(isEchoEquipped(player,'gelo_constituicao')) hpMult*=1+F.gelo_constituicao;
@@ -471,12 +475,15 @@
       if(isEchoEquipped(player,'hidra_mare')&&ratio<.40&&s.tideWaveUsed!==getWave()){
         s.tideWaveUsed=getWave();onTide(player);announce(player.x,player.y-28,'MARÉ CHEIA');
       }
+      if(isEchoEquipped(player,'medusa_pele')&&ratio<.50&&s.shedWaveUsed!==getWave()){
+        s.shedWaveUsed=getWave();onShed(player);announce(player.x,player.y-28,'TROCA DE PELE');
+      }
       if(isEchoEquipped(player,'balrog_furia')&&ratio<.25&&now>=s.furyReadyAt){
         s.furyUntil=now+6000;s.furyReadyAt=now+35000;announce(player.x,player.y-28,'FÚRIA DAS PROFUNDEZAS');
       }
     }
     function onWaveStarted(players,waveNumber){
-      for(const player of players.filter(Boolean)) if(player._campEchoState) player._campEchoState.bloodWaveUsed=player._campEchoState.tideWaveUsed=null;
+      for(const player of players.filter(Boolean)) if(player._campEchoState) player._campEchoState.bloodWaveUsed=player._campEchoState.tideWaveUsed=player._campEchoState.shedWaveUsed=null;
       return waveNumber;
     }
     function onBossStarted(players,boss){
@@ -543,6 +550,11 @@
         c.fillStyle='#1f6f6b';c.fillRect(-9*s,2*s,18*s,5*s);c.fillRect(-6*s,7*s,12*s,2*s);c.fillRect(-8*s,-8*s,16*s,5*s);c.fillRect(-5*s,-10*s,10*s,2*s);
         c.fillStyle=color;c.fillRect(-7*s,-7*s,14*s,2*s);c.fillRect(-7*s,3*s,14*s,2*s);
         c.fillStyle='#f3fffb';c.fillRect(-3*s,-4*s,6*s,7*s);c.fillRect(-4*s,-3*s,8*s,5*s);c.fillStyle='#ffffff';c.fillRect(-2*s,-3*s,2*s,2*s);
+      }else if(kind==='escama'){
+        // Escama em bico com o olho da Górgona no meio, em blocos.
+        c.fillStyle='#4a1f78';c.fillRect(-7*s,-9*s,14*s,12*s);c.fillRect(-5*s,3*s,10*s,4*s);c.fillRect(-2*s,7*s,4*s,3*s);
+        c.fillStyle=color;c.fillRect(-5*s,-7*s,10*s,9*s);c.fillRect(-3*s,2*s,6*s,3*s);
+        c.fillStyle='#fff6e0';c.fillRect(-4*s,-4*s,8*s,4*s);c.fillStyle='#2a0f48';c.fillRect(-1*s,-5*s,2*s,6*s);
       }else{
         c.shadowColor=color;c.shadowBlur=12*s;c.beginPath();c.arc(0,0,8*s,0,Math.PI*2);c.fill();c.fillStyle='#ffd166';c.fillRect(-2*s,-3*s,4*s,6*s);
       }

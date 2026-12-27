@@ -45,7 +45,7 @@ exigir(marcar(html,f=>ler(f).replace(/\r?\n/g,'\r\n'))===html,'a marca muda conf
 const codigo=ler('src/core/update-check.js');
 exigir(tags.filter(f=>f.endsWith('.js')).slice(0,2).join()==='src/core/nova-tentativa.js,src/core/update-check.js','a nova tentativa e o aviso de versao precisam ser os primeiros scripts');
 const espera=()=>new Promise(r=>setImmediate(r));
-async function abrir({nova='bbb',guardado={},mexeu=false,estado,protocolo='https:',rede=true,ok=true,agora=1e6}={}){
+async function abrir({abrindo=false,nova='bbb',guardado={},mexeu=false,estado,protocolo='https:',rede=true,ok=true,agora=1e6}={}){
   const r={recargas:0,pedidos:[]};
   const caixa=vm.createContext({Date:{now:()=>agora},navigator:{userActivation:{hasBeenActive:mexeu}},
     document:{querySelector:()=>({content:'aaa'})},
@@ -53,15 +53,18 @@ async function abrir({nova='bbb',guardado={},mexeu=false,estado,protocolo='https
     location:{protocol:protocolo,href:'https://site/?encontros=2#x',reload(){r.recargas++;}},
     fetch:async(url,op)=>{r.pedidos.push([url,op.cache]);if(!rede)throw new Error('sem rede');return {ok,text:async()=>`<meta name="mx-build" content="${nova}">`};}});
   if(estado)vm.runInContext(`let state='${estado}'`,caixa);
+  if(abrindo)caixa.MXAbrindo=true;
   vm.runInContext(codigo,caixa);
   for(let i=0;i<4;i++)await espera();
-  r.build=caixa.MXBuild; return r;
+  r.build=caixa.MXBuild;r.avisa=caixa.MXRecarregando;r.promessa=typeof caixa.MXVersaoConferida?.then; return r;
 }
 const normal=await abrir();
 exigir(normal.recargas===1&&normal.build==='aaa','versão nova no ar e a página não recarregou');
 exigir(normal.pedidos.length===1&&normal.pedidos[0][0]==='https://site/?encontros=2'&&normal.pedidos[0][1]==='no-cache','a pergunta precisa furar o cache do próprio endereço');
 exigir((await abrir({estado:'menu'})).recargas===1,'no menu, sem ninguém ter tocado, deveria recarregar');
 exigir((await abrir({nova:'aaa'})).recargas===0,'recarregou sem versão nova');
+exigir(normal.avisa===true&&normal.promessa==='function','a tela de abertura precisa saber da conferência e da recarga');
+exigir((await abrir({abrindo:true,mexeu:true})).recargas===1,'com a tela de abertura na frente, um toque não pode segurar a versão velha');
 exigir((await abrir({mexeu:true})).recargas===0,'recarregou depois de o jogador tocar na tela');
 for(const s of ['playing','shop','paused','hub','boss-talk']) exigir((await abrir({estado:s})).recargas===0,`recarregou no meio do jogo (${s})`);
 exigir((await abrir({rede:false})).recargas===0,'sem internet deveria seguir com o que tem');

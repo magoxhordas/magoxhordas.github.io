@@ -47,7 +47,7 @@ Os obstáculos quebram com duas esquivas. As armadilhas têm desenhos regionais 
 
 Extraia a pasta inteira. Abra **Ver-Capitulos.html** para passear pelas cinco regiões com o mago e Umbra. Use as setas ou os botões da tela. **Rever** repete a chegada com som. **Menu** ou Esc sai da galeria. Para começar uma partida, abra **index.html**.
 
-A campanha mostra a sua equipe e o pet equipado nas ondas 1, 6, 11, 16 e 21. As cenas duram seis segundos e mantêm a onda pausada. Para entrar logo na luta, use **Pular**, Espaço, Enter ou Esc. O modo de chefes continua direto para a arena.
+A campanha mostra a sua equipe e o pet equipado nas ondas 1, 6, 11, 16, 21, 26 e 31. As cenas duram seis segundos e mantêm a onda pausada. Para entrar logo na luta, use **Pular**, Espaço, Enter ou Esc. O modo de chefes continua direto para a arena.
 
 Cada paisagem tem céu, região e primeiro plano desenhados em pixel art. O letreiro usa o alfabeto do menu e os selos indicam o caminho percorrido. O enquadramento se adapta à orientação da tela e respeita a preferência por movimento reduzido.
 

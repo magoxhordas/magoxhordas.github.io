@@ -8,17 +8,17 @@ function chefeCaiu(){
   MXEncounters.tick();
   const defeatedBossWave=wave;
   bossMajor=null;
-  if(!bossRushMode&&defeatedBossWave!==30)globalThis.MXBonus?.trofeu(defeatedBossWave);
+  if(!bossRushMode&&defeatedBossWave!==CAMPAIGN_LAST_WAVE)globalThis.MXBonus?.trofeu(defeatedBossWave);
   if(typeof Audio!=='undefined'){
     Audio.playBossDefeat();
-    if(!bossRushMode&&defeatedBossWave!==30)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
+    if(!bossRushMode&&defeatedBossWave!==CAMPAIGN_LAST_WAVE)setTimeout(()=>{if(state==='playing'&&!bossMajor)Audio.playCombatMusic(currentArena||'castle');},700);
   }
   // In boss rush: trigger next boss after brief pause
   if(bossRushMode){
     spawnParts(W/2,H/2,'#ffcc44',20,120);
     spawnLevelUpNotice(W/2,H/2-40,'🏆 BOSS DERROTADO!',0);
     bossRushAgendarProximo(2000);
-  }else if(defeatedBossWave===30){
+  }else if(defeatedBossWave===CAMPAIGN_LAST_WAVE){
     completeCampaign();
     return true;
   }else if(wave>=5&&wave%5===0){
@@ -87,7 +87,7 @@ function loop(ts){
     // laco nao adianta, porque quem ja' se moveu volta a pisar no objeto.
     MXDirector.separate(enemies,dt);
     separarInimigosDoCenario();
-    globalThis.MXNavio?.tick(dtHorda);globalThis.MXBestiario?.tick(dtHorda);globalThis.MXDevorador?.tick(dtHorda);globalThis.MXLobo?.tick(dtHorda);globalThis.MXRino?.tick(dtHorda);globalThis.MXBorralho?.tick(dtHorda);globalThis.MXBonus?.tick(dt);globalThis.MXAmuletos?.tick(dt);
+    globalThis.MXNavio?.tick(dtHorda);globalThis.MXBestiario?.tick(dtHorda);globalThis.MXGrecia?.tick(dtHorda);globalThis.MXDevorador?.tick(dtHorda);globalThis.MXLobo?.tick(dtHorda);globalThis.MXRino?.tick(dtHorda);globalThis.MXBorralho?.tick(dtHorda);globalThis.MXBonus?.tick(dt);globalThis.MXAmuletos?.tick(dt);
     // legacy non-boss-wave bosses (waves 2-4 mini-bosses kept for feel)
     if(bossOrc&&!bossOrc.dead){ bossOrc.update(dtHorda,player.x,player.y); clampCampaignEntity(bossOrc,36); }
     if(bossSkel&&!bossSkel.dead){ bossSkel.update(dtHorda,player.x,player.y); clampCampaignEntity(bossSkel,36); }
@@ -107,7 +107,8 @@ function loop(ts){
     clampCampaignEntity(player);
     if(gameMode===2&&player2&&!player2.dead) clampCampaignEntity(player2);
     for(const e of enemies) clampCampaignEntity(e);
-    for(const e of enemies)if(e.dead&&!e._explodiu&&MXRun.deaths.length<22&&MXCamera.visible(e)){const dura=window.InimigosNormais?.DEFS[e.type]?.nMorte?.6:.34;MXRun.deaths.push({e,ttl:dura,dura});}
+    // Quem morre toca a própria queda; o limite só existe para uma tela inteira caindo de uma vez.
+    for(const e of enemies)if(e.dead&&!e._explodiu&&MXRun.deaths.length<40&&MXCamera.visible(e)){const dura=window.InimigosNormais?.DEFS[e.type]?.nMorte?.75:.34;MXRun.deaths.push({e,ttl:dura,dura});}
     enemies=enemies.filter(e=>!e.dead);
     projs=projs.filter(p=>!p.dead);
     coins=coins.filter(c=>!c.dead);
@@ -177,7 +178,7 @@ function loop(ts){
         if(MXDerrota.toca(bossMajor,chefeCaiu)){if(typeof Audio!=='undefined')Audio.stopMusic?.(.5);return;}
       }
       if(chefeCaiu())return;
-    }else if(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==30){
+    }else if(campaignBossWave&&!bossMajor&&bossSpawnedThisWave&&wave!==CAMPAIGN_LAST_WAVE){
       // O chefe já caiu, mas a partida voltou para esta onda: o pet selvagem aparece depois dela.
       // Onda de chefe não tem relógio, então ninguém a encerrava de novo e o jogo ficava preso.
       if(endWave()) return;
@@ -224,7 +225,7 @@ function loop(ts){
   for(const wp of webPuddles) wp.draw();
   drawFirePatches(t);
   MXScene.under(ctx,t);
-  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);globalThis.MXBonus?.chao(ctx);globalThis.MXAmuletos?.chao(ctx);
+  globalThis.MXNavio?.under(ctx,t);globalThis.MXBestiario?.under(ctx,t);globalThis.MXGrecia?.under(ctx,t);globalThis.MXDevorador?.under(ctx,t);globalThis.MXLobo?.under(ctx,t);globalThis.MXRino?.under(ctx,t);globalThis.MXBorralho?.under(ctx,t);globalThis.MXBonus?.chao(ctx);globalThis.MXAmuletos?.chao(ctx);
   globalThis.MXTreino?.chao(ctx,t);
   NecromancerSystem.draw(ctx,t);
   campaignObjectives.draw(ctx,t,true);
@@ -253,7 +254,7 @@ function loop(ts){
       if(!MXFeras.oculta(petBoss))drawEnemyStatusFx(petBoss,t);
     }}]:[]),
     ...structures.map(s=>({y:s.y,fn:()=>s.draw(t)})),
-    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),...campaignObjectives.bodyEnts(ctx,t),...(bossMajor&&!bossMajor.dead&&globalThis.MXColossos?.ents(ctx,bossMajor,t)||[]),...MXFeras.ents(ctx,t),
+    ...(globalThis.MXNavio?.ents(ctx,t)||[]),...(globalThis.MXBestiario?.ents(ctx,t)||[]),...(globalThis.MXGrecia?.ents(ctx,t)||[]),...(globalThis.MXDevorador?.ents(ctx,t)||[]),...(globalThis.MXLobo?.ents(ctx,t)||[]),...(globalThis.MXRino?.ents(ctx,t)||[]),...(globalThis.MXBorralho?.ents(ctx,t)||[]),...campaignObjectives.bodyEnts(ctx,t),...(bossMajor&&!bossMajor.dead&&globalThis.MXColossos?.ents(ctx,bossMajor,t)||[]),...MXFeras.ents(ctx,t),
     ...(verme?[{y:verme.y+24,fn:()=>MXTremorFx.verme(ctx,verme,t)}]:[]),
     {y:player.y,fn:()=>{player.draw(t);drawEnemyStatusFx(player,t);}},
     ...(gameMode===2&&player2?[{y:player2.y,fn:()=>{player2.draw(t);drawEnemyStatusFx(player2,t);}}]:[]),
@@ -278,7 +279,7 @@ function loop(ts){
 
 
   if(typeof CombatJuiceSystem!=='undefined')CombatJuiceSystem.desenhar(ctx);
-  globalThis.MXNavio?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXAmuletos?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
+  globalThis.MXNavio?.over(ctx,t);globalThis.MXGrecia?.over(ctx,t);globalThis.MXDevorador?.over(ctx,t);globalThis.MXLobo?.over(ctx,t);globalThis.MXRino?.over(ctx,t);globalThis.MXBorralho?.over(ctx,t);globalThis.MXBonus?.desenha(ctx);globalThis.MXAmuletos?.desenha(ctx);globalThis.MXColossos?.over(ctx,bossMajor);MXFeras.over(ctx,t);
   globalThis.MXTreino?.ar(ctx,t);
   MXScene.over(ctx,t);
   MXDerrota.sobre(ctx);

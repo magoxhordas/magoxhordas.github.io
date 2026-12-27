@@ -7,7 +7,7 @@ const {sin,cos,PI,min,max,sqrt,hypot,floor:F,round:R,abs}=Math;
 const TINTA='#130f1c';
 const soma=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],tira=(a,b)=>soma(a,b,-1);
 const tam=a=>hypot(...a),norma=a=>{const n=tam(a)||1;return a.map(v=>v/n)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const mist=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*k):a+(b-a)*k,u01=k=>max(0,min(1,k)),suave=k=>k*k*(3-2*k);
+const mist=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mist(v,b[i],k)):a+(b-a)*k,u01=k=>max(0,min(1,k)),suave=k=>k*k*(3-2*k);
 const tr=(x,y)=>TRAMA[(R(y)&3)*4+(R(x)&3)],grampo=(v,n)=>max(0,min(n,F(v)));
 /* Vista: leva um ponto do corpo para o quadro e diz o que está mais perto de quem olha. */
 function vista(dir,cx,pe,cai=.4){
@@ -53,4 +53,27 @@ function volume(cs,{grao=.16,claro=0,borda=0}={}){return (x,y,nx,ny)=>{const nz=
 function rastro(t,pts,cs){
  for(let i=1;i<pts.length;i++){const k=i/(pts.length-1),[a,b]=pts[i-1],[c,d]=pts[i];t.poli([a[0],a[1],b[0],b[1],d[0],d[1],c[0],c[1]],(x,y)=>tr(x,y)+.5<k*1.15?cs[grampo(k*cs.length,cs.length-1)]:null)}
 }
-module.exports={TINTA,soma,tira,tam,norma,dot,mist,u01,suave,tr,grampo,vista,dobra,passo,esqueleto,Fila,volume,rastro};
+/* Sorteio fixo: o mesmo ponto dá sempre o mesmo número. */
+const sorte=(x,y,s=0)=>{const n=sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-F(n)};
+/* Quebra a figura em cacos inteiros: cada um solta na sua hora, cai e assenta no monte.
+   `so` escolhe quais cacos pintar (uns atrás do corpo, outros na frente) `salto` joga eles para cima antes
+   e `menor` descarta farelo com menos pixels que isso. */
+function desaba(t,k,{cx,pe,lado=7,abre=1.1,salto=0,so=null,menor=0}){
+ if(k<=0)return t;const dono=new Map(),nova=()=>new t.constructor(t.w,t.h),s=nova();
+ for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){
+  const i=(y*t.w+x)*4;if(!t.d[i+3])continue;let m=1e9,q=0;const a=F(x/lado),b=F(y/lado);
+  for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=a+u,Y=b+v,d=hypot((X+.2+sorte(X,Y)*.6)*lado-x,(Y+.2+sorte(X,Y,1)*.6)*lado-y);if(d<m){m=d;q=Y*64+X}}
+  if(!dono.has(q))dono.set(q,[]);dono.get(q).push([x,y,i]);
+ }
+ for(const [q,l] of [...dono].sort((a,b)=>max(...a[1].map(e=>e[1]))-max(...b[1].map(e=>e[1])))){
+  if(l.length<menor||so&&!so(sorte(q,9)))continue;
+  const base=max(...l.map(e=>e[1])),meio=l.reduce((a,e)=>a+e[0],0)/l.length,alto=(pe-base)/60,g=u01((k-(1-min(1,alto))*.12-sorte(q,3)*.22)*1.5),chao=pe+2-F(sorte(q,5)*9*k),cai=min(1,g*g*1.5),bate=cai>=1?abs(sin((g-.8)*14))*2*(1-g):0;
+  const dx=(meio-cx)*(abre-1)*g*2+(sorte(q,7)-.5)*18*g,dy=(max(base,chao)-base)*cai-bate-salto*(.4+sorte(q,8))*sin(cai*PI),c=nova();
+  for(const [x,y,i] of l)c.ponto(x+dx,y+dy,[t.d[i],t.d[i+1],t.d[i+2],255]);if(g>.02)c.contorno(TINTA);s.colar(c);
+ }
+ return s;
+}
+/* De frente ou de costas, cair para longe vira só um agachar. Quem tomba duro gira no tranco e cai de perfil:
+   para a esquerda se estava de frente, para a direita se estava de costas. */
+const caiDeLado=f=>(dir,est,i)=>{if(est!=='morte'||dir==='side'||i<1)return f(dir,est,i);const t=f('side',est,i);return dir==='north'?t.espelho():t};
+module.exports={caiDeLado,TINTA,soma,tira,tam,norma,dot,mist,u01,suave,tr,grampo,vista,dobra,passo,esqueleto,Fila,volume,rastro,sorte,desaba};

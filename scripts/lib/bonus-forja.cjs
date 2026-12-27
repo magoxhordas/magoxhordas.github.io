@@ -61,8 +61,8 @@ function labareda(){
   for(let j=0;j<6;j++){const k=((i/6+j*.29)%1),x=CX-16+j*6.5+sin(k*6+j)*3;t.caixa(R(x),R(CY-26-k*40),k<.5?2:1,k<.5?2:1,k<.4?C[4]:C[2])}
  })};
 }
-// Uma por capítulo; a Hidra fecha a campanha e não deixa bônus para depois.
-const RELIQUIAS=['skeleton_king','aracne','ice_giant','worm','balrog'];
+// Uma por capítulo; a Medusa fecha a campanha e não deixa bônus para depois.
+const RELIQUIAS=['skeleton_king','aracne','ice_giant','worm','balrog','hydra'];
 const reliquia=id=>{const o=require('./vila-premios.cjs').pecas['trofeu_'+id]().q[0],t=o.recorte(0,0,o.w,30),m=t.limites();return {ax:R((m.l+m.r)/2),ay:m.b,q:[t]}};
 
 /* ═══ Coleta ═══ a ferramenta gira em volta da mão, olhando para a direita. */

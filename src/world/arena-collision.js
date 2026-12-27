@@ -10,6 +10,8 @@ const CAMPAIGN_ARENA_BOUNDS=Object.freeze({
   volcano:{left:48,right:48,top:205,bottom:28},
   // As amuradas ficam dentro da margem: ninguém cai no mar.
   ship:   {left:56,right:56,top:205,bottom:44},
+  // O fundo é mais alto aqui para a arquibancada caber inteira em cima do muro.
+  greece: {left:56,right:56,top:250,bottom:52},
   castle: {left:38,right:38,top:205,bottom:24},
 });
 

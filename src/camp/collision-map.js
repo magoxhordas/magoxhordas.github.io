@@ -57,7 +57,7 @@
    // Um varal só, por cima dos bancos da praça.
    ...varias('varal',[650,442],[924,442]),
    // Lâmpadas na beira das estradas. v: 0 braço à direita, 1 à esquerda, 2 dos dois lados.
-   ...varias('poste',[624,812,2],[872,812,2],[502,566],[1040,562,1],[972,852,1],[1700,676],[1862,800,1],[556,1190]),
+   ...varias('poste',[613,812,2],[883,812,2],[502,566],[1040,562,1],[972,852,1],[1700,676],[1862,800,1],[556,1190]),
    ...varias('ambar',[124,1150],[286,1262,1],[126,1368,2],[448,1392,1],[620,1380],[782,1368,2],[948,1238]),
    ...varias('verde',[1186,1424],[1344,1408,1],[1724,1412,2],[1948,1410,1]),
    ...varias('pinheiro',[1972,196,1],[1628,768,2],[1668,960],[1970,950,1],[1838,1112,2],[1340,1160,1]),
@@ -65,10 +65,10 @@
    ...varias('cristal',[1652,143],[1766,112,1],[1880,140,2]),
    ...varias('rocha',[112,612,30],[1046,744,20],[1990,1096,26],[1898,860,20],[1078,1350,26])
  ];
- /* Troféus dos chefes vencidos em volta da fogueira, um para cada canto livre da praça e a
-    Hidra no lugar de honra, atrás do fogo. Nenhum encosta em outra peça nem fica na estrada
+ /* Troféus dos chefes vencidos em volta da fogueira, um para cada canto livre da praça: a
+    Hidra no lugar de honra e a Medusa na entrada, encarando quem chega. Nenhum encosta em outra peça nem fica na estrada
     de quem passa. O pedestal só vira obstáculo depois da vitória (fogueira.js). */
- const trofeus=[['skeleton_king',590,682],['aracne',584,570],['ice_giant',953,570],['balrog',912,682],['worm',1012,674],['hydra',764,460]];
+ const trofeus=[['skeleton_king',590,682],['aracne',584,570],['ice_giant',953,570],['balrog',912,682],['worm',1012,674],['hydra',764,460],['medusa',712,776]];
  // Onde cada pet solto descansa, em volta do Santuário.
  const ninhos=[[1052,1030],[1290,1006],[1258,1052],[1008,952],[1312,960]];
  const nodes=[];

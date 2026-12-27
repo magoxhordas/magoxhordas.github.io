@@ -112,6 +112,13 @@
    c.save();c.translate(Math.round(x),Math.round(y));if(vira)c.scale(-1,1);c.imageSmoothingEnabled=false;
    c.drawImage(sheet,q[0],q[1],q[2],q[3],q[4],q[5],q[2],q[3]);c.restore();return true;
  }
+ /* Um quadro do golpe final na Medusa, com o pé em (x,y). O desenho olha para a esquerda. Devolve as duas mãos. */
+ function final(c,p,i,x,y,vira){
+   const roupa=g.MXRoupa?.de(p),spec=roupa?roupa.spec:g.MXAtlas?.[p.classId],f=spec?.final?.[i],sheet=f&&(roupa?roupa.sheet:folha(p.classId)),q=f&&spec.quadros[f[0]],s=vira?-1:1;
+   if(!q||!sheet||!roupa&&!sheet.naturalWidth)return null;
+   x=Math.round(x);y=Math.round(y);c.save();c.translate(x,y);if(vira)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(sheet,q[0],q[1],q[2],q[3],q[4],q[5],q[2],q[3]);c.restore();
+   return {pega:{x:x+f[1]*s,y:y+f[2]},arma:{x:x+f[3]*s,y:y+f[4]}};
+ }
  // Retrato atacando de frente, com o pé em (0,0): os três golpes em fila, onze quadros cada.
  function retrato(c,classId,n){
    const spec=g.MXAtlas?.[classId],sheet=spec&&folha(classId);
@@ -133,5 +140,5 @@
    c.imageSmoothingEnabled=false;c.drawImage(im,-Math.round(w/2),-set.feet,w,w);
    c.restore();return true;
  }
- g.MXAnimation={folha,step,pose,colors,aura,draw,camp,pesca,retrato,cena};
+ g.MXAnimation={folha,step,pose,colors,aura,draw,camp,pesca,retrato,cena,final};
 })(globalThis);

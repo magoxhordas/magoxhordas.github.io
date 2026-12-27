@@ -6,7 +6,7 @@
   const distance=(a,b)=>Math.hypot((a?.x||0)-(b?.x||0),(a?.y||0)-(b?.y||0));
   const EVENT_CHANCE=.25;
   const MAX_EVENTS_PER_RUN=3;
-  const CHAPTER_WAVES=new Set([1,6,11,16,21,26]);
+  const CHAPTER_WAVES=new Set([1,6,11,16,21,26,31]);
   const BAUS=Object.freeze({cursed_chest:'amaldicoado',profaned_treasure:'profanado'});   // evento -> arte
   const EVENT_DEFS=Object.freeze([
     Object.freeze({id:'lost_merchant',title:'Mercador Perdido',kind:'merchant',weight:18,positive:true}),
@@ -122,6 +122,7 @@
       if(arena==='desert')return ['cultist','obsidian_scorpion','sand_worm_small'];
       if(arena==='volcano')return ['fire_imp','lava_bat','demon_knight'];
       if(arena==='ship')return ['grumete','pistoleiro','caranguejo'];
+      if(arena==='greece')return ['hoplita','carpideira','argos'];
       return ['runner_goblin','archer_skeleton','shield_orc'];
     }
 
@@ -298,7 +299,7 @@
         ctx.fillStyle='#32192f';ctx.fillRect(x-24,y-10,48,28);ctx.fillStyle=node.kind==='cursed_chest'?'#7e328d':'#8a3527';ctx.fillRect(x-21,y-16,42,28);ctx.fillStyle=color;ctx.fillRect(x-3,y-4,6,12);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(x-21,y-16,42,28);
         }
       }else if(node.kind==='spirit'){
-        const necromanteDaQuinta=['volcano','ship'].includes(deps.getArena())||active.wave>=21;
+        const necromanteDaQuinta=['volcano','ship','greece'].includes(deps.getArena())||active.wave>=21;
         let desenhado=false;
         if(necromanteDaQuinta){
           desenhado=desenharAparicao(ctx,x,y+23);

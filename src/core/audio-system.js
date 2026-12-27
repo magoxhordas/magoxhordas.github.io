@@ -166,6 +166,9 @@ const Audio = (function(){
     dune_breaker:{root:147,bpm:100,scale:[0,1,4,5,7,8,11,12],bass:[0,0,0,0,1,1,0,0,5,5,4,4,1,0,0,0],lead:[[0,.5],[4,.25],[5,.25],[4,.5],[1,.5],[0,.75],[7,.25],[8,.5],[7,.5]],accent:'sand'},
     white_wolf:{root:220,bpm:128,scale:[0,2,3,5,7,8,10,12],bass:[0,0,0,3,0,0,7,5,0,0,0,3,8,7,5,3],lead:[[7,.75],[8,.25],[7,.5],[3,.5],[5,.25],[3,.25],[0,.5],[10,.5],[12,.5]],accent:'ice'},
     kraken:{root:185,bpm:110,scale:[0,1,3,5,7,8,10,12],bass:[0,0,1,0,3,1,0,0,5,3,1,0,0,1,3,5],lead:[[0,.5],[1,.25],[3,.25],[0,.5],[7,.25],[5,.25],[3,.5],[1,.5]],accent:'sand'},
+    chimera:{root:164.81,bpm:132,scale:[0,1,4,5,7,8,11,12],bass:[0,0,5,0,7,5,4,1,0,0,8,7,5,4,1,0],lead:[[0,.25],[4,.25],[5,.25],[7,.25],[8,.5],[7,.25],[5,.25],[4,.5]],accent:'war'},
+    medusa:{root:207.65,bpm:100,scale:[0,1,4,5,7,8,11,12],bass:[0,0,1,0,5,4,1,0,7,0,8,7,5,4,1,0],lead:[[7,.75],[8,.25],[7,.25],[5,.25],[4,.5],[1,.25],[4,.25],[0,.75]],accent:'web'},
+    medusa_furia:{root:155.56,bpm:142,scale:[0,1,4,5,6,8,11,12],bass:[0,0,0,1,6,5,1,0,0,0,8,6,5,1,11,0],lead:[[12,.25],[11,.25],[8,.25],[6,.25],[5,.25],[6,.25],[1,.5],[0,.25]],accent:'fire'},
     hydra:{root:155.56,bpm:124,scale:[0,2,3,5,7,8,11,12],bass:[0,0,3,0,7,8,7,3,0,0,5,3,11,7,3,0],lead:[[12,.25],[11,.25],[7,.5],[8,.25],[7,.25],[3,.5],[5,.25],[0,.25]],accent:'war'},
     brute:{root:174.61,bpm:114,scale:[0,3,5,7,10,12,15,17],bass:[0,0,3,0,5,0,3,7,0,5,3,0,7,5,3,0],lead:[[0,.5],[3,.5],[5,.25],[7,.25],[5,.5],[3,.5],[10,.5],[7,.5]],accent:'stone'},
     pet:{root:233.08,bpm:116,scale:[0,2,3,6,7,9,10,12],bass:[0,3,0,6,7,3,0,6,0,7,3,0,6,3,0,7],lead:[[0,.25],[3,.25],[6,.5],[9,.25],[7,.25],[6,.5],[3,.5],[0,.5]],accent:'wild'}
@@ -173,7 +176,7 @@ const Audio = (function(){
   const BOSS_THEME_ALIASES={
     boss_skel_king:'skeleton_king',skeleton:'skeleton_king',boss_aracne:'aracne',
     boss_frost:'frost',boss_sandworm:'sandworm',worm:'sandworm',boss_balrog:'balrog',
-    boss_white_wolf:'white_wolf',boss_dune_breaker:'dune_breaker',boss_borralho:'borralho',boss_kraken:'kraken',boss_hydra:'hydra',boss_brute:'brute',boss_orc:'brute',hunter_spider:'aracne'
+    boss_white_wolf:'white_wolf',boss_dune_breaker:'dune_breaker',boss_borralho:'borralho',boss_kraken:'kraken',boss_hydra:'hydra',boss_chimera:'chimera',boss_medusa:'medusa',boss_brute:'brute',boss_orc:'brute',hunter_spider:'aracne'
   };
 
   // Partituras originais de Luar. Cada letra é um grau, cada ponto uma pausa.
@@ -188,7 +191,8 @@ const Audio = (function(){
     frozen:  [246.94,80,'afcageda','h..g.ec. b..e.g.f d..ceg.i h...e...','cristal',.36],
     'fossil-desert':[196,106,'abdfegba','ab.e..dc e.ged.c. b..fd.e. c.ba..ba','madeira',.6],
     'ancient-volcano':[174.61,116,'aedabfea','ae.ce.ge f.e.d.ba c.de..hc b.db.aba','bronze',.78],
-    'drowned-ship':[185,100,'afdaegca','a.ee.fe. d.dc.ba. c.ee.gh. e.dcb.a.','sopro',.7]
+    'drowned-ship':[185,100,'afdaegca','a.ee.fe. d.dc.ba. c.ee.gh. e.dcb.a.','sopro',.7],
+    'gorgon-arena':[207.65,112,'aedbfgea','a.bc.ed. c.ba.cb. e.fe.dcb a.ce.ba.','lira',.76]
   };
   const timbres={
     lira:[1,.42,.12,.19,.04,.07],madeira:[1,.18,.37,.045,.09],cristal:[1,.26,.025,.11,.02,.01,.055],
@@ -233,8 +237,8 @@ const Audio = (function(){
     const gen=++_gen;
     markMusicTheme(name);
     const [root,bpm,changes,phrase,solo,pulse]=track;
-    const desert=name==='fossil-desert',major=name==='camp',boss=name.startsWith('boss:');
-    const scale=major?[0,2,4,5,7,9,11]:desert?[0,1,4,5,7,8,10]:[0,2,3,5,7,8,10];
+    const desert=name==='fossil-desert',grego=name==='gorgon-arena',major=name==='camp',boss=name.startsWith('boss:');
+    const scale=major?[0,2,4,5,7,9,11]:grego?[0,1,4,5,7,8,11]:desert?[0,1,4,5,7,8,10]:[0,2,3,5,7,8,10];
     const pitch=(i)=>n(root,scale[((i%7)+7)%7]+12*Math.floor(i/7));
     const bass=changes;
     const tune=phrase.split(' '),beat=60/bpm,bar=beat*4;
@@ -326,8 +330,9 @@ const Audio = (function(){
   function playFossilDesertMusic(){playScore('fossil-desert')}
   function playAncientVolcanoMusic(){playScore('ancient-volcano')}
   function playDrownedShipMusic(){playScore('drowned-ship')}
+  function playGorgonArenaMusic(){playScore('gorgon-arena')}
   function playCombatMusic(theme='castle'){
-    const play={crypt:playCryptMusic,forest:playHauntedForestMusic,snow:playFrozenMusic,desert:playFossilDesertMusic,volcano:playAncientVolcanoMusic,ship:playDrownedShipMusic}[theme];
+    const play={crypt:playCryptMusic,forest:playHauntedForestMusic,snow:playFrozenMusic,desert:playFossilDesertMusic,volcano:playAncientVolcanoMusic,ship:playDrownedShipMusic,greece:playGorgonArenaMusic}[theme];
     if(play)return play();
     const p=COMBAT_THEMES[theme]||COMBAT_THEMES.castle;
     playScore('combat:'+theme,[p.root,p.bpm,...scores.crypt.slice(2)]);
@@ -717,6 +722,15 @@ const Audio = (function(){
         chapterImpact(t+2.02,.13,98,.4);chapterImpact(t+3.6,.17,88,.46);
         chapterChoir(t+1.5,92.5,2.6,.05);
         break;
+      case 7:
+        // Arena das Górgonas: a multidão ao longe, tambores de cortejo, lira e o chiado das cobras.
+        deityNoise(.06,hall,t+.86,3.4,900,1500,.5,'bandpass');deityNoise(.05,hall,t+2.5,1.5,1300,2300,.6,'bandpass');
+        [.96,1.5,1.77,2.31,2.85,3.12,3.66].forEach((offset,index)=>chapterImpact(t+offset,index%3===0?.17:.09,index%3===0?96:128,.3));
+        [0,1,4,5,4,1].forEach((s,i)=>osc(n(415.3,s),'triangle',.05,hall,t+1.3+i*.27,.5,.02,.44));
+        chapterChoir(t+1.7,103.83,2.5,.055);
+        [2.2,3.3].forEach(offset=>deityNoise(.03,dry,t+offset,.7,5200,3600,1.6,'highpass'));
+        chapterBell(t+3.5,311.13,.04,1.2);
+        break;
     }
 
     // 5.20–6.00: passagem compartilhada para o combate.
@@ -758,9 +772,9 @@ const Audio = (function(){
   function reforged(kind,arena){
     if(!enabled||!ctx||!sfxGain)return;
     if(kind==='forge'){playScore('forge');return}
-    if(!admit(kind,({step:.14,hover:.092,critical:.09,queda:.03,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
+    if(!admit(kind,({step:.14,hover:.092,critical:.09,queda:.03,plateia:.8,grecia:.06,coin:.07,hit:.055,cast:.09,ambient:3})[kind]||.115))return;
     const t=ctx.currentTime,waver=1+.047*Math.sin(t*13);
-    const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235,ship:430}[arena]||525)*waver;
+    const pitch=({crypt:515,forest:980,snow:1500,desert:740,volcano:235,ship:430,greece:620}[arena]||525)*waver;
     if(kind==='veil'||kind==='pact'||kind==='ascend'||kind==='seal'){
       const d=globalThis.MagoBlessingData?.DEITIES.find(p=>p.id===arena);
       const f=(d?.root||123)*2;
@@ -798,7 +812,7 @@ const Audio = (function(){
     if(kind==='windup'||kind==='rupture'){
       if(!attackEnabled)return;
       const root=({boss_skel_king:244,boss_aracne:413,boss_frost:349,boss_sandworm:112,
-        boss_balrog:82,boss_white_wolf:196,white_wolf:196,boss_dune_breaker:104,dune_breaker:104,boss_borralho:138,borralho:138,boss_kraken:98,kraken:98,boss_hydra:73,hydra:73,boss_brute:128,ignis:104,zefiro:523,aurora:697,umbra:185,aegis:294})[arena]||206;
+        boss_balrog:82,boss_white_wolf:196,white_wolf:196,boss_dune_breaker:104,dune_breaker:104,boss_borralho:138,borralho:138,boss_kraken:98,kraken:98,boss_hydra:73,hydra:73,boss_chimera:92,chimera:92,boss_medusa:174,medusa:174,boss_brute:128,ignis:104,zefiro:523,aurora:697,umbra:185,aegis:294})[arena]||206;
       if(kind==='windup'){
         cue(root*.5,root,.01,.56,.083,'triangle',attackGain);
         cue(root*1.5,root*2,.21,.43,.048,'sine',attackGain);
@@ -837,6 +851,10 @@ const Audio = (function(){
         // Onda no casco, corda esticando e o sino lá longe.
         noise(.045,musicGain,t,1.6,320,.7);noise(.03,musicGain,t+.9,1.4,520,.8);
         cue(126*waver,98,.35,.5,.02,'sawtooth',musicGain);cue(740,736,1.05,.9,.018,'sine',musicGain);
+      }else if(arena==='greece'){
+        // Murmúrio da multidão e uma palma puxada lá em cima.
+        noise(.05,musicGain,t,1.7,780,.6);noise(.034,musicGain,t+.6,1.5,1250,.8);
+        for(let i=0;i<5;i++)noise(.03,musicGain,t+.5+i*.21,.05,1900+(i%2)*500,1.4);
       }else if(arena==='forest'||arena==='snow'){
         cue(pitch,pitch*1.36,.27,.32,.029,'sine',musicGain);cue(pitch*1.26,pitch*.99,.46,.39,.023,'sine',musicGain);
       }else if(arena==='volcano'||arena==='desert'){
@@ -846,12 +864,32 @@ const Audio = (function(){
       }
       return;
     }
+    if(kind==='plateia'){
+      // A arquibancada reage: 'viva' comemora, 'vaia' resmunga, 'susto' prende o fôlego.
+      if(arena==='vaia'){noise(.09,sfxGain,t,.9,330,.7);for(let i=0;i<4;i++)cue(196-i*9,150-i*7,i*.05,.7,.022,'sawtooth',sfxGain)}
+      else if(arena==='susto'){noise(.08,sfxGain,t,.34,1900,.8);cue(520,880,0,.3,.026,'triangle',sfxGain)}
+      else{noise(.1,sfxGain,t,1.1,1100,.6);noise(.07,sfxGain,t+.12,1.2,1900,.7);for(let i=0;i<6;i++)cue(420+i*57,540+i*63,i*.04,.6,.013,'sawtooth',sfxGain);for(let i=0;i<9;i++)noise(.035,sfxGain,t+.2+i*.085,.045,2100+(i%3)*420,1.5)}
+      return;
+    }
+    if(kind==='grecia'){
+      // Vozes da arena: grito, raio, pedra que fecha, cobras e a lâmina do golpe final.
+      if(arena==='grito'){noise(.07,sfxGain,t,.75,2600,2.4);[0,.05,.11,.18,.26].forEach((d,i)=>cue(1180-i*70,820+(i%2)*330,d,.5,.034,i%2?'sawtooth':'triangle',sfxGain));cue(590,410,.1,.7,.05,'sawtooth',sfxGain)}
+      else if(arena==='raio'){cue(210,1680,0,.13,.06,'sawtooth',sfxGain);for(let i=0;i<7;i++)cue(1500-i*40,900+(i%2)*420,.08+i*.075,.1,.036,'square',sfxGain);noise(.05,sfxGain,t+.05,.55,3100,2)}
+      else if(arena==='pedra'){noise(.16,sfxGain,t,.22,520,1);noise(.09,sfxGain,t+.09,.3,1500,1.2);cue(150,70,0,.4,.12,'triangle',sfxGain);for(let i=0;i<4;i++)cue(860-i*120,640-i*90,.05+i*.05,.06,.03,'square',sfxGain)}
+      else if(arena==='sibilo'){noise(.08,sfxGain,t,.5,5200,2.6);noise(.06,sfxGain,t+.22,.55,6400,3)}
+      else if(arena==='balido'){[0,.42].forEach((d,k)=>{for(let i=0;i<9;i++){const f=(k?432:476)-i*6+(i%2?34:0);cue(f,f-14,d+i*.045,.075,.05,'sawtooth',sfxGain);cue(f*2.02,f*1.96,d+i*.045,.06,.018,'square',sfxGain)}});noise(.05,sfxGain,t,.8,1150,1.6)}
+      else if(arena==='cinzel'){cue(2900,2500,0,.05,.05,'square',sfxGain);cue(3900,3800,.004,.26,.024,'sine',sfxGain);noise(.1,sfxGain,t,.05,2600,1.4)}
+      else if(arena==='chocalho'){for(let i=0;i<9;i++)noise(.045+.02*(i%3===0),sfxGain,t+i*.034,.03,7400-(i%2)*900,3.4)}
+      else if(arena==='abre'){noise(.05,sfxGain,t,.9,4200,2);cue(120,360,0,.9,.06,'sawtooth',sfxGain);cue(180,543,.06,.86,.04,'sine',sfxGain)}
+      else if(arena==='lamina'){noise(.14,sfxGain,t,.16,3600,1.2);cue(2400,520,0,.3,.07,'triangle',sfxGain);cue(1320,1300,.05,.8,.03,'sine',sfxGain)}
+      return;
+    }
     if(kind==='entry'){
       // A queda, o timbre e a terça final distinguem o chamado de cada guardião.
       const [root,span,type]=({
         boss_skel_king:[98,1.5,'triangle'],boss_aracne:[247,.53,'sine'],boss_frost:[147,2,'sine'],
         boss_sandworm:[58,.71,'triangle'],boss_balrog:[73,.5,'sawtooth'],boss_brute:[82,.72,'triangle'],
-        boss_white_wolf:[185,1.62,'triangle'],boss_dune_breaker:[78,.62,'triangle'],boss_borralho:[116,1.34,'triangle'],boss_kraken:[92,.6,'triangle'],boss_hydra:[69,1.5,'sawtooth'],
+        boss_white_wolf:[185,1.62,'triangle'],boss_dune_breaker:[78,.62,'triangle'],boss_borralho:[116,1.34,'triangle'],boss_kraken:[92,.6,'triangle'],boss_hydra:[69,1.5,'sawtooth'],boss_chimera:[87,.67,'sawtooth'],boss_medusa:[208,.75,'sine'],
         ignis:[110,.62,'sawtooth'],zefiro:[293,1.68,'sine'],aurora:[220,1.5,'triangle'],
         umbra:[165,.63,'sine'],aegis:[196,1.33,'triangle'],boss_orc:[87,.75,'triangle'],
         boss_skel:[131,1.2,'triangle'],spider:[311,.68,'sine']
@@ -884,7 +922,7 @@ const Audio = (function(){
   return {
     reforged, nota,
     init, stopMusic,
-    playMenuMusic, playCryptMusic, playHauntedForestMusic, playFrozenMusic, playFossilDesertMusic, playAncientVolcanoMusic, playDrownedShipMusic, playCombatMusic, playBossMusic, playCampMusic,
+    playMenuMusic, playCryptMusic, playHauntedForestMusic, playFrozenMusic, playFossilDesertMusic, playAncientVolcanoMusic, playDrownedShipMusic, playGorgonArenaMusic, playCombatMusic, playBossMusic, playCampMusic,
     playDeathStinger, playBossDefeat, playBossSpawn, playDeityArrival, playChapterIntro,
     sfxSword, sfxBow, sfxAxe, sfxHit, sfxPlayerHit, sfxCoin,
     sfxEnemyDeath, sfxLevelUp, sfxWaveClear, sfxMenuClick, sfxShopBuy, sfxPetCapture,

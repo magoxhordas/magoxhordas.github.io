@@ -3,7 +3,6 @@
 #main-menu .mp-veu{background:linear-gradient(90deg,#070712ed 0%,#0d0915bf 26%,#16102645 44%,transparent 68%),linear-gradient(0deg,#070612ac,transparent 29%)}
 #main-menu .mp-painel{width:min(510px,42vw);padding-left:clamp(20px,5vw,110px);gap:min(2.2vh,22px)}
 .rv-brand{width:100%;max-width:48vh;justify-self:center}
-#main-menu .mp-logo{width:100%;clip-path:inset(0 0 12% 0);filter:sepia(.68) saturate(.88) brightness(1.07) drop-shadow(0 4px 6px #000a)}
 .rv-subtitle{display:flex;align-items:center;gap:4%;margin-top:-4%;padding-left:3%;color:#ffdc9c;letter-spacing:.47em;font:600 clamp(12px,1.5vw,23px) Georgia;text-shadow:0 1px 12px #de905663;justify-content:center}
 .rv-subtitle:before,.rv-subtitle:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#e2af6b)}
 .rv-subtitle:after{transform:rotate(180deg)}
@@ -13,8 +12,6 @@
 #main-menu .mp-item.mp-ativo:before{background:#ffd48b;box-shadow:0 0 12px #e98f43}
 #main-menu .mp-menu:before{background:linear-gradient(transparent,#e9be8366,transparent)}
 #main-menu .mp-versao{font:11px var(--rv-sans);letter-spacing:.18em;color:#c5b5ac}
-.rv-eclipse{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 73% 16%,#e097ff32,transparent 25%);mix-blend-mode:screen;animation:rvGlow 7s ease-in-out infinite alternate}
-@keyframes rvGlow{from{opacity:.06}to{opacity:.98}}
 /* Brass, garnet and amethyst. SVG edges are aligned to the HUD's local grid. */
 body.campaign-hud-active #ui-top,body.campaign-hud-active.boss-rush-no-coins #ui-top{
   display:grid;grid-template-columns:90px 85px 208px 88px 79px!important;
@@ -139,8 +136,8 @@ body.campaign-hud-active #necromancer-resource-hud{border-color:#6a946e;backgrou
  #rv-party,body.campaign-coop-active #rv-party{transform:scale(.54);bottom:3px}
  body.campaign-hud-active #ui-top{--rv-scale:.64;top:max(2px,var(--safe-top));margin-left:0}
 }
-.rv-still #rv-party *,.rv-still #rv-clock i,.rv-still .rv-eclipse{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.rv-eclipse,#rv-party *,#rv-clock i{animation:none!important;transition:none!important}}
+.rv-still #rv-party *,.rv-still #rv-clock i{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#rv-party *,#rv-clock i{animation:none!important;transition:none!important}}
 body .menu-btn,body .coll-tab,body .shop-item,body .cs-atributo,body .pr-stat,body .contract-card{font-family:var(--rv-sans)}
 body .menu-panel,body .pr-stat,body #collection-screen .coll-detail{background:linear-gradient(155deg,#1e1a2bee,#100d1beb);border-color:#675039}
 body .menu-btn{font-weight:600;letter-spacing:.065em}

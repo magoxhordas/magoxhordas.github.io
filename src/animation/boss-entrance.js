@@ -48,6 +48,8 @@ function actor(c,id,x,y,t,p,echo=false){
  if(id==='boss_dune_breaker')return g.MXRino.retrato(c,x+6,y+6,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_borralho')return g.MXBorralho.retrato(c,x+12,y+16,t,{chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_sandworm')return g.MXDevorador.retrato(c,x,y,t,{golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_chimera')return g.MXQuimera.retrato(c,x+4,y+8,t,{esc:1.16,chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
+ if(id==='boss_medusa')return g.MXMedusa.retrato(c,x+6,y+10,t,{esc:1.12,chega:unit(p/.4),golpe:hit?unit((p-.46)/.49):0});
  if(id==='boss_hydra')return g.MXHidra.retrato(c,x,y,t,{ruge:hit,eco:echo});
  const spec=sheets[id];
  if(spec){
@@ -181,6 +183,14 @@ function arrival(c,scene,p,t){
    // Brota de uma poça de lava, com as fagulhas subindo em volta.
    for(let j=0;j<20;j++){const a=X-80+j*8.4,h=(10+(j*37)%58)*burst;box(c,a,Y-h,2+j%3,4+j%4,['#ffd051','#fd9d26','#dc3a16'][j%3])}
    break;
+  case 'boss_chimera':
+   // Entra correndo pela areia da arena, com brasas da juba no caminho.
+   for(let j=0;j<20;j++){const a=X-80+j*8.4,h=(8+(j*37)%46)*burst;box(c,a,Y-h,2+j%3,3+j%4,['#ffd24a','#ff962a','#c9a78e'][j%3])}
+   break;
+  case 'boss_medusa':
+   // Desliza até o meio; o chão em volta vira pedra e solta lascas.
+   for(let j=0;j<24;j++){const a=X-88+j*7.6,h=(6+(j*29)%34)*burst;box(c,a,Y-h,3+j%3,3+j%2,['#d9d4c8','#c78aee','#86656a'][j%3])}
+   break;
   case 'boss_kraken':
    // Sobe do porão agarrando a borda, com a água caindo em volta.
    y+=150*k;water(1);
@@ -238,7 +248,7 @@ function arrival(c,scene,p,t){
   }
  }
  MXMeetingGround.sombra(c,x,Y,R(46-18*k),.55*alpha*(1-min(1,abs(Y-y)/150)));
- c.save();c.beginPath();c.rect(0,0,512,['boss_dune_breaker','boss_borralho'].includes(id)?240:198);c.clip();
+ c.save();c.beginPath();c.rect(0,0,512,['boss_dune_breaker','boss_borralho','boss_chimera','boss_medusa'].includes(id)?240:198);c.clip();
  c.globalAlpha=alpha;
  const ready=actor(c,id,R(x),R(y),t,p);
  c.restore();

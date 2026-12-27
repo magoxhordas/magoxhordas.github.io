@@ -1540,6 +1540,10 @@ const BESTIARY=[
   {id:'pistoleiro',     icon:'🔫',name:'Pistoleiro Afogado', biome:'Navio',   color:'#4fb09c',hp:34,hpGrow:4.6,dmg:13,dmgGrow:1.5, art:'assets/enemies/pistoleiro/codex.png'},
   {id:'bucaneiro',      icon:'🛢️',name:'Bucaneiro do Barril',biome:'Navio',   color:'#b87842',hp:70,hpGrow:8,  dmg:15,dmgGrow:1.6, art:'assets/enemies/bucaneiro/codex.png'},
   {id:'caranguejo',     icon:'🦀',name:'Caranguejo de Casco',biome:'Navio',   color:'#d8624a',hp:135,hpGrow:16,dmg:20,dmgGrow:1.9, art:'assets/enemies/caranguejo/codex.png'},
+  {id:'carpideira',     icon:'😱',name:'Carpideira',         biome:'Grécia',  color:'#b78cf0',hp:46,hpGrow:5.2,dmg:12,dmgGrow:1.4, art:'assets/enemies/carpideira/codex.png'},
+  {id:'argos',          icon:'👁️',name:'Cria de Argos',      biome:'Grécia',  color:'#ffb45a',hp:42,hpGrow:4.8,dmg:12,dmgGrow:1.4, art:'assets/enemies/argos/codex.png'},
+  {id:'hoplita',        icon:'🛡️',name:'Hoplita de Pedra',   biome:'Grécia',  color:'#d6b99b',hp:64,hpGrow:8,  dmg:15,dmgGrow:1.5, art:'assets/enemies/hoplita/codex.png'},
+  {id:'minotauro',      icon:'🐂',name:'Minotauro',          biome:'Grécia',  color:'#c9693f',hp:150,hpGrow:16,dmg:21,dmgGrow:1.6,  art:'assets/enemies/minotauro/codex.png'},
 ];
 function renderCollEnemies(grid){
   BESTIARY.forEach(e=>{
@@ -1576,21 +1580,21 @@ function showCollEnemyDetail(e0){
   const normal=typeof DIFF!=='undefined'?DIFF.medium:null;
   const forca=o=>normal&&typeof reforcoDaOnda==='function'?reforcoDaOnda(o,normal):{hp:1,dmg:1};
   const vidaEm=o=>Math.round((e.hp+o*e.hpGrow)*(normal?.enemyHp||1)*forca(o).hp),danoEm=o=>Math.round((e.dmg+o*e.dmgGrow)*(normal?.enemyDmg||1)*forca(o).dmg*10)/10;
-  const hpMax=vidaEm(30);
-  const hpBars=Array.from({length:30},(_,i)=>{const hp=vidaEm(i+1);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
+  const ULTIMA=CAMPAIGN_LAST_WAVE,hpMax=vidaEm(ULTIMA),marcas=[1,...Array.from({length:ULTIMA/5},(_,i)=>5*i+5)].map(n=>`<span>${n}</span>`).join('');
+  const hpBars=Array.from({length:ULTIMA},(_,i)=>{const hp=vidaEm(i+1);const pct=Math.min(100,Math.round(hp/hpMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:${e.color}bb" title="Onda ${i+1}: ${hp} HP"></div>`;}).join('');
   // A Aranha Cuspidora nao causa dano nenhum: sem dano de contato, e a teia
   // dela so' reduz velocidade. Sem esta guarda o grafico dividia 0 por 0 e
   // saia com height:NaN%.
-  const dmgMax=danoEm(30);
+  const dmgMax=danoEm(ULTIMA);
   const semDano=!(dmgMax>0);
-  const dmgBars=semDano?'':Array.from({length:30},(_,i)=>{const dmg=danoEm(i+1);const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
+  const dmgBars=semDano?'':Array.from({length:ULTIMA},(_,i)=>{const dmg=danoEm(i+1);const pct=Math.min(100,Math.round(dmg/dmgMax*100));return `<div class="coll-chart-bar" style="height:${pct}%;background:#cc444488" title="Onda ${i+1}: ${dmg} dmg"></div>`;}).join('');
   det.innerHTML=`<div class="coll-det-header"><div class="coll-det-icon">${collIconHtml(enemyIcon,54)}</div><div class="coll-det-info"><div class="coll-det-name">${e.name}</div><div class="coll-det-type">${e.biome}</div><div class="coll-det-kills">${kills} eliminados</div></div></div>`
     +`<div class="coll-det-stats">${collStatBar('Vida onda 1',vidaEm(1),300,'#44cc66')}${collStatBar('Dano onda 1',danoEm(1),50,'#ff5555')}</div>`
     +`<div style="font-size:12px;color:#8a6830;margin-top:2px;">Valores do Normal. Da 6ª onda em diante toda a horda ganha um reforço extra.</div>`
-    +`<div class="coll-chart-wrap"><div class="coll-chart-title">VIDA POR ONDA (1-30)</div><div class="coll-chart">${hpBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div>`
+    +`<div class="coll-chart-wrap"><div class="coll-chart-title">VIDA POR ONDA (1-${ULTIMA})</div><div class="coll-chart">${hpBars}</div><div class="coll-chart-labels">${marcas}</div></div>`
     +(semDano
-      ?`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-30)</div><div style="font-size:12px;color:#8a6830;padding:6px 2px;">Não causa dano direto — atrapalha em vez de ferir.</div></div>`
-      :`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-30)</div><div class="coll-chart">${dmgBars}</div><div class="coll-chart-labels"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div></div>`);
+      ?`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-${ULTIMA})</div><div style="font-size:12px;color:#8a6830;padding:6px 2px;">Não causa dano direto — atrapalha em vez de ferir.</div></div>`
+      :`<div class="coll-chart-wrap"><div class="coll-chart-title">DANO POR ONDA (1-${ULTIMA})</div><div class="coll-chart">${dmgBars}</div><div class="coll-chart-labels">${marcas}</div></div>`);
 }
 
 // ── CLASSES ──
@@ -1679,9 +1683,9 @@ function renderCollBosses(grid){
         </section>
         <h3 class="coll-det-section-title">ATRIBUTOS BASE</h3>
         <div class="coll-det-stats">
-          ${collStatBar('Vida',b.hp,10000,'#44cc66')}
+          ${collStatBar('Vida',b.hp,10500,'#44cc66')}
           ${collStatBar('Dano',b.dmg,175,'#ff5555')}
-          ${collStatBar('Onda',b.wave,30,'#ffcc44')}
+          ${collStatBar('Onda',b.wave,CAMPAIGN_LAST_WAVE,'#ffcc44')}
         </div>
         <p class="coll-det-copy coll-det-note">${vidaNaCampanha(b)}${b.statsNote||'Valores antes dos modificadores de dificuldade, raridade e progressão do capítulo. Vida, dano e escudos podem variar na partida.'}</p>
       `;
@@ -1743,6 +1747,14 @@ const CODEX_BOSS_DATA=[
     story:'Os marujos juravam que o mar tinha juízas. Três cabeças, uma sentença só, e nenhum réu voltou para contar. A Hidra subiu pelo casco quando o Kraken deixou de tapar o buraco, e transformou o convés no último tribunal. As cabeças menores protegem a maior, e nenhuma aceita morrer sem barulho de canhão.',
     powers:[['Três cabeças','As duas menores protegem a maior, que quase não sente dano enquanto uma delas viver.'],['Cabeça no convés','Quem fica sem vida cai no chão. Dispare um canhão antes que ela levante com parte da vida de volta.'],['Bote e varrida','Marca o ponto e morde, ou arrasta a cabeça pelo convés em arco. De vez em quando as duas menores mordem uma depois da outra.'],['Cabeçada','Sobe bem alto e desce com o queixo. As tábuas saltam em anel: afaste-se ou atravesse na hora certa.'],['Chuva salgada','Cospe bolas de água do mar que deixam poças no convés.'],['Jato de mar','A maior gira um jato de água pelo convés. As setas no chão mostram o lado.'],['Rugido','O vento empurra e fere quem estiver na frente. Saia pelos lados.'],['Tragada','Na fúria, puxa todos para a boca e fecha os dentes. Corra para longe do círculo.'],['Destroços','Na fúria, o urro derruba pedaços do mastro nos pontos marcados.'],['Onda no convés','Na fúria, uma onda cruza o navio. Só as brechas acesas são seguras.']],
     statsNote:'Valores base da onda 30. As cabeças menores têm 30% da vida da maior. A vida varia com a dificuldade e o cooperativo.'},
+  {id:'chimera',name:'Quimera',wave:33,biome:'Grécia',color:'#ff9a3a',hp:7854,dmg:127,art:'assets/bosses/chimera/icon.png',
+    story:'Os deuses tinham um leão, um bode e uma cobra, e uma sexta-feira para fechar o expediente. O resultado virou a maior estrela da arena. O leão faz questão de dizer que trabalha sozinho. O bode, nas costas dele, discorda com um "bééé" em todas as apresentações. A cobra cuida dos negócios e nunca foi vista pagando uma conta.',
+    powers:[['Patadas','De perto, bate com a direita e com a esquerda. Depois empina e desce com as duas patas, rachando o chão à frente.'],['Coice','Quem corre para trás dela leva os dois cascos de bode e voa longe. O recuo dura pouco: volte logo.'],['Arcos de fogo','O leão cospe uma argola em chamas e salta por dentro, três vezes em zigue-zague. Cada passagem solta fogo para os dois lados. Se errar todos, ele agradece ao público mesmo assim: é a hora de atacar.'],['Chifres em espiral','O bode crava os chifres e outros brotam do piso, do meio para fora. Fique no vão entre os braços da espiral e bata nele, que está preso.'],['Tabelinha das três','O leão joga a bola de fogo, o bode cabeceia e a serpente rebate. O fogo abre em cruz, depois em xis e por fim em estrela.'],['BÉÉÉÉ','O bode berra, e a palavra atravessa a arena em letras de pedra. Passe entre as fileiras. O leão, coitado, fica surdo por um tempo.'],['Laço duplo','A serpente mergulha no chão, desenha um oito de veneno em volta do herói e enche um laço de cada vez. Troque de laço ou saia dos dois.'],['Juba em chamas','Com metade da vida, a juba pega fogo. Ela fica mais rápida e atende aos pedidos de bis: mais um salto, mais um quique, outra espiral e outro berro.'],['Grande final','Só na fúria: três braços de fogo, chifre e veneno giram aos trancos. A próxima posição sempre aparece antes. Ande junto com o giro. No fim, falta fôlego às três.']],
+    statsNote:'Valores base da onda 33. A vida varia com a dificuldade e o cooperativo.'},
+  {id:'medusa',name:'Medusa',wave:35,biome:'Grécia',color:'#c78aee',hp:10150,dmg:148,art:'assets/bosses/medusa/icon.png',
+    story:'Ela só queria que alguém a olhasse nos olhos sem fazer drama. Trezentos anos depois, a arena está cheia, a plateia não sai do lugar e nenhuma visita termina a conversa. A Medusa aprendeu a gostar do silêncio e a criticar a pose de cada estátua. O cabelo dela discorda de quase tudo. Quando a máscara de porcelana racha, aparece o que as cobras vinham tentando avisar.',
+    powers:[['Martelo e cinzel','De perto, varre a frente com o martelo e depois desce com as duas mãos. Vá para as costas dela entre um golpe e outro.'],['Bloco de mármore','Duas batidas de cinzel tiram um bloco do chão, e a marretada joga ele longe. Quando bate no muro, volta em lascas.'],['Trança viva','Ela arranca uma cobra do cabelo, e a cobra segue exatamente o caminho que você fez. Não cruze o próprio rastro até ela virar pedra.'],['Um, dois, três… estátua!','Ela tapa os olhos e conta, enquanto cinzéis caem do alto. Quando abre os olhos, quem se mexer vira pedra. Fique parado ou atrás de uma estátua. São três rodadas, cada vez mais rápidas.'],['A cauda vai e volta','Varre toda a frente, para um instante e volta varrendo as costas. Comece atrás dela e troque de lado. Se errar as duas, a cauda dá um nó.'],['Suas cópias','Três heróis de pedra imitam os seus passos, cada um num espelho diferente. Faça um bater no outro, ou numa estátua, antes que explodam.'],['A máscara cai','Com metade da vida, a porcelana racha e sobra só um caco do rosto. Os golpes mudam todos.'],['Língua-arpão','Se pega, puxa e morde. Se erra, crava no muro e ela voa atrás, atropelando tudo na faixa. No fim, dá de cara na mureta: bata nela.'],['Espelho, espelho meu','Crava quatro cacos da máscara na arena, e o olhar quica de um para o outro. O pontilhado mostra o caminho antes. Estátuas param a luz.'],['Pente de cobras','O cabelo entra no chão e sai em fileiras que vão e voltam. Cada fileira tem uma falha para passar. Depois ele entala: é a hora de atacar.'],['Abraço','A cauda fecha um anel em volta de você, e a única saída é a fresta marcada em azul, que vai girando.'],['A obra-prima','Chove estátua, e três blocos ficam de pé. Em seguida os olhos dela acendem para todos os lados: só quem tiver uma pedra na frente escapa. Depois disso, a vista cansa.']],
+    statsNote:'Valores base da onda 35. Ela só cai depois da segunda fase. A vida varia com a dificuldade e o cooperativo.'},
 ];
 
 // ── PETS ──

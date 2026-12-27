@@ -1,9 +1,5 @@
 (function(g){
   const w=g.MXWorld,cfg=w.cfg,$=s=>document.querySelector(s);
-  const logo=$('.mp-logo'),brand=document.createElement('div');
-  brand.className='rv-brand';logo.before(brand);brand.append(logo);
-  $('.mp-versao').textContent='0.1.13';
-  $('.mp-arte').insertAdjacentHTML('afterend','<div class="rv-eclipse"></div>');
   const top=$('#ui-top'),bottom=$('#hud-bottom');
   const ribbon='<div class="l-frame"></div>';
   top.insertAdjacentHTML('afterbegin',ribbon+'<div id="rv-zone"><strong></strong><div id="rv-track">'+'<i></i>'.repeat(5)+'</div></div>');

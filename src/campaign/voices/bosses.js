@@ -199,6 +199,44 @@ MXBossVoices.taunts({
    O réu está pingando nos autos!
    Sentença quase cumprida. Só falta assinar.`
  },
+ boss_chimera:{
+  high:`
+   Cuidado com a juba! Ela tem mais fãs do que você!
+   Isso não estava no roteiro! Bééé! Não improvise, bode!
+   A plateia vaiou o seu golpe. Eu ouvi daqui!
+   Quem apagou o meu fogo? Era a melhor parte da cena!
+   Bééé. Quer dizer... SOFRA, verme!`,
+  low:`
+   Intervalo! Alguém peça um intervalo!
+   O bode está rindo de mim. Eu sinto a barriga dele tremer!
+   Cobra, assuma a liderança! Cobra? COBRA?!
+   Não acabou! Ainda falta o meu monólogo!`,
+  long:`
+   Já é a terceira hora de espetáculo e você ainda não aprendeu a cena.
+   O bode dormiu. Eu sinto a baba nas costas.`,
+  hurt:`
+   Sangrando no meu palco? Que falta de modos!
+   Bééé! ...Ele disse que você está feio.`
+ },
+ boss_medusa:{
+  high:`
+   Não olhe para o cabelo! Olhe para MIM!
+   Ai! Essa era a minha cobra preferida!
+   Que golpe sem graça. Fique parado que eu conserto.
+   Elas estão chiando de você. Quer que eu traduza?
+   Estragou a minha escama nova! Sabe quanto demora para crescer?`,
+  low:`
+   Parem de chiar, meninas! Eu também estou com medo!
+   Olhe para mim! Olhe! Por que ninguém nunca OLHA?!
+   Vocês vão ter que limpar isso depois. As estátuas não ajudam.
+   Trezentos anos sem perder uma cabeça! Não vai ser hoje!`,
+  long:`
+   Você dança bem para quem vai virar enfeite de jardim.
+   Já escolhi o seu lugar na galeria. Fica perto da goteira.`,
+  hurt:`
+   Já está ficando cinza! A cor combina com você!
+   Assim, ferido e dramático. Agora não se mexa!`
+ },
  ignis:{
   high:`
    — Doeu em mim! — Em mim também! — Em mim mais!

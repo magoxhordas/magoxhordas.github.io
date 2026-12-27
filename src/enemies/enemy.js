@@ -35,6 +35,11 @@ function statsInimigo(wave,type){
     pistoleiro:       {hp:34+wave*4.6, spd:48+wave*1.3,dmg:13+wave*1.5, r:12, xp:9,  sc:1.0,  hold:true},
     bucaneiro:        {hp:70+wave*8,   spd:42+wave*1.2,dmg:15+wave*1.6, r:16, xp:13, sc:1.2,  hold:true},
     caranguejo:       {hp:135+wave*16, spd:40+wave*1.1,dmg:20+wave*1.6, r:19, xp:18, sc:1.4},
+    // ── Bioma 7: Arena das Górgonas ──
+    hoplita:          {hp:64+wave*8,   spd:46+wave*1.1,dmg:15+wave*1.5, r:15, xp:12, sc:1.1},
+    carpideira:       {hp:46+wave*5.2, spd:60+wave*1.2,dmg:12+wave*1.4, r:13, xp:11, sc:1.0,  hold:true},
+    argos:            {hp:42+wave*4.8, spd:50+wave*1.2,dmg:12+wave*1.4, r:14, xp:11, sc:1.0,  hold:true},
+    minotauro:        {hp:150+wave*16, spd:48+wave*1.1,dmg:21+wave*1.6, r:20, xp:20, sc:1.4},
     // ── Legacy (fallback) ──
     goblin:    {hp:28+wave*7,  spd:50+wave*3,  dmg:7+wave*0.8, r:13, xp:3, sc:1.0},
     orc:       {hp:75+wave*16, spd:36+wave*2,  dmg:15+wave*1.8,r:17, xp:8, sc:1.2},
@@ -119,8 +124,8 @@ class Enemy {
     }
     // Frozen
     if(campaignStatusEffects.updateFrozen(this,dt))return;
-    // Os golpes vivem em módulos: os do navio em pirates.js, os outros em bestiario.js.
-    if(globalThis.MXPirates?.step(this,dt,px,py)||globalThis.MXBestiario?.step(this,dt,px,py))return;
+    // Os golpes vivem em módulos: os do navio em pirates.js, os da arena em greeks.js, os outros em bestiario.js.
+    if(globalThis.MXPirates?.step(this,dt,px,py)||globalThis.MXGregos?.step(this,dt,px,py)||globalThis.MXBestiario?.step(this,dt,px,py))return;
     // Spitting spider — shoots web slow projectiles
     if(this.isSpitter){
       this.shotTimer-=dt*1000;
@@ -176,6 +181,7 @@ class Enemy {
   takeDmg(a){
     const hpAntes=Number(this.hp)||0;
     if(this.type==='caranguejo')a=globalThis.MXPirates?.bloqueia(this,a)??a;
+    else if(globalThis.MXGregos?.TIPOS.includes(this.type))a=globalThis.MXGregos.bloqueia(this,a);
     else a=globalThis.MXBestiario?.bloqueia(this,a)??a;
     return campaignDamageSystem.damageEnemy(this,a,()=>{
       this._juiceUltimoDano=Math.max(0,hpAntes-(Number(this.hp)||0));

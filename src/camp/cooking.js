@@ -116,6 +116,7 @@ const CampProgressionSystem=CampProgressionCore.create({
   getMetaUpgrades:()=>metaUpgrades,
   getWorkshopUpgrades:()=>workshopUpgrades,
   onTide:pl=>globalThis.MXBonus?.mare(pl),
+  onShed:pl=>globalThis.MXBonus?.pele(pl),
   saveGlobal:immediate=>savePersistentData(Boolean(immediate)),
   saveFish:()=>saveFishInventory(),
   itemName:id=>LOOT_ITEM_NAME(id),

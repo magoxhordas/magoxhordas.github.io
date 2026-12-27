@@ -421,6 +421,16 @@
    Arqueiro: "Quase" é a palavra bordada na sua capa.
    H: Eu não tenho capa.
    Arqueiro: Quase tem.`,
+ medusa:`
+   Viking: É SÓ NÃO OLHAR PARA ELA! EU OLHEI! FOI ÓTIMO!
+   H: Fiquei duas horas de pedra.
+   Viking: EU APOIEI O MEU COPO EM VOCÊ!
+   Necromante: Pela primeira vez, você segurou alguma coisa.
+
+   Mago: Ela petrifica com o olhar. Você levou um espelho?
+   H: Levei um pente.
+   Arqueiro: Boa. As cobras deviam estar precisando.
+   Mago: Eu desisto de vocês.`,
  brute:`
    Viking: O BRUTAMONTES É MEU PRIMO!
    H: Ele me bateu com um tronco.
@@ -472,7 +482,17 @@
 
    Mago: Oito braços. Quantos tapas você levou?
    H: Nove.
-   Mago: Interessante. Um deles repetiu.
+   Mago: Interessante. Um deles repetiu.`,
+ chimera:`
+   Viking: PERDEU PARA UM BODE!
+   H: Era um leão! Com um bode nas costas!
+   Viking: ENTÃO PERDEU PARA UM BODE A CAVALO!
+   Necromante: Reservei um lugar para você. O bode já pagou.
+
+   Arqueiro: Qual das três cabeças acertou você?
+   H: A do bode.
+   Arqueiro: A gente não conta isso para ninguém. Combinado?
+   H: O Viking já contou.
    Arqueiro: Pediu bis. Que plateia boa.`,
  fera:`
    Viking: APANHOU DE UM BICHINHO? EU CHORO DE RIR!
@@ -529,7 +549,14 @@
    Placa: Só se você regar.
 
    H: Foi a luta mais difícil da minha vida.
-   Placa: Ela disse o mesmo do café da manhã. E era você.`
+   Placa: Ela disse o mesmo do café da manhã. E era você.`,
+ medusa:`
+   Placa: Medusa. {tempo} Pode olhar. Agora pode.
+   H: Uma das cobras piscou para mim.
+   Placa: Ela é simpática. As outras trinta e nove, não.
+
+   H: Por que a placa está de costas para ela?
+   Placa: Eu também não quero arriscar.`
  };
  for(const b of [CENAS,CLASSE,ALGOZ,TROFEUS])for(const k in b)b[k]=cenas(b[k]);
  g.MXFogueiraFalas=Object.freeze({CENAS,CLASSE,ALGOZ,TROFEUS});

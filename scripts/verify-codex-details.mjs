@@ -16,7 +16,7 @@ function between(source,start,end){
 const detail={innerHTML:'',className:''};
 const grid={cards:[],appendChild(card){if(card.onClick)this.cards.push(card);}};
 const ctx={
-  W:800,H:600,console,
+  W:800,H:600,console,CAMPAIGN_LAST_WAVE:35,
   RARITIES:['common','uncommon','rare','epic','legendary'],
   RARITY_COLORS:{common:'#aaa',uncommon:'#2c5',rare:'#27e',epic:'#93c',legendary:'#da0'},
   RARITY_NAMES:{common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'},

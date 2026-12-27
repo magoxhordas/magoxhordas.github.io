@@ -51,8 +51,8 @@ const selecionados=()=>run('[...bossRushSelected]');
 
 // ── Páginas: senhores, guardiões e criaturas, cada grupo na sua; espaços vazios completam a grade 4 × 2 ──
 run('buildBossRushScreen()');
-equal(cartas().length,6,'A primeira página mostra os 6 senhores');
-equal((grade().match(/class="br-vazio"/g)||[]).length,2,'Os espaços que sobram na grade ficam vazios, sem cartão');
+equal(cartas().length,7,'A primeira página mostra os 7 senhores');
+equal((grade().match(/class="br-vazio"/g)||[]).length,1,'Os espaços que sobram na grade ficam vazios, sem cartão');
 equal((elementos['br-pontos'].innerHTML.match(/class="br-ponto/g)||[]).length,3,'Três pontos de página: senhores, guardiões e criaturas');
 ok(/br-ponto atual" data-pagina="0"[^>]*aria-current="page"/.test(elementos['br-pontos'].innerHTML),'O ponto da página aberta fica marcado');
 ok(elementos['br-ant'].disabled&&!elementos['br-prox'].disabled,'Na primeira página só a seta da direita anda');
@@ -82,7 +82,7 @@ equal(selecionados(),['skeleton_king'],'Tocar de novo tira da fila e a ordem se 
 
 // ── Segunda página: os guardiões do meio do capítulo ──
 ok(run('brIrPagina(1)'),'A seta leva à página dos guardiões');
-equal((grade().match(/data-id="([a-z_]+)"/g)||[]).map(t=>t.slice(9,-1)),['brute','hunter_spider','white_wolf','dune_breaker','borralho','kraken'],'Brutamontes, Caçadora, Lobo Branco, Quebra-Dunas, Borralho e Kraken são os guardiões');
+equal((grade().match(/data-id="([a-z_]+)"/g)||[]).map(t=>t.slice(9,-1)),['brute','hunter_spider','white_wolf','dune_breaker','borralho','kraken','chimera'],'Brutamontes, Caçadora, Lobo Branco, Quebra-Dunas, Borralho, Kraken e Quimera são os guardiões');
 ok(/br-locked[^"]*" data-id="kraken"/.test(grade())&&!/br-locked[^"]*" data-id="brute"/.test(grade()),'O Kraken espera a onda 28; o Brutamontes já está livre');
 ok(ficha().includes('GUARDIÃO · ONDA 8')&&ficha().includes('Pedras giratórias'),'A ficha diz que é um guardião e mostra os golpes');
 

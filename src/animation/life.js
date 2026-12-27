@@ -252,6 +252,7 @@
      }
    }
    if(arena==='ship')g.MXShipGround.vivo(c,t,map,seen,pool,q,X,T,W,B);
+   else if(arena==='greece')g.MXGreciaChao.vivo(c,t,map,seen,pool,q,X,T,W,B);
    else if(whole||cam.y<2*T+40)horizon(c,t,map,pool,seen,X,T,W,B,q);
    if(effects){
      for(let i=0;i<q*16*w.area/4;i++){

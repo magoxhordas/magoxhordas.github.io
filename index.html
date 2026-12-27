@@ -7,11 +7,12 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Mago X Hordas — Reforged</title>
-<meta name="mx-build" content="0b307893">
+<meta name="mx-build" content="30cd6f1d">
 <script src="src/core/nova-tentativa.js?v=1cc617c4" onerror="if(!sessionStorage.mxAbrir){sessionStorage.mxAbrir=1;location.reload()}"></script>
-<script src="src/core/update-check.js?v=dadaa949"></script>
+<script src="src/core/update-check.js?v=7f605510"></script>
 <script src="src/core/feature-flags.js?v=8beae86b"></script>
 <link rel="icon" type="image/png" href="assets/heroes/mage/icon.png">
+<link rel="stylesheet" href="src/ui/abertura.css?v=c975eb68">
 <link rel="stylesheet" href="src/ui/post-run.css?v=615e2e2a">
 <link rel="stylesheet" href="src/progression/achievements.css?v=54c80f85">
 <link rel="stylesheet" href="src/styles/01-base.css?v=7d55b9f1">
@@ -26,11 +27,11 @@
 <link rel="stylesheet" href="src/styles/10-dash-bar.css?v=f4d28a40">
 <link rel="stylesheet" href="src/styles/11-theme-lotr.css?v=3dc6ea9b">
 <link rel="stylesheet" href="src/styles/12-theme-middle-earth.css?v=3113893a">
-<link rel="stylesheet" href="src/styles/13-main-menu-scene.css?v=3b9c76b6">
+<link rel="stylesheet" href="src/styles/13-main-menu-scene.css?v=42ea1b91">
 <link rel="stylesheet" href="src/styles/14-theme-hades.css?v=9fc6bfca">
 <link rel="stylesheet" href="src/styles/15-zoom-fix.css?v=d0cb8e78">
 <link rel="stylesheet" href="src/styles/16-journey-v39.css?v=855d347f">
-<link rel="stylesheet" href="src/styles/17-responsive.css?v=7ac05862">
+<link rel="stylesheet" href="src/styles/17-responsive.css?v=d744f90b">
 <link rel="stylesheet" href="src/styles/18-campaign-shop.css?v=9de79da1">
 <link rel="stylesheet" href="src/styles/19-wild-entrance.css?v=cfaeb7c6">
 <link rel="stylesheet" href="src/styles/20-settings.css?v=81c609fe">
@@ -39,8 +40,11 @@
 <link rel="stylesheet" href="src/styles/22-camp-progression.css?v=2fe9f7c2" id="camp-progression-style">
 <link rel="stylesheet" href="src/campaign/chapter-stage.css?v=7f78c26b">
 <link rel="stylesheet" href="src/campaign/boss-talk.css?v=60597b90">
+<noscript><link rel="stylesheet" href="src/ui/sem-script.css?v=e39e4022"></noscript>
 </head>
 <body>
+<div id="mx-abertura" role="status" aria-label="Abrindo Mago X Hordas" data-total="281"><i></i><span><b></b></span></div>
+<script src="src/core/abertura.js?v=0c26851c"></script>
 
 <!-- Travessias do Véu -->
 <section id="campaign-chapter-screen" tabindex="-1" aria-hidden="true" aria-labelledby="cross-heading" data-chapter="1" role="dialog" aria-modal="true">
@@ -194,10 +198,9 @@
   <div class="mp-veu"></div>
 
   <div class="mp-painel">
-    <img class="mp-logo" src="assets/menu/logo.png"
-         alt="Mago X Hordas — Crônicas da Terra-Média">
+    <div class="rv-brand"></div>
     <nav class="mp-menu" id="mp-menu" aria-label="Menu principal"></nav>
-    <div class="mp-versao">v5.0 · EDIÇÃO TERRA-MÉDIA</div>
+    <div class="mp-versao">0.1.13</div>
   </div>
 </div>
 
@@ -987,51 +990,53 @@
 <script src="src/core/canvas-manager.js?v=b7c5783e"></script>
 <script src="src/core/scene-manager.js?v=8adc2788"></script>
 <script src="src/core/save-system.js?v=5c91a5ca"></script>
-<script src="src/world/atlas.js?v=e21dc632"></script>
+<script src="src/world/atlas.js?v=810e48ac"></script>
 <script src="src/camera/controller.js?v=293ed186"></script>
-<script src="src/ai/director.js?v=bda292f7"></script>
-<script src="assets/atlases/heroes.js?v=390ea21b"></script>
+<script src="src/ai/director.js?v=4273b74e"></script>
+<script src="assets/atlases/heroes.js?v=1548e6cb"></script>
 <script src="src/rendering/pixel-fx.js?v=c9ea64f1"></script>
 <script src="src/rendering/acertos-atlas.js?v=b4384505"></script>
 <script src="src/rendering/acertos.js?v=b841cf10"></script>
-<script src="src/rendering/body-fx.js?v=2b0b8c2e"></script>
+<script src="src/rendering/body-fx.js?v=b849e675"></script>
 <script src="src/rendering/limbs.js?v=d4135d7a"></script>
+<script src="src/rendering/serpents.js?v=88582181"></script>
 <script src="src/rendering/tentacle.js?v=5a3cbc58"></script>
 <script src="src/animation/poses.js?v=223bbd0e"></script>
-<script src="src/animation/actors.js?v=0103e561"></script>
+<script src="src/animation/actors.js?v=bf388f8c"></script>
 <script src="src/animation/familiars.js?v=46cfdacc"></script>
-<script src="src/animation/controller.js?v=247e1954"></script>
+<script src="src/animation/controller.js?v=45a58cbf"></script>
 <script src="src/combat/resonance.js?v=d93153b2"></script>
-<script src="src/combat/bonus-atlas.js?v=9b895d4d"></script>
-<script src="src/combat/bonus-cena.js?v=4c7e8c24"></script>
-<script src="src/combat/bonus-da-vila.js?v=a0ce35dc"></script>
+<script src="src/combat/bonus-atlas.js?v=9bb1bce3"></script>
+<script src="src/combat/bonus-cena.js?v=01c99e14"></script>
+<script src="src/combat/bonus-da-vila.js?v=4650c85e"></script>
 <script src="src/ruinas/amuletos-atlas.js?v=32da4d31"></script>
 <script src="src/ruinas/amuletos.js?v=35458181"></script>
-<script src="src/world/expedition.js?v=de2567cc"></script>
+<script src="src/world/expedition.js?v=4218ed47"></script>
 <script src="assets/source/props.js?v=4404f6f2"></script>
 <script src="src/rendering/pixel-kit.js?v=119653d0"></script>
-<script src="assets/source/ground.js?v=f1323db0"></script>
+<script src="assets/source/ground.js?v=304c05a5"></script>
 <script src="assets/source/ship-ground.js?v=e8c77782"></script>
-<script src="assets/source/region-art.js?v=7a7573be"></script>
+<script src="assets/source/greece-ground.js?v=018341b9"></script>
+<script src="assets/source/region-art.js?v=067526e6"></script>
 <script src="assets/source/camp.js?v=1383efa8"></script>
 <script src="src/animation/wilds.js?v=9064ad2c"></script>
-<script src="src/animation/life.js?v=71919ab9"></script>
-<script src="src/animation/footfalls.js?v=465fc279"></script>
-<script src="src/rendering/landscape.js?v=73f05566"></script>
-<script src="src/rendering/scene.js?v=e209d616"></script>
-<script src="src/ui/lunar-art.js?v=0dbf738a"></script>
-<script src="src/ui/vigil-icons.js?v=6d72d062"></script>
+<script src="src/animation/life.js?v=76fe6987"></script>
+<script src="src/animation/footfalls.js?v=fe7f14f5"></script>
+<script src="src/rendering/landscape.js?v=38d407a8"></script>
+<script src="src/rendering/scene.js?v=3273a505"></script>
+<script src="src/ui/lunar-art.js?v=479db0a1"></script>
+<script src="src/ui/vigil-icons.js?v=9dc40623"></script>
 <script src="src/ui/vigil-weapons.js?v=593e437b"></script>
 <script src="src/ui/vigil-canvas.js?v=99d3e0bc"></script>
 <script src="src/ui/mini-mapa.js?v=90db1bd5"></script>
-<script src="src/ui/reforged.js?v=0b9d1b27" defer></script>
+<script src="src/ui/reforged.js?v=1190656a" defer></script>
 <script src="src/ui/moonrise.js?v=23d524b1" defer></script>
 <script src="src/ui/lunar.js?v=76109785" defer></script>
-<link rel="stylesheet" href="src/ui/reforged.css?v=bf5f2d8d">
+<link rel="stylesheet" href="src/ui/reforged.css?v=946c47c6">
 <link rel="stylesheet" href="src/ui/camp.css?v=251a1f62">
 <link rel="stylesheet" href="src/camp/village.css?v=512a9b9a">
 <link rel="stylesheet" href="src/camp/valley.css?v=936e8489">
-<link rel="stylesheet" href="src/ui/lunar.css?v=b5c7fedb">
+<link rel="stylesheet" href="src/ui/lunar.css?v=c2743280">
 <link rel="stylesheet" href="src/blessings/veil.css?v=7f77bd56">
 <link rel="stylesheet" href="src/ui/ledger.css?v=5773377f">
 <link rel="stylesheet" href="src/camp/fishing.css?v=ea96cd34">
@@ -1045,17 +1050,17 @@
 <script src="src/ui/vigil.js?v=526aa332" defer></script>
 <script src="src/ui/vigil-hud.js?v=e1da6535" defer></script>
 <script src="src/ui/camp.js?v=e94b8c19" defer></script>
-<script src="src/core/run-stats-system.js?v=3ad0c352"></script>
-<script src="src/progression/achievement-data.js?v=91a26f5d"></script>
-<script src="src/progression/achievement-system.js?v=9934da80"></script>
+<script src="src/core/run-stats-system.js?v=b06beff1"></script>
+<script src="src/progression/achievement-data.js?v=416c61de"></script>
+<script src="src/progression/achievement-system.js?v=fccde0fe"></script>
 <script src="src/ui/post-run-system.js?v=e2c187c7"></script>
-<script src="src/camp/meta-progression-system.js?v=0a4c2b88"></script>
+<script src="src/camp/meta-progression-system.js?v=ff11e527"></script>
 <script src="src/core/object-pool.js?v=b7b22106"></script>
 <script src="src/core/spatial-hash.js?v=3e3e3d5f"></script>
 <script src="src/core/game-state.js?v=21eb3fa2"></script>
 <script src="src/progression/persistent-data.js?v=b4664d96"></script>
 <script src="src/pets/companions.js?v=b12ac83c"></script>
-<script src="src/camp/cooking.js?v=ba4c4a43"></script>
+<script src="src/camp/cooking.js?v=b77c6aa9"></script>
 <script src="src/camp/workshop.js?v=181b81a5"></script>
 <script src="src/camp/expedition-map.js?v=bea1cc0d"></script>
 <script src="src/camp/hub-farm.js?v=f3243ec8"></script>
@@ -1066,9 +1071,9 @@
 <script src="src/blessings/blessing-system.js?v=a62d4372"></script>
 <script src="src/camp/hub.js?v=6db5e97a"></script>
 <script src="src/pets/pet-sprites.js?v=fe46a2f6"></script>
-<script src="src/ui/menu-codex-system.js?v=581e8c0b"></script>
-<script src="src/campaign/boss-data.js?v=9746266c"></script>
-<script src="src/campaign/boss-rush-system.js?v=79f44168"></script>
+<script src="src/ui/menu-codex-system.js?v=aa542103"></script>
+<script src="src/campaign/boss-data.js?v=1aed18e7"></script>
+<script src="src/campaign/boss-rush-system.js?v=268ace73"></script>
 <script src="src/classes/necromancer/necromancer-data.js?v=3727b8e0"></script>
 <script src="src/classes/necromancer/necromancer-system.js?v=acdf0114"></script>
 <script src="src/rendering/screen-shake.js?v=474ae064"></script>
@@ -1114,13 +1119,13 @@
 <script src="src/enemies/biome-enemy-sprites.js?v=cf1648da"></script>
 <script src="src/rendering/sprite-renderer.js?v=b96ef49e"></script>
 <script src="src/dungeon/dungeon-sprites.js?v=51b78466"></script>
-<script src="src/rendering/backgrounds.js?v=b2a7739b"></script>
+<script src="src/rendering/backgrounds.js?v=1005bf38"></script>
 <script src="src/player/dash.js?v=c803b712"></script>
-<script src="src/player/player.js?v=3a173d3e"></script>
-<script src="src/world/arena-collision.js?v=a48308e0"></script>
+<script src="src/player/player.js?v=a851521b"></script>
+<script src="src/world/arena-collision.js?v=d28f17fc"></script>
 <script src="src/player/roupa.js?v=1ed77949"></script>
 <script src="src/player/queda-e-volta.js?v=ed267da8"></script>
-<script src="src/enemies/enemy.js?v=b69e8484"></script>
+<script src="src/enemies/enemy.js?v=ea3caeb7"></script>
 <script src="src/combat/campaign-damage.js?v=b9a45163"></script>
 <script src="src/combat/projectile.js?v=e9c28df7"></script>
 <script src="src/world/coins.js?v=7289ffc9"></script>
@@ -1129,7 +1134,8 @@
 <script src="src/ui/hp-bars.js?v=9290fcf0"></script>
 <script src="src/enemies/pirates.js?v=ced619c4"></script>
 <script src="src/enemies/bestiario.js?v=e79b5724"></script>
-<script src="src/enemies/spawn.js?v=096c73fa"></script>
+<script src="src/enemies/greeks.js?v=8e6c430b"></script>
+<script src="src/enemies/spawn.js?v=053491bf"></script>
 <script src="src/combat/class-combat.js?v=1e0195fe"></script>
 <script src="src/enemies/enemy-projectiles.js?v=ed39d41d"></script>
 <script src="src/bosses/orc-sprites.js?v=60245e8b"></script>
@@ -1146,21 +1152,27 @@
 <script src="src/bosses/dune-breaker.js?v=e87574e0"></script>
 <script src="src/bosses/hunter-spider-frames.js?v=7cb00703"></script>
 <script src="src/bosses/quedas-folhas.js?v=727842be"></script>
-<script src="src/bosses/queda-dos-chefes.js?v=62bab9fd"></script>
-<script src="src/bosses/quedas-cenas.js?v=2be9e55f"></script>
+<script src="src/bosses/queda-dos-chefes.js?v=e11d5af1"></script>
+<script src="src/bosses/quedas-cenas.js?v=e517ab6a"></script>
 <script src="src/bosses/hunter-spider.js?v=5e8ed675"></script>
 <script src="src/bosses/borralho-frames.js?v=a23f97a7"></script>
 <script src="src/bosses/borralho.js?v=6f2a11eb"></script>
 <script src="src/bosses/colossos.js?v=91005049"></script>
 <script src="src/bosses/hydra-art.js?v=698b65c5"></script>
 <script src="src/bosses/hydra.js?v=b0e298a6"></script>
-<script src="src/enemies/normais-sprites.js?v=08b13a97"></script>
+<script src="src/bosses/greek-tools.js?v=cf5c3073"></script>
+<script src="src/bosses/chimera-frames.js?v=86e3f559"></script>
+<script src="src/bosses/chimera.js?v=91128656"></script>
+<script src="src/bosses/medusa-frames.js?v=9bdcb234"></script>
+<script src="src/bosses/medusa.js?v=4da29088"></script>
+<script src="src/bosses/golpe-final.js?v=ff54088c"></script>
+<script src="src/enemies/normais-sprites.js?v=6b87d339"></script>
 <script src="src/pets/feras.js?v=daf6844f"></script>
 <script src="src/pets/feras-fx.js?v=af922225"></script>
 <script src="src/campaign/boss-duels.js?v=072e286f"></script>
 <script src="src/animation/duel-fx.js?v=a40018e6"></script>
 <script src="src/campaign/boss-system.js?v=06a570d3"></script>
-<script src="src/combat/collision.js?v=938317f5"></script>
+<script src="src/combat/collision.js?v=a3b331d6"></script>
 <script src="src/campaign/temple-scene.js?v=723e4421"></script>
 <script src="src/world/structures.js?v=86f98552"></script>
 <script src="src/bosses/boss-spider.js?v=0edf523b"></script>
@@ -1168,48 +1180,50 @@
 <script src="src/ruinas/ruinas-atlas.js?v=6f149531"></script>
 <script src="src/ruinas/puzzles.js?v=0032baa1"></script>
 <script src="src/ruinas/estatuas-falas.js?v=a7eec5bf"></script>
-<script src="src/ruinas/ruinas.js?v=f1e8aaf4"></script>
+<script src="src/ruinas/ruinas.js?v=afceecfb"></script>
 <script src="src/campaign/campaign-ui.js?v=fe06ebad"></script>
 <script src="src/campaign/ship-campaign.js?v=27149059"></script>
-<script src="src/campaign/campaign-objectives.js?v=b9d18cc1"></script>
+<script src="src/campaign/greece-campaign.js?v=1d825879"></script>
+<script src="src/campaign/campaign-objectives.js?v=f6380853"></script>
 <script src="src/campaign/tremor-fx.js?v=def39e1d"></script>
 <script src="src/classes/necromancer/bone-totem-fx.js?v=b006b59b"></script>
 <script src="src/classes/necromancer/necromancer-army.js?v=e3396a2f"></script>
 <script src="src/campaign/encounter-art.js?v=7d10d500"></script>
 <script src="src/campaign/chest-art.js?v=1c7bd8d2"></script>
-<script src="src/campaign/campaign-events.js?v=8218257b"></script>
-<script src="src/campaign/campaign-runtime.js?v=4151748b"></script>
-<script src="src/campaign/chapter-data.js?v=ab892359"></script>
+<script src="src/campaign/campaign-events.js?v=1612aafe"></script>
+<script src="src/campaign/campaign-runtime.js?v=ab58380e"></script>
+<script src="src/campaign/chapter-data.js?v=258a599b"></script>
 <script src="src/campaign/ship-crossing.js?v=49f355e5"></script>
-<script src="src/campaign/chapter-stage.js?v=e109dab4"></script>
-<script src="src/campaign/boss-voices.js?v=5b80f34b"></script>
-<script src="src/campaign/voices/mage.js?v=ae30234f"></script>
-<script src="src/campaign/voices/warrior.js?v=f37a37b8"></script>
-<script src="src/campaign/voices/archer.js?v=e7f12ebb"></script>
-<script src="src/campaign/voices/viking.js?v=dd5ad297"></script>
-<script src="src/campaign/voices/necromancer.js?v=24e1a8b7"></script>
-<script src="src/campaign/voices/bosses.js?v=52c5f681"></script>
-<script src="src/animation/meeting-ground.js?v=b0f00353"></script>
-<script src="src/animation/boss-entrance.js?v=e2c1647d"></script>
-<script src="src/campaign/boss-talk.js?v=d31feecf"></script>
-<script src="src/campaign/campaign-system.js?v=cba1ba9d"></script>
+<script src="src/campaign/arena-crossing.js?v=ffd52696"></script>
+<script src="src/campaign/chapter-stage.js?v=031d04e0"></script>
+<script src="src/campaign/boss-voices.js?v=d57d7804"></script>
+<script src="src/campaign/voices/mage.js?v=e5c02785"></script>
+<script src="src/campaign/voices/warrior.js?v=cd624749"></script>
+<script src="src/campaign/voices/archer.js?v=079e8c86"></script>
+<script src="src/campaign/voices/viking.js?v=a458f54a"></script>
+<script src="src/campaign/voices/necromancer.js?v=5bd20b3a"></script>
+<script src="src/campaign/voices/bosses.js?v=870612a1"></script>
+<script src="src/animation/meeting-ground.js?v=36c0d286"></script>
+<script src="src/animation/boss-entrance.js?v=16afd24a"></script>
+<script src="src/campaign/boss-talk.js?v=b663081f"></script>
+<script src="src/campaign/campaign-system.js?v=409a511b"></script>
 <script src="src/campaign/boss-modifier-data.js?v=d4364f5b"></script>
 <script src="src/campaign/boss-modifiers.js?v=d5e45dd8"></script>
-<script src="src/ui/campaign-overlays.js?v=e84ff017"></script>
-<script src="src/ui/boss-hud.js?v=9e6f54c0"></script>
+<script src="src/ui/campaign-overlays.js?v=1b1f4f6b"></script>
+<script src="src/ui/boss-hud.js?v=a6c5c3bf"></script>
 <script src="src/ui/menu-particles.js?v=f6bf31df"></script>
 <script src="src/ui/combo-hud.js?v=ee7ba042"></script>
 <script src="src/campaign/boss-modifiers-setup.js?v=df750ea1"></script>
 <script src="src/rendering/status-fx.js?v=00c1913f"></script>
 <script src="src/ui/ability-hud.js?v=bf2f71ba"></script>
-<script src="src/core/game-loop.js?v=562b4375"></script>
+<script src="src/core/game-loop.js?v=17404cb0"></script>
 <script src="src/rendering/ambient-particles.js?v=205fe038"></script>
 <script src="src/core/game-session.js?v=73b5a696"></script>
 <script src="src/core/campaign-input.js?v=bafb28fc"></script>
 <script src="src/ui/main-menu-stars.js?v=c9cbf701"></script>
 <script src="src/ui/wave-countdown.js?v=67f81a1a"></script>
 <script src="src/core/boot.js?v=80bfde29"></script>
-<script src="src/core/audio-system.js?v=1e27518b"></script>
+<script src="src/core/audio-system.js?v=aa8f6446"></script>
 <script src="src/ui/settings-system.js?v=44a4d81c"></script>
 <script src="src/dungeon/dungeon-system.js?v=42079f6d"></script>
 <script src="src/camp/fish-art.js?v=ab57bb93"></script>
@@ -1217,9 +1231,9 @@
 <script src="src/camp/peixe-lendario.js?v=121028a1"></script>
 <script src="src/camp/aquario.js?v=11961d4c"></script>
 <script src="src/camp/fishing-minigame.js?v=dcb31e38"></script>
-<script src="src/camp/collision-map.js?v=eb5846b4"></script>
+<script src="src/camp/collision-map.js?v=32369f37"></script>
 <script src="src/camp/casas-atlas.js?v=6c5813ab"></script>
-<script src="src/camp/objetos-atlas.js?v=42df5105"></script>
+<script src="src/camp/objetos-atlas.js?v=cd01e3dc"></script>
 <script src="src/camp/valley-scene.js?v=e97b19e9"></script>
 <script src="src/camp/layout-data.js?v=b878d563"></script>
 <script src="src/camp/farming-data.js?v=62507d80"></script>
@@ -1240,12 +1254,12 @@
 <script src="src/camp/village-art.js?v=10240de3"></script>
 <script src="src/camp/village-ui.js?v=5d29a2be"></script>
 <script src="src/camp/sentados-atlas.js?v=8e82931f"></script>
-<script src="src/camp/fogueira-falas.js?v=84cc61d1"></script>
-<script src="src/camp/fogueira.js?v=05e03f9d"></script>
+<script src="src/camp/fogueira-falas.js?v=807b8db1"></script>
+<script src="src/camp/fogueira.js?v=81ce89f1"></script>
 <script src="src/camp/passatempos-falas.js?v=e4579274"></script>
 <script src="src/camp/passatempos.js?v=18d90ee3"></script>
 <script src="src/camp/village.js?v=8a4ae8df"></script>
-<script src="src/camp/contracts-data.js?v=9d075f6a"></script>
+<script src="src/camp/contracts-data.js?v=ff3cfa01"></script>
 <script src="src/camp/contracts-system.js?v=0f1f1ffa"></script>
 <script src="src/camp/contract-board-renderer.js?v=eec77f9f"></script>
 <script src="src/camp/contracts-ui.js?v=0f436b99"></script>

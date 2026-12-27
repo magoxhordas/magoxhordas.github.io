@@ -7,12 +7,14 @@ O jogo é de partidas repetidas: a força vem da expedição (armas, loja, bên�
 | Situação | Meta | Medido |
 | --- | --- | --- |
 | Normal, sem melhorias | cair entre as ondas 8 e 16, quase nunca vencer | mediana na onda 14, nenhuma vitória em 40 partidas |
-| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 27, 2 vitórias em 25 |
-| Normal, vila completa | vencer de 4 a 5 em cada 10 | 13 vitórias em 25 |
-| Normal, vila completa e mesa posta | vencer perto de 7 em cada 10 | 17 vitórias em 25 |
-| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 29, 5 vitórias em 25 |
+| Normal, metade da vila | chegar ao Vulcão ou ao Navio | mediana na onda 28, 2 vitórias em 15 |
+| Normal, vila completa | vencer perto de 3 em cada 10 | 14 vitórias em 40 |
+| Normal, vila completa e mesa posta | vencer de 4 a 5 em cada 10 | 20 vitórias em 40 |
+| Difícil, vila completa e mesa posta | vencer às vezes, com boa mão | mediana na onda 29, 2 vitórias em 15 |
 | Fácil, sem melhorias | conhecer a campanha quase toda | mediana na onda 28, 3 vitórias em 15 |
 | Vila completa | 30 a 50 expedições para quem coleta | 39 coletando tudo, 50 coletando pela metade, 71 sem coletar nada |
+
+As linhas da vila (metade, completa, com mesa e no Difícil) foram medidas de novo com o Capítulo VII, que leva a campanha a 35 ondas. As outras duas são de antes dele, quando a campanha acabava na onda 30.
 
 Os números vêm de um robô que joga partidas inteiras no jogo real, com as cinco classes, desviando de 70% dos golpes avisados. Servem para comparar versões, não para prever uma pessoa: quem joga bem vai mais longe.
 
@@ -39,7 +41,7 @@ Os números vêm de um robô que joga partidas inteiras no jogo real, com as cin
 ## Tempo de luta e elites
 
 - **Relógio:** recarga, efeito com duração e vida de tiro contam `MXTempo.agora()` (`src/core/game-runtime.js`) ou somam o `dt` do quadro. Nunca `performance.now()` nem `Date.now()`: esses andam com o jogo pausado, na loja e na fala do chefe.
-- **Elites:** cada mapa tem o seu. Orc de escudo (castelo), ente corrompido (floresta), golem de cristal (neve), escorpião de obsidiana (deserto), cavaleiro demônio (vulcão) e caranguejo de casco (navio). A lista fica em `ELITE_ENEMY_TYPES`, em `src/camp/meta-progression-system.js`, e vale para Ecos, refeições e contratos.
+- **Elites:** cada mapa tem o seu. Orc de escudo (castelo), ente corrompido (floresta), golem de cristal (neve), escorpião de obsidiana (deserto), cavaleiro demônio (vulcão) caranguejo de casco (navio) e minotauro (arena). A lista fica em `ELITE_ENEMY_TYPES`, em `src/camp/meta-progression-system.js`, e vale para Ecos, refeições e contratos.
 
 Conferido em `scripts/verify-tempo-de-luta.mjs`.
 
@@ -69,7 +71,7 @@ Conferidas em `scripts/verify-novidades-acampamento.mjs`.
 - **Peixe Celestial (Píer):** o peso do lendário no sorteio começa em 1 e sobe 0,2 por lançamento sem ele, até 13. Perder a luta vale por 20 lançamentos.
 - **Contrato da semana:** paga de 320 a 420 moedas, é o mesmo para todo mundo e muda na segunda-feira, à meia-noite UTC.
 - **Vingança:** paga de 90 a 260 moedas pelo último chefe que derrubou o jogador, com 35% a mais por morte repetida, até a terceira.
-- **Troféus (Fogueira):** só enfeitam. Aparecem para os seis grandes chefes já vencidos.
+- **Troféus (Fogueira):** só enfeitam. Aparecem para os sete grandes chefes já vencidos.
 
 ## Bônus novos do Ferreiro e do Merlin
 
@@ -90,6 +92,7 @@ Conferidos em `scripts/verify-bonus-da-vila.mjs`. O código fica em `src/combat/
 | Padroeiro | a divindade escolhida pesa 3, 5 ou 8 vezes mais no sorteio |
 | Troféu Vivo | +2%, 3% ou 4% de dano por grande chefe vencido, só naquela partida |
 | Ecos da Hidra | a Pérola Afogada cai na onda 30 e abre Três Bocas, Maré Cheia e Cabeça Nova |
+| Ecos da Medusa | a Escama da Górgona cai na onda 35 e abre Olhar de Pedra (1 inimigo comum vira pedra por 1,7 s a cada 9 s), Cabelo Vivo (bote de 70% do dano a cada 3 s) e Troca de Pele (abaixo de metade da vida, 1,5 s sem ser atingido, uma vez por onda) |
 
 Modo Chefão e Casa de Treino não usam arma, crédito, Segunda Leitura, Padroeiro nem Troféu Vivo.
 
@@ -103,7 +106,7 @@ As mesmas 25 partidas, com e sem os bônus novos:
 
 ## Um Eco por chefe
 
-Cada um dos seis grandes chefes tem três Ecos e só um deles vale por vez, então até seis valem juntos. Antes cabiam três quaisquer, ou quatro com a melhoria Quarto Eco, que saiu; quem a tinha recebeu os materiais de volta. Para a soma não subir, cada Eco de número rende cerca de três quartos do que rendia. Os valores ficam em `FORCA_DO_ECO`, em `src/camp/meta-progression-system.js`.
+Cada um dos sete grandes chefes tem três Ecos e só um deles vale por vez, então até sete valem juntos. Antes cabiam três quaisquer, ou quatro com a melhoria Quarto Eco, que saiu; quem a tinha recebeu os materiais de volta. Para a soma não subir, cada Eco de número rende cerca de três quartos do que rendia. Os valores ficam em `FORCA_DO_ECO`, em `src/camp/meta-progression-system.js`.
 
 As mesmas 25 partidas, normal e vila completa:
 
@@ -112,6 +115,21 @@ As mesmas 25 partidas, normal e vila completa:
 | três, força antiga | 11 vitórias | 16 vitórias |
 | quatro, força antiga | não medido | 19 vitórias |
 | seis, força nova | 13 vitórias | 17 vitórias |
+
+## Arena das Górgonas (ondas 31 a 35)
+
+Nas 80 partidas com a vila completa da tabela de metas, 51 passaram da Hidra, 40 chegaram à Medusa e 29 venceram. A Quimera durou de 7 a 61 s, com 20 s no meio da lista, e a Medusa, de 12 a 57 s, com 30 s no meio, contando as duas fases. Com a Medusa anterior foram 51, 42 e 34, e ela durava 28 s no meio da lista. O robô destas partidas aprendeu só o básico dos golpes novos: parar quando ela olha, correr para trás de uma pedra e sair pela fresta do anel.
+
+A Medusa usa cada um dos cinco golpes da fase uma vez antes de repetir. O martelo só sai para quem está colado nela, e na fúria ficar perto apenas adianta o abraço.
+
+| Ajuste | Antes | Depois | Motivo |
+| --- | --- | --- | --- |
+| Raio da Cria de Argos | até três toques com 72% do dano | o primeiro com 72%, os outros com 24% | sozinho, tirava de 70% a 80% da vida perdida na arena |
+| Vida da Quimera | 13.500 | 24.000 | caía em 6 a 13 s |
+| Vida da Medusa | 14.718 | 41.209 | caía em 12 a 21 s |
+| Ídolos da onda 34 | 2.300 de vida, 16% do herói por olhar | 1.900 de vida, 12% por olhar, e cada um quebrado devolve 12% da vida | era a onda que mais encerrava partidas |
+
+A Medusa se transforma na metade da vida e não pode ser morta antes disso: um golpe grande demais na primeira fase só adianta a segunda.
 
 ## Amostras antigas
 

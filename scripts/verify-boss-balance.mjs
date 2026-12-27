@@ -36,6 +36,7 @@ const html=readGameHtml(),menu=read('src/ui/menu-codex-system.js');
 run(between(menu,'const DIFF = {','// ── Screen manager'));
 run(read('src/campaign/boss-system.js'));
 ctx.Image=class{};for(const f of ['kraken','devorador','white-wolf-frames','white-wolf','dune-breaker-frames','dune-breaker','borralho-frames','borralho','hydra-art','hydra'])run(read(`src/bosses/${f}.js`));
+run(read('src/rendering/serpents.js'));for(const f of ['greek-tools','chimera','medusa-frames','medusa'])run(read(`src/bosses/${f}.js`));
 run(read('src/campaign/boss-data.js'));
 run(read('src/campaign/campaign-objectives.js'));
 run(between(read('src/campaign/campaign-runtime.js'),'const campaignObjectives=','const campaignEvents='));
@@ -50,6 +51,7 @@ const regular=[
   {type:'BossSandworm',wave:20,hp:6300,damage:122,speed:50},
   {type:'BossBalrog',wave:25,hp:10000,damage:175,speed:42},
   {type:'BossHydra',wave:30,hp:8650,damage:135,speed:0},
+  {type:'BossMedusa',wave:35,hp:10150,damage:148,speed:89.25},
 ];
 for(const spec of regular){
   const boss=run(`new ${spec.type}(${spec.wave})`);
@@ -174,7 +176,10 @@ equal(ctx.bossMajor.constructor.name,'BossBorralho','Depois do Quebra-Dunas vem 
 equal(ctx.bossMajor.hp,5706,'Vida base do Borralho');
 close(ctx.bossMajor.damage,99.8,'Dano base do Borralho');
 ctx.spawnNextBossRush();
-equal(ctx.bossMajor.constructor.name,'BossKraken','Boss Rush fecha os guardiões com o Kraken');
+equal(ctx.bossMajor.constructor.name,'BossKraken','Depois do Borralho vem o Kraken');
 equal(ctx.bossMajor.hp,6240,'Vida base do Kraken');
 close(ctx.bossMajor.damage,127.6,'Dano base do Kraken');
-console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões, 11 chefes do Boss Rush e o duelo da Caçadora (${checks} verificações).`);
+ctx.spawnNextBossRush();
+equal(ctx.bossMajor.constructor.name,'BossChimera','Boss Rush fecha os guardiões com a Quimera');
+equal(ctx.bossMajor.hp,7854,'Vida base da Quimera');
+console.log(`OK: balanceamento validou ${spawnCases} spawns de campanha, 12 mini-chefes, ressurreição, missões, 13 chefes do Boss Rush e o duelo da Caçadora (${checks} verificações).`);

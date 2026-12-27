@@ -139,6 +139,15 @@ const campaignObjectives=CampaignObjectives.create({
     if(typeof Audio!=='undefined'){Audio.playBossMusic('kraken');Audio.playBossSpawn();}
     return bossMajor;
   },
+  spawnChimera:vida=>{
+    if(typeof BossChimera!=='function')return null;
+    bossMajor=new BossChimera(wave);
+    globalThis.MXRun?.boss(bossMajor);
+    bossMajor.hp=bossMajor.maxHp=Math.max(1,Math.round(vida));
+    bossWarning=1800;
+    if(typeof Audio!=='undefined'){Audio.playBossMusic('chimera');Audio.playBossSpawn();}
+    return bossMajor;
+  },
   getMiniboss:()=>bossMajor,
   onDuelWon:(id,alvo)=>{if(typeof bossRushVenceuDuelo==='function')bossRushVenceuDuelo(id,alvo);},
   setAction:view=>campaignObjectiveUI.setAction(view),
@@ -217,8 +226,10 @@ function cleanupCampaignRuntime(reason='cleanup'){
   campaignEvents.cleanup(reason);
   campaignObjectives.cleanup(reason);
   // Na vitória os rombos ficam no convés enquanto a hidra afunda.
-  if(reason==='campaign-complete')globalThis.MXNavio?.encerrar();
-  else if(reason!=='chapter')globalThis.MXNavio?.reset();
+  for(const cenario of [globalThis.MXNavio,globalThis.MXGrecia]){
+    if(reason==='campaign-complete')cenario?.encerrar();
+    else if(reason!=='chapter')cenario?.reset();
+  }
   campaignObjectiveUI.reset();
 }
 

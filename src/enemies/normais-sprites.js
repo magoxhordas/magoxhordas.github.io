@@ -2,9 +2,8 @@
    INIMIGOS NORMAIS — arte real, vinda de assets/enemies/.
    Script classico (o jogo tambem abre por file://).
 
-   Quase todos sao bonecos articulados: uma folha por bicho, com parado,
-   andando, golpe e morte em tres vistas. So' o caranguejo ainda usa um PNG
-   por quadro. O perfil ('side') olha para a ESQUERDA — a convencao do jogo,
+   Todos sao bonecos articulados: uma folha por bicho, com parado,
+   andando, golpe e morte em tres vistas. O perfil ('side') olha para a ESQUERDA — a convencao do jogo,
    que espelha quando dir==='right'.
    ═══════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -24,6 +23,7 @@
     grumete:    { lado: 88, quadros: PASSOS },
     pistoleiro: { lado: 88, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
     bucaneiro:  { lado: 88, quadros: { idle: 6, walk: 8, hit: 14, surge: 8, sem_idle: 6, sem_walk: 8, morte: 8 } },
+    caranguejo: { lado: 104, quadros: { idle: 6, walk: 6, hit: 6, morte: 10 } },
     spider2:    { lado: 76, quadros: PASSOS },
     shroom:     { lado: 76, quadros: { idle: 8, walk: 8, hit: 12, morte: 8 } },
     goblin:     { lado: 88, quadros: PASSOS },
@@ -40,12 +40,16 @@
     fireimp:    { lado: 96, quadros: { idle: 6, walk: 8, hit: 10, morte: 8 } },
     demonknight: { lado: 96, quadros: { idle: 6, walk: 8, hit: 14, morte: 8 } },
     lavabat:    { lado: 96, quadros: { idle: 6, walk: 8, hit: 10, surge: 8, morte: 8 } },
+    minotauro:  { lado: 120, quadros: { idle: 8, walk: 8, hit: 14, surge: 12, morte: 10 } },
+    carpideira: { lado: 120, quadros: { idle: 8, walk: 8, hit: 12, surge: 8, morte: 10 } },
+    argos:      { lado: 120, quadros: { idle: 8, walk: 8, hit: 14, morte: 10 } },
+    hoplita:    { lado: 120, quadros: { idle: 8, walk: 8, hit: 12, surge: 10, morte: 10 } },
   };
 
   /* tipo do jogo -> pasta, escala e formato da arte.
      passo: quantos px de mundo valem um quadro da caminhada (o normal e' 7). */
   const DEFS = {
-    // Todos vem de scripts/build-bonecos.cjs, menos o caranguejo (build-piratas.cjs).
+    // Todos vem de scripts/build-bonecos.cjs.
     // A escala segue a ALTURA do corpo em relacao ao raio de colisao; asa, lanca
     // e cauda enganam quem mede pela largura.
     // ── primeira fase ──
@@ -74,7 +78,12 @@
     grumete:          { pasta: 'grumete',      escala: 1.15, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 12, nMorte: 8, passo: 5, escBase: 1.00 },
     pistoleiro:       { pasta: 'pistoleiro',   escala: 1.12, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 14, nMorte: 8, passo: 4, escBase: 1.00 },
     bucaneiro:        { pasta: 'bucaneiro',    escala: 1.30, quadro: 88, pe: 72, nIdle: 6, nWalk: 8, nHit: 14, nSurge: 8, nMorte: 8, passo: 3.8, escBase: 1.20 },
-    caranguejo:       { pasta: 'caranguejo',   escala: 1.55, quadro: 72, pe: 62, nWalk: 6, nHit: 6, escBase: 1.40 },
+    caranguejo:       { pasta: 'caranguejo',   escala: 1.55, quadro: 104, pe: 84, nIdle: 6, nWalk: 6, nHit: 6, nMorte: 10, escBase: 1.40 },
+    // ── sétima fase, a arena ──
+    minotauro:        { pasta: 'minotauro',    escala: 1.12, quadro: 120, pe: 97, nIdle: 8, nWalk: 8, nHit: 14, nSurge: 12, nMorte: 10, passo: 5, escBase: 1.40 },
+    carpideira:       { pasta: 'carpideira',   escala: 1.12, quadro: 120, pe: 97, nIdle: 8, nWalk: 8, nHit: 12, nSurge: 8, nMorte: 10, passo: 7, escBase: 1.00 },
+    argos:            { pasta: 'argos',        escala: 1.06, quadro: 120, pe: 97, nIdle: 8, nWalk: 8, nHit: 14, nMorte: 10, passo: 6, escBase: 1.00 },
+    hoplita:          { pasta: 'hoplita',      escala: 1.10, quadro: 120, pe: 97, nIdle: 8, nWalk: 8, nHit: 12, nSurge: 10, nMorte: 10, passo: 4.6, escBase: 1.10 },
     // ── tipos ANTIGOS, ainda usados pelos objetivos de onda ──
     // O Altar de Ossos gera 'skeleton' e o Ninho gera 'spider'. Reaproveitam a
     // arte dos primos: o esqueleto crava a flecha com a mao e a aranha morde.
@@ -93,8 +102,13 @@
   const cache = {};
   function img(caminho) {
     let im = cache[caminho];
-    if (!im) { im = new Image(); im.src = BASE + caminho + '.png'; cache[caminho] = im; }
-    return (im.complete && im.naturalWidth) ? im : null;
+    if (!im) {
+      im = new Image(); im.src = BASE + caminho + '.png'; cache[caminho] = im;
+      // Abre a folha fora do desenho: aberta no primeiro quadro ela dava uma engasgada quando o bicho surgia.
+      const q = im, fim = () => { q._abrindo = false; };
+      if (q.decode) { q._abrindo = true; q.decode().then(fim, fim); }
+    }
+    return (!im._abrindo && im.complete && im.naturalWidth) ? im : null;
   }
 
   function mod(n, m) { return ((n % m) + m) % m; }
@@ -114,6 +128,29 @@
     return (recortes[chave] = t);
   }
 
+  /* Aquece as folhas uma de cada vez, com folga entre elas. A primeira vez que
+     uma folha e' usada custa caro, e quatro bichos novos juntos somavam tudo num quadro so'. */
+  const quentes = new Set();
+  const DA_ARENA = { ship: ['grumete', 'pistoleiro', 'bucaneiro', 'caranguejo'], greece: ['hoplita', 'carpideira', 'argos', 'minotauro'] };
+  function aquecer(arena) {
+    const tipos = DA_ARENA[arena] || [];
+    if (typeof document === 'undefined' || typeof setTimeout !== 'function') return;
+    const fila = tipos.filter(p => FOLHAS[p] && !quentes.has(p));
+    let espera = 0, gota = null;
+    for (const p of fila) { quentes.add(p); img(p + '/folha'); }
+    (function uma() {
+      const p = fila[0];
+      if (!p) return;
+      if (img(p + '/folha')) {
+        const q = daFolha(p, 'idle', 'south', 0);
+        gota = gota || Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+        gota.getContext('2d').drawImage(q, 0, 0, 1, 1);
+        fila.shift(); espera = 0;
+      } else if (++espera > 80) { quentes.delete(p); fila.shift(); espera = 0; }
+      setTimeout(uma, 110);
+    })();
+  }
+
   function normDir(dir) {
     if (dir === 'up' || dir === 'north') return 'north';
     if (dir === 'left' || dir === 'right' || dir === 'side') return 'side';
@@ -131,11 +168,7 @@
     const i = idx | 0;
     if (estado === 'hit' && !def.nHit) estado = 'walk';       // sem arte de golpe
     if (estado === 'surge' && !def.nSurge) estado = 'hit';    // sem arte de emergir
-    if (FOLHAS[def.pasta]) return daFolha(def.pasta, FOLHAS[def.pasta].quadros[estado] ? estado : 'idle', d, i);
-    if (estado === 'walk')  return img(def.pasta + '/walk_'  + d + '_' + mod(i, def.nWalk));
-    if (estado === 'hit')   return img(def.pasta + '/hit_'   + d + '_' + Math.min(def.nHit - 1, Math.max(0, i)));
-    if (estado === 'surge') return img(def.pasta + '/surge_' + d + '_' + Math.min(def.nSurge - 1, Math.max(0, i)));
-    return img(def.pasta + '/idle_' + d);
+    return daFolha(def.pasta, FOLHAS[def.pasta].quadros[estado] ? estado : 'idle', d, i);
   }
 
   /* Devolve o indice do quadro de golpe para um contador que corre de
@@ -206,16 +239,7 @@
   }
 
   (function precarregar() {
-    for (const tipo in DEFS) {
-      const def = DEFS[tipo];
-      if (FOLHAS[def.pasta]) { img(def.pasta + '/folha'); continue; }
-      for (const d of ['south', 'north', 'side']) {
-        img(def.pasta + '/idle_' + d);
-        for (let i = 0; i < def.nWalk; i++) img(def.pasta + '/walk_' + d + '_' + i);
-        for (let i = 0; i < (def.nHit || 0); i++) img(def.pasta + '/hit_' + d + '_' + i);
-        for (let i = 0; i < (def.nSurge || 0); i++) img(def.pasta + '/surge_' + d + '_' + i);
-      }
-    }
+    for (const pasta in FOLHAS) img(pasta + '/folha');
   })();
 
   /* Bate de perto e tem arte para isso? Quem chama usa para decidir se
@@ -226,13 +250,13 @@
      cortarem o sabre, o clarao do tiro nem as pernas da aranha. */
   function caixa(tipo, raio, escalaJogo) {
     const def = DEFS[tipo];
-    if (!def || !FOLHAS[def.pasta]) return null;
+    if (!def) return null;
     const k = def.escala * (escalaJogo > 0 ? escalaJogo / def.escBase : 1);
     return { lado: def.quadro / 2 * k + 4, cima: def.pe * k - raio + 4, baixo: raio + (def.quadro - def.pe) * k, pe: raio };
   }
 
   const API = {
-    desenhar, tingir, quadro, quadroGolpe, suporta, duracaoGolpe, golpeDeContato, caixa, DEFS, FOLHAS, DUR_GOLPE,
+    desenhar, tingir, quadro, quadroGolpe, aquecer, suporta, duracaoGolpe, golpeDeContato, caixa, DEFS, FOLHAS, DUR_GOLPE,
     WALK_MS, PX_POR_QUADRO,
     pronto() { return !!img('goblin/folha'); },
   };

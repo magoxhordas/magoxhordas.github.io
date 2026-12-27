@@ -21,6 +21,8 @@ voice('boss_dune_breaker','Quebra-Dunas','O martelo do deserto','desert','#ffe08
 voice('boss_borralho','Borralho','O abraço mais quente do vulcão','volcano','#ffc05a','grandão carente que só quer um abraço, faz drama e não entende por que todo mundo foge');
 voice('boss_kraken','Kraken do Porão','O antiquário das profundezas','ship','#ff9fb6','antiquário acumulador que põe preço em tudo e em todos');
 voice('boss_hydra','Hidra dos Afogados','O tribunal do abismo','ship','#8ff0dc','três juízas que falam por uma: tudo vira sentença, sempre por três votos a zero');
+voice('boss_chimera','Quimera','A estrela da arena','greece','#ffb65a','leão ator que finge não ter um bode nas costas; o bode só diz "bééé", e quase sempre tem razão');
+voice('boss_medusa','Medusa','A escultora da arena','greece','#e0a6ff','escultora solitária que critica a pose de todo mundo, se ofende porque ninguém a olha nos olhos e discute com o próprio cabelo');
 voice('ignis','Ignis','Cérbero vulcânico','volcano','#ff9560','três cabeças que discutem entre si');
 voice('zefiro','Zéfiro','Roc da tempestade','desert','#86eaff','celebridade vaidosa que só pensa no próprio ângulo');
 voice('aurora','Aurora','Loba do inverno eterno','snow','#a0eeff','fala pouco, seca e corta fundo');

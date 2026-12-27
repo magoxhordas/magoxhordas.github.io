@@ -16,7 +16,8 @@ function novaTela(){
  return new Proxy(o,{get:(t,k)=>k in t?t[k]:k==='fillRect'||k==='drawImage'?conta(k):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:nada}):k==='getImageData'||k==='createImageData'?(...a)=>({data:new Uint8ClampedArray((a.length>2?a[2]*a[3]:a[0]*a[1])*4)}):nada,set:(t,k,v)=>(t[k]=v,true)});
 }
 const ARQUIVOS=['src/rendering/limbs.js','src/rendering/tentacle.js','src/bosses/sandworm-sprites.js','src/bosses/kraken.js','src/bosses/devorador.js','src/bosses/white-wolf-frames.js','src/bosses/white-wolf.js','src/bosses/dune-breaker-frames.js','src/bosses/dune-breaker.js',
- 'src/bosses/hunter-spider-frames.js','src/bosses/quedas-folhas.js','src/bosses/queda-dos-chefes.js','src/bosses/quedas-cenas.js','src/bosses/hunter-spider.js','src/bosses/borralho-frames.js','src/bosses/borralho.js','src/bosses/hydra-art.js','src/bosses/hydra.js'];
+ 'src/bosses/hunter-spider-frames.js','src/bosses/quedas-folhas.js','src/bosses/queda-dos-chefes.js','src/bosses/quedas-cenas.js','src/bosses/hunter-spider.js','src/bosses/borralho-frames.js','src/bosses/borralho.js','src/bosses/hydra-art.js','src/bosses/hydra.js',
+ 'src/rendering/serpents.js','src/bosses/greek-tools.js','src/bosses/chimera.js','src/bosses/medusa-frames.js','src/bosses/medusa.js','src/bosses/golpe-final.js'];
 function mundo({menosMovimento=false,semImagem=false}={}){
  const sons=[],baixadas=[],tela=novaTela();
  const g={console,Math,Date,Map,Set,WeakMap,WeakSet,performance:{now:()=>1000},parts:[],enemies:[],W:1168,H:711,gameMode:1,wave:20,difficulty:'medium',state:'playing',bossMajor:null,bossRushMode:false,ctx:tela,
@@ -33,10 +34,13 @@ function mundo({menosMovimento=false,semImagem=false}={}){
 /* Cada chefe como ele está no fim da luta. Os de desenho pronto só precisam do lugar e do tamanho. */
 const simples=(type,mais={})=>m=>({type,x:600,y:420,radius:44,skingEscala:2,aracneEscala:2,golemEscala:2,balrogEscala:2,bruteEscala:2,...mais});
 const vivo=(classe,onda)=>m=>{const b=m.faz(`new ${classe}(${onda})`);b.x=600;b.y=420;for(let i=0;i<30;i++)b.update(DT,500,430);return b};
+// As três cabeças da Quimera caem uma a uma, e a Medusa tem o golpe final de quem venceu: cenas mais longas.
+const LONGAS={boss_chimera:5,boss_medusa:7.5};
 const CHEFES={
  boss_skel_king:simples('boss_skel_king'),boss_aracne:simples('boss_aracne'),boss_frost:simples('boss_frost'),boss_balrog:simples('boss_balrog'),boss_brute:simples('boss_brute'),
  boss_white_wolf:simples('boss_white_wolf'),hunter_spider:m=>({kind:'hunter_spider',type:'campaign_objective',x:600,y:420,radius:40}),
  boss_sandworm:vivo('BossSandworm',20),boss_kraken:vivo('BossKraken',28),boss_dune_breaker:vivo('BossDuneBreaker',18),boss_borralho:vivo('BossBorralho',23),
+ boss_chimera:vivo('BossChimera',33),boss_medusa:vivo('BossMedusa',35),
  boss_hydra:m=>{const b=m.faz('new BossHydra(30)');for(let i=0;i<150;i++)b.update(DT,500,430);return b},
  ...Object.fromEntries(['ignis','zefiro','aurora','umbra','aegis'].map(id=>['fera_'+id,simples('boss_pet',{petId:id,facingLeft:id==='ignis'})])),
 };
@@ -58,7 +62,7 @@ const CHEFES={
 for(const [tipo,cria] of Object.entries(CHEFES))for(const passo of [DT,.05]){
  const m=mundo(),{g,D,tela,sons}=m,b=cria(m),nome=tipo+(passo>.03?' em aparelho lento':'');b.dead=true;g.bossMajor=b;g.parts=[];sons.length=0;g.tremores=0;
  igual(D.tipo(b),tipo,nome+': tipo');let fins=0;D.prepara(b);ok(D.toca(b,()=>fins++),nome+': não começou');ok(D.ativa()&&!D.toca(b,()=>fins++),nome+': duas cenas ao mesmo tempo');
- const d=D.cenas[tipo],antes=[g.MXCamera.x,g.MXCamera.y,g.MXCamera.z];ok(d.dura>=2.4&&d.dura<=3.9,nome+': '+d.dura+' s');
+ const d=D.cenas[tipo],antes=[g.MXCamera.x,g.MXCamera.y,g.MXCamera.z];ok(d.dura>=2.4&&d.dura<=(LONGAS[tipo]||3.9),nome+': '+d.dura+' s');
  ok(d.marcos.every((x,i)=>x[0]<d.dura&&(!i||x[0]>=d.marcos[i-1][0])),nome+': sons fora de ordem');
  let t=0,vazios=0,quadros=0,perto=0;while(D.ativa()&&t<9){
   const antesDe=tela.desenhos;D.sobre(tela);if(t<d.dura-.1){quadros++;if(tela.desenhos-antesDe<2)vazios++}
@@ -87,7 +91,7 @@ for(const [tipo,cria] of Object.entries(CHEFES))for(const passo of [DT,.05]){
 }
 for(const tipo of Object.keys(CHEFES)){
  const m=mundo({semImagem:true}),{g,D,tela}=m;const b=CHEFES[tipo](m),d=D.cenas[tipo];g.bossMajor=b;let fins=0;const foi=D.toca(b,()=>fins++);
- igual(foi,!d.folhas||Boolean(d.enfeite),tipo+': sem a folha, quem chamou segue direto');igual(fins,0,tipo+': o fim é de quem chamou');if(foi)for(let i=0;i<400&&D.ativa();i++){D.sobre(tela);D.passo(DT)}igual(fins,+foi,tipo+': sem a folha, a cena ainda termina');
+ igual(foi,!d.folhas||Boolean(d.enfeite),tipo+': sem a folha, quem chamou segue direto');igual(fins,0,tipo+': o fim é de quem chamou');if(foi)for(let i=0;i<600&&D.ativa();i++){D.sobre(tela);D.passo(DT)}igual(fins,+foi,tipo+': sem a folha, a cena ainda termina');
 }
 { // Hidra e Kraken que caem antes de aparecer não têm corpo para a cena.
  const m=mundo(),{g,D}=m;for(const c of ['new BossHydra(30)','new BossKraken(28)']){const b=m.faz(c);g.bossMajor=b;ok(!D.toca(b,nada),c+': sem corpo, sem cena')}
@@ -107,8 +111,8 @@ for(const tipo of Object.keys(CHEFES)){
 // ── A partida só segue depois da cena ──
 {
  const laco=ler('src/core/game-loop.js'),i=laco.indexOf('function chefeCaiu()'),corpo=laco.slice(i,laco.indexOf('\n}\n',i)+2);ok(i>0,'chefeCaiu');
- const caso=(onda,rush)=>{const feitos=[],c={wave:onda,bossRushMode:rush,bossMajor:{},W:1,H:1,state:'playing',currentArena:'castle',setTimeout:nada,MXEncounters:{tick:nada},MXBonus:{trofeu:o=>feitos.push('trofeu '+o)},Audio:{playBossDefeat:()=>feitos.push('fanfarra'),playCombatMusic:nada},spawnParts:nada,spawnLevelUpNotice:nada,bossRushAgendarProximo:()=>feitos.push('proximo'),completeCampaign:()=>feitos.push('vitoria'),endWave:()=>{feitos.push('onda');return true}};c.globalThis=c;vm.createContext(c);const volta=vm.runInContext(corpo+';chefeCaiu()',c);return [feitos,volta,c.bossMajor]};
- igual(caso(5,false),[['trofeu 5','fanfarra','onda'],true,null],'fim de capítulo');igual(caso(14,false),[['trofeu 14','fanfarra'],false,null],'mini chefe não encerra a onda');igual(caso(30,false),[['fanfarra','vitoria'],true,null],'Hidra: vitória');igual(caso(8,true),[['fanfarra','proximo'],false,null],'Modo Chefão: próximo da fila');
+ const caso=(onda,rush)=>{const feitos=[],c={CAMPAIGN_LAST_WAVE:35,wave:onda,bossRushMode:rush,bossMajor:{},W:1,H:1,state:'playing',currentArena:'castle',setTimeout:nada,MXEncounters:{tick:nada},MXBonus:{trofeu:o=>feitos.push('trofeu '+o)},Audio:{playBossDefeat:()=>feitos.push('fanfarra'),playCombatMusic:nada},spawnParts:nada,spawnLevelUpNotice:nada,bossRushAgendarProximo:()=>feitos.push('proximo'),completeCampaign:()=>feitos.push('vitoria'),endWave:()=>{feitos.push('onda');return true}};c.globalThis=c;vm.createContext(c);const volta=vm.runInContext(corpo+';chefeCaiu()',c);return [feitos,volta,c.bossMajor]};
+ igual(caso(5,false),[['trofeu 5','fanfarra','onda'],true,null],'fim de capítulo');igual(caso(14,false),[['trofeu 14','fanfarra'],false,null],'mini chefe não encerra a onda');igual(caso(30,false),[['trofeu 30','fanfarra','onda'],true,null],'Hidra: segue para a arena');igual(caso(35,false),[['fanfarra','vitoria'],true,null],'Medusa: vitória');igual(caso(8,true),[['fanfarra','proximo'],false,null],'Modo Chefão: próximo da fila');
  ok(/if\(!bossMajor\._caiu\)\{\s*bossMajor\._caiu=true;\s*if\(MXDerrota\.toca\(bossMajor,chefeCaiu\)\)/.test(laco),'o laço toca a cena antes do fim');ok(laco.indexOf('MXDerrota.toca(bossMajor')<laco.indexOf('if(chefeCaiu())return;'),'sem cena, segue direto');
  ok(/MXQueda\.ativa\(\)\|\|MXDerrota\.ativa\(\)/.test(laco)&&/MXDerrota\.sobre\(ctx\)/.test(laco)&&/MXDerrota\.prepara\(bossMajor\)/.test(laco),'mundo parado e cena desenhada');
  ok(/toca\(target,fim,\(\)=>true\)\)fim\(\)/.test(ler('src/campaign/campaign-objectives.js')),'Caçadora: a missão termina depois da cena');
