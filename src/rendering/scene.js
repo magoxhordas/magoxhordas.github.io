@@ -37,13 +37,20 @@
      if(med)oval(c,x+5,y+6,med.meia+4,med.meia*.3,'#07061568');
      else{oval(c,x+3,y+4,23,7,'#07061568');oval(c,x,y+3,15,4,'#0d071788')}
    }
-   if(med){
-     // Alto como é, o templo não pode esconder a horda: clareia quando alguém passa atrás.
-     const atras=(p,k)=>p.y<y-8&&y-p.y<med.alto-k&&Math.abs(p.x-x)<med.meia-8,alvo=campaignSharedPlayers().some(p=>atras(p,0))?.44:enemies.some(e=>!e.dead&&atras(e,24))?.6:1;
-     o._alfa=whole?1:(o._alfa??1)+(alvo-(o._alfa??1))*.14;c.globalAlpha=o._alfa;
-   }else if(campaignSharedPlayers().some(p=>p.y<y&&Math.abs(p.x-x)<37&&y-p.y<80))c.globalAlpha=.44;
-   const boss=bossMajor||petBoss||bossOrc||bossSkel||bossSpider;
-   if(boss&&!boss.dead&&y>=boss.y&&y-boss.y<boss.radius+50&&Math.abs(boss.x-x)<boss.radius+22)c.globalAlpha=.22;
+   if(!whole){
+     const players=campaignSharedPlayers();
+     if(med){
+       // O santuário clareia quando um personagem passa atrás dele durante a luta.
+       const atras=(p,k)=>p.y<y-8&&y-p.y<med.alto-k&&Math.abs(p.x-x)<med.meia-8;
+       const alvo=players.some(p=>atras(p,0))?.44:enemies.some(e=>!e.dead&&atras(e,24))?.6:1;
+       o._alfa=(o._alfa??1)+(alvo-(o._alfa??1))*.14;
+       c.globalAlpha=o._alfa;
+     }else if(players.some(p=>p.y<y&&Math.abs(p.x-x)<37&&y-p.y<80)){
+       c.globalAlpha=.44;
+     }
+     const boss=bossMajor||petBoss||bossOrc||bossSkel||bossSpider;
+     if(boss&&!boss.dead&&y>=boss.y&&y-boss.y<boss.radius+50&&Math.abs(boss.x-x)<boss.radius+22)c.globalAlpha=.22;
+   }
    const n=type==='ruin'?Math.floor(o.phase*3/6.29):0;
    if(!med||!S.pinta(c,w.arena,o,t))c.drawImage(g.MXRegionArt.tile(w.arena,type,n),x-36,y-78,72,88);
    if(type==='shrine')S.efeito(c,o);

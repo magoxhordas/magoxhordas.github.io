@@ -57,7 +57,7 @@ const fala=(quem,texto)=>_setFishStatus('<span class="fp-fala '+quem+'"><b>'+(qu
 /* ═══ Botão ═══ */
 const PRONTO={salto:'Rebater!',jato:'Pular!',puxao:'Segure e solte'};
 function aperta(){
- if(!J||J.feito)return;
+ if(!J||J.feito||g.VigilLayout?.activityBlocked())return;
  J.aperta=true;
  if(J.golpe==='puxao')return;
  if(J.golpe==='jato'||!J.golpe){if(J.pulo<=0){J.vy=390;J.pulo=.01;Audio.reforged('select')}return}
@@ -180,6 +180,10 @@ let antes=0;
 function desenha(c,o){
  if(!J)return;
  const agora=performance.now(),dt=min(.05,max(0,(agora-antes)/1000));antes=agora;
+ if(g.VigilLayout?.activityBlocked()){
+  solta();
+  return;
+ }
  const e=o.W2>=900?2:1,caixa=document.getElementById('fish-panel-wrap')?.getBoundingClientRect(),beira=ValleyFishing.cais(innerWidth,innerHeight)*o.W2;
  const pe=innerHeight>innerWidth,dir=pe||!caixa?o.W2:caixa.left;
  const C={w:o.W2,larg:LARG*e,alt:ALT*e,beira,px:o.px,py:o.py,chao:o.solo,heroi:o.alturaHeroi,agua:R(o.H2*(pe?.33:.72)),longe:max(beira+LARG*e*.62,min(dir-LARG*e*.42,beira+(dir-beira)*.62))};

@@ -153,5 +153,5 @@ function start(){
  layout();
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start,{once:true});else start();
-g.VigilLayout={layout,resnap};
+g.VigilLayout={layout,resnap,activityBlocked:()=>portrait.matches||d.hidden};
 })(globalThis);

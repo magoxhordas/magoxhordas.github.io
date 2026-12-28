@@ -686,6 +686,12 @@ let antes=0;
 function laco(t){
  if(!S)return;quadro=requestAnimationFrame(laco);
  if(state!=='ruinas'){limpa();return}
+ if(g.VigilLayout?.activityBlocked()){
+  antes=0;
+  S.teclas={};
+  S.ponteiro=null;
+  return;
+ }
  const dt=antes?min(.05,(t-antes)/1000):0;antes=t;passo(dt);if(S)desenha();
 }
 function passo(dt){
@@ -732,6 +738,7 @@ function fazPenumbra(){
 }
 function ponto(e){const b=$('rn-canvas').getBoundingClientRect();return [(e.clientX-b.left)/b.width*V.l-V.x,(e.clientY-b.top)/b.height*V.a-V.y]}
 function toca(e){
+ if(g.VigilLayout?.activityBlocked())return;
  if(S?.fase==='ganhando'&&S.ganho.t>.6){pula();return}
  if(!S||S.fase!=='puzzle'||e.button>0)return;
  const [x,y]=ponto(e);let alvo=null,d=46;const aperto=S.tipo==='blocos';
@@ -759,6 +766,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('ruinas-screen')?.ad
   if(!S||state!=='ruinas')return;
   // Nada daqui chega aos atalhos da luta (mochila, pausa, dash).
   if(!/^F\d/.test(e.key))e.stopPropagation();
+  if(g.VigilLayout?.activityBlocked())return;
   const k=nome(e.key),setas=k.startsWith('Arrow');
   if(S.fase==='ganhando'){if(!e.repeat&&S.ganho.t>.6&&(k==='Enter'||k===' '||k==='e')){e.preventDefault();pula()}return}
   if(S.fase!=='puzzle'){

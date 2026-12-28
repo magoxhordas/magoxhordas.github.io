@@ -75,8 +75,7 @@
 /* Mordida: o prazo para fisgar vai esvaziando. */
 #fishing-overlay .fp-mordeu{display:block;font-size:calc(var(--um) * 16);line-height:1.5;color:#ffc23d;animation:fpMordeu .36s steps(2,jump-none) infinite alternate}
 .fp-prazo{display:block;height:calc(var(--um) * 6);padding:var(--um);background:#03060c;box-shadow:0 0 0 var(--um) #664414}
-.fp-prazo i{display:block;height:100%;background:linear-gradient(#fbe7a6 0 var(--um),#d9ad52 0);transform-origin:left;animation:fpPrazo linear forwards}
-@keyframes fpPrazo{to{transform:scaleX(0)}}
+.fp-prazo i{display:block;height:100%;background:linear-gradient(#fbe7a6 0 var(--um),#d9ad52 0);transform-origin:left}
 @keyframes fpMordeu{to{transform:translateY(calc(var(--um) * -2))}}
 
 /* Briga: coluna de água à esquerda, ficha do peixe à direita. */
