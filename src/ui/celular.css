@@ -101,8 +101,7 @@
  /* Suas armas: o nome pode quebrar em duas linhas em vez de virar "Cajado de …". */
  :root body #shop .shop-inv-slot .slt-name{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25!important}
 
- /* ── Códex: título, progresso e VOLTAR numa linha; abas numa fileira que desliza;
-       a lista à esquerda e a ficha à direita, cada uma rolando por dentro ── */
+ /* ── Códex: título, progresso e VOLTAR numa linha, com todas as abas visíveis. ── */
  /* Só com a tela aberta: o SceneManager esconde com display:none no style, e grid!important o venceria. */
  :root body #collection-screen:not([style*="none"]){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);
   align-items:center;gap:calc(var(--um) * 3) calc(var(--um) * 6)!important;height:100dvh;overflow:hidden!important;box-sizing:border-box;
@@ -112,10 +111,17 @@
  :root body #collection-screen #coll-progress-bar{grid-column:2;grid-row:1;width:auto!important;min-width:0}
  :root body #collection-screen .coll-back-btn{grid-column:3;grid-row:1;width:auto!important;min-width:0!important;min-height:calc(var(--um) * 20)!important;
   height:auto!important;padding:var(--um) calc(var(--um) * 8)!important}
- :root body #collection-screen .coll-tabs{grid-column:1/-1;grid-row:2;flex-wrap:nowrap!important;justify-content:flex-start!important;
-  overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--um) * 2)!important;gap:calc(var(--um) * 2)!important}
- :root body #collection-screen .coll-tabs::-webkit-scrollbar{display:none}
- :root body #collection-screen .coll-tab{flex:none;min-height:calc(var(--um) * 20)!important;white-space:nowrap}
+ :root body #collection-screen .coll-tabs{
+  grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+  width:100%;min-width:0;overflow:visible;padding:calc(var(--um) * 2)!important;gap:calc(var(--um) * 2)!important
+ }
+ :root body #collection-screen .coll-tab{
+  min-width:0;min-height:max(34px,calc(var(--um) * 20))!important;
+  padding:4px 3px!important;line-height:1.15;white-space:normal;overflow-wrap:anywhere
+ }
+ @media (min-width:900px){
+  :root body #collection-screen .coll-tabs{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+ }
  :root body #collection-screen .coll-body{grid-column:1/-1;grid-row:3;align-self:stretch;display:flex!important;flex-direction:row!important;
   gap:calc(var(--um) * 4);min-height:0;height:100%;width:100%!important;max-width:none!important}
  :root body #collection-screen .coll-grid{flex:1 1 0;min-width:0;max-height:none!important;height:100%;overflow-y:auto;align-content:start;

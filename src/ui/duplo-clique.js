@@ -70,7 +70,9 @@ function clique(e){
   if(botao&&!botao.disabled)botao.click();
   return;
  }
- if(trocou){engole();return}
+ // Estes dois botões ficam no mesmo ponto. Confirmar vai só para a seleção de herói.
+ const confirmouDificuldade=p.botao?.id==='mode-confirm'&&passo.botao?.id==='start-btn';
+ if(trocou&&!confirmouDificuldade){engole();return}
  if(passo.botao||g.MXMiniMapa?.dentro(e))return;
  const cena=CENAS.find(c=>alvo.closest(c.em));
  if(cena){cena.faz();antes=null}

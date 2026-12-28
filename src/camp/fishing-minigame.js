@@ -326,6 +326,30 @@ function _pickFish(location,power){
   return pool[0];
 }
 
+// A espera, a barra e a fuga usam o mesmo tempo de jogo.
+function _contarTempoDaPesca(trip, duration, finish, bar){
+  const clock=new FrameClock(50);
+  let remaining=duration;
+  let frame=requestAnimationFrame(tick);
+
+  function tick(now){
+    if(fishingState!==trip)return;
+    if(window.VigilLayout?.activityBlocked()){
+      clock.reset();
+    }else{
+      remaining=Math.max(0,remaining-clock.step(now).milliseconds);
+      if(bar)bar.style.transform=`scaleX(${remaining/duration})`;
+      if(!remaining){
+        finish();
+        return;
+      }
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
+  return ()=>cancelAnimationFrame(frame);
+}
+
 function _waitForBite(location){
   const power=fishingState.power||.5;
   const trip=fishingState={phase:'waiting',location,power,fish:_pickFish(location,power)};
@@ -336,7 +360,7 @@ function _waitForBite(location){
   const waitTime = (1900+Math.random()*2200) * (varaLv>=3?0.7:1)*(1-.35*power);
   _setFishPhase('waiting');
   _setFishStatus('Silêncio... tem uma sombra rondando a boia.');
-  trip.biteTimeout=setTimeout(()=>{ if(fishingState===trip)_triggerBite(location); }, waitTime);
+  trip.off=_contarTempoDaPesca(trip,waitTime,()=>_triggerBite(location));
 }
 
 const _FISH_HOOK_MS = 6500; // Janela para fisgar no teclado e no toque.
@@ -347,20 +371,27 @@ function _triggerBite(location){
   _fishSceneState.camShake=0.3;
 
   const tb=document.getElementById('fish-touch-btn');
-  const fisga=()=>{ if(trip!==fishingState)return; trip.off(); clearTimeout(trip.missTimeout); _startMinigame(location); };
+  const fisga=()=>{
+    if(trip!==fishingState||window.VigilLayout?.activityBlocked())return;
+    trip.off();
+    _startMinigame(location);
+  };
   const tecla=e=>{ if(e.code==='Space'){ e.preventDefault(); fisga(); } };
-  trip.off=()=>{ document.removeEventListener('keydown',tecla); tb.onclick=null; };
   document.addEventListener('keydown',tecla);
   tb.onclick=fisga;
   tb.innerHTML='<span>Fisgar!</span><kbd>Espaço</kbd>';
   _setFishPhase('bite');
-  _setFishStatus(`<strong class="fp-mordeu">Mordeu!</strong><span class="fp-prazo"><i style="animation-duration:${_FISH_HOOK_MS}ms"></i></span>`);
-
-  trip.missTimeout=setTimeout(()=>{
-    if(trip!==fishingState) return;
+  _setFishStatus('<strong class="fp-mordeu">Mordeu!</strong><span class="fp-prazo"><i></i></span>');
+  const bar=document.querySelector('#fish-status .fp-prazo i');
+  const cancelTimer=_contarTempoDaPesca(trip,_FISH_HOOK_MS,()=>{
     trip.off();
     _fishIdle('Demorou para fisgar. O peixe escapou.');
-  }, _FISH_HOOK_MS);
+  },bar);
+  trip.off=()=>{
+    cancelTimer();
+    document.removeEventListener('keydown',tecla);
+    tb.onclick=null;
+  };
 }
 
 // Cinco pedras de raridade, acesas até o nível do peixe.
@@ -437,6 +468,11 @@ function _startMinigame(location){
     if(!mg.active) return;
     mg.raf=requestAnimationFrame(tick);
     const dt=Math.min(agora-antes,50); antes=agora;
+    if(window.VigilLayout?.activityBlocked()){
+      solta();
+      tb.classList.remove('apertado');
+      return;
+    }
     const dentro=ValleyFishing.move(mg,fish,Math.max(0,dt),MG_H,varaLv);
     if(!mg.progress){ValleyFishing.escape();return}
     tb.classList.toggle('apertado',mg.pressing);
@@ -511,8 +547,6 @@ function _onFishCaught(fish){
 function closeFishing(){
   fishingState?.off?.();
   if(_fishSceneRaf){ cancelAnimationFrame(_fishSceneRaf); _fishSceneRaf=null; }
-  if(fishingState&&fishingState.biteTimeout) clearTimeout(fishingState.biteTimeout);
-  if(fishingState&&fishingState.missTimeout) clearTimeout(fishingState.missTimeout);
   fishingState=null;
   const ov=document.getElementById('fishing-overlay');
   if(ov){
