@@ -26,7 +26,12 @@ for(const name of relicFiles){
 }
 
 assert.match(html,/#settings-screen\{\s*display:none;/,'A tela de Configurações ainda pode aparecer no primeiro quadro.');
-assert.match(html,/<link rel="icon" type="image\/png" href="assets\/heroes\/mage\/icon\.png">/,'A página precisa declarar um favicon existente.');
+for(const [rel,n,nome] of [['icon',16,'favicon-16'],['icon',32,'favicon-32'],['icon',48,'favicon-48'],['apple-touch-icon',180,'icone-180']]){
+ const arq='assets/icons/site/'+nome+'.png';
+ assert(html.includes('<link rel="'+rel+'"')&&html.includes('sizes="'+n+'x'+n+'" href="'+arq),'A página precisa declarar o ícone '+arq);
+ const png=fs.readFileSync(new URL('../'+arq,import.meta.url));
+ assert(png.readUInt32BE(16)===n&&png.readUInt32BE(20)===n,arq+' não tem '+n+'x'+n);
+}
 assert.doesNotMatch(html,/id="deity-intro-art"[^>]*\ssrc=""/,'A arte divina vazia não pode requisitar a própria página como imagem.');
 assert.match(html,/\.codex-art-image\s*\{[\s\S]*?object-fit:contain;/,'As artes do Códex precisam ser centralizadas sem recorte.');
 assert.match(integrationSource,/artPath:CODEX_RELIC_ART\[spec\.id\]|const artPath=typeof CODEX_RELIC_ART/,'Os itens da campanha não receberam a arte de relíquia.');

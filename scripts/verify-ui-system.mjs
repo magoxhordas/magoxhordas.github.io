@@ -114,7 +114,7 @@ assert(menuAt>=0&&menuAt<bossDataAt,'menu/Códex mudou de ordem em relacao aos c
 assert(audioAt>=0&&settingsAt>audioAt&&settingsAt<dungeonAt,'configuracoes devem carregar entre audio e Dungeon');
 
 assert(html.includes('<title>Mago X Hordas — Reforged</title>'),'titulo da aba deve exibir o nome sem espadas');
-assert(html.includes('<link rel="icon" type="image/png" href="assets/heroes/mage/icon.png">'),'favicon do mago deve ser preservado');
+assert(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/site/favicon-32.png'),'o ícone do site (o mago roxo) deve ser preservado');
 const codexBackStyle=html.match(/#collection-screen \.coll-back-btn\s*\{([^}]+)\}/)?.[1]||'';
 assert(codexBackStyle.includes('justify-content:center;')&&codexBackStyle.includes('text-align:center;'),'texto Voltar deve ser centralizado somente no botão do Códex');
 assert(/<button class="menu-btn coll-back-btn" onclick="closeCollection\(\)"[^>]*>Voltar<\/button>/.test(html),'botão Voltar perdeu o estilo dedicado ou a ação de fechar o Códex');
