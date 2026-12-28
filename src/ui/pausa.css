@@ -9,7 +9,7 @@ body #pause-menu .pause-topo{display:grid;grid-template-columns:auto minmax(0,1f
 body #pause-menu .pause-topo svg{display:block;width:calc(var(--um) * 24);height:calc(var(--um) * 24)}
 body #pause-menu .pause-topo h2{margin:0;font:normal var(--fs2)/1 var(--vg-font)!important;letter-spacing:.06em!important;color:#fbe7a6!important}
 body #pause-menu .pause-sub{margin:0!important;color:#8fadcc!important}
-body #pause-menu .pause-corpo{display:grid;grid-template-columns:calc(var(--um) * 142) calc(var(--um) * 226);gap:calc(var(--um) * 10);align-items:stretch}
+body #pause-menu .pause-corpo{display:grid;grid-template-columns:calc(var(--um) * 142) minmax(0,calc(var(--um) * 226));gap:calc(var(--um) * 10);align-items:stretch}
 body #pause-menu .pause-corpo:has(.pause-leva[hidden]){grid-template-columns:calc(var(--um) * 190)}
 
 /* Página da esquerda */

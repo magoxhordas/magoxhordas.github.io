@@ -8,7 +8,7 @@
 @media(max-width:640px),(max-height:480px) and (orientation:landscape){#camp2-hint{display:none}}
 
 /* Smaller stations keep their native grids and timed minigames. */
-body:has(:is(#farm-panel,#cooking-panel,#pet-sanctuary,#fishing-overlay,.rv-ledger).open,#contracts-overlay,#warrior-talk,#camp-arq-overlay) #camp-shortcuts{display:none}
+body:has(:is(#farm-panel,#cooking-panel,#pet-sanctuary,#fishing-overlay,#expedition-map-panel,.rv-ledger).open,#contracts-overlay,#warrior-talk,#camp-arq-overlay) #camp-shortcuts{display:none}
 body :is(#farm-panel,#cooking-panel,#pet-sanctuary).open{
  box-sizing:border-box!important;position:fixed!important;left:50%!important;top:50%!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-50%)!important;
  zoom:1!important;width:min(960px,96vw)!important;min-width:0!important;max-width:96vw!important;height:auto!important;max-height:95dvh!important;

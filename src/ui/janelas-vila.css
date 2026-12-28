@@ -1,0 +1,293 @@
+/* Cozinha, Fazendinha, Santuário dos Pets e Mapa das expedições: o mesmo molde da Oficina,
+   do Merlin e da Mochila (ledger.css), sem mudar o HTML delas. Título e botão de sair ficam
+   sempre à vista; só o miolo rola. Tudo em múltiplos de --um, o pixel da interface.
+   ":root body" e os !important vencem as regras antigas por id (05, 08, 12, 14, 15, 17 e lunar). */
+
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open{
+ position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;zoom:1!important;animation:none!important;box-sizing:border-box;
+ width:min(calc(var(--um) * 500),calc(100vw - var(--um) * 8))!important;max-width:none!important;min-width:0!important;
+ height:fit-content!important;min-height:0!important;max-height:calc(100dvh - var(--um) * 8)!important;overflow:hidden!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;align-content:start;gap:calc(var(--um) * 5)!important;
+ padding:calc(var(--um) * 4)!important;border:calc(var(--um) * 4) solid transparent!important;border-radius:0!important;
+ border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important;
+ box-shadow:0 0 0 100vmax #03060cd9!important;color:#dbe5f0!important;text-align:left!important;text-shadow:var(--um) var(--um) 0 #03060c}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open>*{grid-column:1/-1;margin:0!important;min-width:0}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open :not(svg,svg *,canvas,img){
+ font-family:var(--vg-font)!important;font-size:var(--fs1)!important;font-weight:400!important;line-height:1.25!important;letter-spacing:0!important;
+ text-transform:none!important;border-radius:0!important;box-sizing:border-box}
+
+/* ── Cabeçalho: nome à esquerda, sair à direita ── */
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open>:is(.cook-title,.farm-title,.pet-sanc-title,.expmap-title){
+ grid-column:1!important;grid-row:1;display:flex!important;align-items:center;justify-content:flex-start!important;gap:calc(var(--um) * 4);width:auto!important;padding:0!important;
+ font-size:var(--fs2)!important;color:#eaf6ff!important;-webkit-text-fill-color:currentColor;background:none!important;text-align:left!important;white-space:nowrap}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open>:is(.cook-title,.farm-title,.pet-sanc-title,.expmap-title) svg{width:calc(var(--um) * 20)!important;height:calc(var(--um) * 20)!important;flex:none}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary).open>:is(.cook-sub,.farm-sub,.pet-sanc-sub,.farm-pixel-corner){display:none!important}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary).open>:is(.cook-close-btn,.farm-close,.pet-close){grid-column:2!important;grid-row:1;justify-self:end}
+
+/* ── Botões: pedra azul; o escolhido, em ouro ── */
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open :is(.cook-close-btn,.farm-close,.pet-close,.expmap-close-btn,.expmap-start-btn,.farm-tool-btn,.seed-btn,[id=farm-expand],.pet-sanc-tab,.pet-exped-btn,.pet-train-btn){
+ display:flex!important;align-items:center;justify-content:center;width:auto;min-width:0!important;min-height:calc(var(--um) * 24)!important;margin:0!important;padding:0 calc(var(--um) * 5)!important;
+ cursor:pointer;touch-action:manipulation;color:#dbe5f0!important;text-align:center;background:none!important;box-shadow:none!important;transform:none!important;opacity:1;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open :is(.cook-close-btn,.farm-close,.pet-close,.expmap-close-btn,.expmap-start-btn,.farm-tool-btn,.seed-btn,[id=farm-expand],.pet-sanc-tab,.pet-exped-btn,.pet-train-btn):is(:hover,:focus-visible):not(:disabled){
+ border-image-source:var(--vk-hot)!important;color:#fff!important}
+:root body :is(#farm-panel,#pet-sanctuary,#expedition-map-panel).open :is(.farm-tool-btn.active,.seed-btn.selected,.pet-sanc-tab.active,.expmap-start-btn,.pet-exped-btn.collect){
+ border-image-source:var(--vk-gold)!important;color:#fbe7a6!important}
+:root body :is(#farm-panel,#pet-sanctuary).open button:disabled{cursor:default;color:#8fadcc!important;filter:grayscale(.7) brightness(.75)}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open .pixel-btn-content{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--um) * 3);min-width:0;color:inherit}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open .pixel-btn-content svg{width:calc(var(--um) * 12)!important;height:calc(var(--um) * 12)!important;flex:none}
+:root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open :focus-visible{outline:var(--um) solid #d6f5ff;outline-offset:0}
+
+/* ── Miolo que rola ── */
+:root body :is(#cooking-panel .cook-grid,#farm-panel .farm-grid,#pet-sanctuary #pet-sanc-tab-content,#expedition-map-panel .biome-cards){
+ min-height:0;align-self:stretch;justify-self:stretch;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#58759a #0b1426}
+/* Placas: cada receita, canteiro, pet e lugar. */
+:root body :is(#cooking-panel .cook-card,#farm-panel .farm-cell,#pet-sanctuary :is(.pet-card,.pet-exped-card,.pet-train-card,.pet-sanc-info),#expedition-map-panel .biome-card){
+ position:relative;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;background:none!important;box-shadow:none!important;transform:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-plate) 4 fill / calc(var(--um) * 4) stretch!important}
+:root body :is(#cooking-panel .cook-card:not(.cant-afford),#farm-panel .farm-cell,#pet-sanctuary .pet-card:not(.locked),#expedition-map-panel .biome-card):is(:hover,:focus-visible){border-image-source:var(--vk-hot)!important}
+:root body :is(#farm-panel .farm-cell.ready,#pet-sanctuary :is(.pet-card.selected,.pet-exped-card.can-collect),#expedition-map-panel .biome-card.selected){border-image-source:var(--vk-gold)!important}
+
+/* ── Cozinha ── */
+:root body #cooking-panel.open{grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr) auto auto!important}
+:root body #cooking-panel.open>.cook-title{grid-column:1/3!important}
+:root body #cooking-panel.open>.cook-close-btn{grid-column:3!important}
+:root body #cooking-panel.open>.active-buffs-row{grid-column:1!important;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:calc(var(--um) * 2) calc(var(--um) * 6);width:auto!important;min-height:0!important;padding:0!important}
+:root body #cooking-panel.open .meal-limit-label{width:auto!important;color:#fbe7a6!important}
+:root body #cooking-panel.open .buff-chip{display:inline-flex;align-items:center;gap:calc(var(--um) * 2);padding:0!important;border:0!important;background:none!important;color:#a5e6b6!important}
+:root body #cooking-panel.open>.rv-recipes{grid-column:2/-1!important;min-height:calc(var(--um) * 16);color:#dbe5f0!important}
+:root body #cooking-panel.open .rv-recipes input{width:calc(var(--um) * 9);height:calc(var(--um) * 9);accent-color:#f7ca83;margin:0}
+:root body #cooking-panel.open .cook-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 128),1fr))!important;grid-auto-rows:max-content;gap:calc(var(--um) * 3)!important;width:auto!important;max-width:none!important;max-height:none!important;padding:0!important}
+:root body #cooking-panel.open .cook-card{display:grid!important;grid-template-columns:calc(var(--um) * 28) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:calc(var(--um) * 5);row-gap:calc(var(--um) * 2);height:100%;
+ padding:calc(var(--um) * 3)!important;text-align:left!important;filter:none!important;opacity:1!important}
+:root body #cooking-panel.open .cook-card>*{margin:0!important;text-align:left!important;justify-content:flex-start!important}
+:root body #cooking-panel.open .cook-icon{grid-row:1/3;display:grid;place-items:center;height:auto!important;min-height:0!important}
+:root body #cooking-panel.open .cook-icon svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+:root body #cooking-panel.open .cook-name{color:#fbe7a6!important}
+:root body #cooking-panel.open .cook-rarity{color:#8fadcc!important}
+:root body #cooking-panel.open .cook-rarity.rarity-rara{color:#8bcaeb!important}
+:root body #cooking-panel.open .cook-rarity.rarity-mistica{color:#c9a8ff!important}
+:root body #cooking-panel.open :is(.cook-effect,.cook-cost,.cook-duration){grid-column:1/-1;color:#dbe5f0!important}
+:root body #cooking-panel.open .cook-cost{display:flex!important;flex-wrap:wrap;gap:calc(var(--um) * 2) calc(var(--um) * 6)}
+:root body #cooking-panel.open .cook-duration{align-self:end;color:#8fadcc!important}
+:root body #cooking-panel.open .cook-owned.missing{color:#ff9f9f!important}
+:root body #cooking-panel.open .cook-owned.enough{color:#a5e6b6!important}
+:root body #cooking-panel.open .cook-card.cant-afford :is(.cook-icon,.cook-name){filter:grayscale(.55) brightness(.8)}
+
+/* ── Fazendinha ── */
+:root body #farm-panel.open{grid-template-rows:auto auto auto minmax(0,1fr) auto!important}
+:root body #farm-panel.open>:is(.farm-tools,.farm-seeds-row){display:flex!important;flex-wrap:wrap;align-items:stretch;justify-content:flex-start!important;gap:calc(var(--um) * 3)!important;width:auto!important;padding:0!important}
+:root body #farm-panel.open .farm-tools>span{display:none!important}
+:root body #farm-panel.open .farm-tools>button{flex:1 1 auto}
+:root body #farm-panel.open>#seed-select-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(calc(var(--um) * 84),1fr))}
+:root body #farm-panel.open #seed-select-row>span{display:none!important}
+:root body #farm-panel.open #seed-select-row .seed-btn{padding:0 var(--um)!important;white-space:nowrap}
+:root body #farm-panel.open #seed-select-row .seed-btn svg{width:calc(var(--um) * 9)!important;height:calc(var(--um) * 9)!important;margin:0!important}
+:root body #farm-panel.open #seed-select-row :is(.pixel-btn-content,.pixel-inline){gap:var(--um)}
+:root body #farm-panel.open #seed-select-row .seed-btn .pixel-inline{color:#8fadcc!important}
+:root body #farm-panel.open #farm-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(calc(var(--um) * 52),max-content);gap:calc(var(--um) * 2)!important;width:auto!important;max-width:none!important;max-height:none!important;padding:0!important}
+:root body #farm-panel.open .farm-cell{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:var(--um)!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;padding:var(--um)!important;cursor:pointer}
+:root body #farm-panel.open .farm-cell-icon{display:flex;align-items:center;justify-content:center;min-height:0!important;height:auto!important;margin:0!important}
+:root body #farm-panel.open .farm-cell-icon svg{width:calc(var(--um) * 18)!important;height:calc(var(--um) * 18)!important}
+:root body #farm-panel.open :is(.farm-cell-label,.farm-cell-prog){margin:0!important;color:#b7cde2!important;text-align:center}
+:root body #farm-panel.open .farm-cell.ready .farm-cell-label{color:#fbe7a6!important}
+:root body #farm-panel.open .farm-grow-bar{width:80%;height:calc(var(--um) * 3)!important;margin:0!important;background:#03060c!important;border:0!important}
+:root body #farm-panel.open>#farm-expand{grid-column:1!important;justify-self:start;font:400 var(--fs1)/1.25 var(--vg-font)!important;letter-spacing:0!important;text-transform:none!important}
+:root body #farm-panel.open>div[style]{grid-column:2!important;color:#8fadcc!important;text-align:right!important;max-width:calc(var(--um) * 190)}
+
+/* ── Santuário ── */
+:root body #pet-sanctuary.open{grid-template-rows:auto auto minmax(0,1fr)!important}
+:root body #pet-sanctuary.open .pet-sanc-tabs{display:flex!important;gap:calc(var(--um) * 3)!important;width:auto!important;padding:0!important;border:0!important}
+:root body #pet-sanctuary.open .pet-sanc-tab{flex:1 1 0}
+:root body #pet-sanctuary.open #pet-sanc-tab-content{display:grid;grid-auto-rows:max-content;gap:calc(var(--um) * 4);align-content:start}
+:root body #pet-sanctuary.open #pet-sanc-tab-content>*{margin:0!important}
+:root body #pet-sanctuary.open #pet-sanc-tab-content [style*="color:#4a2a6a"],:root body #pet-sanctuary.open #pet-sanc-tab-content [style*="color:#5a2a7a"]{color:#8fadcc!important}
+:root body #pet-sanctuary.open .pet-sanc-info{padding:calc(var(--um) * 3) calc(var(--um) * 5)!important;min-height:0!important;text-align:left!important}
+:root body #pet-sanctuary.open .pet-sanc-none{padding:0!important;color:#8fadcc!important}
+:root body #pet-sanctuary.open .pet-sanc-info-name{color:#fbe7a6!important}
+:root body #pet-sanctuary.open .pet-cards-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(calc(var(--um) * 80),1fr))!important;gap:calc(var(--um) * 3)!important;width:auto!important;max-width:none!important;padding:0!important}
+:root body #pet-sanctuary.open .pet-card{display:flex!important;flex-direction:column;align-items:center;gap:calc(var(--um) * 1.5)!important;height:auto!important;min-height:0!important;padding:calc(var(--um) * 2)!important;text-align:center;opacity:1!important}
+:root body #pet-sanctuary.open .pet-card>*{margin:0!important;overflow-wrap:break-word;max-width:100%}
+:root body #pet-sanctuary.open .pet-card::before,:root body #pet-sanctuary.open .pet-card::after{display:none!important}
+:root body #pet-sanctuary.open .pet-form-label{color:var(--pet-color,#8fadcc)!important;opacity:1!important}
+:root body #pet-sanctuary.open :is(.pet-card-name,.pet-exped-name,.pet-train-name){color:#fbe7a6!important}
+:root body #pet-sanctuary.open .pet-card-role{color:#8bcaeb!important}
+:root body #pet-sanctuary.open .pet-card-desc{color:#dbe5f0!important}
+:root body #pet-sanctuary.open .pet-card-locked-msg{color:#8fadcc!important;position:static!important}
+:root body #pet-sanctuary.open .pet-card.locked .pet-card-icon{filter:brightness(.45)}
+:root body #pet-sanctuary.open :is(.pet-exped-card,.pet-train-card){padding:calc(var(--um) * 3)!important}
+:root body #pet-sanctuary.open :is(.pet-exped-btn,.pet-train-btn){width:100%!important}
+:root body #pet-sanctuary.open :is(.pet-exped-grid,.pet-train-grid){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 128),1fr))!important;gap:calc(var(--um) * 3)!important}
+:root body #pet-sanctuary.open .pet-train-level{white-space:nowrap}
+
+/* ── Mapa das expedições ── */
+:root body #expedition-map-panel.open{grid-template-rows:auto auto minmax(0,1fr) auto!important;row-gap:calc(var(--um) * 4)!important}
+:root body #expedition-map-panel.open>.expmap-title{grid-column:1/-1!important}
+:root body #expedition-map-panel.open>.expmap-sub{display:block!important;grid-row:2;color:#8fadcc!important;text-align:left!important}
+:root body #expedition-map-panel.open>.biome-cards{grid-row:3;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 128),1fr))!important;grid-auto-rows:max-content;gap:calc(var(--um) * 3)!important;width:auto!important;max-width:none!important}
+:root body #expedition-map-panel.open .biome-card{display:grid!important;grid-template-columns:calc(var(--um) * 26) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto;align-content:start;align-items:start;gap:calc(var(--um) * 1.5) calc(var(--um) * 5)!important;
+ height:100%!important;min-height:0!important;padding:calc(var(--um) * 3)!important;text-align:left!important}
+:root body #expedition-map-panel.open .biome-card>*{margin:0!important;padding:0!important;border:0!important;text-align:left!important}
+:root body #expedition-map-panel.open .biome-icon svg{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important}
+:root body #expedition-map-panel.open .biome-topo{gap:calc(var(--um) * 1.5) calc(var(--um) * 4)}
+:root body #expedition-map-panel.open .biome-name{color:#fbe7a6!important}
+:root body #expedition-map-panel.open .biome-diff{display:flex;gap:var(--um)!important}
+:root body #expedition-map-panel.open .diff-pip{width:calc(var(--um) * 4)!important;height:calc(var(--um) * 4)!important}
+:root body #expedition-map-panel.open .biome-desc{color:#dbe5f0!important}
+:root body #expedition-map-panel.open .biome-rewards{display:flex;flex-wrap:wrap;gap:0 calc(var(--um) * 5)}
+:root body #expedition-map-panel.open .biome-rewards b{color:#fbe7a6!important}
+:root body #expedition-map-panel.open>.expmap-close-btn{grid-column:1!important;grid-row:4;justify-self:end}
+:root body #expedition-map-panel.open>.expmap-start-btn{grid-column:2!important;grid-row:4}
+
+/* ── Celular deitado e janela baixa: usa a tela toda ── */
+@media (orientation:landscape) and (max-height:560px){
+ :root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open{gap:calc(var(--um) * 3)!important;padding:calc(var(--um) * 2)!important;width:min(calc(var(--um) * 560),calc(100vw - var(--um) * 6 - env(safe-area-inset-left) - env(safe-area-inset-right)))!important;max-height:calc(100dvh - var(--um) * 4)!important}
+ :root body :is(#cooking-panel,#farm-panel,#pet-sanctuary,#expedition-map-panel).open>:is(.cook-title,.farm-title,.pet-sanc-title,.expmap-title){font-size:calc(var(--um) * 12)!important}
+ /* Mapa: sair e começar sobem para a linha do título; os seis lugares cabem sem rolar. */
+ :root body #expedition-map-panel.open{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto minmax(0,1fr)!important}
+ :root body #expedition-map-panel.open>.expmap-title{grid-column:1!important}
+ :root body #expedition-map-panel.open>.expmap-sub{display:none!important}
+ :root body #expedition-map-panel.open>.biome-cards{grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ :root body #expedition-map-panel.open>.expmap-start-btn{grid-column:2!important;grid-row:1}
+ :root body #expedition-map-panel.open>.expmap-close-btn{grid-column:3!important;grid-row:1}
+ :root body #expedition-map-panel.open .biome-card{grid-template-columns:calc(var(--um) * 18) minmax(0,1fr)!important}
+ :root body #expedition-map-panel.open .biome-icon svg{width:calc(var(--um) * 18)!important;height:calc(var(--um) * 18)!important}
+ /* Fazendinha: ferramentas e sementes à esquerda, a terra à direita. */
+ :root body #farm-panel.open{grid-template-columns:calc(var(--um) * 158) minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important}
+ :root body #farm-panel.open>:is(.farm-tools,.farm-seeds-row){grid-column:1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--um) * 2)!important}
+ :root body #farm-panel.open>#seed-select-row{grid-template-columns:minmax(0,1fr)!important}
+ :root body #farm-panel.open #seed-select-row .seed-btn{min-height:calc(var(--um) * 17)!important}
+ :root body #farm-panel.open :is(.farm-tools>button,.seed-btn){padding:0 var(--um)!important;min-height:calc(var(--um) * 22)!important}
+ :root body #farm-panel.open>#farm-grid{grid-column:2!important;grid-row:2/-1;align-self:stretch;height:100%;grid-auto-rows:minmax(calc(var(--um) * 52),max-content)}
+ :root body #farm-panel.open>#farm-expand{grid-column:1!important;grid-row:4;align-self:start;justify-self:stretch;padding:var(--um) calc(var(--um) * 2)!important}
+ :root body #farm-panel.open>div[style]{display:none!important}
+}
+
+/* ── Diário e mapa da vila: a barra de rolar branca do navegador destoava ── */
+:root body #village-dialog,:root body #village-dialog *{scrollbar-width:thin;scrollbar-color:#58759a #0b1426}
+
+/* ── Partida ─────────────────────────────────────────────────────────
+   Avisos de "interagir" são da arena: fora dela (templo, loja, pausa) não cobrem nada. */
+body:not(.vg-live) :is(#campaign-interact-prompt,#campaign-action-button,#mobile-context-btn){visibility:hidden!important}
+/* Tablet: a pausa ganha o canto e as moedas vão para o lado; o ícone da esquiva tem o tamanho do da ult. */
+@media (pointer:coarse) and (min-height:601px){
+ body.vg-frame #mobile-controls [data-mobile-action="pause"]{position:fixed!important;top:calc(var(--gt) + var(--u) * 3)!important;right:calc(var(--gr) + var(--u) * 3)!important;
+  width:calc(var(--u) * 26)!important;height:calc(var(--u) * 26)!important;min-width:44px!important;min-height:44px!important;padding:0!important;opacity:.9}
+ body.vg-frame #mobile-controls [data-mobile-action="pause"] span{display:none!important}
+ body.vg-frame #vg-hud .vh-purse{right:calc(var(--gr) + var(--u) * 3 + max(44px,var(--u) * 26) + var(--u) * 3)}
+ body.vg-frame #mobile-controls [data-mobile-action="dash"]{font-size:36px!important}
+ body.vg-frame #mobile-controls [data-mobile-action="dash"] svg{width:36px;height:36px}
+}
+/* Loja no PC e no tablet: três ofertas lado a lado e os dois botões sempre à vista, no pé da tela. */
+@media (min-width:641px) and (min-height:561px){
+ body #shop{padding-bottom:0!important}
+ body #shop .shop-grid-new{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body #shop .shop-footer{position:sticky!important;bottom:0;z-index:3;flex-direction:row!important;flex-wrap:nowrap!important;gap:calc(var(--um) * 6);margin:0!important;
+  padding:calc(var(--um) * 4) 0 calc(var(--um) * 6)!important;background:#081021!important;box-shadow:0 calc(var(--um) * -1) 0 #223351,-100vw 0 0 #081021,100vw 0 0 #081021}
+ body #shop :is(.reroll-btn,.advance-btn){min-width:0!important;white-space:nowrap}
+ body #shop .advance-btn{flex:0 1 350px}
+}
+@media (min-width:641px) and (max-width:940px) and (min-height:561px){
+ body #shop .s-card{min-height:0!important}
+ body #shop .s-card-top{grid-template-columns:minmax(0,1fr)!important;gap:calc(var(--um) * 4)!important}
+ body #shop .s-card-icon{width:64px!important;height:64px!important}
+ body #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion{--weapon-size:60px!important}
+}
+/* Fim da partida em tela estreita: nome da conta em duas linhas, nunca cortado. */
+@media (max-width:760px){
+ body #post-run-screen .pr-stat span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1!important}
+ body #post-run-screen .pr-head p{white-space:normal!important;overflow:visible!important}
+}
+/* Loja em tela baixa: cabeçalho e armas numa faixa menor, para a oferta inteira caber sem rolar. */
+@media (min-width:641px) and (min-height:561px) and (max-height:820px){
+ body #shop{padding-top:calc(var(--um) * 5)!important;gap:calc(var(--um) * 4)!important}
+ body #shop>div:not([class]){display:none!important}
+ body #shop .shop-header{padding:0!important;margin:0!important}
+ body #shop .shop-coins-badge{padding:calc(var(--um) * 3) calc(var(--um) * 6)!important}
+ body #shop .shop-brotato-layout{gap:calc(var(--um) * 4)!important;margin:0!important}
+ body #shop .shop-inventory-panel{padding:calc(var(--um) * 2) calc(var(--um) * 4)!important}
+ body #shop .shop-inv-title{margin:0 0 var(--um)!important;padding:0!important}
+ body #shop .shop-inv-slot{min-height:calc(var(--um) * 24)!important;padding-block:var(--um)!important}
+ body #shop .s-card{min-height:0!important}
+ body #shop .shop-footer{padding-block:calc(var(--um) * 3)!important}
+}
+@media (min-width:641px) and (min-height:561px) and (max-height:680px){
+ body #shop :is(.shop-inv-title,.s-card-type){display:none!important}
+ body #shop .shop-header>div:first-child{display:flex!important;align-items:center;gap:calc(var(--um) * 6);flex-wrap:wrap}
+ body #shop .s-card{padding:calc(var(--um) * 3)!important;gap:calc(var(--um) * 3)!important}
+ body #shop .s-card-icon{width:48px!important;height:48px!important}
+ body #shop .s-card-icon.weapon-offer-icon .campaign-weapon-medallion{--weapon-size:46px!important}
+ body #shop :is(.s-buy-btn,.s-lock-btn){min-height:calc(var(--um) * 20)!important;padding-block:0!important}
+}
+
+@media (min-width:641px) and (max-width:940px) and (min-height:561px) and (max-height:680px){
+ :root body #shop .s-card-top{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-auto-rows:max-content;align-content:start!important;align-items:center;column-gap:calc(var(--um) * 4)!important;row-gap:calc(var(--um) * 3)!important}
+ :root body #shop .s-card-content{display:contents!important}
+ :root body #shop .s-card-info{grid-column:2;grid-row:1;min-width:0}
+ :root body #shop .s-card-top .s-card-icon{grid-column:1;grid-row:1}
+ :root body #shop .s-card-icon .codex-art-medallion{--codex-art-size:48px!important;width:48px!important;height:48px!important}
+ :root body #shop :is(.s-weapon-summary,.s-card-effect){grid-column:1/-1;margin:0!important;padding:0!important;line-height:1.25!important}
+}
+/* Aviso de pet selvagem: a moldura do jogo, no alto da arena, sem cobrir quem está lutando. */
+:root body #pet-encounter-hud{top:calc(var(--gt,0px) + var(--u,2px) * 40)!important;width:max-content;max-width:min(calc(100vw - 20px),calc(var(--um) * 320));transform:translateX(-50%)!important;animation:avisoPet .3s steps(4)!important}
+@keyframes avisoPet{from{opacity:0;margin-top:calc(var(--um) * -12)}}
+:root body #pet-encounter-hud .pet-enc-banner{padding:calc(var(--um) * 2) calc(var(--um) * 8)!important;border-radius:0!important;box-shadow:none!important;
+ border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-panel) 4 fill / calc(var(--um) * 4) stretch!important;background:none!important;text-align:center}
+:root body #pet-encounter-hud :is(#pet-enc-banner-title,#pet-enc-banner-sub){font-family:var(--vg-font)!important;font-weight:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:var(--um) var(--um) 0 #03060c!important}
+:root body #pet-encounter-hud #pet-enc-banner-title{font-size:var(--fs2)!important;line-height:1.2!important;color:#fbe7a6!important}
+:root body #pet-encounter-hud #pet-enc-banner-sub{margin-top:var(--um);font-size:var(--fs1)!important;line-height:1.3!important;color:#c3d3e6!important}
+/* Pescaria em janela de PC pequena: as peças não se espremem e nada escapa para o lado. */
+#fishing-overlay #fish-panel-wrap{overflow-x:hidden}
+@media (min-height:521px) and (max-height:700px){
+ #fishing-overlay #fish-panel-wrap>*{flex:none}
+ #fishing-overlay .fish-loc-btn canvas{height:calc(var(--um) * 38)}
+ #fishing-overlay #fish-inv-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #fishing-overlay #fish-inv-row svg.fish-art{width:100%;height:auto}
+}
+/* Seletores das configurações: altura de dedo no toque. */
+@media (pointer:coarse){:root body #settings-screen select{min-height:36px!important}}
+
+/* Armas da dupla: cada jogador numa linha só, com o nome na frente. No celular o nome fica em cima. */
+#shop .slt-dono{grid-column:1/-1;color:#fbe7a6;font:400 var(--fs1)/1.25 var(--vg-font)}
+@media (min-width:641px) and (min-height:561px){
+ body #shop .shop-inv-slots:has(.slt-dono){grid-template-columns:max-content repeat(3,minmax(0,1fr))!important;align-items:center;gap:calc(var(--um) * 3)!important}
+ body #shop .shop-inv-slots .slt-dono{grid-column:1;max-width:calc(var(--um) * 60)}
+}
+/* Arma escolhida na loja: reciclar e melhorar com a moldura do jogo, sempre à vista. */
+body #shop #shop-slot-actions{margin:calc(var(--um) * 3) 0 0!important}
+body #shop #shop-sel-label{margin:0 0 calc(var(--um) * 2)!important;font:400 var(--fs1)/1.25 var(--vg-font)!important;letter-spacing:0!important;color:#c3d3e6!important}
+body #shop .shop-slot-actions{display:flex!important;gap:calc(var(--um) * 3)!important}
+body #shop .shop-slot-btn{flex:1 1 0;min-width:0;display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 calc(var(--um) * 4);min-height:calc(var(--um) * 22);padding:0 calc(var(--um) * 2)!important;border-radius:0!important;
+ background:none!important;border:calc(var(--um) * 4) solid transparent!important;border-image:var(--vk-btn) 4 fill / calc(var(--um) * 4) stretch!important;font:400 var(--fs1)/1.15 var(--vg-font)!important;letter-spacing:0!important;color:#dbe5f0!important}
+body #shop .shop-slot-btn br{display:none}
+body #shop .shop-slot-btn span{font-size:inherit!important;opacity:1!important}
+body #shop .shop-slot-btn.recycle{border-image-source:var(--vk-red)!important}
+body #shop .shop-slot-btn:is(:disabled,.disabled){opacity:.5}
+@media (min-width:641px) and (min-height:561px) and (max-height:820px){
+ body #shop .shop-inv-slot .slt-rar{display:none!important}
+ body #shop .shop-inv-slots:has(.slt-dono) .shop-inv-slot .slt-info>.pixel-inline{display:none!important}
+ body #shop #shop-slot-actions[style*="block"]{display:flex!important;align-items:center;gap:calc(var(--um) * 6)}
+ body #shop #shop-slot-actions .shop-slot-actions{flex:1}
+}
+@media (min-width:641px) and (min-height:561px) and (max-height:680px){
+ body #shop .shop-inv-slot .slt-info>.pixel-inline{display:none!important}
+ body #shop .shop-inv-slot .slt-icon,body #shop .shop-inv-slot .slt-icon>*{max-width:32px!important;max-height:32px!important}
+ body #shop #shop-sel-label{display:none!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ body #shop #shop-slot-actions{position:sticky;bottom:0;z-index:2;background:#081021}
+ body #shop #shop-sel-label{display:none!important}
+ body #shop .shop-slot-actions{flex-direction:column!important;gap:var(--um)!important}
+ body #shop .shop-slot-btn{flex:none;min-height:calc(var(--um) * 20)}
+}
+body #shop .shop-inv-slot .slt-stats{color:#8fadcc!important}
+/* Tela baixa: comprar e bloquear dividem a mesma linha. */
+@media (min-width:641px) and (min-height:561px) and (max-height:820px){
+ body #shop .s-card-actions{display:flex!important;flex-direction:row!important;gap:calc(var(--um) * 3)!important}
+ body #shop .s-card-actions>*{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding-inline:var(--um)!important}
+ body #shop .s-card-actions>.s-lock-btn{flex:0 0 auto!important}
+}
+@media (min-width:641px) and (min-height:561px) and (max-height:680px){
+ body #shop .shop-inv-slots:has(.slt-dono) .slt-stats{display:none!important}
+ body #shop .shop-inv-slots:has(.slt-dono) .slt-name{white-space:normal!important;line-height:1.1!important}
+}

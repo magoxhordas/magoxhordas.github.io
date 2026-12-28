@@ -492,7 +492,7 @@ function openPetEncounter(){
 
   // Show announcement banner for 2.5s then dismiss — game stays running
   const hud = document.getElementById('pet-encounter-hud');
-  document.getElementById('pet-enc-banner-title').textContent = `⚠ ${def.bossName.toUpperCase()}!`;
+  document.getElementById('pet-enc-banner-title').textContent = `${def.bossName}!`;
   document.getElementById('pet-enc-banner-sub').textContent = `Dome-o para ganhar ${def.name} como companheiro!`;
   hud.classList.add('active');
   setTimeout(()=>{ hud.classList.remove('active'); }, 2500);

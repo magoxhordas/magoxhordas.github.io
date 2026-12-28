@@ -5,11 +5,27 @@
 
 @media (orientation:landscape) and (max-height:560px){
 
+ /* ── Modo, dificuldade e herói: título à esquerda e botões à direita, na mesma linha (como no
+       Códex). O miolo fica com a altura que o rodapé ocupava. ── */
+ :root body :is(#mode-menu,#play-menu) .mn-palco,:root body #char-select .cs-palco{grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto minmax(0,1fr)!important;align-items:center;gap:calc(var(--um) * 4) calc(var(--um) * 6)!important;
+  padding:calc(var(--um) * 5) max(calc(var(--um) * 9),env(safe-area-inset-right)) calc(var(--um) * 5) max(calc(var(--um) * 9),env(safe-area-inset-left))!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cabecalho,:root body #char-select .cs-cabecalho{grid-area:1/1/2/2;justify-self:start;padding:0!important;text-align:left!important}
+ :root body :is(#mode-menu,#play-menu) .mn-rodape,:root body #char-select .cs-rodape{grid-area:1/2/2/3;justify-self:end;width:auto!important;padding:0!important;background:none!important;
+  grid-auto-flow:column!important;gap:calc(var(--um) * 4)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-rolavel,:root body #char-select .cs-rolavel{grid-area:2/1/3/3;align-self:stretch}
+ :root body :is(#mode-menu,#play-menu) :is(.mn-ornamento,.mn-legenda),:root body #char-select :is(.cs-ornamento,.cs-legenda){display:none!important}
+
  /* ── Modo e dificuldade: cartões baixos, o nível de ameaça numa linha só ── */
  :root body :is(#mode-menu,#play-menu) .mn-rolavel{overflow:hidden!important;gap:calc(var(--um) * 3)!important;padding-block:0!important}
  :root body :is(#mode-menu,#play-menu) .mn-cartao{padding:calc(var(--um) * 4) calc(var(--um) * 4) calc(var(--um) * 5)!important;gap:var(--um)!important}
- :root body :is(#mode-menu,#play-menu) .mn-cartao-icone{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;margin:0 0 calc(var(--um) * 2)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao-icone{width:calc(var(--um) * 24)!important;height:calc(var(--um) * 24)!important;margin:0!important}
  :root body :is(#mode-menu,#play-menu) .mn-cartao-icone svg{width:calc(var(--um) * 16)!important;height:calc(var(--um) * 16)!important}
+ /* Ícone ao lado do nome: sobra altura para o nível de ameaça aparecer sempre. */
+ :root body :is(#mode-menu,#play-menu) .mn-titulo{font-size:var(--fs2)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao{grid-template-columns:auto auto!important;justify-content:center!important;align-items:center!important;column-gap:calc(var(--um) * 4)!important}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao>:not(.mn-cartao-icone,.mn-cartao-nome,.mn-cartao-fundo,.mn-cartao-veu){grid-column:1/-1}
+ :root body :is(#mode-menu,#play-menu) .mn-cartao-nome{font-size:var(--fs2)!important;margin:0!important;white-space:nowrap}
  :root body :is(#mode-menu,#play-menu) .mn-cartao-linhas{margin:0!important;padding:0!important}
  :root body #play-menu .mn-ameaca{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;
   column-gap:calc(var(--um) * 6)!important;row-gap:0!important;width:min(100%,calc(var(--um) * 440));margin:0 auto!important;
@@ -25,13 +41,15 @@
  :root body #char-select .cs-rolavel{overflow:hidden!important;grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important;
   gap:calc(var(--um) * 3)!important;padding:0!important}
  :root body #char-select .cs-grade{gap:calc(var(--um) * 3)!important}
- :root body #char-select .cs-heroi{grid-template-rows:auto auto!important;gap:calc(var(--um) * 2)!important;
+ :root body #char-select .cs-heroi{min-height:0!important;grid-template-rows:auto!important;grid-template-columns:auto auto!important;justify-content:center!important;align-items:center!important;gap:calc(var(--um) * 3)!important;
   padding:calc(var(--um) * 3) calc(var(--um) * 2)!important;transform:none!important}
  :root body #char-select .cs-heroi canvas{width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;max-width:none!important}
  :root body #char-select .cs-heroi-badge{display:none!important}
  :root body #char-select .cs-heroi-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  :root body #char-select .cs-aba{align-self:stretch;min-height:0}
- :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.75fr)!important;align-items:start!important;
+ /* Se a ficha ainda passar da altura, ela rola por dentro em vez de sumir. */
+ :root body #char-select .cs-aba-interna{overflow-y:auto!important;height:100%;scrollbar-width:thin;scrollbar-color:#5a809a #0a1623}
+ :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,1fr) minmax(calc(var(--um) * 96),.7fr) minmax(0,1.75fr)!important;align-items:start!important;
   margin-top:0!important;padding:calc(var(--um) * 4) calc(var(--um) * 6)!important;gap:calc(var(--um) * 8)!important}
  :root body #char-select .cs-ficha-id{gap:calc(var(--um) * 2)!important}
  :root body #char-select .cs-ficha-desc{margin:0!important}
@@ -71,13 +89,15 @@
 
  /* ── Loja: ícone ao lado do nome; a descrição ganha o espaço que o ícone ocupava em cima ── */
  :root body #shop .s-card-top{display:grid!important;grid-template-columns:calc(var(--um) * 28) minmax(0,1fr)!important;align-items:center!important;
-  align-content:start!important;column-gap:calc(var(--um) * 4)!important;row-gap:calc(var(--um) * 3)!important}
+  align-content:start!important;grid-auto-rows:max-content;column-gap:calc(var(--um) * 4)!important;row-gap:calc(var(--um) * 3)!important}
  :root body #shop .s-card-top .s-card-icon{grid-column:1;grid-row:1;width:calc(var(--um) * 28)!important;height:calc(var(--um) * 28)!important;margin:0!important}
  :root body #shop .s-card-top .s-card-icon>*{width:100%!important;height:100%!important}
  :root body #shop .s-card-content{display:contents!important}
  :root body #shop .s-card-info{grid-column:2;grid-row:1;text-align:left!important;min-width:0}
  :root body #shop .s-card-info :is(.s-card-name,.s-card-rarity){min-height:0!important;text-align:left!important;justify-content:flex-start!important;margin-inline:0!important}
- :root body #shop :is(.s-weapon-summary,.s-card-effect){grid-column:1/-1;text-align:left!important;-webkit-line-clamp:5!important}
+ :root body #shop :is(.s-weapon-summary,.s-card-effect){grid-column:1/-1;text-align:left!important;line-height:1.15!important;-webkit-line-clamp:6!important}
+ :root body #shop .s-weapon-summary br{display:none}
+ :root body #shop .s-weapon-summary br+span::before{content:" · "}
  /* Suas armas: o nome pode quebrar em duas linhas em vez de virar "Cajado de …". */
  :root body #shop .shop-inv-slot .slt-name{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25!important}
 
@@ -99,7 +119,7 @@
  :root body #collection-screen .coll-body{grid-column:1/-1;grid-row:3;align-self:stretch;display:flex!important;flex-direction:row!important;
   gap:calc(var(--um) * 4);min-height:0;height:100%;width:100%!important;max-width:none!important}
  :root body #collection-screen .coll-grid{flex:1 1 0;min-width:0;max-height:none!important;height:100%;overflow-y:auto;align-content:start;
-  grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 64),1fr))!important;grid-auto-rows:max-content;gap:calc(var(--um) * 3)!important}
+  grid-template-columns:repeat(auto-fill,minmax(calc(var(--um) * 72),1fr))!important;grid-auto-rows:max-content;gap:calc(var(--um) * 3)!important}
  :root body #collection-screen .coll-detail{width:40%!important;max-height:none!important;height:100%;overflow-y:auto;box-sizing:border-box}
  :root body #collection-screen .coll-card .coll-card-name{min-height:0!important}
  /* Na lista, só o retrato e o nome; classe e elemento da arma estão na ficha ao lado. */
@@ -139,12 +159,30 @@
  :root body #camp2-screen #camp2-hint{display:none!important}
 }
 
+/* Herói em tela de até 900 px: na fileira só os retratos; o nome do escolhido está grande na ficha. */
+@media (orientation:landscape) and (max-height:560px) and (max-width:900px){
+ :root body #char-select .cs-heroi-nome{display:none!important}
+ :root body #char-select .cs-heroi{grid-template-columns:auto!important}
+ :root body #play-menu .mn-cartao{padding-inline:calc(var(--um) * 2)!important}
+ :root body #play-menu .mn-cartao-nome{letter-spacing:0!important}
+}
+
 /* ── Celular pequeno (menos de 740 px de largura deitado) ── */
 @media (orientation:landscape) and (max-height:560px) and (max-width:740px){
+ /* Dificuldade: três nomes grandes não cabem lado a lado, e os losangos repetem o número. */
+ :root body #play-menu .mn-cartao-nome{font-size:var(--fs1)!important}
+ :root body #play-menu .mn-ameaca{grid-template-columns:auto auto minmax(0,1fr)!important}
+ :root body #play-menu .threat-pips{display:none!important}
+ :root body #play-menu .mn-ameaca-detalhe{line-height:1.25!important}
  /* Modo Chefão: cada ponto é uma aba, então os pontos saem e os três nomes cabem. */
  :root body #bossrush-screen .br-paginas{display:none!important}
  :root body #bossrush-screen .br-abas{grid-column:1 / -1}
- :root body #bossrush-screen .br-ficha-retrato{max-width:calc(var(--um) * 38);max-height:calc(var(--um) * 38)}
+ /* O chefe escolhido já está desenhado na grade ao lado: a ficha fica só com o texto. */
+ :root body #bossrush-screen .br-ficha-retrato{display:none}
+ :root body #bossrush-screen .br-ficha{grid-template-columns:minmax(0,1fr)}
+ :root body #bossrush-screen .br-fila-vazia{display:none!important}
+ :root body #char-select .cs-titulo{font-size:calc(var(--um) * 12)!important;letter-spacing:0!important;white-space:nowrap}
+ :root body #char-select .cs-aba-grade{grid-template-columns:minmax(0,.85fr) calc(var(--um) * 88) minmax(0,1.7fr)!important;gap:calc(var(--um) * 6)!important}
  /* Loja: o botão de atualizar fica só com o nome e o preço. */
  :root body #shop .reroll-btn .pixel-btn-content>:first-child{display:none!important}
 }

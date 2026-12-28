@@ -175,22 +175,24 @@
    function hud(c,W,H,t,seed){
      // tiny: tela estreita ou toque. Sem teclado, [E] [F] [R] [Q] não querem dizer nada.
      const tiny=W*(S.zoom||1)<620||toque;
-     const fs=tiny?12:13;
+     // Letra de pixel sempre num múltiplo de 8 pixels reais da tela: fora disso ela sai borrada.
+     const real=c.getTransform().a||1,pf=t=>Math.max(1,Math.round(t*real/8))*8/real,LETRA='px "Vigil Pixel","Segoe UI",monospace';
+     const fs=pf(tiny?12:13);
      const now=MXWorld.cfg.motion?0:m.time;
-     function panel(x,y,w,h,col='#967755'){
+     function panel(x,y,w,h,col='#5b86b8'){
        x=Math.round(x);y=Math.round(y);w=Math.round(w);
-       c.fillStyle='#0e0d1ef2';c.fillRect(x,y,w,h);
-       c.strokeStyle='#22192b';c.lineWidth=3;c.strokeRect(x,y,w,h);
+       c.fillStyle='#081021f2';c.fillRect(x,y,w,h);
+       c.strokeStyle='#03060c';c.lineWidth=3;c.strokeRect(x,y,w,h);
        c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);
        c.fillStyle=col;
        for(const a of [x-1,x+w-3])for(const b of [y-1,y+h-3])c.fillRect(a,b,4,4);
      }
-     function text(msg,x,y,col,sz=fs,bold=false){
+     function text(msg,x,y,col,sz=fs){
        c.textAlign='center';c.textBaseline='middle';
-       c.font='bold '+sz+'px '+(bold?'Georgia':'"Segoe UI",sans-serif');c.fillStyle=col;c.fillText(msg,x,y);
+       c.font=pf(sz)+LETRA;c.fillStyle=col;c.fillText(msg,x,y);
      }
      function label(msg,x,y,color){
-       c.font='bold 12px "Segoe UI",sans-serif';
+       c.font=pf(12)+LETRA;
        const w=Math.min(W-18,c.measureText(msg).width+21);
        x=Math.max(w/2+8,Math.min(W-w/2-8,x));
        panel(x-w/2,y-11,w,22,color);
@@ -200,7 +202,7 @@
      // Balão de fala: o texto quebra em linhas curtas e a ponta aponta para quem está falando.
      // `lado` põe a fala ao lado da cabeça, quando em cima há algo que não pode sumir.
      function balao({nome,texto,cor,x,y,lado}){
-       c.font='600 '+fs+'px "Segoe UI",sans-serif';
+       c.font=fs+LETRA;
        const linhas=[''];
        for(const w of texto.split(' ')){
          const l=linhas.at(-1),nova=l?l+' '+w:w;
@@ -235,21 +237,21 @@
      const stats=[['coin',String(campCoins),coin],['tree',n+(tiny?'':n===1?' pronta':' prontas'),n?'#b0f99b':frost],
        ['goblet',activeCookingBuffs.length+(tiny?'':' bônus'),milk]];
      let left=13;
-     const widths=stats.map(([,msg])=>{c.font='bold '+fs+'px "Segoe UI"';return Math.ceil(c.measureText(msg).width)+36});
+     const widths=stats.map(([,msg])=>{c.font=fs+LETRA;return Math.ceil(c.measureText(msg).width)+36});
      const width=widths.reduce((a,b)=>a+b,0)+6;
      panel(10,10,width,30);
      stats.forEach(([ic,msg,col],i)=>{
        LunarArt.paint(c,ic,left+6,20,col);
        text(msg,left+widths[i]/2+9,25,col);left+=widths[i];
-       if(i<2){c.fillStyle='#6a5445';c.fillRect(left,17,1,16)}
+       if(i<2){c.fillStyle='#2c4468';c.fillRect(left,17,1,16)}
      });
-     const span=tiny?106:157;
+     const span=tiny?Math.ceil(52+c.measureText(phases[m.phase]).width):157;
      panel(W-span-10,10,span,30);
      const night=m.phase<2;
      const cx=W-span+6;
      c.fillStyle=night?frost:coin;c.beginPath();c.arc(cx,25,7,0,Math.PI*2);c.fill();
      if(night){c.fillStyle='#111020';c.beginPath();c.arc(cx+3,22,6,0,Math.PI*2);c.fill()}
-     text(phases[m.phase],W-span/2-2,25,night?frost:coin,tiny?11:14,true);
+     text(phases[m.phase],W-span/2+(tiny?2:-2),25,night?frost:coin,tiny?11:14);
      if(!tiny&&m.trip)label(m.trip.person?'Encontrar '+m.trip.person.name:m.trip.id?names[m.trip.id]:'A caminho',W/2,25,coin);
      const pinned=B.data.pin;
      if(pinned&&!m.round&&!m.trip&&!S.canteiro){
@@ -264,9 +266,9 @@
        c.imageSmoothingEnabled=false;
        const im=CampVillageArt.atlas[p.id];
        if(im.naturalWidth)c.drawImage(im,48*(Math.floor(now*8)%8),0,48,56,x+5,y,48,56);
-       c.textAlign='left';c.textBaseline='middle';c.fillStyle=p.color;c.font='bold 14px Georgia';
+       c.textAlign='left';c.textBaseline='middle';c.fillStyle=p.color;c.font=pf(14)+LETRA;
        c.fillText(p.name,x+58,y+16);
-       c.fillStyle=milk;c.font='14px "Segoe UI",sans-serif';c.fillText(line,x+58,y+36,w-69);
+       c.fillStyle=milk;c.font=pf(13)+LETRA;c.fillText(line,x+58,y+36,w-69);
        for(let j=0;j<6;j++){
          c.fillStyle=j<=m.round.beat?p.color:'#544764';
          c.fillRect(x+w-72+j*10,y+13,6,3);

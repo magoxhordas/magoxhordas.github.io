@@ -35,6 +35,8 @@ function text(ctx,s,x,y,col='#dbe5f0',size=8,align='left',shadow='#03060c'){
  return ctx.measureText(s).width;
 }
 function width(ctx,s,size=8){ctx.font=size+'px '+FONT+',monospace';return ctx.measureText(s).width}
+// Fonte de pixel perto do tamanho t, sempre num múltiplo de 8 pixels reais da tela (fora disso ela borra).
+function letra(ctx,t){const e=ctx.getTransform?.()?.a||1;return Math.max(1,Math.round(t*e/8))*8/e+'px '+FONT+',monospace'}
 // Barra com contorno, fundo, preenchimento com luz em cima e sombra embaixo.
 function bar(ctx,x,y,w,h,pct,col){
  x=Math.round(x);y=Math.round(y);
@@ -56,5 +58,5 @@ const COLORS={
  soul:{back:'#0d1a2c',base:'#3683b4',top:'#d6f5ff',dark:'#1c4a70'}
 };
 // k: quantos pixels lógicos do jogo vale um pixel da HUD (vigil.js; 2 no celular deitado).
-g.VigilCanvas={frame,text,width,bar,KIT,COLORS,get ready(){return ready},map:{top:0,right:0,at:0},k:1};
+g.VigilCanvas={frame,text,width,letra,bar,KIT,COLORS,get ready(){return ready},map:{top:0,right:0,at:0},k:1};
 })(globalThis);

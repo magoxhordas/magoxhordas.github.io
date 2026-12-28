@@ -50,7 +50,7 @@ body div.rv-ledger:is(#workshop-panel,#meta-shop,#inventory-panel){
 .rv-book header small{color:#8fadcc}
 .rv-book .rv-count{margin-left:auto;color:#fbe7a6;white-space:nowrap}
 .rv-book nav{display:flex;flex:none;gap:calc(var(--um) * 2)}
-.rv-ledger .rv-book nav button{flex:1;justify-content:center;white-space:nowrap;padding:0 calc(var(--um) * 2)}
+.rv-ledger .rv-book nav button{flex:1 1 auto;justify-content:center;white-space:nowrap;padding:0 calc(var(--um) * 2)}
 
 .rv-pages{flex:1;display:grid;grid-template-columns:42% minmax(0,1fr);gap:calc(var(--um) * 5)}
 .rv-entries,.rv-pages article{display:flex;flex-direction:column;gap:calc(var(--um) * 4)}

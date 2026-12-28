@@ -104,7 +104,7 @@
 #contracts-overlay.gr-fundo .gr-card .gr-ficha>*{text-shadow:none!important}
 
 /* Vaga livre: a marca clara que um papel deixou na madeira. */
-.gr-vaga{position:relative;display:grid;place-items:center;text-align:center;min-height:calc(var(--um) * 40);padding:calc(var(--um) * 8);color:#e3b98a;background:#0000002e;box-shadow:inset 0 0 0 var(--um) #7a4636}
+.gr-vaga{position:relative;display:grid;place-items:center;text-align:center;text-wrap:balance;box-sizing:border-box;min-height:calc(var(--um) * 40);padding:calc(var(--um) * 8) calc(var(--um) * 12);color:#e3b98a;background:#0000002e;box-shadow:inset 0 0 0 var(--um) #7a4636}
 .gr-vaga::before{content:"";position:absolute;left:calc(50% - var(--um));top:calc(var(--um) * 4);width:calc(var(--um) * 2);height:calc(var(--um) * 2);background:#1b0e15}
 
 /* Celular deitado: tudo em uma linha e avisos mais baixos. */

@@ -40,7 +40,7 @@
 @keyframes temploSelo{from{opacity:0;transform:translateY(calc(var(--um) * 10))}}
 
 /* Tela larga (navegador no PC, celular deitado): o título vai para o canto e o grupo fica livre. */
-@media (min-aspect-ratio:19/10),(orientation:landscape) and (max-height:560px){
+@media (min-aspect-ratio:19/10),(orientation:landscape) and (max-height:760px){
  :root body #temple-canvas{object-position:50% 48%}
  :root body #temple-screen .temple-painel{inset:0;justify-content:space-between;gap:0;padding-top:max(calc(var(--um) * 12),env(safe-area-inset-top));
   background:linear-gradient(#05081400 68%,#050814cc),radial-gradient(ellipse at 0 0,#050814e6,#05081400 52%)}
