@@ -83,6 +83,17 @@ for(const pronta of [false,true])for(const tipo of tipos)for(const estado of ['p
  ok(s._golpe?.el==='shadow','o golpe no aliado precisa reagir pela silhueta');
 }
 
+/* ── Quem deixa de ser alvo é largado na hora: o casulo da onda 8 vira o herói resgatado ── */
+for(const tipo of tipos){
+ const p=dono();N.resetRun([p]);const s=N.spawnSummon(p,tipo,{lifeBound:true});s.spawnAnim=0;s.attackTimer=0;
+ const casulo=inimigo(s.x+20,s.y),orc=inimigo(s.x-60,s.y);alvos=[casulo,orc];
+ N.update(.016);ok(s.target===casulo,tipo+' precisa abrir o casulo, que é o alvo mais perto');
+ alvos=[orc];casulo.damageable=false;const golpes=casulo.golpes;    // abriu: mesmo objeto, agora é gente
+ for(let i=0;i<200;i++)N.update(.016);
+ ok(casulo.golpes===golpes&&s.target===orc,tipo+' continuou batendo no herói resgatado');
+ ok(orc.golpes>0,tipo+' não voltou a atacar os inimigos');
+}
+
 /* ── Totem: dura o prometido e chega aos bônus ── */
 const usar=(p,alvo,tier)=>N.attackWeapon(p,[alvo],'x',alvo,{type:'necromancer_bone_totem'},'necromancer_bone_totem',
  {getDefinition:()=>({range:260,baseDmg:17,color:'#fff'}),getTier:()=>tier,nearestTargets:()=>[alvo]});

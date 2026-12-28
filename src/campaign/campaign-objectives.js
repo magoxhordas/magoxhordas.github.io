@@ -870,6 +870,7 @@
       target.kind='survivor';target.label=current.data.heroi?.nome||'Sobrevivente';target.heroi=current.data.heroi;
       target.damageable=false;target.autoTarget=false;target.interactive=false;
       target._destroyed=false;target.dead=false;target.hp=120;target.maxHp=120;target.radius=15;target.flashTimer=0;
+      target.necroRot=null;target.necroProfaneMark=0;target.necroProfaneMarkTimer=0; // o que atingiu o casulo não fica no herói
       current.data.survivorAggroSerial=0;
       runtime.parts(target.x,target.y,'#e8eee6',18,65);deps.spawnNotice(target.x,target.y-34,'DEFENDA O SOBREVIVENTE!',0);
       target.fala=null; target._ultimaFala=null;

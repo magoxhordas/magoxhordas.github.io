@@ -87,7 +87,7 @@
         const world=globalThis.MXWorld,p=players()[0]||world.origin;
         Object.assign(active.node,world.free({x:p.x+(p.x>world.w/2?-168:168),y:p.y+52},world.props,42));
       }
-      global.MXEncontros?.preparar({merchant:'mercador',spirit:'espirito'}[definition.kind]);
+      global.MXEncontros?.preparar({merchant:'mercador',spirit:'espirito',fountain:'fonte'}[definition.kind]);
       if(BAUS[definition.kind])global.MXBaus?.preparar(BAUS[definition.kind]);
       history.push(definition.id);completedCount++;
       deps.setEncounterMode(true);deps.spawnNotice(320,200,definition.title.toUpperCase(),0);deps.spawnParts(active.node.x,active.node.y,eventColor(definition.id),20,80);
@@ -276,7 +276,7 @@
       const bau=BAUS[node.kind];
       if(bau&&global.MXBaus?.por(bau,node.x,node.y+20,{perto:pertoDoNo(node),aberto:active.data.abriu>=0?active.elapsed-active.data.abriu:-1}))return;
       const x=node.x,y=node.y,pulse=.5+.5*Math.sin(time*.006+node.phase),color=eventColor(active.id);ctx.save();
-      const vivo=node.kind==='merchant'||node.kind==='spirit';   // estes trazem sombra e luz proprias
+      const vivo=node.kind==='merchant'||node.kind==='spirit'||node.kind==='fountain';   // estes trazem sombra e luz proprias
       if(!vivo){ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+17,30,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
       if(node.kind==='merchant'){
         // Animado em src/campaign/encounter-art.js; os blocos ficam de reserva.
@@ -290,7 +290,11 @@
         const arte=deps.drawObject?.(ctx,'santuario',x,y+30,88);
         if(!arte){ctx.fillStyle='#303442';ctx.fillRect(x-25,y+4,50,14);ctx.fillStyle='#d9c57a';ctx.fillRect(x-17,y-8,34,13);ctx.fillStyle='#fff0aa';ctx.fillRect(x-2,y-29,4,24);ctx.fillRect(x-12,y-19,24,4);}
       }else if(node.kind==='fountain'){
-        ctx.fillStyle='#354d57';ctx.beginPath();ctx.ellipse(x,y+8,27,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6ba9b2';ctx.beginPath();ctx.ellipse(x,y+5,21,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b7fff1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+3);ctx.quadraticCurveTo(x+10,y-27,x,y-33);ctx.quadraticCurveTo(x-10,y-27,x,y+3);ctx.stroke();
+        // Duas máscaras cospem água boa e ruim (src/campaign/encounter-art.js); os blocos ficam de reserva.
+        if(!global.MXEncontros?.fonte(ctx,x,y+22,time,pertoDoNo(node))){
+          ctx.fillStyle='#2a3148';ctx.fillRect(x-32,y+2,64,18);ctx.fillStyle='#93a4b8';ctx.fillRect(x-32,y-4,64,6);ctx.fillStyle='#148a96';ctx.fillRect(x-27,y-3,27,4);ctx.fillStyle='#6a33b4';ctx.fillRect(x,y-3,27,4);
+          ctx.fillStyle='#667690';ctx.fillRect(x-8,y-26,16,22);
+        }
       }else if(node.kind==='cursed_chest'||node.kind==='profaned_treasure'){
         /* Reserva, enquanto a folha dos baus baixa. Cada um tem a sua: usar a
            mesma imagem nos dois apagaria a diferenca entre ouro e maldicao. */

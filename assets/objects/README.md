@@ -67,3 +67,11 @@ tampa gira na dobradiça, então a abertura não é um truque de recorte. Para
 refazer: `node scripts/build-baus.cjs`. Quem anima é
 `src/campaign/chest-art.js`, e o baú entra na fila de profundidade.
 
+
+## Fonte Misteriosa
+
+`fonte.png` (704×208) tem 8 quadros por linha de 88×104, calma em cima e
+agitada embaixo (alguém por perto). O pé fica na linha 98. A máscara que
+gargalha cospe a água boa e a emburrada, a ruim: é o sorteio do evento.
+Para refazer: `node scripts/build-fonte.cjs`. Quem anima é
+`src/campaign/encounter-art.js`.

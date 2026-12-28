@@ -147,6 +147,17 @@ exigir(/if\(!desenhado\)\{ctx\.globalAlpha=\.70;ctx\.fillStyle='#c9baff'/.test(e
 exigir(eventos.indexOf("drawHero?.(ctx,'necromancer'")<eventos.indexOf('MXEncontros?.espirito(ctx'),
   'a arte generica passou na frente do necromante do capitulo 5, que e uma aparicao proposital');
 
+// a Fonte Misteriosa: folha de 8 quadros por 2 estados, sem elipse lisa nem risco no lugar da arte
+{
+  const png=fs.readFileSync(path.join(root,'assets/objects/fonte.png')),l=png.readUInt32BE(16),a=png.readUInt32BE(20);
+  const m=encontros.match(/FONTE=Object\.freeze\(\{l:(\d+),a:(\d+),pe:(\d+)\}\)/);
+  exigir(!!m&&l===8*m[1]&&a===2*m[2]&&+m[3]<+m[2],'a folha da fonte nao bate com as medidas do desenho: '+l+'x'+a);
+  exigir(/if\(!global\.MXEncontros\?\.fonte\(ctx,x,y\+\d+,time,pertoDoNo\(node\)\)\)\{/.test(eventos),'a fonte nao usa a arte dedicada, ou perdeu a reserva');
+  exigir(eventos.includes("fountain:'fonte'"),'a folha da fonte nao baixa quando o evento comeca');
+  const no=eventos.slice(eventos.indexOf("node.kind==='fountain'){"),eventos.indexOf("node.kind==='cursed_chest'||"));
+  exigir(!/ellipse|arc\(|quadraticCurveTo/.test(no),'voltou a fonte de elipse lisa');
+}
+
 /* ── 3. Os modulos que desenham a arte continuam carregados ── */
 for(const script of ['src/campaign/encounter-art.js','src/campaign/campaign-events.js','src/campaign/campaign-objectives.js']){
   // A marca ?v= de todos os arquivos e' conferida por verify-versao-dos-arquivos.mjs.
