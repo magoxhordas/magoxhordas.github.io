@@ -247,7 +247,7 @@
     const k=next?unit((a.time-last)/(next-last)):unit(1-(a.time-last)/760);
     const col=next?a.color:'#8ceabd';
     c.save();c.translate(round(x),round(y));c.textAlign='center';c.textBaseline='middle';
-    c.font='bold 10px Georgia';
+    c.font=globalThis.VigilCanvas?.letra?.(c,10)||'10px monospace';
     const label=next?a.name.toUpperCase():'CONTRA-ATAQUE  +25%';
     const w=round(c.measureText(label).width/2)+13;
     rect(c,-w,0,2*w,17,'#090e20f2');

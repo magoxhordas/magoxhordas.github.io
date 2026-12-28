@@ -73,7 +73,7 @@ function renderShopInventory(){
   for(const group of groups){
     if(gameMode===2){
       const label=document.createElement('div');
-      label.style.cssText='grid-column:1/-1;color:#80673a;font-size:11px;letter-spacing:2px;margin-top:4px;';
+      label.className='slt-dono';
       label.textContent=`${group.label} · ${CLASS_DEFS[group.pidx===0?selectedClass.p1:selectedClass.p2]?.name||''}`;
       panel.appendChild(label);
     }
@@ -1484,7 +1484,7 @@ function renderCollItems(grid){
   };
   const classNames={mage:'Mago',warrior:'Guerreiro',archer:'Arqueiro',viking:'Viking',necromancer:'Necromante'};
   const classColors={mage:'#b35cff',warrior:'#f05a42',archer:'#48d878',viking:'#e7b44a',necromancer:'#70d98b'};
-  section('RELIQUIAS DE CLASSE');
+  section('RELÍQUIAS DE CLASSE');
   Object.entries(CAMPAIGN_CLASS_BUFFS).forEach(([classId,specs])=>specs.forEach(spec=>{
     const icon=collItemIcon(spec,classId);
     const card=collCard(icon,spec.name,classNames[classId],false,()=>showBuffDetail(spec,classNames[classId],classColors[classId]),null,classColors[classId]);
@@ -1497,7 +1497,7 @@ function renderCollItems(grid){
   });
   const dungeonNoCodex=typeof window.recursoLigado!=='function'||window.recursoLigado('dungeon');
   if(dungeonNoCodex&&Array.isArray(window.DNG_RELICS)){
-    section('RELIQUIAS DA DUNGEON');
+    section('RELÍQUIAS DA DUNGEON');
     window.DNG_RELICS.forEach(it=>{
       const icon=codexRelicIcon(`dng_relic_${it.id}`,'#63d8d1')||collItemIcon(it);
       grid.appendChild(collCard(icon,it.name,`${it.price} moedas`,false,()=>{

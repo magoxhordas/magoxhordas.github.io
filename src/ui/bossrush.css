@@ -176,9 +176,22 @@ body #bossrush-screen .br-fila .br-fila-botao:disabled{opacity:.4;cursor:default
  body #bossrush-screen .br-fila .br-fila-vazia{white-space:normal;line-height:1.25!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
  body #bossrush-screen .mn-rodape .mn-btn{min-height:calc(var(--um) * 22)!important;padding:0 calc(var(--um) * 5)!important}
 }
-@media (max-height:420px){
+/* Janela estreita: o nome da aba manda; quantos faltam está nos cadeados da grade. */
+@media (max-width:940px) and (min-height:561px){
+ body #bossrush-screen .br-abas .br-aba small{display:none}
+ body #bossrush-screen .mn-ornamento,body #bossrush-screen .br-ficha .br-ficha-lema,body #bossrush-screen .br-fila-vazia span{display:none}
+ body #bossrush-screen .br-grade .br-slot-nome{letter-spacing:0!important}
+ body #bossrush-screen .mn-cabecalho .br-title{font-size:var(--fs2)!important}
+}
+@media (max-width:940px) and (min-height:561px) and (max-height:680px){
+ body #bossrush-screen .br-ficha .br-ficha-arena{display:none}
+ body #bossrush-screen .br-ficha-retrato{min-height:calc(var(--um) * 28)}
+}
+@media (max-height:480px){
  body #bossrush-screen :is(.br-ficha-golpes,.br-ficha-lema,.br-ficha-arena,.br-sub){display:none}
- body #bossrush-screen .br-fila .br-fila-rotulo{display:none}
+ body #bossrush-screen :is(.br-fila .br-fila-rotulo,.br-fila-vazia span){display:none}
+ /* Sem ninguém na fila não há o que limpar: o aviso usa o lugar do botão. */
+ body #bossrush-screen .br-fila:has(.br-fila-vazia) [data-acao="limpar"]{display:none}
 }
 
 /* ── Toque: o 17-responsive põe 42 px de altura mínima em todo botão. Aqui cada peça

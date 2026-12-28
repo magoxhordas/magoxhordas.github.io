@@ -86,7 +86,8 @@ let frame=0,escala='';
 function layout(){
  frame=0;
  const W=innerWidth,H=innerHeight,st=root.style;
- st.setProperty('--um',(isTouch()&&W>H?unit(H/250,1.25,3):unit(H/480,1.5,4))+'px');
+ // Os menus precisam caber nos dois sentidos: num tablet a altura sobra e é a largura que manda.
+ st.setProperty('--um',(isTouch()&&W>H?unit(Math.min(H/250,Math.max(1.5,W/540)),1.25,3):unit(Math.min(H/480,W/470),1.5,4))+'px');
  const cv=$('#canvas');if(!cv)return;
  const r=cv.getBoundingClientRect();
  if(r.width<10)return;

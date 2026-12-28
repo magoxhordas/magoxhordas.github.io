@@ -191,7 +191,7 @@ function buildBossRushScreen(){
     const chips=bossRushSelected.map((id,i)=>porId[id]?`<button type="button" class="br-chip" data-id="${id}" aria-label="Tirar ${brEsc(porId[id].b.name)} da fila">`+
       `<b>${i+1}</b>${brRostoHtml(porId[id].b,'br-chip-rosto')}<span>${brEsc(porId[id].b.name)}</span><i aria-hidden="true">×</i></button>`:'').join('');
     fila.innerHTML=`<span class="br-fila-rotulo">ORDEM</span>`+
-      (chips?`<div class="br-fila-trilho">${chips}</div>`:`<p class="br-fila-vazia">Marque os chefes na ordem da luta. Sem ondas normais.</p>`)+
+      (chips?`<div class="br-fila-trilho">${chips}</div>`:`<p class="br-fila-vazia">Marque os chefes na ordem da luta.<span> Sem ondas normais.</span></p>`)+
       `<button type="button" class="br-fila-botao" data-acao="todos"${faltam?'':' disabled'}>TODOS</button>`+
       `<button type="button" class="br-fila-botao" data-acao="limpar"${chips?'':' disabled'}>LIMPAR</button>`;
   }

@@ -10,13 +10,20 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\
 let checks=0;
 function ok(condition,message){assert.ok(condition,message);checks++;}
 
-// ── Ordem das folhas: celular.css logo antes do vigil.css, que continua a última ──
+// ── Ordem das folhas: celular.css, vigil.css e, por último, janelas-vila.css (que veste as janelas antigas) ──
 const html=readGameHtml(root);
 const folhas=[...html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);
 const iCel=folhas.indexOf('src/ui/celular.css'),iVig=folhas.indexOf('src/ui/vigil.css');
 ok(iCel>=0,'index.html precisa carregar src/ui/celular.css');
-ok(iVig===folhas.length-1,'vigil.css tem de ser a última folha');
+ok(iVig===folhas.length-2&&folhas.at(-1)==='src/ui/janelas-vila.css','vigil.css é a penúltima folha e janelas-vila.css a última');
 ok(iCel===iVig-1,'celular.css vem logo antes do vigil.css');
+
+// ── janelas-vila.css: cozinha, horta, santuário e mapa das expedições no molde do jogo ──
+const jan=read('src/ui/janelas-vila.css');
+for(const j of ['#cooking-panel','#farm-panel','#pet-sanctuary','#expedition-map-panel'])
+  ok(jan.includes(j),`janelas-vila.css precisa vestir ${j}`);
+ok(jan.includes('body:not(.vg-live) :is(#campaign-interact-prompt'),'Fora da arena o aviso de interagir não cobre a tela');
+ok(/#shop \.shop-footer\{position:sticky!important;bottom:0/.test(jan),'No PC os botões da loja ficam sempre à vista');
 
 // ── celular.css: só em janela deitada e baixa, e cada tela coberta ──
 const cel=read('src/ui/celular.css');
@@ -30,6 +37,7 @@ ok(/#village-dialog:is\(\.vale-journal,\.vill-map\)\[open\]\{display:flex/.test(
 ok(cel.includes('#camp2-hint{display:none!important}')&&cel.includes('@media (pointer:coarse)'),'No toque a dica de tecla do acampamento some');
 
 // ── HUD desenhada no canvas: escala k no celular, 1 no computador ──
+ok(/W\/540/.test(read('src/ui/vigil.js'))&&/W\/470/.test(read('src/ui/vigil.js')),'O pixel da interface respeita também a largura da janela');
 const vigil=read('src/ui/vigil.js'),canvas=read('src/ui/vigil-canvas.js');
 ok(vigil.includes('g.VigilCanvas.k=band?Math.max(1,Math.round(u/(r.height/(g.MXView?.h||480)))):1'),'vigil.js calcula VigilCanvas.k só na faixa do celular');
 ok(/map:\{top:0,right:0,at:0\},k:1/.test(canvas),'VigilCanvas começa com k=1');

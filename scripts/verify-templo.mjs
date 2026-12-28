@@ -67,5 +67,5 @@ for(const f of ['src/styles/04-run-screens.css','src/styles/12-theme-middle-eart
 // Tela de heróis no PC: cabe inteira, sem o zoom do tema antigo e sem barra de rolagem.
 const vigil=read('src/ui/vigil.css'),pc=vigil.slice(vigil.indexOf('/* No PC a tela cabe inteira'));
 ok(!/#char-select > \*/.test(read('src/styles/12-theme-middle-earth.css')),'o tema antigo voltou a ampliar a tela de heróis');
-ok(/@media \(min-width:821px\) and \(min-height:561px\)\{[\s\S]{0,700}\.cs-rolavel\{overflow:hidden;grid-template-rows:minmax\(0,/.test(pc),'os cartões deixaram de dividir a altura que sobra');
+ok(/@media \(min-width:641px\) and \(min-height:561px\)\{[\s\S]{0,700}\.cs-rolavel\{overflow:hidden;grid-template-rows:minmax\(0,/.test(pc),'os cartões deixaram de dividir a altura que sobra');
 console.log(`OK: Templo Antigo e tela de heróis conferidos (${checks} verificações).`);
