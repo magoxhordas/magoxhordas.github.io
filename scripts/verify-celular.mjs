@@ -76,7 +76,12 @@ ok(vila.includes('const tiny=W*(S.zoom||1)<620||toque;'),'No toque o acampamento
 // ── Armas na pausa (no celular a HUD não mostra os espaços de arma) ──
 const hud=read('src/ui/vigil-hud.js'),fluxo=read('src/core/game-flow.js');
 ok(/<section class="pause-leva" id="pause-armas"[^>]*hidden><\/section>/.test(html),'Pausa mostra o que o herói leva');
-ok(hud.includes('g.VigilHUD={update,pausa};'),'VigilHUD expõe pausa()');
+ok(hud.includes('g.VigilHUD={update,pausa,estatisticas};'),'VigilHUD expõe pausa() e estatisticas()');
+const pausaHtml=between(html,'<div class="screen" id="pause-menu"','<!-- ══');
+ok(pausaHtml.indexOf('onclick="resumeGame()"')<pausaHtml.indexOf('id="pause-ver-stats" onclick="VigilHUD.estatisticas(true)"')
+ &&pausaHtml.indexOf('id="pause-ver-stats"')<pausaHtml.indexOf('onclick="openSettings()"'),'Estatísticas fica logo abaixo de Continuar');
+ok(/id="pause-stats"[^>]*hidden>[\s\S]*id="pause-placar"[\s\S]*id="pause-armas"[\s\S]*estatisticas\(false\)/.test(pausaHtml),'Placar e armas ficam guardados atrás do botão, com um Voltar');
+ok(read('src/core/campaign-input.js').includes("state==='paused'&&!globalThis.VigilHUD?.estatisticas?.(false)"),'ESC nas estatísticas volta para a pausa antes de retomar');
 ok(between(fluxo,'function pauseGame(){','\n}').includes('globalThis.VigilHUD?.pausa?.();'),'pauseGame preenche as armas');
 ok(read('src/ui/pausa.css').includes('@media (pointer:coarse){body #pause-menu .pause-tecla{display:none!important}}'),'No toque some o "ESC → CONTINUAR"');
 

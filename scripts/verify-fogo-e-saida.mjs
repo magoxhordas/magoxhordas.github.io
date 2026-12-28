@@ -40,7 +40,7 @@ const ler=f=>readFileSync(f,'utf8');
  ok(passos.join()==='para,limpa,some,resumo abandoned 4 3 menu','o resumo abre depois que a partida acaba: '+passos);
  ok(c.pauseGame()===false,'e não dá para pausar nem retomar o que já acabou');
  passos.length=0;c.RunStats.active=false;c.goMainMenu();ok(passos.at(-1)==='tela main-menu','sem partida, vai direto ao menu');
- ok(/else if\(state==='paused'\)\{ resumeGame\(\); \}/.test(ler('src/core/campaign-input.js')),'o ESC só retoma o que está pausado');
+ ok(/else if\(state==='paused'&&!globalThis\.VigilHUD\?\.estatisticas\?\.\(false\)\)\{ resumeGame\(\); \}/.test(ler('src/core/campaign-input.js')),'o ESC só retoma o que está pausado');
 }
 
 /* ── Sons e configurações ao alcance de todos ── */

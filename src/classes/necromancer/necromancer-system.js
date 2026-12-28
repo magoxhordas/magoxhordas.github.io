@@ -254,7 +254,8 @@
     }
     const ownerDistance=Math.hypot(owner.x-summon.x,owner.y-summon.y);
     if(ownerDistance>440){summon.x=owner.x+(Math.random()-.5)*30;summon.y=owner.y+24;summon.target=null;summon.spawnAnim=300;return;}
-    if(!summon.target||summon.target.dead||Math.hypot(summon.target.x-summon.x,summon.target.y-summon.y)>340)summon.target=nearestTarget(summon,targets);
+    // Só continua no alvo enquanto ele puder ser atacado: o casulo vira herói resgatado, a fera vira companheira.
+    if(!summon.target||summon.target.dead||!targets.includes(summon.target)||Math.hypot(summon.target.x-summon.x,summon.target.y-summon.y)>340)summon.target=nearestTarget(summon,targets);
     const target=summon.target,rising=summon.spawnAnim>0||!!global.MXArmadilhas?.preso(summon);   // saindo da terra ou preso num circulo do chao: nao anda
     if(target){
       const dx=target.x-summon.x,dy=target.y-summon.y,distance=Math.max(1,Math.hypot(dx,dy));

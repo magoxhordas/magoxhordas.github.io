@@ -197,8 +197,8 @@ function update(){
  });
 }
 
-/* Pausa: tudo o que o herói leva nesta partida. No celular a HUD não mostra armas nem amuletos;
-   é aqui que o jogador confere. */
+/* Estatísticas da pausa: tudo o que o herói leva nesta partida, atrás de um botão. No celular a HUD
+   não mostra armas nem amuletos; é aqui que o jogador confere. */
 function pausa(){
  const box=$('#pause-armas');if(!box)return;
  const coop=typeof gameMode!=='undefined'&&gameMode===2&&typeof player2!=='undefined'&&player2,A=g.MXAmuletos;
@@ -211,14 +211,14 @@ function pausa(){
  };
  const lista=slots=>(slots||[]).map(arma).join('');
  const um=lista(typeof weaponSlots!=='undefined'?weaponSlots:null),dois=coop?lista(typeof weaponSlots2!=='undefined'?weaponSlots2:null):'';
- let html='';
+ let html='',armas='';
  const U=g.MXUlt,ult=p=>{
   const D=p&&U?.DADOS[p.classId];if(!D)return '';
   const guardado=p.classId==='necromancer'?' Alma guardada: '+U.CHEFES[U.ultimoChefe()].nome+'.':'';
-  return linha('pause-arma pause-ult',icon(D.icone),D.nome+(coop?' · P'+(p.idx+1):''),D.resumo+guardado+' Carga: '+Math.floor(U.estado(p).carga*100)+'%.',D.cor);
+  return linha('pause-arma pause-ult',icon(D.icone),D.nome+(coop?' · P'+(p.idx+1):''),(coop?'':D.resumo+guardado+' ')+'Carga: '+Math.floor(U.estado(p).carga*100)+'%'+(coop?'':'.'),D.cor);
  };
- if(U&&!g.MXTreino?.ativo)html+=grupo('Ult','','<div class="pause-lista">'+ult(player)+(coop?ult(player2):'')+'</div>');
- if(um||dois)html+=grupo('Armas','',coop?'<div class="pause-lista dupla"><div class="pause-lista"><em>P1</em>'+um+'</div><div class="pause-lista"><em>P2</em>'+dois+'</div></div>':'<div class="pause-lista">'+um+'</div>');
+ if(um||dois)armas=grupo('Armas','',coop?'<div class="pause-lista dupla"><div class="pause-lista"><em>P1</em>'+um+'</div><div class="pause-lista"><em>P2</em>'+dois+'</div></div>':'<div class="pause-lista">'+um+'</div>');
+ if(U&&!g.MXTreino?.ativo)armas+=grupo('Ult','','<div class="pause-lista'+(coop?' dupla':'')+'">'+ult(player)+(coop?ult(player2):'')+'</div>');
  if(A&&!g.MXTreino?.ativo){
   const uso=A.ativos.map(id=>A.POR.get(id));
   html+=grupo('Amuletos',uso.length+' de '+A.ESPACOS,uso.length?'<div class="pause-lista">'+uso.map(a=>linha('pause-amuleto',A.joia(a.id,true),a.nome,a.bom)).join('')+'</div>'
@@ -226,8 +226,23 @@ function pausa(){
  }
  const pragas=g.MXMaldicao?.ativas||[];
  if(pragas.length)html+=grupo('Maldição','','<div class="pause-lista">'+pragas.map(m=>linha('pause-arma pause-praga',icon(m.kind),m.name,g.MXMaldicao.riscos(m).join(', '),'#ff9aa9')).join('')+'</div>');
- box.innerHTML=html;box.hidden=!html;
+ // Duas colunas: armas e ult de um lado, amuletos e maldição do outro.
+ box.innerHTML=[armas,html].filter(Boolean).map(c=>'<div class="pause-coluna">'+c+'</div>').join('');box.hidden=!(html||armas);
  placar();
+ $('#pause-ver-stats').hidden=box.hidden&&$('#pause-placar').hidden;
+ estatisticas(false);
+}
+/* Troca entre os botões da pausa e as estatísticas. Devolve se havia algo a trocar: o ESC usa isso
+   para voltar um passo antes de retomar a luta. */
+function estatisticas(abrir){
+ const pagina=$('#pause-stats'),botoes=$('#pause-menu .pause-corpo');
+ if(!pagina||pagina.hidden===!abrir)return false;
+ pagina.hidden=!abrir;botoes.hidden=abrir;
+ $('#pause-titulo').textContent=abrir?'ESTATÍSTICAS':'PAUSADO';
+ $('#pause-menu .pause-sub').textContent=abrir?'Esta partida':'A batalha aguarda';
+ $('#pause-menu').scrollTop=0;
+ $(abrir?'#pause-voltar':'#pause-ver-stats').focus({preventScroll:true});
+ return true;
 }
 /* Como vai a partida, no mesmo lugar em que se decide continuar ou largar. */
 function placar(){
@@ -245,5 +260,5 @@ function start(){
  update();
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start,{once:true});else start();
-g.VigilHUD={update,pausa};
+g.VigilHUD={update,pausa,estatisticas};
 })(globalThis);

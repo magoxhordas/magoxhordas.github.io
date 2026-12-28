@@ -32,6 +32,9 @@
       if((projectile.idade+=dt*1000)>projectile.life||projectile.x<0||projectile.x>W||projectile.y<0||projectile.y>H)projectile.dead=true;
     }
 
+    // Quem deixou de ser alvo (o herói que saiu do casulo) não é mais perseguido.
+    const perseguivel=alvo=>!!alvo&&!alvo.dead&&alvo.damageable!==false;
+
     function initializeCampaign(projectile,x,y,angle,dmg,owner,weapon,opts={}){
       projectile.x=x;projectile.y=y;projectile.angle=angle;projectile.dmg=dmg;projectile.owner=owner;projectile.weapon=weapon;projectile.opts=opts;
       projectile.color=opts.color||'#ffffff';projectile.radius=(opts.radius||7)*(1+(owner?.classId==='mage'?(getShopEffect(owner).magicArea||0):0));projectile.dead=false;projectile.idade=0;projectile.life=2200*(opts.rangeMult||1);
@@ -52,7 +55,7 @@
         },echo.delay);
       }
       projectile.trail.push({x:projectile.x,y:projectile.y});if(projectile.trail.length>12)projectile.trail.shift();
-      if(projectile.homing&&projectile.target&&!projectile.target.dead){let desired=Math.atan2(projectile.target.y-projectile.y,projectile.target.x-projectile.x),diff=desired-projectile.angle;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;projectile.angle+=diff*.16;projectile.vx=Math.cos(projectile.angle)*projectile.speed;projectile.vy=Math.sin(projectile.angle)*projectile.speed;}
+      if(projectile.homing&&perseguivel(projectile.target)){let desired=Math.atan2(projectile.target.y-projectile.y,projectile.target.x-projectile.x),diff=desired-projectile.angle;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;projectile.angle+=diff*.16;projectile.vx=Math.cos(projectile.angle)*projectile.speed;projectile.vy=Math.sin(projectile.angle)*projectile.speed;}
       if(projectile.opts.boomerang&&!projectile.returning&&Math.hypot(projectile.x-projectile.originX,projectile.y-projectile.originY)>160*(projectile.opts.rangeMult||1)){projectile.returning=true;projectile.hitTargets.clear();}
       if(projectile.returning){const desired=Math.atan2(projectile.owner.y-projectile.y,projectile.owner.x-projectile.x);projectile.angle=desired;projectile.vx=Math.cos(desired)*projectile.speed;projectile.vy=Math.sin(desired)*projectile.speed;if(Math.hypot(projectile.x-projectile.owner.x,projectile.y-projectile.owner.y)<15){if(projectile.opts.returnSpin)weaponBurst(projectile.owner,getEnemies(),projectile.owner.x,projectile.owner.y,85,projectile.weapon,projectile.dmg*.6,projectile.color);projectile.dead=true;return;}}
       projectile.x+=projectile.vx*dt;projectile.y+=projectile.vy*dt;
@@ -83,7 +86,7 @@
       const {W,H}=getBounds();
       projectile.trail.push({x:projectile.x,y:projectile.y});
       if(projectile.trail.length>12)projectile.trail.shift();
-      if(projectile.target&&!projectile.target.dead){
+      if(perseguivel(projectile.target)){
         const tx=projectile.target.x,ty=projectile.target.y;
         const desiredAngle=Math.atan2(ty-projectile.y,tx-projectile.x);
         let diff=desiredAngle-projectile.angle;

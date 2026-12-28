@@ -19,7 +19,7 @@ function campaignKeyDown(e){
   if(actionPressed('pause',e.key==='Escape')){
     e.preventDefault();
     if(state==='playing'){ pauseGame(); }
-    else if(state==='paused'){ resumeGame(); }
+    else if(state==='paused'&&!globalThis.VigilHUD?.estatisticas?.(false)){ resumeGame(); }
   }
   if(state==='playing'&&!e.repeat&&actionPressed('inventory',e.key==='i'||e.key==='I')) toggleInventory();
   // Ult — R no Jogador 1, Shift da direita no Jogador 2. De novo durante a cena, pula.

@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Mago X Hordas — Reforged</title>
-<meta name="mx-build" content="ba2b05b1">
+<meta name="mx-build" content="a0060ad1">
 <script src="src/core/nova-tentativa.js?v=1cc617c4" onerror="if(!sessionStorage.mxAbrir){sessionStorage.mxAbrir=1;location.reload()}"></script>
 <script src="src/core/update-check.js?v=7f605510"></script>
 <script src="src/core/feature-flags.js?v=8beae86b"></script>
@@ -479,18 +479,22 @@
 ═══════════════════════════════════ -->
 <div class="screen" id="pause-menu" style="display:none">
   <div class="pause-livro">
-  <header class="pause-topo"><span class="pixel-icon-slot" data-pixel-icon="pause" data-pixel-size="24"></span><h2>PAUSADO</h2><p class="pause-sub">A batalha aguarda</p></header>
+  <header class="pause-topo"><span class="pixel-icon-slot" data-pixel-icon="pause" data-pixel-size="24"></span><h2 id="pause-titulo">PAUSADO</h2><p class="pause-sub">A batalha aguarda</p></header>
   <div class="pause-corpo">
   <div class="menu-panel">
     <button class="menu-btn primary" onclick="resumeGame()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="play" data-pixel-size="24"></span> Continuar</span></button>
+    <button class="menu-btn" id="pause-ver-stats" onclick="VigilHUD.estatisticas(true)"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="diario" data-pixel-size="24"></span> Estatísticas</span></button>
     <button class="menu-btn" onclick="openSettings()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="engrenagem" data-pixel-size="24"></span> Configurações</span></button>
     <button class="menu-btn" onclick="goMainMenu()"><span class="pixel-btn-content"><span class="pixel-icon-slot" data-pixel-icon="castle" data-pixel-size="24"></span> Menu Principal</span></button>
-    <div class="pause-placar" id="pause-placar" aria-label="Esta partida"></div>
     <button class="menu-btn danger" onclick="closeGame()"><span class="pixel-btn-content"><span class="pixel-icon-slot pixel-icon-danger" data-pixel-icon="cross" data-pixel-size="24"></span> Abandonar Reino</span></button>
     <div class="pause-tecla">ESC → CONTINUAR</div>
   </div>
-  <!-- Armas, amuletos e maldição da partida (VigilHUD.pausa). No celular, é aqui que tudo isso aparece. -->
-  <section class="pause-leva" id="pause-armas" aria-label="O que você leva" hidden></section>
+  </div>
+  <!-- Estatísticas da partida (VigilHUD.pausa): placar, ult, amuletos, armas e maldição. No celular, é aqui que tudo isso aparece. -->
+  <div class="pause-stats" id="pause-stats" role="group" aria-labelledby="pause-titulo" hidden>
+    <div class="pause-placar" id="pause-placar" aria-label="Esta partida"></div>
+    <section class="pause-leva" id="pause-armas" aria-label="O que você leva" hidden></section>
+    <button class="menu-btn" id="pause-voltar" onclick="VigilHUD.estatisticas(false)"><span class="pixel-btn-content">Voltar</span></button>
   </div>
   </div>
 </div>
@@ -1064,7 +1068,7 @@
 <link rel="stylesheet" href="src/camp/fishing.css?v=d98095dc">
 <link rel="stylesheet" href="src/camp/contracts.css?v=a5bb9ee8">
 <link rel="stylesheet" href="src/ui/bossrush.css?v=a6419dd6">
-<link rel="stylesheet" href="src/ui/pausa.css?v=905b7ec9">
+<link rel="stylesheet" href="src/ui/pausa.css?v=9742d644">
 <link rel="stylesheet" href="src/ui/settings.css?v=c22e0781">
 <link rel="stylesheet" href="src/campaign/temple.css?v=109523d2">
 <link rel="stylesheet" href="src/ruinas/ruinas.css?v=abb56734">
@@ -1072,7 +1076,7 @@
 <link rel="stylesheet" href="src/ui/vigil.css?v=14bdd11f">
 <link rel="stylesheet" href="src/ui/janelas-vila.css?v=09181e99">
 <script src="src/ui/vigil.js?v=0edf4ce0" defer></script>
-<script src="src/ui/vigil-hud.js?v=b457d5d5" defer></script>
+<script src="src/ui/vigil-hud.js?v=d224e969" defer></script>
 <script src="src/ui/camp.js?v=e3530397" defer></script>
 <script src="src/core/run-stats-system.js?v=1547de21"></script>
 <script src="src/progression/achievement-data.js?v=416c61de"></script>
@@ -1099,7 +1103,7 @@
 <script src="src/campaign/boss-data.js?v=1aed18e7"></script>
 <script src="src/campaign/boss-rush-system.js?v=490a17a5"></script>
 <script src="src/classes/necromancer/necromancer-data.js?v=cb1924f2"></script>
-<script src="src/classes/necromancer/necromancer-system.js?v=2cb73ac1"></script>
+<script src="src/classes/necromancer/necromancer-system.js?v=77c280be"></script>
 <script src="src/rendering/screen-shake.js?v=474ae064"></script>
 <script src="src/classes/class-defs.js?v=ca4cd040"></script>
 <script src="src/ui/char-select.js?v=23e554b7"></script>
@@ -1117,7 +1121,7 @@
 <script src="src/progression/item-defs.js?v=69ec046f"></script>
 <script src="src/weapons/weapon-data.js?v=d9e413f1"></script>
 <script src="src/weapons/weapon-system.js?v=a1c0fc3f"></script>
-<script src="src/weapons/projectile-system.js?v=c500a260"></script>
+<script src="src/weapons/projectile-system.js?v=d2b36342"></script>
 <script src="src/weapons/campaign-weapons.js?v=107c6b6f"></script>
 <script src="src/weapons/weapon-inventory.js?v=efb761fb"></script>
 <script src="src/ui/hud-update.js?v=3b7767e2"></script>
@@ -1208,13 +1212,13 @@
 <script src="src/campaign/campaign-ui.js?v=fe06ebad"></script>
 <script src="src/campaign/ship-campaign.js?v=27149059"></script>
 <script src="src/campaign/greece-campaign.js?v=6fa47b5c"></script>
-<script src="src/campaign/campaign-objectives.js?v=f9667c36"></script>
+<script src="src/campaign/campaign-objectives.js?v=5ec3d225"></script>
 <script src="src/campaign/tremor-fx.js?v=def39e1d"></script>
 <script src="src/classes/necromancer/bone-totem-fx.js?v=b006b59b"></script>
 <script src="src/classes/necromancer/necromancer-army.js?v=e3396a2f"></script>
-<script src="src/campaign/encounter-art.js?v=7d10d500"></script>
+<script src="src/campaign/encounter-art.js?v=b850ea14"></script>
 <script src="src/campaign/chest-art.js?v=1c7bd8d2"></script>
-<script src="src/campaign/campaign-events.js?v=d2622b46"></script>
+<script src="src/campaign/campaign-events.js?v=d6c294de"></script>
 <script src="src/campaign/campaign-runtime.js?v=ab58380e"></script>
 <script src="src/campaign/chapter-data.js?v=258a599b"></script>
 <script src="src/campaign/ship-crossing.js?v=49f355e5"></script>
@@ -1243,7 +1247,7 @@
 <script src="src/core/game-loop.js?v=d70ecd9c"></script>
 <script src="src/rendering/ambient-particles.js?v=205fe038"></script>
 <script src="src/core/game-session.js?v=c74f3afe"></script>
-<script src="src/core/campaign-input.js?v=797eb76b"></script>
+<script src="src/core/campaign-input.js?v=3d45a345"></script>
 <script src="src/ui/main-menu-stars.js?v=c9cbf701"></script>
 <script src="src/ui/wave-countdown.js?v=67f81a1a"></script>
 <script src="src/core/boot.js?v=80bfde29"></script>

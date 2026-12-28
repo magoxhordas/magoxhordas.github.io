@@ -1,5 +1,5 @@
-/* Quem o grupo encontra entre as ondas: Mercador Perdido e Espírito Errante.
-   Oito quadros parados e oito de quando alguém chega perto (scripts/build-encontros.cjs). */
+/* Quem o grupo encontra entre as ondas: Mercador Perdido, Espírito Errante e Fonte Misteriosa.
+   Oito quadros parados e oito de quando alguém chega perto (scripts/build-encontros.cjs e build-fonte.cjs). */
 (function(g){
 'use strict';
 const {sin,cos,PI,round:R,floor:F,max}=Math,DIR='assets/objects/',L=64,A=72,PE=66,ESC=1.12;
@@ -11,7 +11,7 @@ function imagem(n){
  const im=arte.get(n);return im.complete&&im.naturalWidth?im:null;
 }
 /* Pede os quadros assim que o encontro começa: nada pisca na primeira volta. */
-function preparar(quem){for(const pose of POSES[quem]||[])for(let i=0;i<8;i++)imagem(quem+'/'+pose+'_'+i)}
+function preparar(quem){if(quem==='fonte')return void imagem('fonte');for(const pose of POSES[quem]||[])for(let i=0;i<8;i++)imagem(quem+'/'+pose+'_'+i)}
 const px=(c,x,y,w,h,cor)=>{c.fillStyle=cor;c.fillRect(R(x),R(y),max(1,R(w)),max(1,R(h)))};
 function sombra(c,x,y,l,a){for(const [d,h,k] of [[-3,2,.62],[-1,3,.9],[2,2,.7]]){c.globalAlpha=a;px(c,x-l*k,y+d,l*k*2,h,'#05060f')}c.globalAlpha=1}
 function quadro(quem,pose,t,passo){const i=F(t/passo)%8;return imagem(quem+'/'+pose+'_'+i)||imagem(quem+'/parado_0')}
@@ -57,5 +57,25 @@ function espirito(c,x,y,t,perto){
  fatuos(c,x,y-6,t+900,3,['#ffffff','#8fd8ff'],66,20);
  return true;
 }
-g.MXEncontros=Object.freeze({preparar,mercador,espirito,fatuos});
+/* Fonte Misteriosa: folha única, calma em cima e agitada embaixo. A luz de cada água cai do seu lado. */
+/* Mancha oval no chão, linha a linha, com a borda em degraus. */
+function mancha(c,x,y,l,a,cor){for(let j=-a;j<=a;j+=2){const w=R(l*Math.sqrt(1-(j/(a+1))**2)/3)*3;px(c,x-w,y+j,w*2,2,cor)}}
+const FONTE=Object.freeze({l:88,a:104,pe:98});
+function fonte(c,x,y,t,perto){
+ const im=imagem('fonte');if(!im)return false;
+ const {l,a,pe}=FONTE,k=(perto?1.35:.9)+.14*sin(t*.004);
+ c.save();c.globalAlpha=.4;mancha(c,x,y-9,42,13,'#05060f');c.globalCompositeOperation='lighter';
+ for(const [s,cor] of [[-1,'#2fc4b0'],[1,'#8a4be0']])for(const [l,a] of [[30,14],[23,10],[16,6]]){c.globalAlpha=.075*k;mancha(c,x+s*30,y-8,l,a,cor)}
+ c.restore();
+ c.save();c.imageSmoothingEnabled=false;c.drawImage(im,F(t/(perto?70:100))%8*l,perto?a:0,l,a,R(x-l/2),R(y-pe),l,a);c.restore();
+ // Gotas de luz sobem de cada água, na cor dela.
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0,n=perto?12:6;i<n;i++){
+  const s=i%2?1:-1,q=(t*(perto?.0005:.00032)+i*.381)%1,z=i%3?1:2;
+  c.globalAlpha=sin(q*PI)*.85;px(c,x+s*(13+(i*7)%16)+sin(t*.002+i*2.1)*3,y-28-q*(perto?58:40),z,z,s<0?'#8df2d8':'#d6a2fb');
+ }
+ c.restore();
+ return true;
+}
+g.MXEncontros=Object.freeze({preparar,mercador,espirito,fonte,fatuos});
 })(globalThis);
